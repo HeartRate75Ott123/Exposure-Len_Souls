@@ -16,6 +16,7 @@ import com.plumejade.lensouls.item.ModItems;
 import com.plumejade.lensouls.reinforce.ReinforceInventoryScanner;
 import com.plumejade.lensouls.timer.TimerService;
 import com.plumejade.lensouls.util.CameraVisibility;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -60,6 +61,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -1134,14 +1136,13 @@ public final class ZeroforgeCurse {
     /**
      * e10 灵通：视野内敌对生物发光（未解锁 / 已解锁都生效；解锁后额外给「发光目标受伤 +7%」）。
      * <p>
-     * 条件：用「见微知著」解锁 10 种生物图鉴 —— 从随身的见微知著照片里读取
-     * {@code lensouls:glimpsed_mobs} 累积种类数（只读，不改任何其它系统的数据）。
+     * 条件：用「见微知著」解锁 10 种生物图鉴 —— 计数只在**拍摄并真正解锁**的那一刻写
+     * （{@link #recordGlimpsed}），这里纯粹读持久集合，不扫任何物品、不改任何其它系统的数据。
      */
     private static void tickGlow(ServerPlayer player) {
-        // 条件：累计记录到的生物种类数 ≥ 10（进度直接写真实种类数，条件文本的 [N / 10] 才不会恒为 0）
+        // 条件：累计解锁到的生物种类数 ≥ 10（进度直接写真实种类数，条件文本的 [N / 10] 才不会恒为 0）
         if (CurseManager.on(player, D, 9)) {
-            scanGlimpsedPhotos(player);
-            long n = glimpsedCount(player);
+            long n = glimpsedUnlocked(player);
             if (CurseManager.progress(player, D, 9) != n) {
                 CurseManager.setProgress(player, D, 9, n);
             }
@@ -1202,42 +1203,38 @@ public final class ZeroforgeCurse {
     }
 
     /**
-     * 从随身物品里的「见微知著」照片累积记录到的生物种类。
+     * e10 条件的**唯一来源**：见微知著这一次拍摄**真正新解锁**的生物种类（实体类型 id）。
      * <p>
-     * 照片自带的 {@code lensouls:glimpsed_mobs} 只是**那一帧**的生物列表（每次出片都会覆盖），
-     * 所以这里把它并进 {@link #KEY_GLIMPSE} 的持久集合里 —— 只增不减，「达成一次即可」。
-     * 纯只读扫描：不改照片、不改图鉴、不依赖其它系统。
+     * 语义就是条件文案本身——「用『见微知著』**解锁**了多少**种**生物图鉴」：
+     * 图鉴解锁发生在 {@code FieldGuideBridge}，与这里是同一次拍摄，所以当场记一笔最准、也只此一处。
+     * <p>
+     * ⚠ 不要改成「扫照片上的 {@code lensouls:glimpsed_mobs}」：照片只是那张照片的记录，
+     * 玩家可能把它放进别的模组的相册 / 箱子、甚至出片后直接卖掉丢掉 —— 那样条件就永远不涨
+     * （1.8.197 之前的实现正是这条错路，玩家 2026-11-27 指正：见微知著解锁的是**图鉴条目**）。
+     * 只增不减，同种生物不重复计。这里**只记「见微知著碰过哪些类型」这一层归属信息**，
+     * 不记「已解锁」本身——解锁状态一律实时读图鉴（{@link #glimpsedUnlocked}），避免两份状态漂移。
+     * <p>
+     * 也**不**要求此刻戴着零号羽毛：记录的是「解锁事实」（发生在拍摄那一刻），
+     * 戴上羽毛后才开始累计进度（{@link #tickGlow} 每秒按图鉴现状重算）。
      */
-    private static void scanGlimpsedPhotos(ServerPlayer player) {
-        List<String> found = new ArrayList<>();
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            collectGlimpsed(inv.getItem(i), found);
-        }
-        // 照片也可以挂在饰品栏（照片栏），同样算「随身」
-        CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
-            var equipped = handler.getEquippedCurios();
-            for (int i = 0; i < equipped.getSlots(); i++) {
-                collectGlimpsed(equipped.getStackInSlot(i), found);
-            }
-        });
-        addList(player, KEY_GLIMPSE, found, GLIMPSE_CAP);
+    public static void recordGlimpsed(ServerPlayer player, Collection<String> typeIds) {
+        if (player == null || typeIds == null || typeIds.isEmpty()) return;
+        addList(player, KEY_GLIMPSE, new ArrayList<>(typeIds), GLIMPSE_CAP);
     }
 
-    private static void collectGlimpsed(ItemStack stack, List<String> out) {
-        if (stack == null || stack.isEmpty()) return;
-        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        if (data == null) return;
-        ListTag list = data.copyTag().getList("lensouls:glimpsed_mobs", Tag.TAG_STRING);
-        for (int i = 0; i < list.size(); i++) {
-            String id = list.getString(i);
-            if (!id.isEmpty()) out.add(id);
-        }
-    }
-
-    /** 已累积记录到的生物种类数 */
-    private static long glimpsedCount(ServerPlayer player) {
-        return persisted(player).getList(KEY_GLIMPSE, Tag.TAG_STRING).size();
+    /**
+     * 进度＝「见微知著碰过的生物种类」里，**当前图鉴仍解锁着的**有多少种。
+     * <p>
+     * 解锁状态读图鉴自己保存的数据（{@code FieldGuideBridge.countUnlockedTypes}），我们只提供归属筛选，
+     * 所以撤销 / 重置 / 默认解锁都会自动跟随，不会出现副本漂移。
+     * 开销：每秒 1 次、只遍历已记录的类型（通常 10 上下），几十次字符串比较，可忽略。
+     */
+    private static long glimpsedUnlocked(ServerPlayer player) {
+        ListTag list = persisted(player).getList(KEY_GLIMPSE, Tag.TAG_STRING);
+        if (list.isEmpty()) return 0L;
+        List<String> ids = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) ids.add(list.getString(i));
+        return com.plumejade.lensouls.integration.FieldGuideBridge.countUnlockedTypes(player, ids);
     }
 
     // ==================== e11 零号·博识 ====================

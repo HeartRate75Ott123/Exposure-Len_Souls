@@ -145,8 +145,8 @@ public class PhotographEffectRegistry {
         add("minecraft:spider", "", "§c你受到的近战伤害 +5%");
         add("minecraft:silverfish", "", "");
         add("minecraft:warden","§a免疫 黑暗 效果", "");
-        add("minecraft:wither","§a免疫 凋零 效果", "§c你受到的治疗量 -20%");
-        add("minecraft:wither_skeleton","§a免疫 凋零 效果", "");
+        add("minecraft:wither","§a免疫 凋零 伤害", "§c你受到的治疗量 -20%");
+        add("minecraft:wither_skeleton","§a免疫 凋零 伤害", "");
         add("minecraft:skeleton_horse", "", "");
         add("minecraft:zombie_horse", "", "");
         add("minecraft:slime", "§a免疫 摔落 伤害", "");
@@ -290,9 +290,9 @@ public class PhotographEffectRegistry {
         add("cataclysm:deepling_brute");
         add("cataclysm:deepling_priest", "§a你受到的魔法伤害 -12%", "§c近战伤害 -5%");
         add("cataclysm:deepling_warlock", "§a魔法攻击 +10%", "");
-        add("cataclysm:draugr","§a免疫 凋零 效果", "");
-        add("cataclysm:elite_draugr","§a免疫 凋零 效果", "");
-        add("cataclysm:royal_draugr","§a免疫 凋零 效果", "");
+        add("cataclysm:draugr","§a免疫 凋零 伤害", "");
+        add("cataclysm:elite_draugr","§a免疫 凋零 伤害", "");
+        add("cataclysm:royal_draugr","§a免疫 凋零 伤害", "");
         add("cataclysm:drowned_host");
         add("cataclysm:ender_golem", "§a免疫 弹射物 伤害", "");
         add("cataclysm:endermaptera", "§a你受到的魔法伤害 -12%", "");
@@ -321,7 +321,7 @@ public class PhotographEffectRegistry {
         add("legendary_monsters:endersent", "§a你受到的魔法伤害 -12%", "§c近战伤害 -5%");
         add("legendary_monsters:the_obliterator", "§a你受到的所有来源伤害 -10%", "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光", "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；每段判定造成 等同攻击面板 + 目标最大生命 2% 的伤害");
         add("legendary_monsters:frostbitten_golem", "§a免疫 冰冻 伤害", "§c你受到的 火 伤害 +12%");
-        add("legendary_monsters:withered_abomination","§a免疫 凋零 效果", "§c你受到的治疗量 -10%");
+        add("legendary_monsters:withered_abomination","§a免疫 凋零 伤害", "§c你受到的治疗量 -10%");
         add("legendary_monsters:skeletosaurus", "§a免疫 箭矢/弹射物 伤害", "");
         add("legendary_monsters:dune_sentinel");
         add("legendary_monsters:shulker_mimic", "§a免疫 弹射物 伤害（反弹弹射物）", "");
@@ -335,7 +335,7 @@ public class PhotographEffectRegistry {
         add("legendary_monsters:chorusling", "§a免疫 末影珍珠 伤害", "§c你受到的魔法伤害 +12%");
         add("legendary_monsters:knights_armor", "", "");
         add("legendary_monsters:mossy_golem", "", "");
-        add("legendary_monsters:resurrected_knight","§a免疫 凋零 效果", "");
+        add("legendary_monsters:resurrected_knight","§a免疫 凋零 伤害", "");
         add("legendary_monsters:skeloraptor");
         add("legendary_monsters:spiky_bug", "", "§c你受到的近战伤害 +5%");
         add("legendary_monsters:fractured","§a你受到的魔法伤害 -12%", "");
@@ -383,12 +383,12 @@ public class PhotographEffectRegistry {
 
         // ── 首领崛起（重点） ──
         add("block_factorys_bosses:yeti", "§a免疫 冰冻 伤害；§a赋予 力量1 效果", "");
-        add("block_factorys_bosses:underworld_knight", "§a赋予 火焰免疫 效果；§a免疫 凋零 效果", "");
+        add("block_factorys_bosses:underworld_knight", "§a赋予 火焰免疫 效果；§a免疫 凋零 伤害", "");
         add("block_factorys_bosses:kraken","§a赋予 水下呼吸 效果；§a游泳 +30%", "");
         add("block_factorys_bosses:infernal_dragon","§a赋予 火焰免疫 效果；§a免疫 弹射物 伤害", "§c你受到的 冰冻 伤害 +12%");
         add("block_factorys_bosses:sandworm", "", "");
-        add("block_factorys_bosses:soul_knight_wither_skeleton","§a免疫 凋零 效果", "");
-        add("block_factorys_bosses:soul_skeleton","§a免疫 凋零 效果", "");
+        add("block_factorys_bosses:soul_knight_wither_skeleton","§a免疫 凋零 伤害", "");
+        add("block_factorys_bosses:soul_skeleton","§a免疫 凋零 伤害", "");
         add("block_factorys_bosses:crossbow_pirate");
         add("block_factorys_bosses:dragon_guard_sword");
         add("block_factorys_bosses:flaming_skeleton_guard_fireball","§a赋予 火焰免疫 效果", "§c你受到的 冰冻 伤害 +12%");

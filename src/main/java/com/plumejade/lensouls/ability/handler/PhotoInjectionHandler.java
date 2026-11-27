@@ -161,12 +161,17 @@ public class PhotoInjectionHandler {
 
             // 见微知著：把画面中的生物自动解锁进图鉴（只读生物，花草等环境豁免；零额外射线）
             if (ability == AbilityType.WILD_GLIMPSE) {
-                int unlocked = com.plumejade.lensouls.integration.FieldGuideBridge.unlockEntities(
+                var guide = com.plumejade.lensouls.integration.FieldGuideBridge.unlockEntities(
                         player, event.getEntitiesInFrame());
-                if (unlocked > 0) {
+                if (guide.entries() > 0) {
                     PhotoLog.info("glimpse-unlocked",
-                            () -> "见微知著解锁图鉴 " + unlocked + " 条（exposureId=" + exposureId + "）");
+                            () -> "见微知著解锁图鉴 " + guide.entries() + " 条（exposureId=" + exposureId + "）");
                 }
+                // ⑦ e10 灵通的计数与图鉴解锁**同源、同一次拍摄**：这个条件的语义是
+                // 「用见微知著**解锁**了多少**种**生物图鉴」，所以只记这次真正新解锁的实体类型。
+                // ⚠ 不要从照片读：照片可能装在别的模组的相册 / 箱子里，甚至在出片后就被卖掉、丢掉，
+                //   而「解锁」这件事只在图鉴里发生一次（玩家 2026-11-27 指正）。
+                com.plumejade.lensouls.handler.curse.ZeroforgeCurse.recordGlimpsed(player, guide.newTypes());
             }
 
             // 能力窃取：缓存被窃取实体 + Boss 判定（首领清单）

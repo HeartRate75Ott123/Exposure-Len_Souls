@@ -102,6 +102,9 @@ public final class FinalriteCurse {
     /** e2 血偿：最近一次「造成伤害」的 gameTime（每 tick 清理过期项） */
     private static final Map<UUID, Long> LAST_DEALT = new HashMap<>();
 
+    /** e4 诊断日志节流（UUID → 上次打印的 gameTime）；只在单次伤害接近门槛时用 */
+    private static final Map<UUID, Long> LAST_ONESHOT_DIAG = new HashMap<>();
+
     /**
      * 反转条件（击杀指定 BOSS）：实体 ID → 条目序号（0 基）。
      * <p>
@@ -302,7 +305,7 @@ public final class FinalriteCurse {
         //   owner  = 这次伤害「算谁打的」——本体 / 弹幕 / 召唤物 / 第三方构造体（gytrinket）
         //            都沿归属链回退到这个玩家；e4 力竭按这个更宽的口径扣精力。
         ServerPlayer direct = event.getSource().getEntity() instanceof ServerPlayer sp ? sp : null;
-        ServerPlayer owner = direct != null ? direct : damageOwner(event.getSource());
+        ServerPlayer owner = direct != null ? direct : ownerOf(event.getSource());
         if (owner == null) return;
         try {
             float d = event.getNewDamage();
@@ -356,12 +359,28 @@ public final class FinalriteCurse {
     }
 
     /**
-     * 这次伤害「算谁打的」：先看 causing entity，再沿归属链回退一层。
+     * 这次伤害「算谁打的」：**先认本体直伤**，再沿归属链回退到弹幕 / 召唤物 / 构造体的主人。
      * <p>
-     * 覆盖范围（按 {@link com.plumejade.lensouls.util.AllyFilter#playerOwner}）：玩家本体 /
-     * 玩家射出的弹幕（{@code Projectile#getOwner}）/ 实现 {@code OwnableEntity} 或
-     * {@code TraceableEntity} 的召唤物与第三方构造体（gytrinket 的
+     * ⚠ 不能只调 {@link #damageOwner}：{@link AllyFilter#playerOwner} 对**玩家本体**一律返回
+     * {@code null}（它回答的是「这个实体归属于哪个玩家」，玩家本身不是“归属”来的）。
+     * 于是只走 {@code damageOwner} 时，任何本体直伤（近战 / 弓箭 / 法杖直接命中）都解析成
+     * {@code null} —— ⑦ 之前 ⑥ e4 力竭 的反转条件就是这么对直伤**永远不判定**的
+     * （实测：伤害明明够了也不反转）。所有「这次伤害是谁的」判定统一走本方法。
+     */
+    private static ServerPlayer ownerOf(DamageSource src) {
+        if (src == null) return null;
+        if (src.getEntity() instanceof ServerPlayer sp) return sp;
+        return damageOwner(src);
+    }
+
+    /**
+     * 沿「归属链」解析：这个实体**归属于**哪个玩家（弹幕 / 召唤物 / 第三方构造体）。
+     * <p>
+     * 覆盖范围（按 {@link AllyFilter#playerOwner}）：玩家射出的弹幕（{@code Projectile#getOwner}）/
+     * 实现 {@code OwnableEntity} 或 {@code TraceableEntity} 的召唤物与第三方构造体（gytrinket 的
      * {@code AbstractConstructEntity} 就实现 {@code OwnableEntity}，无人机/僚机打的都回落到玩家）。
+     * <b>玩家本体不在此列</b>（{@code AllyFilter.playerOwner} 对玩家返回 {@code null}）
+     * ⇒ 判断「这次伤害算谁打的」请用 {@link #ownerOf}。
      * <p>
      * 找不到玩家（野生怪、别人的构造体）返回 {@code null}，调用方直接跳过。
      */
@@ -380,20 +399,44 @@ public final class FinalriteCurse {
      * <p>
      * 用 {@code LivingDamageEvent.Post} 的最终伤害判（护甲 / 减伤 / 我们的乘区都算完），
      * 不是面板值 —— 与 ⑤ 的统计口径保持一致；单次命中即达标，不做累计。
+     * <p>
+     * ⚠ 归主判定必须走 {@link #ownerOf}：1.8.197 之前这里只调 {@code damageOwner}，
+     * 而它对**玩家本体直伤**永远返回 {@code null} ⇒ 近战/弓箭打够 5000 也不反转
+     * （玩家实测报告「条件达成但没反转」就是这个）。
      */
     @SubscribeEvent
     public static void onDealDamagePost(LivingDamageEvent.Post event) {
-        ServerPlayer owner = damageOwner(event.getSource());
+        ServerPlayer owner = ownerOf(event.getSource());
         if (owner == null || event.getEntity() == owner) return;
         try {
             if (!CurseManager.on(owner, D, 3)) return;
-            if (event.getNewDamage() < ONESHOT_DAMAGE) return;
+            float dealt = event.getNewDamage();
             double ratio = ParagliderStamina.ratio(owner);
+            // 诊断：这一击接近 / 达到门槛时补一条（每玩家 5 秒最多一条）。下次实测若还不反转，
+            // 从 latest.log 的这行就能直接看出是「伤害没到」还是「精力没低于 50%」。
+            if (dealt >= ONESHOT_DAMAGE * 0.6f) {
+                logOneshotDiag(owner, event, dealt, ratio);
+            }
+            if (dealt < ONESHOT_DAMAGE) return;
             if (Double.isNaN(ratio) || ratio >= ONESHOT_STAMINA_RATIO) return;
             CurseManager.tick(owner, D, 3, 1L, 1L);
         } catch (Throwable t) {
             LenSouls.LOGGER.error("[Curse] ⑥ e4 反转条件结算异常", t);
         }
+    }
+
+    /** e4 诊断日志：只在单次伤害 ≥3000 时可能触发，且每玩家 5 秒最多一条，不占常规日志量 */
+    private static void logOneshotDiag(ServerPlayer owner, LivingDamageEvent.Post event, float dealt, double ratio) {
+        long now = owner.level().getGameTime();
+        Long last = LAST_ONESHOT_DIAG.get(owner.getUUID());
+        if (last != null && now - last < 100L) return;
+        LAST_ONESHOT_DIAG.put(owner.getUUID(), now);
+        LenSouls.LOGGER.info("[Curse] ⑥e4 大击 {} 目标={} 精力={} 低于50%={} 已反转={}",
+                (long) dealt,
+                event.getEntity().getName().getString(),
+                Double.isNaN(ratio) ? "NaN（滑翔伞缺席或取不到精力）" : String.format("%.3f", ratio),
+                !Double.isNaN(ratio) && ratio < ONESHOT_STAMINA_RATIO,
+                CurseManager.rev(owner, D, 3));
     }
 
     // ==================== 死亡 / 击杀（反转条件） ====================
@@ -432,7 +475,10 @@ public final class FinalriteCurse {
 
     /** 清掉该玩家的瞬时计时（退出世界时调用） */
     public static void clear(UUID id) {
-        if (id != null) LAST_DEALT.remove(id);
+        if (id != null) {
+            LAST_DEALT.remove(id);
+            LAST_ONESHOT_DIAG.remove(id);
+        }
     }
 
     /**

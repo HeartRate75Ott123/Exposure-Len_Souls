@@ -130,6 +130,7 @@ public class PhotoSpecialEffects {
         addRule("minecraft:creeper", new DamageRule(e -> true, 0.9f));
         addRule("minecraft:ghast", new DamageRule(e -> e.getSource().is(DamageTypes.EXPLOSION) || e.getSource().is(DamageTypes.PLAYER_EXPLOSION), 0.8f));
         addRule("minecraft:wither", new DamageRule(e -> e.getSource().is(DamageTypes.WITHER) || e.getSource().is(DamageTypes.WITHER_SKULL), 0.0f));
+        addRule("minecraft:wither_skeleton", new DamageRule(e -> e.getSource().is(DamageTypes.WITHER) || e.getSource().is(DamageTypes.WITHER_SKULL), 0.0f));
         addRule("minecraft:ender_dragon", new DamageRule(e -> e.getSource().is(DamageTypes.FALL), 0.0f));
         addRule("minecraft:snow_golem", new DamageRule(e -> e.getSource().is(DamageTypes.FREEZE), 0.0f));
         addRule("minecraft:stray", new DamageRule(e -> e.getSource().is(DamageTypes.FREEZE), 0.0f));
@@ -195,6 +196,8 @@ public class PhotoSpecialEffects {
         addRule("legendary_monsters:lava_eater", new DamageRule(e -> e.getSource().is(DamageTypes.FREEZE), 1.12f));
         addRule("legendary_monsters:bomber", new DamageRule(e -> e.getSource().is(DamageTypes.EXPLOSION) || e.getSource().is(DamageTypes.PLAYER_EXPLOSION), 0.0f));
         addRule("legendary_monsters:chorusling", new DamageRule(PhotoSpecialEffects::isMagic, 1.12f));
+        addRule("legendary_monsters:withered_abomination", new DamageRule(e -> e.getSource().is(DamageTypes.WITHER) || e.getSource().is(DamageTypes.WITHER_SKULL), 0.0f));
+        addRule("legendary_monsters:resurrected_knight", new DamageRule(e -> e.getSource().is(DamageTypes.WITHER) || e.getSource().is(DamageTypes.WITHER_SKULL), 0.0f));
         // ── 永恒星光 ──
         addRule("eternal_starlight:freeze", new DamageRule(e -> e.getSource().is(DamageTypes.FREEZE), 0.0f));
         addRule("eternal_starlight:permafrost", new DamageRule(e -> e.getSource().is(DamageTypes.FREEZE), 0.0f));
@@ -1129,14 +1132,10 @@ public class PhotoSpecialEffects {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             return;
         }
-        if (gearEntities.contains("legendary_monsters:withered_abomination") && effectId.equals("minecraft:wither")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("minecraft:wither") && effectId.equals("minecraft:wither")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
+        // 凋零**只做伤害免疫**（见上方 addRule 的 0.0f），这里刻意不再拦药水效果：
+        // 「凋朽轮回 / 凋零连锁 / 余烬亡魂」三套要求「获得凋零时转化为治疗」，
+        // 而这三套的成员几乎都写着免疫凋零——若在效果层拒掉，套装语义就自相矛盾
+        // （2026-11-26 用户定案：不需要免疫效果，只用免疫伤害）。
         if (!handlingWitch && witch && !beneficial && inst.getDuration() > 1) {
             handlingWitch = true;
             try {

@@ -1,0 +1,23 @@
+fix(curse): ⑥力竭反转不判定(归主) + ⑦灵通计数恒 0，改读图鉴状态（1.8.197–1.8.199）
+
+⑥ e4 力竭：LivingDamageEvent.Post 只调 damageOwner()，而 AllyFilter.playerOwner 对玩家本体
+恒返回 null ⇒ 近战/弓箭/法杖直伤永远解析成「没人认领」，伤害再高也走不到精力判定。
+- 新增 FinalriteCurse.ownerOf()（先认本体直伤，再回退弹幕/召唤物/构造体归属链），Pre/Post 统一
+- 近门槛诊断日志（单次 ≥3000、每玩家 5 秒一条）：[Curse] ⑥e4 大击 … 精力=… 低于50%=… 已反转=…
+
+⑦ e10 灵通：原先读「随身照片上的 lensouls:glimpsed_mobs」，但见微知著解锁的是 Field Guide
+图鉴条目，照片可能装在别的模组的相册 / 箱子里，甚至出片后被卖掉丢掉 ⇒ 计数恒 0。
+- 归属自记：见微知著解锁成功时只记「碰过哪些实体类型」，不记「已解锁」状态、不再扫照片
+- 真相实时读：新增 FieldGuideBridge.countUnlockedTypes，每秒按图鉴 isUnlocked 复核，
+  撤销 / 重置 / 默认解锁自动跟随，不做第二份状态
+- FieldGuideBridge.unlockEntities 改为返回 UnlockReport(entries, newTypes)
+- 去掉「拍摄时必须戴着羽毛」的门：记录的是解锁事实，戴上后按图鉴现状累计
+
+- docs/机制与坑位.md：补「伤害归主判定」「见微知著解锁的是图鉴条目」两节
+- gradle.properties：mod_version 1.8.196 → 1.8.199
+
+非本批产出（并发会话，按约定一并提交）：
+- src/main/java/com/plumejade/lensouls/integration/PhotoSpecialEffects.java
+- src/main/java/com/plumejade/lensouls/integration/PhotographEffectRegistry.java
+- docs/照片饰品效果设计.md
+  （把「免疫 凋零 效果」统一改为「免疫 凋零 伤害」）

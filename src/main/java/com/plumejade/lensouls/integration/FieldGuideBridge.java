@@ -100,15 +100,23 @@ public final class FieldGuideBridge {
     }
 
     /**
+     * 一次解锁的结果：新解锁的图鉴条目数 + 其中「这次才拿到新解锁」的**实体类型 id**。
+     * <p>
+     * 两个值都要：条目数用于日志（一个类型可能对应多条条目 / 多个变体），
+     * 类型 id 给 ⑦ e10 灵通计数用——那个条件的语义是「用见微知著**解锁**了多少**种**生物」。
+     */
+    public record UnlockReport(int entries, List<String> newTypes) {
+        public static final UnlockReport EMPTY = new UnlockReport(0, List.of());
+    }
+
+    /**
      * 只解锁给定生物在图鉴中的条目（环境内容天然豁免：非生物根本不在入参里）。
      * <p>
      * 不读取图鉴的任何配置项、不受条目触发条件与前置限制约束：被拦下时强制写入。
-     *
-     * @return 本次新解锁的条目数
      */
-    public static int unlockEntities(ServerPlayer player, Collection<? extends LivingEntity> entities) {
-        if (player == null || entities == null || entities.isEmpty()) return 0;
-        if (!isAvailable()) return 0;
+    public static UnlockReport unlockEntities(ServerPlayer player, Collection<? extends LivingEntity> entities) {
+        if (player == null || entities == null || entities.isEmpty()) return UnlockReport.EMPTY;
+        if (!isAvailable()) return UnlockReport.EMPTY;
 
         Set<EntityType<?>> types = new LinkedHashSet<>();
         for (LivingEntity entity : entities) {
@@ -128,22 +136,24 @@ public final class FieldGuideBridge {
         return type;
     }
 
-    /** 按实体类型解锁图鉴条目 */
-    public static int unlockTypes(ServerPlayer player, Collection<EntityType<?>> types) {
-        if (player == null || types == null || types.isEmpty()) return 0;
-        if (!isAvailable()) return 0;
+    /** 按实体类型解锁图鉴条目（返回新解锁条目数 + 拿到新解锁的实体类型 id） */
+    public static UnlockReport unlockTypes(ServerPlayer player, Collection<EntityType<?>> types) {
+        if (player == null || types == null || types.isEmpty()) return UnlockReport.EMPTY;
+        if (!isAvailable()) return UnlockReport.EMPTY;
 
         int unlocked = 0;
+        List<String> newTypes = new ArrayList<>();
         try {
             Object progressManager = getProgressManager.invoke(null);
-            if (progressManager == null) return 0;
+            if (progressManager == null) return UnlockReport.EMPTY;
             Object progress = getProgress.invoke(progressManager, player);
-            if (progress == null) return 0;
+            if (progress == null) return UnlockReport.EMPTY;
 
             Object serverManager = getServerManager.invoke(null);
-            if (serverManager == null) return 0;
+            if (serverManager == null) return UnlockReport.EMPTY;
 
             for (EntityType<?> type : types) {
+                int before = unlocked;
                 for (Object entry : entriesFor(serverManager, type)) {
                     ResourceLocation entryId = (ResourceLocation) getEntryId.invoke(null, entry);
                     if (entryId == null) continue;
@@ -164,12 +174,64 @@ public final class FieldGuideBridge {
                         unlocked++;
                     }
                 }
+                // 这个类型至少拿到一条新解锁 ⇒ 计「一种生物」
+                if (unlocked > before) {
+                    ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                    if (typeId != null) newTypes.add(typeId.toString());
+                }
             }
         } catch (Throwable t) {
             unavailable = true;
             LenSouls.LOGGER.warn("[FieldGuide] 解锁失败，后续不再尝试", t);
         }
-        return unlocked;
+        return new UnlockReport(unlocked, newTypes);
+    }
+
+    /**
+     * 这些「见微知著碰过的实体类型」里，当前在图鉴中**真的还解锁着**的有多少种。
+     * <p>
+     * <b>解锁状态一律以图鉴自己的数据为准</b>（{@code isUnlocked} / {@code getUnlockedEntries}），
+     * 我们只额外保留「哪些类型是见微知著碰过的」这一层归属信息 —— 图鉴不记录解锁方式，
+     * 没有别的办法区分“拍照解锁”和“击杀解锁”。
+     * 好处是 {@code /fieldguide} 撤销 / 重置 / 默认解锁 / 别的模组解锁都自动跟随，
+     * 不会出现“我们这份副本和图鉴对不上”的漂移。
+     */
+    public static int countUnlockedTypes(ServerPlayer player, Collection<String> typeIds) {
+        if (player == null || typeIds == null || typeIds.isEmpty() || !isAvailable()) return 0;
+        try {
+            Object progressManager = getProgressManager.invoke(null);
+            if (progressManager == null) return 0;
+            Object progress = getProgress.invoke(progressManager, player);
+            if (progress == null) return 0;
+            Object serverManager = getServerManager.invoke(null);
+            if (serverManager == null) return 0;
+
+            int count = 0;
+            for (String typeId : typeIds) {
+                ResourceLocation typeKey = ResourceLocation.tryParse(typeId);
+                if (typeKey == null) continue;
+                EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(typeKey);
+                if (type != null && anyUnlocked(progress, serverManager, type)) count++;
+            }
+            return count;
+        } catch (Throwable t) {
+            unavailable = true;
+            LenSouls.LOGGER.warn("[FieldGuide] 读取解锁状态失败，后续不再尝试", t);
+            return 0;
+        }
+    }
+
+    /** 该实体类型在图鉴里是否至少有 1 条条目处于已解锁状态（一个类型可能有多条条目/变体） */
+    private static boolean anyUnlocked(Object progress, Object serverManager, EntityType<?> type) {
+        for (Object entry : entriesFor(serverManager, type)) {
+            try {
+                ResourceLocation entryId = (ResourceLocation) getEntryId.invoke(null, entry);
+                if (entryId != null && (Boolean) isUnlocked.invoke(progress, entryId.toString())) return true;
+            } catch (Throwable ignored) {
+                // 单条条目解析失败不影响其它条目
+            }
+        }
+        return false;
     }
 
     @SuppressWarnings("unchecked")

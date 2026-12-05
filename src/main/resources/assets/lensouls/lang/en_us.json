@@ -339,7 +339,7 @@
   "ability.lensouls.soul_sever.detail": "Hold a camera enchanted with §bSoul Photography§r and take a photo\n§cEnters one judgement without consuming film or paper§r\n§c(does not trigger filters)§r\n§aHas a 30% chance to deal§r\n§a10% to 20% of the target's current HP as magic damage§r\n§cCan never cut below 50% of the target's max HP§r\n§cBelow 50% max HP no percentage damage is dealt§r\n10s cooldown on success, 0.5s on failure",
   "ability.lensouls.ability_steal.detail": "Hold a camera enchanted with §bSoul Photography§r and take a photo\nKeep the §aAbility Steal§r ability active while shooting\nSelects the nearest entity and records its data into the photo\nOnce you have an §aAbility Steal§r photo\n§dIf it matches the entity, the equip effect is displayed\n§bIt can be equipped in the Photo slot of the curio inventory§r§r\nSearch @lensouls in JEI to see supported entities",
   "ability.lensouls.wild_glimpse.detail": "Hold a camera enchanted with §bSoul Photography§r and take a photo\nKeep the §aWild Glimpse§r ability active while shooting\nIt §drecords the mobs inside the frame§r into the photo\n§dRecorded mobs automatically unlock their Field Guide entries§r",
-    "ability.lensouls.wrong_camera_type": "This ability does not work with this camera",
+  "ability.lensouls.wrong_camera_type": "This ability does not work with this camera",
   "jade.lensouls.toughness": "Toughness: %s/%s",
   "tooltip.lensouls.weakness.fire": "§cFire Element Bonus Damage Taken +12%",
   "tooltip.lensouls.weakness.water": "§cWater Element Bonus Damage Taken +12%",
@@ -877,5 +877,10 @@
   "item.lensouls.feather_timecore.e15.merged": "§aFortune +2, Looting +2; §a+50% copy souls from bosses",
   "item.lensouls.feather_finalrite.e1.merged": "§aHealing received +50%",
   "item.lensouls.feather_finalrite.e3.merged": "§aAll damage +10%",
-  "item.lensouls.feather_finalrite.e4.merged": "§cDealing damage still drains stamina; §ano damage loss while below 10% stamina; §a+15% damage dealt while above 50%"
+  "item.lensouls.feather_finalrite.e4.merged": "§cDealing damage still drains stamina; §ano damage loss while below 10% stamina; §a+15% damage dealt while above 50%",
+  "entity.lensouls.twilight_twisted_jicanggui": "Jicanggui, Twisted Ocean Adventurer",
+  "entity.lensouls.jicanggui_fireball": "Inferno Orb",
+  "entity.lensouls.jicanggui_ice_spike": "Glacial Ice Spike",
+  "entity.lensouls.jicanggui_hazard": "Crimson Flame Array",
+  "entity.lensouls.jicanggui_fake_debris": "Debris"
 }

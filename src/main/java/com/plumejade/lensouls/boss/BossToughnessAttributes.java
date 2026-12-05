@@ -28,6 +28,8 @@ public class BossToughnessAttributes {
         put("legendary_monsters:withered_abomination", new ToughnessConfig(8, 200, 60));
         put("cataclysm:maledictus", new ToughnessConfig(9, 200, 60));
         put("cataclysm:netherite_monstrosity", new ToughnessConfig(9, 200, 60));
+        // 暮色先驱：四阶段 600 血，破防窗口给足（10 刀）
+        put("lensouls:twilight_harbinger", new ToughnessConfig(10, 240, 80));
         put("cataclysm:scylla", new ToughnessConfig(9, 200, 60));
         put("cataclysm:ancient_remnant", new ToughnessConfig(9, 200, 60));
         put("cataclysm:the_harbinger", new ToughnessConfig(9, 200, 60));

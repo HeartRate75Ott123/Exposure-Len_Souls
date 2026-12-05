@@ -1,0 +1,15 @@
+{
+    "vertex": "lensouls:jicanggui_fx",
+    "fragment": "lensouls:jicanggui_bossbar",
+    "samplers": [],
+    "attributes": [ "Position", "Color", "UV0" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HpRatio", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "GhostRatio", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "PhaseMix", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HurtFlash", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

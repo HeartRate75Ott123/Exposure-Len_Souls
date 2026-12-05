@@ -339,7 +339,7 @@
   "ability.lensouls.soul_sever.detail": "手持已附魔§b摄魂术§r的相机拍照\n拍摄时§c不消耗胶卷或相纸进入一次判定§r\n§c（无法触发滤镜）§r\n§a有30%概率对该目标§r\n§a造成当前生命值10%到20%的魔法伤害§r\n§c最多只能削到目标最大生命的50%§r\n§c已低于最大生命50%时无法再造成百分比伤害§r\n判定成功冷却10s，判定失败冷却0.5s",
   "ability.lensouls.ability_steal.detail": "手持已附魔§b摄魂术§r的相机拍照\n拍摄时需要能力保持在§a能力窃取§r上\n会选中最近的实体记录数据到照片中\n当你得到具有§a能力窃取§r性质的照片\n§d如果适配了该实体，就会显示佩戴效果\n§b可以装备在饰品栏的照片槽位§r§r\n支持JEI搜索@lensouls，来查看支持的实体",
   "ability.lensouls.wild_glimpse.detail": "手持已附魔§b摄魂术§r的相机拍照\n拍摄时需要能力保持在§a见微知著§r上\n会§d记录画面中的生物§r并写入照片\n§d记录到的生物自动解锁图鉴§r",
-    "ability.lensouls.wrong_camera_type": "这个能力不适用于当前相机",
+  "ability.lensouls.wrong_camera_type": "这个能力不适用于当前相机",
   "jade.lensouls.toughness": "生物韧性：%s/%s",
   "tooltip.lensouls.weakness.fire": "§c你受到的火焰元素附加伤害 +12%",
   "tooltip.lensouls.weakness.water": "§c你受到的水流元素附加伤害 +12%",
@@ -877,5 +877,10 @@
   "item.lensouls.feather_timecore.e15.merged": "§a时运 +2、抢夺 +2；§aBOSS 掉落的复制之魂数量 +50%",
   "item.lensouls.feather_finalrite.e1.merged": "§a受到治疗 +50%",
   "item.lensouls.feather_finalrite.e3.merged": "§a全伤害 +10%",
-  "item.lensouls.feather_finalrite.e4.merged": "§c造成伤害仍消耗精力值；§a精力值 <10% 时不再损失伤害；§a精力值 >50% 时，造成伤害 +15%"
+  "item.lensouls.feather_finalrite.e4.merged": "§c造成伤害仍消耗精力值；§a精力值 <10% 时不再损失伤害；§a精力值 >50% 时，造成伤害 +15%",
+  "entity.lensouls.twilight_twisted_jicanggui": "季沧癸·海洋族冒险家·扭曲",
+  "entity.lensouls.jicanggui_fireball": "炽焰火弹",
+  "entity.lensouls.jicanggui_ice_spike": "极光冰刺",
+  "entity.lensouls.jicanggui_hazard": "烈焰判定阵",
+  "entity.lensouls.jicanggui_fake_debris": "碎石"
 }

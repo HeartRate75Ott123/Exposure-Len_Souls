@@ -146,5 +146,201 @@
         "stream": false
       }
     ]
+  },
+  "jicanggui.swing_green": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/swing_green_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_green_2",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_green_3",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_green_4",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_green_5",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_green_6",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.swing_flame": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/swing_flame_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_flame_2",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_flame_3",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_flame_4",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_flame_5",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/swing_flame_6",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.thrust": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/thrust",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.arm_swing": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/arm_swing",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.dash": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/dash",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.leap": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/leap",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.slam": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/slam",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.flame_jet": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/flame_jet",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.throw_dart": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/throw_dart",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.grab_warn": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/grab_warn",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.grab_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/grab_hit_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:jicanggui/grab_hit_2",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.grab_miss": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/grab_miss",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.parry_stance": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/parry_stance",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.parry_success": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/parry_success",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.zone_telegraph": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/zone_telegraph",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.ice_spike_single": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_spike_single",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.ice_spike_wave": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_spike_wave",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/bgm_boss",
+        "stream": true
+      }
+    ]
+  },
+  "jicanggui.bgm_structure": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/bgm_structure",
+        "stream": true
+      }
+    ]
   }
 }

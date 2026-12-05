@@ -49,6 +49,8 @@ public class BossTierLoader {
         put("cataclysm:ender_guardian", 4);
         put("minecraft:ender_dragon", 4);
         put("legendary_monsters:the_obliterator", 4);
+        // 暮色先驱：终局人形 BOSS，配 4 级镜头才能削韧
+        put("lensouls:twilight_harbinger", 4);
     }
 
     private static void put(String id, int tier) {

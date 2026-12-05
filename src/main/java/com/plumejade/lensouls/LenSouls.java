@@ -64,6 +64,9 @@ public class LenSouls {
         // 照片图鉴（解锁表 / 收藏 / 点击规则，玩家附件，copyOnDeath）
         com.plumejade.lensouls.photogallery.PhotoGalleryAttachments.register(modEventBus);
         ModEntities.register(modEventBus);
+        // ---- 季沧癸·海洋族冒险家·扭曲：实体与音效 ----
+        com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
+        com.plumejade.lensouls.jicanggui.registry.JicangguiSounds.register(modEventBus);
         com.plumejade.lensouls.recipe.DimensionalGunRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.CopySoulRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.PotionGlassPaneRecipes.register(modEventBus);
@@ -266,3 +269,4 @@ public class LenSouls {
         com.plumejade.lensouls.boss.BossToughnessManager.getInstance().tick();
     }
 }
+

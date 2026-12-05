@@ -41,6 +41,8 @@ import org.lwjgl.glfw.GLFW;
  * </ul>
  * 手持转换器左键空气切换触发模式；模式文字显示在物品栏上方。
  * 模式存于<b>转换器物品组件</b>（逐物品独立、随物品存档与同步），状态行也从组件读取。
+ * <p>界面开着时（聊天框/搜索框/告示牌等）按 G 不触发：它与原版其它按键同一口径，
+ * 只有精准触发自己的选择菜单例外（长按 G 时它就在屏幕上，抬起要收尾）。
  */
 @EventBusSubscriber(modid = LenSouls.MODID, value = Dist.CLIENT)
 public class KeyBindings {
@@ -303,6 +305,18 @@ public class KeyBindings {
         PacketDistributor.sendToServer(com.plumejade.lensouls.ability.network.CameraShootPacket.INSTANCE);
     }
 
+    /**
+     * 这个按键事件是否被界面「吃掉」：任何界面（聊天框、搜索框、告示牌、背包……）都算。
+     * <p>
+     * 原版 KeyMapping 本来就是这个口径（开着界面时按键不进游戏），只有激活键走的是裸
+     * {@code InputEvent.Key}，所以以前在聊天框里打一个 g 就会把转换器触发出去。
+     * <p>
+     * 唯一的例外是精准触发自己的选择菜单：长按 G 时它就开着，抬起那一下要在这里收尾。
+     */
+    private static boolean converterKeyTakenByScreen(Minecraft mc) {
+        return mc.screen != null && !(mc.screen instanceof SoulSelectOverlay);
+    }
+
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
         Minecraft mc = Minecraft.getInstance();
@@ -334,6 +348,11 @@ public class KeyBindings {
 
         // 激活键物理状态（Sus 式状态机）
         if (isConverterKeyEvent(event)) {
+            // 界面开着时不接管：文本框里的 g 就是普通字符，不是激活键
+            if (converterKeyTakenByScreen(mc)) {
+                if (event.getAction() == GLFW.GLFW_RELEASE) converterKeyHeld = false;
+                return;
+            }
             if (event.getAction() == GLFW.GLFW_PRESS) {
                 converterKeyHeld = true;
                 pressStartNanos = System.nanoTime();
@@ -362,6 +381,10 @@ public class KeyBindings {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        if (converterKeyTakenByScreen(mc)) {
+            converterKeyHeld = false;
+            return;
+        }
         if (getMode(mc) != MODE_PRECISE) return;
         if (converterKeyHeld && !(mc.screen instanceof SoulSelectOverlay)
                 && System.nanoTime() - pressStartNanos >= HOLD_THRESHOLD_NS) {

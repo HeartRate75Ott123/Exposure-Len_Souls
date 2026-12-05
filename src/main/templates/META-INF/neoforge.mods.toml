@@ -145,3 +145,17 @@ config="${mod_id}.compat.mixins.json"
     type="optional"
     ordering="NONE"
     side="BOTH"
+
+# ---- 强制前置：LDLib2 + Photon 2（先驱 Boss 的世界特效全部由 Photon 驱动） ----
+# 不声明的话加载顺序不保证，PhotonVfxBridge 会在类加载期拿到未初始化的注册表。
+[[dependencies.${mod_id}]]
+    modId="ldlib2"
+    type="required"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="photon"
+    type="required"
+    ordering="AFTER"
+    side="BOTH"

@@ -110,6 +110,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private int neutralStrafeTimer;
     private int lastCrimsonPattern = -1;
     private String lastClientAnimKey = "";
+    private String lastLocomotionAnim = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
 
@@ -609,6 +610,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private PlayState mainAnimPredicate(AnimationState<JicangguiEntity> state) {
         String anim = getActionAnim();
         if (!anim.isEmpty()) {
+            lastLocomotionAnim = "";
             String key = anim + "#" + getActionSeq();
             if (!key.equals(lastClientAnimKey)) {
                 lastClientAnimKey = key;
@@ -623,20 +625,42 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         lastClientAnimKey = "";
         if (!isAlive()) {
+            lastLocomotionAnim = "";
             state.getController().transitionLength(2);
             return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
         }
 
-        state.getController().transitionLength(2);
+        // 待机 / 走 / 跑使用 4 tick 平滑过渡 + 滞回阈值，杜绝 idle ↔ walk ↔ run 临界抖动与单帧闪烁
+        state.getController().transitionLength(4);
         int phase = getPhase();
-        double speedSq = getDeltaMovement().horizontalDistanceSqr();
-        if (state.isMoving() || speedSq > 0.0025D) {
+        double dx = getX() - xo;
+        double dz = getZ() - zo;
+        double speedSq = Math.max(dx * dx + dz * dz, getDeltaMovement().horizontalDistanceSqr());
+        float limbSpeed = this.walkAnimation.speed();
+
+        boolean wasMoving = "walk_p1".equals(lastLocomotionAnim)
+                || "run_p1".equals(lastLocomotionAnim)
+                || "run_p2".equals(lastLocomotionAnim);
+        boolean moving = wasMoving
+                ? (state.isMoving() || limbSpeed > 0.025F || speedSq > 0.0008D)
+                : (state.isMoving() || limbSpeed > 0.06F || speedSq > 0.0025D);
+
+        String targetLoco;
+        if (moving) {
             if (phase == 2) {
-                return state.setAndContinue(RawAnimation.begin().thenLoop("run_p2"));
+                targetLoco = "run_p2";
+            } else {
+                boolean wasRunning = "run_p1".equals(lastLocomotionAnim);
+                boolean running = wasRunning
+                        ? (limbSpeed > 0.22F || speedSq > 0.012D)
+                        : (limbSpeed > 0.36F || speedSq > 0.028D);
+                targetLoco = running ? "run_p1" : "walk_p1";
             }
-            return state.setAndContinue(RawAnimation.begin().thenLoop(speedSq > 0.03D ? "run_p1" : "walk_p1"));
+        } else {
+            targetLoco = phase == 2 ? "idle_p2" : "idle_p1";
         }
-        return state.setAndContinue(RawAnimation.begin().thenLoop(phase == 2 ? "idle_p2" : "idle_p1"));
+        lastLocomotionAnim = targetLoco;
+        return state.setAndContinue(RawAnimation.begin().thenLoop(targetLoco));
     }
 
     @Override

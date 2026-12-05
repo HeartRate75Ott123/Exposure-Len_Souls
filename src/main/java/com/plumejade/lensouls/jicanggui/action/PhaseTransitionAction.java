@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 public final class PhaseTransitionAction extends BossAction {
 
     public PhaseTransitionAction() {
-        super("phase_trans_1_to_2", "phase_trans_1_to_2", 60, 0, 0.0D, 999.0D, 0, 0);
+        super("phase_trans_1_to_2", "phase_trans_1_to_2", 60, 0, 0.0D, 999.0D, 0, 0, ActionCategory.TRANSITION);
     }
 
     @Override

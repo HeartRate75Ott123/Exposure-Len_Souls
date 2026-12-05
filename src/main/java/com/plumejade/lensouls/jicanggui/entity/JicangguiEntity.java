@@ -98,6 +98,17 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private float guardReduction;
     private boolean hurtThisTick;
     private int hurtRecentTicks;
+    private int meleeHurtRecentTicks;
+    private int rangedHurtRecentTicks;
+    private int recentHitsTakenCount;
+    private int recentMeleeHitsCount;
+    private int recentHitWindowTicks;
+    private int timeTargetKitingTicks;
+    private int timeTargetHuggingTicks;
+    private int phase2ElapsedTicks;
+    private int neutralStrafeDir = 1;
+    private int neutralStrafeTimer;
+    private int lastCrimsonPattern = -1;
     private String lastClientAnimKey = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
@@ -200,14 +211,49 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         this.guardReduction = Mth.clamp(reduction, 0.0F, 0.95F);
     }
 
+    /** 清空残留受击标记，防止刚起手架刀就误触弹刀。 */
+    public void clearCounterHurt() {
+        hurtThisTick = false;
+        hurtRecentTicks = 0;
+        meleeHurtRecentTicks = 0;
+        rangedHurtRecentTicks = 0;
+    }
+
     public boolean consumeHurtForCounter() {
         if (hurtThisTick || hurtRecentTicks > 0) {
+            clearCounterHurt();
+            return true;
+        }
+        return false;
+    }
+
+    /** 仅在近身非弹射物攻击命中架刀时触发弹刀反击。 */
+    public boolean consumeMeleeHurtForCounter() {
+        if (meleeHurtRecentTicks > 0) {
+            clearCounterHurt();
+            return true;
+        }
+        return false;
+    }
+
+    /** 远程弹射物或超距攻击命中架刀时触发格挡偏转。 */
+    public boolean consumeRangedHurtForCounter() {
+        if (rangedHurtRecentTicks > 0) {
+            rangedHurtRecentTicks = 0;
             hurtThisTick = false;
             hurtRecentTicks = 0;
             return true;
         }
         return false;
     }
+
+    public int getRecentHitsTakenCount() { return recentHitsTakenCount; }
+    public int getRecentMeleeHitsCount() { return recentMeleeHitsCount; }
+    public int getTimeTargetKitingTicks() { return timeTargetKitingTicks; }
+    public int getTimeTargetHuggingTicks() { return timeTargetHuggingTicks; }
+    public int getPhase2ElapsedTicks() { return phase2ElapsedTicks; }
+    public int getLastCrimsonPattern() { return lastCrimsonPattern; }
+    public void setLastCrimsonPattern(int pattern) { this.lastCrimsonPattern = pattern; }
 
     // ------------------------------------------------------------------
     //  主 Tick 与 AI 追击
@@ -248,24 +294,78 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             }
         }
 
+        // 统计战局态势（二阶段耗时、目标风筝/贴脸时长、近期受击衰减）
+        if (getPhase() == 2 && !isTransitioning()) {
+            phase2ElapsedTicks++;
+        }
+        if (target != null && target.isAlive()) {
+            double d = distanceTo(target);
+            if (d > 8.5D) {
+                timeTargetKitingTicks = Math.min(200, timeTargetKitingTicks + 1);
+            } else {
+                timeTargetKitingTicks = Math.max(0, timeTargetKitingTicks - 2);
+            }
+            if (d < 3.6D) {
+                timeTargetHuggingTicks = Math.min(200, timeTargetHuggingTicks + 1);
+            } else {
+                timeTargetHuggingTicks = Math.max(0, timeTargetHuggingTicks - 2);
+            }
+        } else {
+            timeTargetKitingTicks = 0;
+            timeTargetHuggingTicks = 0;
+        }
+
         // 招式引擎驱动
         actionManager.tick(target);
 
-        // 非出招、非转阶段期间高速逼近目标（强攻击欲望、绝不站桩）
+        // 非出招、非转阶段期间：远距疾冲逼近，中近距喘息期带压迫感侧步对峙，避免呆板站桩
         if (!actionManager.isBusy() && !isTransitioning() && target != null) {
             double dist = distanceTo(target);
-            getLookControl().setLookAt(target, 30.0F, 30.0F);
+            getLookControl().setLookAt(target, 32.0F, 32.0F);
             double chaseSpeed = getPhase() == 2 ? 1.38D : 1.24D;
-            if (dist > 2.6D) {
+
+            if (--neutralStrafeTimer <= 0) {
+                neutralStrafeTimer = 24 + getRandom().nextInt(26);
+                neutralStrafeDir = getRandom().nextBoolean() ? 1 : -1;
+            }
+
+            boolean inStalkWindow = actionManager.getRecoveryTicks() > 2 && dist <= 7.2D;
+            if (inStalkWindow) {
+                getNavigation().stop();
+                // 保持面向玩家并侧步压迫走位
+                double dx = target.getX() - getX();
+                double dz = target.getZ() - getZ();
+                float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+                float delta = Mth.wrapDegrees(desired - yBodyRot);
+                float nextYaw = yBodyRot + Mth.clamp(delta, -18.0F, 18.0F);
+                setYRot(nextYaw);
+                yBodyRot = nextYaw;
+                yHeadRot = nextYaw;
+
+                float fwd = dist < 2.5D ? -0.22F : (dist > 4.6D ? 0.36F : 0.12F);
+                float strafe = neutralStrafeDir * (getPhase() == 2 ? 0.52F : 0.42F);
+                getMoveControl().strafe(fwd, strafe);
+            } else if (dist > 2.6D) {
                 getNavigation().moveTo(target, chaseSpeed);
             } else {
                 getNavigation().stop();
             }
         } else {
             getNavigation().stop();
+            setZza(0.0F);
+            setXxa(0.0F);
         }
 
         if (hurtRecentTicks > 0) hurtRecentTicks--;
+        if (meleeHurtRecentTicks > 0) meleeHurtRecentTicks--;
+        if (rangedHurtRecentTicks > 0) rangedHurtRecentTicks--;
+        if (recentHitWindowTicks > 0) {
+            recentHitWindowTicks--;
+            if (recentHitWindowTicks == 0) {
+                recentHitsTakenCount = 0;
+                recentMeleeHitsCount = 0;
+            }
+        }
         hurtThisTick = false;
     }
 
@@ -281,6 +381,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public void finishPhaseTransition() {
         setPhase(2);
         setTransitioning(false);
+        phase2ElapsedTicks = 0;
+        clearCounterHurt();
+        recentHitsTakenCount = 0;
+        recentMeleeHitsCount = 0;
         actionManager.resetCooldowns();
     }
 
@@ -297,6 +401,17 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         hurtThisTick = true;
         hurtRecentTicks = 3;
+        recentHitWindowTicks = 45;
+        recentHitsTakenCount = Math.min(12, recentHitsTakenCount + 1);
+
+        var attacker = source.getEntity();
+        boolean isIndirectOrProjectile = source.getDirectEntity() != null && source.getDirectEntity() != attacker;
+        if (attacker instanceof LivingEntity && !isIndirectOrProjectile && distanceTo(attacker) <= 5.5D) {
+            meleeHurtRecentTicks = 3;
+            recentMeleeHitsCount = Math.min(12, recentMeleeHitsCount + 1);
+        } else if (attacker != null) {
+            rangedHurtRecentTicks = 3;
+        }
 
         // 剑脊格挡减伤
         float actual = amount * (1.0F - guardReduction);

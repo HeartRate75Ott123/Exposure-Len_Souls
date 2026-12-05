@@ -7,7 +7,10 @@ import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,23 +18,27 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * 高侵略性招式调度引擎：
+ * 智能战术招式调度引擎：
  * <ul>
- *   <li>极短发呆间隔（P1 仅 4~8 tick，P2 仅 2~5 tick），保持高攻欲与压迫节奏；</li>
- *   <li>支持无缝派生连招（{@link BossAction#tryBranchNextAction}）；</li>
- *   <li>防连放同一招的权重衰减，保证剑术/弹幕/红区/投技/冰刺轮番压制。</li>
+ *   <li>4 招滑动历史队列衰减（禁连放同招 + 强抑 A-B-A 乒乓复读）；</li>
+ *   <li>招式类别共享冷却（杜绝连环投技、无限瞬身或无限远程消耗）；</li>
+ *   <li>情境感知动态调权（举盾破防、吃药/拉弓突袭、贴脸贪刀弹反、绕背大横扫）；</li>
+ *   <li>派生连招严格校验目标冷却与类别冷却，保证套路丰富且不失控。</li>
  * </ul>
  */
 public final class BossActionManager {
 
+    private static final int HISTORY_LIMIT = 4;
+
     private final JicangguiEntity boss;
     private final Map<String, Supplier<BossAction>> registry = new LinkedHashMap<>();
+    private final Map<String, BossAction> templates = new HashMap<>();
     private final Map<String, Integer> cooldowns = new HashMap<>();
+    private final Map<BossAction.ActionCategory, Integer> categoryCooldowns = new EnumMap<>(BossAction.ActionCategory.class);
+    private final Deque<String> recentHistory = new ArrayDeque<>(HISTORY_LIMIT + 1);
 
     @Nullable
     private BossAction current;
-    @Nullable
-    private String lastActionId;
     private int recoveryTicks;
 
     public BossActionManager(JicangguiEntity boss) {
@@ -43,6 +50,7 @@ public final class BossActionManager {
 
     public void register(String id, Supplier<BossAction> factory) {
         registry.put(id, factory);
+        templates.put(id, factory.get());
     }
 
     @Nullable
@@ -54,9 +62,26 @@ public final class BossActionManager {
         return current != null;
     }
 
+    public int getRecoveryTicks() {
+        return recoveryTicks;
+    }
+
     public void resetCooldowns() {
         cooldowns.clear();
+        categoryCooldowns.clear();
+        recentHistory.clear();
         recoveryTicks = 0;
+    }
+
+    /** 检查某招式当前是否可由常规选招或派生分支启动（遵守个人 CD、类别共享 CD 与禁立即复读）。 */
+    public boolean isActionReady(String id) {
+        BossAction tpl = templates.get(id);
+        if (tpl == null) return false;
+        if (cooldowns.containsKey(id)) return false;
+        // 纯派生收尾招（基础权重 0）不受类别冷却与历史队列锁死
+        if (tpl.getWeight() <= 0) return true;
+        if (categoryCooldowns.containsKey(tpl.getCategory())) return false;
+        return !id.equals(recentHistory.peekFirst());
     }
 
     public void forceStartAction(String id, @Nullable LivingEntity target) {
@@ -66,7 +91,6 @@ public final class BossActionManager {
             current.stop(boss, true);
         }
         current = factory.get();
-        lastActionId = id;
         boss.setActiveAction(current.getAnimName(), 0);
         current.start(boss, target);
     }
@@ -80,9 +104,18 @@ public final class BossActionManager {
     }
 
     public void tick(@Nullable LivingEntity target) {
-        // 衰减冷却
+        // 衰减个人冷却
         if (!cooldowns.isEmpty()) {
             cooldowns.entrySet().removeIf(e -> {
+                int v = e.getValue() - 1;
+                if (v <= 0) return true;
+                e.setValue(v);
+                return false;
+            });
+        }
+        // 衰减类别共享冷却
+        if (!categoryCooldowns.isEmpty()) {
+            categoryCooldowns.entrySet().removeIf(e -> {
                 int v = e.getValue() - 1;
                 if (v <= 0) return true;
                 e.setValue(v);
@@ -95,27 +128,24 @@ public final class BossActionManager {
             boss.setActionTick(t);
             current.step(boss, target);
 
-            // 检查派生连招分支
+            // 检查派生连招分支（严格尊重冷却与类别共享冷却，杜绝通过瞬身无限刷同一招）
             String branch = current.tryBranchNextAction(boss, target, t);
-            if (branch != null && registry.containsKey(branch) && !boss.isTransitioning()) {
-                cooldowns.put(current.getId(), current.getCooldownTicks());
+            if (branch != null && !branch.equals(current.getId()) && isActionReady(branch) && !boss.isTransitioning()) {
+                recordFinishedAction(current);
                 current.stop(boss, false);
                 current = registry.get(branch).get();
-                lastActionId = branch;
                 boss.setActiveAction(current.getAnimName(), 0);
                 current.start(boss, target);
                 return;
             }
 
             if (current.isFinished()) {
-                cooldowns.put(current.getId(), current.getCooldownTicks());
-                current.stop(boss, false);
+                BossAction finished = current;
+                recordFinishedAction(finished);
+                finished.stop(boss, false);
                 current = null;
                 boss.clearActiveAction();
-                // 极短喘息间隔，凸显高攻欲（P1 4~8t，P2 2~5t）
-                recoveryTicks = boss.getPhase() == 2
-                        ? 2 + boss.getRandom().nextInt(4)
-                        : 4 + boss.getRandom().nextInt(5);
+                recoveryTicks = finished.getRecoveryTicks(boss);
             }
             return;
         }
@@ -126,41 +156,103 @@ public final class BossActionManager {
             return;
         }
 
-        // 按阶段、距离、冷却筛选候选招式并加权抽取
-        double dist = boss.distanceTo(target);
+        BossAction.CombatContext ctx = BossAction.CombatContext.capture(boss, target);
+        BossAction chosen = pickAction(target, ctx, true);
+        if (chosen == null) {
+            // 兜底放宽类别冷却与最近 1 招禁令，防止极端情况下发呆卡死
+            chosen = pickAction(target, ctx, false);
+        }
+        if (chosen == null) return;
+
+        current = chosen;
+        boss.setActiveAction(current.getAnimName(), 0);
+        current.start(boss, target);
+    }
+
+    @Nullable
+    private BossAction pickAction(LivingEntity target, BossAction.CombatContext ctx, boolean strict) {
         List<BossAction> candidates = new ArrayList<>();
+        List<Integer> weights = new ArrayList<>();
         int totalWeight = 0;
 
         for (Map.Entry<String, Supplier<BossAction>> entry : registry.entrySet()) {
             String id = entry.getKey();
             if ("phase_trans_1_to_2".equals(id)) continue;
             if (cooldowns.containsKey(id)) continue;
-            BossAction probe = entry.getValue().get();
-            if (probe.getWeight() <= 0) continue;
-            if (!probe.canUse(boss, target, dist)) continue;
 
-            int w = probe.getWeight();
-            if (id.equals(lastActionId)) {
-                w = Math.max(1, w / 4); // 强烈抑制连续重复同招
-            }
-            candidates.add(probe);
-            totalWeight += w;
+            BossAction tpl = templates.get(id);
+            if (tpl == null || tpl.getWeight() <= 0) continue;
+            if (strict && categoryCooldowns.containsKey(tpl.getCategory())) continue;
+            if (!tpl.canUse(boss, target, ctx.dist())) continue;
+
+            int baseW = tpl.computeDynamicWeight(boss, target, ctx);
+            if (baseW <= 0) continue;
+
+            double histMult = historyMultiplier(id, strict);
+            if (histMult <= 0.0D) continue;
+
+            int finalW = Math.max(1, (int) Math.round(baseW * histMult));
+            candidates.add(entry.getValue().get());
+            weights.add(finalW);
+            totalWeight += finalW;
         }
 
-        if (candidates.isEmpty() || totalWeight <= 0) return;
+        if (candidates.isEmpty() || totalWeight <= 0) return null;
 
         int roll = boss.getRandom().nextInt(totalWeight);
         int acc = 0;
-        for (BossAction action : candidates) {
-            int w = action.getId().equals(lastActionId) ? Math.max(1, action.getWeight() / 4) : action.getWeight();
-            acc += w;
+        for (int i = 0; i < candidates.size(); i++) {
+            acc += weights.get(i);
             if (roll < acc) {
-                current = action;
-                lastActionId = action.getId();
-                boss.setActiveAction(current.getAnimName(), 0);
-                current.start(boss, target);
-                return;
+                return candidates.get(i);
             }
         }
+        return candidates.get(candidates.size() - 1);
+    }
+
+    /** 4 招滑动历史衰减：禁连放同招，强抑 A-B-A 乒乓，温和压制近期高频招。 */
+    private double historyMultiplier(String id, boolean strict) {
+        int idx = 0;
+        for (String h : recentHistory) {
+            if (h.equals(id)) {
+                return switch (idx) {
+                    case 0 -> strict ? 0.0D : 0.15D;
+                    case 1 -> 0.22D;
+                    case 2 -> 0.52D;
+                    default -> 0.78D;
+                };
+            }
+            idx++;
+        }
+        return 1.0D;
+    }
+
+    private void recordFinishedAction(BossAction action) {
+        if (action.getCooldownTicks() > 0) {
+            cooldowns.put(action.getId(), action.getCooldownTicks());
+        }
+        int catCd = getCategoryCooldown(action.getCategory(), boss.getPhase());
+        if (catCd > 0) {
+            categoryCooldowns.merge(action.getCategory(), catCd, Math::max);
+        }
+        // 纯派生终结技（weight == 0）不顶替起手招式在历史队列中的位置，防止起手招逃避防复读惩罚
+        if (action.getWeight() > 0 && action.getCategory() != BossAction.ActionCategory.TRANSITION) {
+            recentHistory.addFirst(action.getId());
+            while (recentHistory.size() > HISTORY_LIMIT) {
+                recentHistory.removeLast();
+            }
+        }
+    }
+
+    private static int getCategoryCooldown(BossAction.ActionCategory category, int phase) {
+        boolean p2 = phase == 2;
+        return switch (category) {
+            case GRAB -> p2 ? 105 : 120;
+            case MOBILITY -> p2 ? 36 : 44;
+            case RANGED_ZONE -> p2 ? 40 : 48;
+            case COUNTER -> 75;
+            case ULTIMATE -> 220;
+            case MELEE, TRANSITION -> 0;
+        };
     }
 }

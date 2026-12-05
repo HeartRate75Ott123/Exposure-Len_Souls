@@ -1,14 +1,67 @@
 package com.plumejade.lensouls.jicanggui.combat;
 
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
 /**
- * 时间轴驱动的 Boss 招式抽象基类（支持距离过滤、冷却、权重、以及派生连招分支 {@link #tryBranchNextAction}）。
+ * 时间轴驱动的 Boss 招式抽象基类（支持招式分类、情境感知动态权重、防越位突进、以及派生连招分支）。
  */
 public abstract class BossAction {
+
+    /** 招式战术类别（用于类别共享冷却与节奏编排，防止连环投技/无限瞬身/无限远程复读）。 */
+    public enum ActionCategory {
+        MELEE,
+        MOBILITY,
+        GRAB,
+        RANGED_ZONE,
+        COUNTER,
+        ULTIMATE,
+        TRANSITION
+    }
+
+    /** 选招瞬间的战局态势快照，用于让招式根据玩家行为动态调权。 */
+    public record CombatContext(
+            double dist,
+            double absAngleDeg,
+            boolean targetBlocking,
+            boolean targetUsingItem,
+            boolean targetFrozen,
+            int recentMeleeHits,
+            int kitingTicks,
+            int huggingTicks,
+            float hpRatio,
+            int phase2Ticks
+    ) {
+        public static CombatContext capture(JicangguiEntity boss, LivingEntity target) {
+            double dist = boss.distanceTo(target);
+            double dx = target.getX() - boss.getX();
+            double dz = target.getZ() - boss.getZ();
+            float desiredYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+            double absAngle = Math.abs(Mth.wrapDegrees(desiredYaw - boss.yBodyRot));
+
+            boolean blocking = target instanceof Player p && p.isBlocking();
+            boolean usingItem = target instanceof Player p && p.isUsingItem() && !p.isBlocking();
+            boolean frozen = target.getTicksFrozen() >= 80;
+
+            return new CombatContext(
+                    dist,
+                    absAngle,
+                    blocking,
+                    usingItem,
+                    frozen,
+                    boss.getRecentMeleeHitsCount(),
+                    boss.getTimeTargetKitingTicks(),
+                    boss.getTimeTargetHuggingTicks(),
+                    boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()),
+                    boss.getPhase2ElapsedTicks()
+            );
+        }
+    }
 
     protected final String id;
     protected final String animName;
@@ -18,12 +71,19 @@ public abstract class BossAction {
     protected final double maxRange;
     protected final int weight;
     protected final int requiredPhase; // 1 = P1, 2 = P2, 0 = 任意/转阶段
+    protected final ActionCategory category;
 
     protected int tick;
     protected boolean finished;
 
     protected BossAction(String id, String animName, int durationTicks, int cooldownTicks,
                          double minRange, double maxRange, int weight, int requiredPhase) {
+        this(id, animName, durationTicks, cooldownTicks, minRange, maxRange, weight, requiredPhase, ActionCategory.MELEE);
+    }
+
+    protected BossAction(String id, String animName, int durationTicks, int cooldownTicks,
+                         double minRange, double maxRange, int weight, int requiredPhase,
+                         ActionCategory category) {
         this.id = id;
         this.animName = animName;
         this.durationTicks = durationTicks;
@@ -32,6 +92,7 @@ public abstract class BossAction {
         this.maxRange = maxRange;
         this.weight = weight;
         this.requiredPhase = requiredPhase;
+        this.category = category;
     }
 
     public String getId() { return id; }
@@ -42,12 +103,33 @@ public abstract class BossAction {
     public double getMaxRange() { return maxRange; }
     public int getWeight() { return weight; }
     public int getRequiredPhase() { return requiredPhase; }
+    public ActionCategory getCategory() { return category; }
     public int getTick() { return tick; }
     public boolean isFinished() { return finished || tick >= durationTicks; }
 
     public boolean canUse(JicangguiEntity boss, LivingEntity target, double dist) {
         if (requiredPhase != 0 && boss.getPhase() != requiredPhase) return false;
         return dist >= minRange && dist <= maxRange;
+    }
+
+    /** 根据战局上下文计算动态权重（返回 <= 0 表示当前情境不选用）。 */
+    public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
+        return weight;
+    }
+
+    /** 招式收招后的喘息/走位对峙时间（按类别与阶段拉开轻重节奏，避免机械连发）。 */
+    public int getRecoveryTicks(JicangguiEntity boss) {
+        boolean p2 = boss.getPhase() == 2;
+        var rand = boss.getRandom();
+        return switch (category) {
+            case MOBILITY -> p2 ? 3 + rand.nextInt(4) : 4 + rand.nextInt(5);
+            case MELEE -> p2 ? 5 + rand.nextInt(5) : 7 + rand.nextInt(6);
+            case COUNTER -> p2 ? 6 + rand.nextInt(4) : 8 + rand.nextInt(5);
+            case RANGED_ZONE -> p2 ? 7 + rand.nextInt(5) : 10 + rand.nextInt(7);
+            case GRAB -> p2 ? 9 + rand.nextInt(5) : 12 + rand.nextInt(7);
+            case ULTIMATE -> 16 + rand.nextInt(8);
+            case TRANSITION -> 4;
+        };
     }
 
     public void start(JicangguiEntity boss, @Nullable LivingEntity target) {
@@ -91,8 +173,8 @@ public abstract class BossAction {
         double dx = target.getX() - boss.getX();
         double dz = target.getZ() - boss.getZ();
         float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
-        float delta = net.minecraft.util.Mth.wrapDegrees(desired - boss.yBodyRot);
-        float step = net.minecraft.util.Mth.clamp(delta, -maxTurnDeg, maxTurnDeg);
+        float delta = Mth.wrapDegrees(desired - boss.yBodyRot);
+        float step = Mth.clamp(delta, -maxTurnDeg, maxTurnDeg);
         float next = boss.yBodyRot + step;
         boss.setYRot(next);
         boss.yBodyRot = next;
@@ -101,8 +183,35 @@ public abstract class BossAction {
 
     /** 沿当前朝向赋予水平冲刺速度。 */
     protected static void dashForward(JicangguiEntity boss, double speed, double yVel) {
-        var fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+        Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
         boss.setDeltaMovement(fwd.x * speed, yVel, fwd.z * speed);
+        boss.hasImpulse = true;
+    }
+
+    /**
+     * 朝当前锁定朝向进行带地面阻力补偿的防越位突进：
+     * 已贴近 {@code stopDist} 内时自动降速急停，避免冲过头穿身导致抓空/刺空；
+     * 同时也支持锁定方向让玩家通过侧闪躲开。
+     */
+    protected static void lungeForward(JicangguiEntity boss, @Nullable LivingEntity target,
+                                       double stopDist, double minSpeed, double maxSpeed, double yVel) {
+        Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+        double spd;
+        if (target != null) {
+            double dx = target.getX() - boss.getX();
+            double dz = target.getZ() - boss.getZ();
+            double horiz = Math.hypot(dx, dz);
+            if (horiz <= stopDist) {
+                spd = 0.12D;
+            } else {
+                double dragComp = boss.onGround() ? 1.48D : 1.08D;
+                spd = Mth.clamp((horiz - stopDist) * 0.42D * dragComp, minSpeed, maxSpeed);
+            }
+        } else {
+            spd = minSpeed;
+        }
+        double nextY = yVel > -99.0D ? yVel : boss.getDeltaMovement().y;
+        boss.setDeltaMovement(fwd.x * spd, nextY, fwd.z * spd);
         boss.hasImpulse = true;
     }
 }

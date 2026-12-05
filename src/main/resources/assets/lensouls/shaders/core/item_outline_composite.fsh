@@ -9,36 +9,80 @@ in vec2 texCoord0;
 
 out vec4 fragColor;
 
+// 预计算单位圆方向表（零 sin/cos、零循环内除法、零 maxR=16 空转）
+// 内环 8 方向（r * 0.34），中环 16 方向（r * 0.68，偏转半步交错），外环 20 方向（r * 1.00）
+// 配合 maskTarget 的 GL_LINEAR 过滤：内/中环覆盖全部实心描边带并提前 return，外环自然抗锯齿渐隐。
+const vec2 RING_INNER[8] = vec2[](
+    vec2( 1.000000,  0.000000), vec2( 0.707107,  0.707107),
+    vec2( 0.000000,  1.000000), vec2(-0.707107,  0.707107),
+    vec2(-1.000000,  0.000000), vec2(-0.707107, -0.707107),
+    vec2( 0.000000, -1.000000), vec2( 0.707107, -0.707107)
+);
+
+const vec2 RING_MID[16] = vec2[](
+    vec2( 0.980785,  0.195090), vec2( 0.831470,  0.555570),
+    vec2( 0.555570,  0.831470), vec2( 0.195090,  0.980785),
+    vec2(-0.195090,  0.980785), vec2(-0.555570,  0.831470),
+    vec2(-0.831470,  0.555570), vec2(-0.980785,  0.195090),
+    vec2(-0.980785, -0.195090), vec2(-0.831470, -0.555570),
+    vec2(-0.555570, -0.831470), vec2(-0.195090, -0.980785),
+    vec2( 0.195090, -0.980785), vec2( 0.555570, -0.831470),
+    vec2( 0.831470, -0.555570), vec2( 0.980785, -0.195090)
+);
+
+const vec2 RING_OUTER[20] = vec2[](
+    vec2( 1.000000,  0.000000), vec2( 0.951057,  0.309017),
+    vec2( 0.809017,  0.587785), vec2( 0.587785,  0.809017),
+    vec2( 0.309017,  0.951057), vec2( 0.000000,  1.000000),
+    vec2(-0.309017,  0.951057), vec2(-0.587785,  0.809017),
+    vec2(-0.809017,  0.587785), vec2(-0.951057,  0.309017),
+    vec2(-1.000000,  0.000000), vec2(-0.951057, -0.309017),
+    vec2(-0.809017, -0.587785), vec2(-0.587785, -0.809017),
+    vec2(-0.309017, -0.951057), vec2( 0.000000, -1.000000),
+    vec2( 0.309017, -0.951057), vec2( 0.587785, -0.809017),
+    vec2( 0.809017, -0.587785), vec2( 0.951057, -0.309017)
+);
+
 void main() {
-    // mask 的 alpha 通道即物品剪影覆盖度；物品自身像素直接保留（不覆盖可见手持物）
+    // 物品本体像素直接跳过（保留 0.05..0.20 抗锯齿过渡，同时避免半透明物品内部被着色）
     float center = texture(DiffuseSampler, texCoord0).a;
-    if (center > 0.15) discard;
+    if (center > 0.20) discard;
+    float innerMask = 1.0 - smoothstep(0.05, 0.20, center);
 
-    int r = int(OutlineWidth + 0.5);
-    int maxR = 16;
-    int best = maxR * maxR + 1;
+    vec2 texel = 1.0 / max(ScreenSize, vec2(1.0));
+    float radius = max(OutlineWidth, 1.0);
 
-    // 距离场搜索：在 OutlineWidth 像素半径内找最近的物品像素（种子）
-    for (int dy = -maxR; dy <= maxR; dy++) {
-        int dySq = dy * dy;
-        if (dySq >= best) continue;
-        for (int dx = -maxR; dx <= maxR; dx++) {
-            int distSq = dx * dx + dySq;
-            if (distSq >= best) continue;
-            if (distSq > r * r) continue;
-            vec2 off = vec2(float(dx), float(dy)) / ScreenSize;
-            float a = texture(DiffuseSampler, texCoord0 + off).a;
-            if (a > 0.15) {
-                best = distSq;
-            }
+    // 1. 内环（~0.34r）：命中即在实心亮环内，立即输出并返回
+    vec2 stepInner = texel * (radius * 0.34);
+    for (int i = 0; i < 8; i++) {
+        vec2 uv = clamp(texCoord0 + RING_INNER[i] * stepInner, vec2(0.0), vec2(1.0));
+        if (texture(DiffuseSampler, uv).a > 0.15) {
+            fragColor = vec4(OutlineColor, 0.95 * innerMask);
+            return;
         }
     }
 
-    if (best > r * r) discard;
+    // 2. 中环（~0.72r）：覆盖实心亮环主体（< 0.8r），命中立即输出并返回
+    vec2 stepMid = texel * (radius * 0.72);
+    for (int i = 0; i < 16; i++) {
+        vec2 uv = clamp(texCoord0 + RING_MID[i] * stepMid, vec2(0.0), vec2(1.0));
+        if (texture(DiffuseSampler, uv).a > 0.15) {
+            fragColor = vec4(OutlineColor, 0.95 * innerMask);
+            return;
+        }
+    }
 
-    // 实心亮环：dn=0 贴物品，dn=1 环外缘；内 80% 整圈高亮，外 20% 柔和渐隐
-    // 可见宽度 ≈ 0.8 * r，随 OutlineWidth 线性变化，粗细直观可控
-    float dn = sqrt(float(best)) / float(r);
-    float alpha = 0.95 * (1.0 - smoothstep(0.8, 1.0, dn));
+    // 3. 外环（1.0r）：取最大覆盖度做柔和外缘渐隐
+    vec2 stepOuter = texel * radius;
+    float outerMax = 0.0;
+    for (int i = 0; i < 20; i++) {
+        vec2 uv = clamp(texCoord0 + RING_OUTER[i] * stepOuter, vec2(0.0), vec2(1.0));
+        outerMax = max(outerMax, texture(DiffuseSampler, uv).a);
+    }
+
+    if (outerMax <= 0.05) discard;
+
+    float alpha = 0.95 * smoothstep(0.05, 0.75, outerMax) * innerMask;
+    if (alpha <= 0.005) discard;
     fragColor = vec4(OutlineColor, alpha);
 }

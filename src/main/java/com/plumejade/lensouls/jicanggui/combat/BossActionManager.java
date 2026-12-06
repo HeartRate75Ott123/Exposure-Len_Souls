@@ -40,6 +40,7 @@ public final class BossActionManager {
     @Nullable
     private BossAction current;
     private int recoveryTicks;
+    private int comboDepth;
     private int ticksSinceLastBlink = 100;
     private int ticksSinceLastQuickstep = 100;
 
@@ -73,8 +74,13 @@ public final class BossActionManager {
         categoryCooldowns.clear();
         recentHistory.clear();
         recoveryTicks = 0;
+        comboDepth = 0;
         ticksSinceLastBlink = 100;
         ticksSinceLastQuickstep = 100;
+    }
+
+    public int getComboDepth() {
+        return comboDepth;
     }
 
     /** 检查某招式当前是否可由常规选招或派生分支启动（遵守个人 CD、类别共享 CD 与禁立即复读）。 */
@@ -95,8 +101,8 @@ public final class BossActionManager {
             current.stop(boss, true);
         }
         current = factory.get();
-        boss.setActiveAction(current.getAnimName(), 0);
         current.start(boss, target);
+        boss.setActiveAction(current.getActiveAnimName(), 0);
     }
 
     public void interruptCurrent() {
@@ -141,13 +147,9 @@ public final class BossActionManager {
                 recordFinishedAction(current);
                 current.stop(boss, false);
                 current = registry.get(branch).get();
-                if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
-                    ticksSinceLastBlink = 0;
-                } else if (current.getCategory() == BossAction.ActionCategory.QUICKSTEP) {
-                    ticksSinceLastQuickstep = 0;
-                }
-                boss.setActiveAction(current.getAnimName(), 0);
                 current.start(boss, target);
+                onActionStarted(current);
+                boss.setActiveAction(current.getActiveAnimName(), 0);
                 return;
             }
 
@@ -158,6 +160,9 @@ public final class BossActionManager {
                 current = null;
                 boss.clearActiveAction();
                 recoveryTicks = finished.getRecoveryTicks(boss);
+                if (recoveryTicks >= 3) {
+                    comboDepth = 0;
+                }
             }
             return;
         }
@@ -168,38 +173,57 @@ public final class BossActionManager {
             return;
         }
 
-        BossAction.CombatContext ctx = BossAction.CombatContext.capture(boss, target);
+        BossAction.CombatContext ctx = BossAction.CombatContext.capture(boss, target, comboDepth);
         BossAction chosen = pickAction(target, ctx, true);
         if (chosen == null) {
             // 兜底放宽类别冷却与最近 1 招禁令，防止极端情况下发呆卡死
             chosen = pickAction(target, ctx, false);
         }
-        if (chosen == null && ctx.dist() > 8.5D && ticksSinceLastBlink >= 14) {
-            // 远距兜底：若玩家拉远且所有中远程招全在冷却，直接大闪追进不站桩
+        if (chosen == null && ctx.dist() > 7.8D && ticksSinceLastBlink >= 10) {
+            // 远距兜底：玩家拉远且常规远程全在冷却，直接大闪追进绝不站桩
             String blinkId = boss.getPhase() == 2 ? "p2_blink_rush" : "p1_blink_step";
             Supplier<BossAction> blinkFactory = registry.get(blinkId);
             if (blinkFactory != null) {
                 chosen = blinkFactory.get();
             }
         }
-        if (chosen == null && ctx.dist() > 3.6D && ticksSinceLastQuickstep >= 10) {
-            // 中距兜底：消除 4~8.5 格死区发呆，直接用物理小闪垫步跨入斩击范围
+        if (chosen == null && ctx.dist() > 3.2D && ticksSinceLastQuickstep >= 6) {
+            // 中距兜底：彻底消灭 3.2~7.8 格死区发呆，直接方向垫步切入斩程
             String qsId = boss.getPhase() == 2 ? "p2_quick_step" : "p1_quick_step";
             Supplier<BossAction> qsFactory = registry.get(qsId);
             if (qsFactory != null) {
                 chosen = qsFactory.get();
             }
         }
+        if (chosen == null) {
+            // 贴脸极端全冷却兜底：强行起手基础快招或小闪，杜绝原地罚站
+            String fallbackId = boss.getPhase() == 2
+                    ? (ctx.dist() <= 9.0D ? "p2_colossal_crescent" : "p2_quick_step")
+                    : (ctx.dist() <= 6.2D ? "p1_heavy_cleave" : "p1_quick_step");
+            Supplier<BossAction> fb = registry.get(fallbackId);
+            if (fb != null) {
+                chosen = fb.get();
+            }
+        }
         if (chosen == null) return;
 
         current = chosen;
-        if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
-            ticksSinceLastBlink = 0;
-        } else if (current.getCategory() == BossAction.ActionCategory.QUICKSTEP) {
-            ticksSinceLastQuickstep = 0;
-        }
-        boss.setActiveAction(current.getAnimName(), 0);
         current.start(boss, target);
+        onActionStarted(current);
+        boss.setActiveAction(current.getActiveAnimName(), 0);
+    }
+
+    private void onActionStarted(BossAction action) {
+        BossAction.ActionCategory cat = action.getCategory();
+        if (cat == BossAction.ActionCategory.MOBILITY) {
+            ticksSinceLastBlink = 0;
+            comboDepth = 0;
+        } else if (cat == BossAction.ActionCategory.QUICKSTEP) {
+            ticksSinceLastQuickstep = 0;
+            comboDepth = 0;
+        } else if (cat != BossAction.ActionCategory.TRANSITION) {
+            comboDepth = Math.min(6, comboDepth + 1);
+        }
     }
 
     @Nullable
@@ -283,12 +307,12 @@ public final class BossActionManager {
     private static int getCategoryCooldown(BossAction.ActionCategory category, int phase) {
         boolean p2 = phase == 2;
         return switch (category) {
-            case QUICKSTEP -> p2 ? 14 : 18;
-            case GRAB -> p2 ? 105 : 120;
-            case MOBILITY -> p2 ? 36 : 44;
-            case RANGED_ZONE -> p2 ? 40 : 48;
-            case COUNTER -> 75;
-            case ULTIMATE -> 220;
+            case QUICKSTEP -> p2 ? 8 : 10;
+            case GRAB -> p2 ? 95 : 110;
+            case MOBILITY -> p2 ? 26 : 32;
+            case RANGED_ZONE -> p2 ? 30 : 36;
+            case COUNTER -> 65;
+            case ULTIMATE -> 200;
             case MELEE, TRANSITION -> 0;
         };
     }

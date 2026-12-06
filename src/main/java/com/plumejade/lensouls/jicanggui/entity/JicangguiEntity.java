@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.jicanggui.entity;
 
+import com.plumejade.lensouls.jicanggui.combat.BossAction;
 import com.plumejade.lensouls.jicanggui.combat.BossActionManager;
 import com.plumejade.lensouls.jicanggui.combat.GrabController;
 import com.plumejade.lensouls.jicanggui.combat.HitboxHelper;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -75,6 +77,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_TRANSITIONING =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 服务端权威战斗身体朝向（度）；NaN 表示脱战，恢复原版自然朝向。彻底解决客户端原地卡死 75° 与侧滑拧身问题。 */
+    private static final EntityDataAccessor<Float> DATA_COMBAT_YAW =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.FLOAT);
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
     private final BossActionManager actionManager = new BossActionManager(this);
@@ -107,6 +112,11 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private int timeTargetHuggingTicks;
     private int phase2ElapsedTicks;
     private int lastCrimsonPattern = -1;
+    @Nullable
+    private UUID trackedTargetUuid;
+    @Nullable
+    private Vec3 lastTrackedTargetPos;
+    private Vec3 measuredTargetVel = Vec3.ZERO;
     private String lastClientAnimKey = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
@@ -138,6 +148,20 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         builder.define(DATA_TRAIL_ACTIVE, false);
         builder.define(DATA_GRABBED_ID, -1);
         builder.define(DATA_TRANSITIONING, false);
+        builder.define(DATA_COMBAT_YAW, Float.NaN);
+    }
+
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (!Float.isNaN(getCombatYaw())) {
+                    return;
+                }
+                super.clientTick();
+            }
+        };
     }
 
     @Override
@@ -201,6 +225,45 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public boolean isTransitioning() { return entityData.get(DATA_TRANSITIONING); }
     public void setTransitioning(boolean transitioning) { entityData.set(DATA_TRANSITIONING, transitioning); }
 
+    public float getCombatYaw() { return entityData.get(DATA_COMBAT_YAW); }
+
+    /** 服务端统一设置战斗朝向并同步至客户端（保证动作朝向、刀光、预警与火球弹道 100% 严丝合缝）。 */
+    public void setCombatYaw(float yawDeg) {
+        float wrapped = Mth.wrapDegrees(yawDeg);
+        this.setYRot(wrapped);
+        this.yBodyRot = wrapped;
+        this.yHeadRot = wrapped;
+        if (!level().isClientSide) {
+            entityData.set(DATA_COMBAT_YAW, wrapped);
+        }
+    }
+
+    public void clearCombatYaw() {
+        if (!level().isClientSide && !Float.isNaN(entityData.get(DATA_COMBAT_YAW))) {
+            entityData.set(DATA_COMBAT_YAW, Float.NaN);
+        }
+    }
+
+    public Vec3 getMeasuredTargetVelocity() { return measuredTargetVel; }
+
+    /** 目标相对 Boss 的径向速度（正值=拉远风筝，负值=贴脸突进，单位：格/tick）。 */
+    public double getTargetRadialSpeed(@Nullable LivingEntity target) {
+        if (target == null) return 0.0D;
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        double len = Math.hypot(dx, dz);
+        if (len < 1.0E-4D) return 0.0D;
+        return (measuredTargetVel.x * dx + measuredTargetVel.z * dz) / len;
+    }
+
+    /** 目标相对 Boss 的切向绕侧速度（正值=向 Boss 右侧绕，负值=向 Boss 左侧绕，单位：格/tick）。 */
+    public double getTargetLateralSpeed(@Nullable LivingEntity target) {
+        if (target == null) return 0.0D;
+        Vec3 fwd = HitboxHelper.horizontalForward(yBodyRot);
+        Vec3 right = HitboxHelper.horizontalRight(fwd);
+        return measuredTargetVel.x * right.x + measuredTargetVel.z * right.z;
+    }
+
     public GrabController getGrabController() { return grabController; }
     public BossActionManager getActionManager() { return actionManager; }
     public UUID getBossBarId() { return bossEvent.getId(); }
@@ -259,8 +322,33 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     @Override
     public void tick() {
+        float prevBodyRot = this.yBodyRot;
+        float prevHeadRot = this.yHeadRot;
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            float combatYaw = getCombatYaw();
+            if (!Float.isNaN(combatYaw)) {
+                float delta = Mth.wrapDegrees(combatYaw - prevBodyRot);
+                // 瞬身绕背/大转角 (>110°) 同步重置 O 值实现零拖影瞬切；常规转向柔顺比例插值
+                if (Math.abs(delta) > 110.0F) {
+                    this.yBodyRotO = combatYaw;
+                    this.yHeadRotO = combatYaw;
+                    this.yRotO = combatYaw;
+                    this.yBodyRot = combatYaw;
+                    this.yHeadRot = combatYaw;
+                    this.setYRot(combatYaw);
+                } else {
+                    this.yBodyRotO = prevBodyRot;
+                    this.yHeadRotO = prevHeadRot;
+                    this.yRotO = prevBodyRot;
+                    float next = Mth.wrapDegrees(prevBodyRot + delta * 0.68F);
+                    this.yBodyRot = next;
+                    this.yHeadRot = next;
+                    this.setYRot(next);
+                }
+            }
+            return;
+        }
 
         // 同步 Boss 血条名称与进度
         bossEvent.setName(this.getDisplayName());
@@ -268,6 +356,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         if (!isAlive()) {
             grabController.releaseGrab();
+            clearCombatYaw();
             return;
         }
 
@@ -292,13 +381,38 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             }
         }
 
+        // 服务端真实测量目标位移速度（ServerPlayer.getDeltaMovement 在服务端恒为 0）
+        if (target != null && target.isAlive()) {
+            Vec3 curPos = target.position();
+            if (trackedTargetUuid != null && trackedTargetUuid.equals(target.getUUID()) && lastTrackedTargetPos != null) {
+                Vec3 raw = curPos.subtract(lastTrackedTargetPos);
+                if (raw.horizontalDistanceSqr() < 16.0D) {
+                    measuredTargetVel = new Vec3(
+                            measuredTargetVel.x * 0.45D + raw.x * 0.55D,
+                            0.0D,
+                            measuredTargetVel.z * 0.45D + raw.z * 0.55D
+                    );
+                } else {
+                    measuredTargetVel = Vec3.ZERO;
+                }
+            } else {
+                measuredTargetVel = Vec3.ZERO;
+            }
+            trackedTargetUuid = target.getUUID();
+            lastTrackedTargetPos = curPos;
+        } else {
+            trackedTargetUuid = null;
+            lastTrackedTargetPos = null;
+            measuredTargetVel = Vec3.ZERO;
+        }
+
         // 统计战局态势（二阶段耗时、目标风筝/贴脸时长、近期受击衰减）
         if (getPhase() == 2 && !isTransitioning()) {
             phase2ElapsedTicks++;
         }
         if (target != null && target.isAlive()) {
             double d = distanceTo(target);
-            if (d > 8.5D) {
+            if (d > 8.0D || getTargetRadialSpeed(target) > 0.12D) {
                 timeTargetKitingTicks = Math.min(200, timeTargetKitingTicks + 1);
             } else {
                 timeTargetKitingTicks = Math.max(0, timeTargetKitingTicks - 2);
@@ -316,21 +430,19 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         // 招式引擎驱动
         actionManager.tick(target);
 
-        // 非出招、非转阶段期间：完全禁止步行/跑步滑行，所有位移交由三模式 dash_blink 与招式突进完成；
-        // 极短喘息期内原地锁敌凝视，保持高攻欲连续出招节奏
+        // 非出招、非转阶段期间：完全禁止步行/跑步滑行，所有位移交由专属方向垫步、大闪与招式突进完成
         getNavigation().stop();
         setZza(0.0F);
         setXxa(0.0F);
-        if (!actionManager.isBusy() && !isTransitioning() && target != null) {
-            getLookControl().setLookAt(target, 36.0F, 36.0F);
-            double dx = target.getX() - getX();
-            double dz = target.getZ() - getZ();
-            float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
-            float delta = Mth.wrapDegrees(desired - yBodyRot);
-            float nextYaw = yBodyRot + Mth.clamp(delta, -22.0F, 22.0F);
-            setYRot(nextYaw);
-            yBodyRot = nextYaw;
-            yHeadRot = nextYaw;
+        if (!actionManager.isBusy() && !isTransitioning()) {
+            if (target != null) {
+                BossAction.faceTarget(this, target, 34.0F);
+            } else {
+                clearCombatYaw();
+            }
+        } else {
+            // 确保任何招式内对 yBodyRot 的调整每 tick 精准同步给客户端
+            setCombatYaw(this.yBodyRot);
         }
 
         if (hurtRecentTicks > 0) hurtRecentTicks--;

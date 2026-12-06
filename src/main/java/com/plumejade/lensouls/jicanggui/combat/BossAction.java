@@ -25,7 +25,7 @@ public abstract class BossAction {
         TRANSITION
     }
 
-    /** 选招瞬间的战局态势快照，用于让招式根据玩家行为动态调权。 */
+    /** 选招瞬间的战局态势快照，用于让招式根据玩家行为、移动趋势与连段节奏动态调权。 */
     public record CombatContext(
             double dist,
             double absAngleDeg,
@@ -36,9 +36,12 @@ public abstract class BossAction {
             int kitingTicks,
             int huggingTicks,
             float hpRatio,
-            int phase2Ticks
+            int phase2Ticks,
+            double targetRadialSpeed,
+            double targetLateralSpeed,
+            int comboDepth
     ) {
-        public static CombatContext capture(JicangguiEntity boss, LivingEntity target) {
+        public static CombatContext capture(JicangguiEntity boss, LivingEntity target, int comboDepth) {
             double dist = boss.distanceTo(target);
             double dx = target.getX() - boss.getX();
             double dz = target.getZ() - boss.getZ();
@@ -59,7 +62,10 @@ public abstract class BossAction {
                     boss.getTimeTargetKitingTicks(),
                     boss.getTimeTargetHuggingTicks(),
                     boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()),
-                    boss.getPhase2ElapsedTicks()
+                    boss.getPhase2ElapsedTicks(),
+                    boss.getTargetRadialSpeed(target),
+                    boss.getTargetLateralSpeed(target),
+                    comboDepth
             );
         }
     }
@@ -98,6 +104,8 @@ public abstract class BossAction {
 
     public String getId() { return id; }
     public String getAnimName() { return animName; }
+    /** 实际播放的动画剪辑名（支持在 onStart 按真实滑行方向动态切换前/后/左/右垫步动作）。 */
+    public String getActiveAnimName() { return animName; }
     public int getDurationTicks() { return durationTicks; }
     public int getCooldownTicks() { return cooldownTicks; }
     public double getMinRange() { return minRange; }
@@ -118,18 +126,17 @@ public abstract class BossAction {
         return weight;
     }
 
-    /** 招式收招后的极短喘息间隔（以连续出招与小闪衔接为主，消灭原地发呆）。 */
+    /** 招式收招后的极短衔接间隔（真实反击窗留在招式动画后摇内，绝不靠僵直站桩凑间隔）。 */
     public int getRecoveryTicks(JicangguiEntity boss) {
         boolean p2 = boss.getPhase() == 2;
         var rand = boss.getRandom();
         return switch (category) {
-            case QUICKSTEP -> 0;
-            case MOBILITY -> p2 ? 0 : rand.nextInt(2);
-            case MELEE -> p2 ? rand.nextInt(2) : 1 + rand.nextInt(2);
-            case COUNTER -> p2 ? 1 + rand.nextInt(2) : 1 + rand.nextInt(3);
-            case RANGED_ZONE -> p2 ? 1 + rand.nextInt(2) : 2 + rand.nextInt(2);
-            case GRAB -> p2 ? 2 + rand.nextInt(3) : 3 + rand.nextInt(3);
-            case ULTIMATE -> 5 + rand.nextInt(4);
+            case QUICKSTEP, MOBILITY -> 0;
+            case MELEE -> p2 ? 0 : rand.nextInt(2);
+            case COUNTER -> p2 ? 1 : 1 + rand.nextInt(2);
+            case RANGED_ZONE -> p2 ? 1 : 1 + rand.nextInt(2);
+            case GRAB -> p2 ? 2 : 2 + rand.nextInt(2);
+            case ULTIMATE -> 4 + rand.nextInt(3);
             case TRANSITION -> 1;
         };
     }
@@ -169,18 +176,35 @@ public abstract class BossAction {
         return null;
     }
 
-    /** 快捷转向目标（锁定 yBodyRot 与 yHeadRot）。 */
-    protected static void faceTarget(JicangguiEntity boss, @Nullable LivingEntity target, float maxTurnDeg) {
+    /** 比例阻尼平滑转向目标并同步客户端 CombatYaw（偏角大时敏捷跟进，接近正对时柔顺收束）。 */
+    public static void faceTarget(JicangguiEntity boss, @Nullable LivingEntity target, float maxTurnDeg) {
         if (target == null) return;
         double dx = target.getX() - boss.getX();
         double dz = target.getZ() - boss.getZ();
+        if (dx * dx + dz * dz < 1.0E-5D) return;
         float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
         float delta = Mth.wrapDegrees(desired - boss.yBodyRot);
-        float step = Mth.clamp(delta, -maxTurnDeg, maxTurnDeg);
-        float next = boss.yBodyRot + step;
-        boss.setYRot(next);
-        boss.yBodyRot = next;
-        boss.yHeadRot = next;
+        float step;
+        if (maxTurnDeg >= 175.0F || Math.abs(delta) < 1.5F) {
+            step = delta;
+        } else {
+            step = Mth.clamp(delta * 0.62F, -maxTurnDeg, maxTurnDeg);
+        }
+        float next = Mth.wrapDegrees(boss.yBodyRot + step);
+        boss.setCombatYaw(next);
+    }
+
+    /** 转向指定世界坐标点（用于火球预判落点与动画朝向 100% 对齐）。 */
+    public static void facePoint(JicangguiEntity boss, Vec3 point, float maxTurnDeg) {
+        double dx = point.x - boss.getX();
+        double dz = point.z - boss.getZ();
+        if (dx * dx + dz * dz < 1.0E-5D) return;
+        float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+        float delta = Mth.wrapDegrees(desired - boss.yBodyRot);
+        float step = (maxTurnDeg >= 175.0F || Math.abs(delta) < 1.5F)
+                ? delta
+                : Mth.clamp(delta * 0.65F, -maxTurnDeg, maxTurnDeg);
+        boss.setCombatYaw(Mth.wrapDegrees(boss.yBodyRot + step));
     }
 
     /** 沿当前朝向赋予水平冲刺速度。 */
@@ -222,6 +246,23 @@ public abstract class BossAction {
         double nextY = yVel > -99.0D ? yVel : boss.getDeltaMovement().y;
         boss.setDeltaMovement(horizDir.x * speed, nextY, horizDir.z * speed);
         boss.hasImpulse = true;
+    }
+
+    /** 按真实滑行方向相对正前方/右方的投影，映射出对应的前/后/左/右垫步动画名。 */
+    protected static String resolveStepAnim(Vec3 glideDir, Vec3 fwd, Vec3 right, String prefix) {
+        double dotF = glideDir.x * fwd.x + glideDir.z * fwd.z;
+        double dotR = glideDir.x * right.x + glideDir.z * right.z;
+        if (Math.abs(dotF) >= Math.abs(dotR)) {
+            return prefix + (dotF >= 0.0D ? "_step_fwd" : "_step_back");
+        }
+        return prefix + (dotR >= 0.0D ? "_step_right" : "_step_left");
+    }
+
+    /** 将服务端实测水平速度按前瞻 tick 缩放并限幅，用于火球与地面法阵预判落点。 */
+    protected static Vec3 clampHorizontalLead(Vec3 vel, double ticks, double maxLen) {
+        Vec3 lead = new Vec3(vel.x * ticks, 0.0D, vel.z * ticks);
+        double len = lead.horizontalDistance();
+        return len > maxLen ? lead.scale(maxLen / len) : lead;
     }
 
     /** 探测沿某水平方向滑出指定距离是否会撞墙，用于小闪左右侧翼选路。 */

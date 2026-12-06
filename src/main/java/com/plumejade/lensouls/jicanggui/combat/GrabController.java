@@ -168,12 +168,19 @@ public final class GrabController {
                         .add(0.0D, feetY, 0.0D);
             }
             case FROST_PIERCE -> {
+                // 段 1（锁喉冻结期 elapsed 0..13）：右手掐脖提离地面并对齐寒冰右掌（FK: F≈1.15, R≈-0.18, Y≈2.10）
+                // 段 2（巨剑贯穿定身期 elapsed 14+）：右手松开瞬间将冻僵目标定格在 1.5x 熔岩巨剑刺穿中轴上（F≈1.78, Y≈0.32）
                 double lift = Mth.clamp(elapsedTicks / 5.0D, 0.0D, 1.0D);
-                double handY = Mth.lerp(lift, 1.92D, 2.08D);
-                double feetY = Math.max(0.05D, handY - neckOffset);
+                double impale = Mth.clamp((elapsedTicks - 13) / 4.0D, 0.0D, 1.0D);
+                double impaleEase = impale * impale * (3.0D - 2.0D * impale);
+
+                double fwdDist = Mth.lerp(impaleEase, Mth.lerp(lift, 1.15D, 1.24D), 1.78D);
+                double rightOff = Mth.lerp(impaleEase, -0.18D, 0.24D);
+                double holdFeetY = Math.max(0.12D, Mth.lerp(lift, 1.92D, 2.12D) - neckOffset);
+                double feetY = Mth.lerp(impaleEase, holdFeetY, 0.30D);
                 yield boss.position()
-                        .add(forward.scale(1.20D))
-                        .add(right.scale(0.08D))
+                        .add(forward.scale(fwdDist))
+                        .add(right.scale(rightOff))
                         .add(0.0D, feetY, 0.0D);
             }
         };

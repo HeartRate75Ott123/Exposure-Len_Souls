@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.jicanggui.entity;
 
+import com.plumejade.lensouls.jicanggui.combat.BossAction;
 import com.plumejade.lensouls.jicanggui.combat.BossActionManager;
 import com.plumejade.lensouls.jicanggui.combat.GrabController;
 import com.plumejade.lensouls.jicanggui.combat.HitboxHelper;
@@ -7,6 +8,7 @@ import com.plumejade.lensouls.jicanggui.network.BossVfxPayload;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -43,7 +46,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -60,6 +66,13 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public static final double MAX_HEALTH = 750.0D;
     public static final float PHASE_2_THRESHOLD = 0.50F;
+    /** 尸体化灰渐隐起始 tick（对应 death 动画 2.0s 落地瞬间） */
+    public static final int DEATH_FADE_START_TICKS = 40;
+    /** 2.2s 自定义倒地死亡动画 (44t) + 1.0s 余烬化灰渐隐过渡，彻底避免突然消失 */
+    public static final int DEATH_DURATION_TICKS = 64;
+    /** 服务端血条可见距离（带 6 格滞回防边界闪烁，避免超远距离触发原版血条或跨场残留） */
+    private static final double BOSS_BAR_ENTER_RANGE_SQ = 60.0D * 60.0D;
+    private static final double BOSS_BAR_EXIT_RANGE_SQ = 66.0D * 66.0D;
 
     private static final EntityDataAccessor<Integer> DATA_PHASE =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
@@ -75,6 +88,12 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_TRANSITIONING =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 服务端权威战斗身体朝向（度）；NaN 表示脱战，恢复原版自然朝向。彻底解决客户端原地卡死 75° 与侧滑拧身问题。 */
+    private static final EntityDataAccessor<Float> DATA_COMBAT_YAW =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.FLOAT);
+    /** 同步给客户端的专属 BossBar UUID，用于多季沧癸同屏时精确 1 对 1 绑定阶段与受击残影状态。 */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_BOSS_BAR_ID =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
     private final BossActionManager actionManager = new BossActionManager(this);
@@ -98,14 +117,32 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private float guardReduction;
     private boolean hurtThisTick;
     private int hurtRecentTicks;
+    private int meleeHurtRecentTicks;
+    private int rangedHurtRecentTicks;
+    private int recentHitsTakenCount;
+    private int recentMeleeHitsCount;
+    private int recentHitWindowTicks;
+    private int timeTargetKitingTicks;
+    private int timeTargetHuggingTicks;
+    private int phase2ElapsedTicks;
+    private int lastCrimsonPattern = -1;
+    @Nullable
+    private UUID trackedTargetUuid;
+    @Nullable
+    private Vec3 lastTrackedTargetPos;
+    private Vec3 measuredTargetVel = Vec3.ZERO;
     private String lastClientAnimKey = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
+    private final Set<ServerPlayer> trackingPlayers = new HashSet<>();
 
     public JicangguiEntity(EntityType<? extends JicangguiEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
         this.xpReward = 800;
+        if (!level.isClientSide) {
+            this.entityData.set(DATA_BOSS_BAR_ID, Optional.of(this.bossEvent.getId()));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -129,6 +166,21 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         builder.define(DATA_TRAIL_ACTIVE, false);
         builder.define(DATA_GRABBED_ID, -1);
         builder.define(DATA_TRANSITIONING, false);
+        builder.define(DATA_COMBAT_YAW, Float.NaN);
+        builder.define(DATA_BOSS_BAR_ID, Optional.empty());
+    }
+
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (!Float.isNaN(getCombatYaw())) {
+                    return;
+                }
+                super.clientTick();
+            }
+        };
     }
 
     @Override
@@ -162,7 +214,22 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     // ------------------------------------------------------------------
 
     public int getPhase() { return entityData.get(DATA_PHASE); }
-    public void setPhase(int phase) { entityData.set(DATA_PHASE, Mth.clamp(phase, 1, 2)); }
+
+    /** 一旦触发或进入二阶段即永久锁定，不可逆转回一阶段，也不再重复触发转阶段演出。 */
+    public boolean hasEnteredPhase2() {
+        return transitionedToP2 || getPhase() >= 2;
+    }
+
+    public void setPhase(int phase) {
+        int clamped = Mth.clamp(phase, 1, 2);
+        if (transitionedToP2 || getPhase() >= 2) {
+            clamped = 2;
+            transitionedToP2 = true;
+        } else if (clamped >= 2) {
+            transitionedToP2 = true;
+        }
+        entityData.set(DATA_PHASE, clamped);
+    }
 
     public String getActionAnim() { return entityData.get(DATA_ACTION_ANIM); }
     public int getActionTick() { return entityData.get(DATA_ACTION_TICK); }
@@ -192,16 +259,89 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public boolean isTransitioning() { return entityData.get(DATA_TRANSITIONING); }
     public void setTransitioning(boolean transitioning) { entityData.set(DATA_TRANSITIONING, transitioning); }
 
+    public float getCombatYaw() { return entityData.get(DATA_COMBAT_YAW); }
+
+    /** 服务端统一设置战斗朝向并同步至客户端（保证动作朝向、刀光、预警与火球弹道 100% 严丝合缝）。 */
+    public void setCombatYaw(float yawDeg) {
+        float wrapped = Mth.wrapDegrees(yawDeg);
+        this.setYRot(wrapped);
+        this.yBodyRot = wrapped;
+        this.yHeadRot = wrapped;
+        if (!level().isClientSide) {
+            entityData.set(DATA_COMBAT_YAW, wrapped);
+        }
+    }
+
+    public void clearCombatYaw() {
+        if (!level().isClientSide && !Float.isNaN(entityData.get(DATA_COMBAT_YAW))) {
+            entityData.set(DATA_COMBAT_YAW, Float.NaN);
+        }
+    }
+
+    public Vec3 getMeasuredTargetVelocity() { return measuredTargetVel; }
+
+    /** 目标相对 Boss 的径向速度（正值=拉远风筝，负值=贴脸突进，单位：格/tick）。 */
+    public double getTargetRadialSpeed(@Nullable LivingEntity target) {
+        if (target == null) return 0.0D;
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        double len = Math.hypot(dx, dz);
+        if (len < 1.0E-4D) return 0.0D;
+        return (measuredTargetVel.x * dx + measuredTargetVel.z * dz) / len;
+    }
+
+    /** 目标相对 Boss 的切向绕侧速度（正值=向 Boss 右侧绕，负值=向 Boss 左侧绕，单位：格/tick）。 */
+    public double getTargetLateralSpeed(@Nullable LivingEntity target) {
+        if (target == null) return 0.0D;
+        Vec3 fwd = HitboxHelper.horizontalForward(yBodyRot);
+        Vec3 right = HitboxHelper.horizontalRight(fwd);
+        return measuredTargetVel.x * right.x + measuredTargetVel.z * right.z;
+    }
+
     public GrabController getGrabController() { return grabController; }
     public BossActionManager getActionManager() { return actionManager; }
-    public UUID getBossBarId() { return bossEvent.getId(); }
+
+    @Nullable
+    public UUID getBossBarId() {
+        if (!level().isClientSide) {
+            return bossEvent.getId();
+        }
+        return entityData.get(DATA_BOSS_BAR_ID).orElse(null);
+    }
 
     public void setGuardReduction(float reduction) {
         this.guardReduction = Mth.clamp(reduction, 0.0F, 0.95F);
     }
 
+    /** 清空残留受击标记，防止刚起手架刀就误触弹刀。 */
+    public void clearCounterHurt() {
+        hurtThisTick = false;
+        hurtRecentTicks = 0;
+        meleeHurtRecentTicks = 0;
+        rangedHurtRecentTicks = 0;
+    }
+
     public boolean consumeHurtForCounter() {
         if (hurtThisTick || hurtRecentTicks > 0) {
+            clearCounterHurt();
+            return true;
+        }
+        return false;
+    }
+
+    /** 仅在近身非弹射物攻击命中架刀时触发弹刀反击。 */
+    public boolean consumeMeleeHurtForCounter() {
+        if (meleeHurtRecentTicks > 0) {
+            clearCounterHurt();
+            return true;
+        }
+        return false;
+    }
+
+    /** 远程弹射物或超距攻击命中架刀时触发格挡偏转。 */
+    public boolean consumeRangedHurtForCounter() {
+        if (rangedHurtRecentTicks > 0) {
+            rangedHurtRecentTicks = 0;
             hurtThisTick = false;
             hurtRecentTicks = 0;
             return true;
@@ -209,29 +349,70 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         return false;
     }
 
+    public int getRecentHitsTakenCount() { return recentHitsTakenCount; }
+    public int getRecentMeleeHitsCount() { return recentMeleeHitsCount; }
+    public int getTimeTargetKitingTicks() { return timeTargetKitingTicks; }
+    public int getTimeTargetHuggingTicks() { return timeTargetHuggingTicks; }
+    public int getPhase2ElapsedTicks() { return phase2ElapsedTicks; }
+    public int getLastCrimsonPattern() { return lastCrimsonPattern; }
+    public void setLastCrimsonPattern(int pattern) { this.lastCrimsonPattern = pattern; }
+
     // ------------------------------------------------------------------
     //  主 Tick 与 AI 追击
     // ------------------------------------------------------------------
 
     @Override
     public void tick() {
+        float prevBodyRot = this.yBodyRot;
+        float prevHeadRot = this.yHeadRot;
         super.tick();
-        if (level().isClientSide) return;
-
-        // 同步 Boss 血条名称与进度
-        bossEvent.setName(this.getDisplayName());
-        bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+        if (level().isClientSide) {
+            float combatYaw = getCombatYaw();
+            if (!Float.isNaN(combatYaw)) {
+                float delta = Mth.wrapDegrees(combatYaw - prevBodyRot);
+                // 瞬身绕背/大转角 (>110°) 同步重置 O 值实现零拖影瞬切；常规转向柔顺比例插值
+                if (Math.abs(delta) > 110.0F) {
+                    this.yBodyRotO = combatYaw;
+                    this.yHeadRotO = combatYaw;
+                    this.yRotO = combatYaw;
+                    this.yBodyRot = combatYaw;
+                    this.yHeadRot = combatYaw;
+                    this.setYRot(combatYaw);
+                } else {
+                    this.yBodyRotO = prevBodyRot;
+                    this.yHeadRotO = prevHeadRot;
+                    this.yRotO = prevBodyRot;
+                    float next = Mth.wrapDegrees(prevBodyRot + delta * 0.68F);
+                    this.yBodyRot = next;
+                    this.yHeadRot = next;
+                    this.setYRot(next);
+                }
+            }
+            return;
+        }
 
         if (!isAlive()) {
             grabController.releaseGrab();
+            if (!bossEvent.getPlayers().isEmpty()) {
+                bossEvent.setProgress(0.0F);
+                bossEvent.removeAllPlayers();
+            }
+            trackingPlayers.clear();
             return;
+        }
+
+        // 同步 Boss 血条名称、进度与可见距离（距离过远自动移除，避免超视距挂载原版血条）
+        bossEvent.setName(this.getDisplayName());
+        bossEvent.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
+        if ((this.tickCount & 3) == 0) {
+            syncBossBarPlayers();
         }
 
         // 投技逐帧同步与防卡死检查
         grabController.tick();
 
-        // 转阶段检查（50% HP 强锁血无敌触发）
-        if (!transitionedToP2 && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
+        // 转阶段检查（仅首次跌至 50% HP 时触发；进入二阶段后即使回血超过 50% 再回落也不再重复触发）
+        if (!hasEnteredPhase2() && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
             beginPhaseTransition();
         }
 
@@ -248,28 +429,85 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             }
         }
 
+        // 服务端真实测量目标位移速度（ServerPlayer.getDeltaMovement 在服务端恒为 0）
+        if (target != null && target.isAlive()) {
+            Vec3 curPos = target.position();
+            if (trackedTargetUuid != null && trackedTargetUuid.equals(target.getUUID()) && lastTrackedTargetPos != null) {
+                Vec3 raw = curPos.subtract(lastTrackedTargetPos);
+                if (raw.horizontalDistanceSqr() < 16.0D) {
+                    measuredTargetVel = new Vec3(
+                            measuredTargetVel.x * 0.45D + raw.x * 0.55D,
+                            0.0D,
+                            measuredTargetVel.z * 0.45D + raw.z * 0.55D
+                    );
+                } else {
+                    measuredTargetVel = Vec3.ZERO;
+                }
+            } else {
+                measuredTargetVel = Vec3.ZERO;
+            }
+            trackedTargetUuid = target.getUUID();
+            lastTrackedTargetPos = curPos;
+        } else {
+            trackedTargetUuid = null;
+            lastTrackedTargetPos = null;
+            measuredTargetVel = Vec3.ZERO;
+        }
+
+        // 统计战局态势（二阶段耗时、目标风筝/贴脸时长、近期受击衰减）
+        if (getPhase() == 2 && !isTransitioning()) {
+            phase2ElapsedTicks++;
+        }
+        if (target != null && target.isAlive()) {
+            double d = distanceTo(target);
+            if (d > 8.0D || getTargetRadialSpeed(target) > 0.12D) {
+                timeTargetKitingTicks = Math.min(200, timeTargetKitingTicks + 1);
+            } else {
+                timeTargetKitingTicks = Math.max(0, timeTargetKitingTicks - 2);
+            }
+            if (d < 3.6D) {
+                timeTargetHuggingTicks = Math.min(200, timeTargetHuggingTicks + 1);
+            } else {
+                timeTargetHuggingTicks = Math.max(0, timeTargetHuggingTicks - 2);
+            }
+        } else {
+            timeTargetKitingTicks = 0;
+            timeTargetHuggingTicks = 0;
+        }
+
         // 招式引擎驱动
         actionManager.tick(target);
 
-        // 非出招、非转阶段期间高速逼近目标（强攻击欲望、绝不站桩）
-        if (!actionManager.isBusy() && !isTransitioning() && target != null) {
-            double dist = distanceTo(target);
-            getLookControl().setLookAt(target, 30.0F, 30.0F);
-            double chaseSpeed = getPhase() == 2 ? 1.38D : 1.24D;
-            if (dist > 2.6D) {
-                getNavigation().moveTo(target, chaseSpeed);
+        // 非出招、非转阶段期间：完全禁止步行/跑步滑行，所有位移交由专属方向垫步、大闪与招式突进完成
+        getNavigation().stop();
+        setZza(0.0F);
+        setXxa(0.0F);
+        if (!actionManager.isBusy() && !isTransitioning()) {
+            if (target != null) {
+                BossAction.faceTarget(this, target, 34.0F);
             } else {
-                getNavigation().stop();
+                clearCombatYaw();
             }
         } else {
-            getNavigation().stop();
+            // 确保任何招式内对 yBodyRot 的调整每 tick 精准同步给客户端
+            setCombatYaw(this.yBodyRot);
         }
 
         if (hurtRecentTicks > 0) hurtRecentTicks--;
+        if (meleeHurtRecentTicks > 0) meleeHurtRecentTicks--;
+        if (rangedHurtRecentTicks > 0) rangedHurtRecentTicks--;
+        if (recentHitWindowTicks > 0) {
+            recentHitWindowTicks--;
+            if (recentHitWindowTicks == 0) {
+                recentHitsTakenCount = 0;
+                recentMeleeHitsCount = 0;
+            }
+        }
         hurtThisTick = false;
     }
 
     private void beginPhaseTransition() {
+        if (hasEnteredPhase2() || isTransitioning()) return;
         transitionedToP2 = true;
         setTransitioning(true);
         setHealth(getMaxHealth() * PHASE_2_THRESHOLD);
@@ -279,8 +517,14 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     public void finishPhaseTransition() {
+        transitionedToP2 = true;
         setPhase(2);
+        if (!isTransitioning()) return;
         setTransitioning(false);
+        phase2ElapsedTicks = 0;
+        clearCounterHurt();
+        recentHitsTakenCount = 0;
+        recentMeleeHitsCount = 0;
         actionManager.resetCooldowns();
     }
 
@@ -297,13 +541,24 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         hurtThisTick = true;
         hurtRecentTicks = 3;
+        recentHitWindowTicks = 45;
+        recentHitsTakenCount = Math.min(12, recentHitsTakenCount + 1);
+
+        var attacker = source.getEntity();
+        boolean isIndirectOrProjectile = source.getDirectEntity() != null && source.getDirectEntity() != attacker;
+        if (attacker instanceof LivingEntity && !isIndirectOrProjectile && distanceTo(attacker) <= 5.5D) {
+            meleeHurtRecentTicks = 3;
+            recentMeleeHitsCount = Math.min(12, recentMeleeHitsCount + 1);
+        } else if (attacker != null) {
+            rangedHurtRecentTicks = 3;
+        }
 
         // 剑脊格挡减伤
         float actual = amount * (1.0F - guardReduction);
 
-        // 锁血防一击跳过二阶段演出
+        // 首次 50% HP 锁血防一击跳过二阶段演出（已进入二阶段后不再锁血或重复转阶段）
         float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;
-        if (!transitionedToP2 && getHealth() - actual <= floorHp) {
+        if (!hasEnteredPhase2() && getHealth() - actual <= floorHp) {
             actual = Math.max(0.0F, getHealth() - floorHp);
             boolean res = actual > 0.0F ? super.hurt(source, actual) : true;
             setHealth(floorHp);
@@ -313,18 +568,112 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         return super.hurt(source, actual);
     }
 
+    /** 死亡化灰过渡期尸体透明度（0..40t 恒为 1.0，40..63t 平滑缓动归零）。 */
+    public float getDeathCorpseAlpha(float partialTick) {
+        float dt = this.deathTime + partialTick;
+        if (dt <= DEATH_FADE_START_TICKS) return 1.0F;
+        float span = Math.max(1.0F, (DEATH_DURATION_TICKS - 1) - DEATH_FADE_START_TICKS);
+        float u = Mth.clamp((dt - DEATH_FADE_START_TICKS) / span, 0.0F, 1.0F);
+        return 1.0F - u * u * (3.0F - 2.0F * u);
+    }
+
+    @Override
+    protected void tickDeath() {
+        ++this.deathTime;
+        // 死亡倒地演出期间阻尼水平滑行，避免尸体被最后一击推飞导致动画错位
+        Vec3 dm = this.getDeltaMovement();
+        this.setDeltaMovement(dm.x * 0.55D, dm.y, dm.z * 0.55D);
+
+        // 客户端（38..62t）：沿仰卧尸身持续飘起余烬、魂火与霜灰粒子，配合模型半透明淡出
+        if (this.level().isClientSide()) {
+            if (this.deathTime >= DEATH_FADE_START_TICKS - 2 && this.deathTime < DEATH_DURATION_TICKS) {
+                spawnClientDissolveParticles();
+            }
+            return;
+        }
+
+        // 服务端（T=40t）：落地开始化灰瞬间触发轻柔魂散音效与贴地光环
+        if (this.deathTime == DEATH_FADE_START_TICKS) {
+            playBossSound(SoundEvents.SOUL_ESCAPE.value(), 1.35F, 0.85F);
+            Vec3 back = HitboxHelper.horizontalForward(this.yBodyRot).scale(-0.75D);
+            Vec3 spot = this.position().add(back);
+            if (getPhase() >= 2) {
+                broadcastVfx(VfxKind.FROST_RING, spot, this.yBodyRot, 0.0F, 3.2F, 0xFF5CF4FF, 22);
+            } else {
+                broadcastVfx(VfxKind.SHOCKWAVE_RING, spot, this.yBodyRot, 0.0F, 3.0F, 0xFF54FF9A, 22);
+            }
+        }
+
+        // 服务端（T=64t）：尸体已完全透明，改为一缕魂烬升腾收尾（替代原版生硬大白烟），再平滑移除实体
+        if (this.deathTime >= DEATH_DURATION_TICKS && !this.isRemoved()) {
+            if (this.level() instanceof ServerLevel sl) {
+                Vec3 back = HitboxHelper.horizontalForward(this.yBodyRot).scale(-0.75D);
+                Vec3 c = this.position().add(back).add(0.0D, 0.45D, 0.0D);
+                sl.sendParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 14, 0.75D, 0.35D, 0.75D, 0.05D);
+                sl.sendParticles(ParticleTypes.WHITE_ASH, c.x, c.y, c.z, 26, 0.90D, 0.30D, 0.90D, 0.03D);
+                sl.sendParticles(getPhase() >= 2 ? ParticleTypes.SNOWFLAKE : ParticleTypes.FLAME,
+                        c.x, c.y, c.z, 18, 0.80D, 0.28D, 0.80D, 0.04D);
+            }
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    private void spawnClientDissolveParticles() {
+        var rand = this.level().random;
+        Vec3 fwd = HitboxHelper.horizontalForward(this.yBodyRot);
+        Vec3 right = HitboxHelper.horizontalRight(fwd);
+        float progress = Mth.clamp((this.deathTime - (DEATH_FADE_START_TICKS - 2))
+                / (float) (DEATH_DURATION_TICKS - (DEATH_FADE_START_TICKS - 2)), 0.0F, 1.0F);
+        // 中段消散最密，首尾平滑起落
+        int count = 3 + (int) Math.round(Math.sin(progress * Math.PI) * 6.0D);
+        boolean p2 = getPhase() >= 2;
+        for (int i = 0; i < count; i++) {
+            // death 动画向后仰卧：沿 -fwd 分布约 2.1 格躯干范围
+            double along = -0.25D + rand.nextDouble() * 2.15D;
+            double side = (rand.nextDouble() - 0.5D) * 1.15D;
+            double px = this.getX() - fwd.x * along + right.x * side;
+            double py = this.getY() + 0.14D + rand.nextDouble() * 0.48D;
+            double pz = this.getZ() - fwd.z * along + right.z * side;
+            double vx = (rand.nextDouble() - 0.5D) * 0.025D;
+            double vy = 0.045D + rand.nextDouble() * 0.075D;
+            double vz = (rand.nextDouble() - 0.5D) * 0.025D;
+
+            int roll = rand.nextInt(10);
+            if (roll < 4) {
+                this.level().addParticle(ParticleTypes.WHITE_ASH, px, py, pz, vx, vy * 0.75D, vz);
+            } else if (roll < 7) {
+                this.level().addParticle(p2 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, px, py, pz, vx, vy, vz);
+            } else if (roll < 9) {
+                this.level().addParticle(p2 ? ParticleTypes.SNOWFLAKE : ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, vx, vy * 0.85D, vz);
+            } else {
+                this.level().addParticle(ParticleTypes.SOUL, px, py, pz, vx, vy * 1.15D, vz);
+            }
+        }
+    }
+
     @Override
     public void die(DamageSource damageSource) {
         grabController.releaseGrab();
         actionManager.interruptCurrent();
         setSwordTrailActive(false);
+        setTransitioning(false);
         setActiveAction("death", 0);
+        // 保持 bossEvent.isVisible() 在 super.die 期间有效，确保 CopySoulDropHandler 正常识别 Boss 掉落
         super.die(damageSource);
+        if (!level().isClientSide) {
+            bossEvent.setProgress(0.0F);
+            bossEvent.removeAllPlayers();
+            trackingPlayers.clear();
+        }
     }
 
     @Override
     public void remove(RemovalReason reason) {
         grabController.releaseGrab();
+        if (!level().isClientSide) {
+            bossEvent.removeAllPlayers();
+            trackingPlayers.clear();
+        }
         super.remove(reason);
     }
 
@@ -348,13 +697,36 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        bossEvent.addPlayer(player);
+        trackingPlayers.add(player);
+        if (isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
+            bossEvent.addPlayer(player);
+        }
     }
 
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
+        trackingPlayers.remove(player);
         bossEvent.removePlayer(player);
+    }
+
+    private void syncBossBarPlayers() {
+        var it = trackingPlayers.iterator();
+        while (it.hasNext()) {
+            ServerPlayer p = it.next();
+            if (p.isRemoved() || p.level() != this.level()) {
+                bossEvent.removePlayer(p);
+                it.remove();
+                continue;
+            }
+            double distSq = this.distanceToSqr(p);
+            boolean shown = bossEvent.getPlayers().contains(p);
+            if (!shown && distSq <= BOSS_BAR_ENTER_RANGE_SQ) {
+                bossEvent.addPlayer(p);
+            } else if (shown && distSq > BOSS_BAR_EXIT_RANGE_SQ) {
+                bossEvent.removePlayer(p);
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -471,15 +843,24 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("JcgPhase", getPhase());
-        tag.putBoolean("JcgTransP2", transitionedToP2);
+        boolean enteredP2 = hasEnteredPhase2();
+        tag.putInt("JcgPhase", enteredP2 ? 2 : getPhase());
+        tag.putBoolean("JcgTransP2", enteredP2);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("JcgPhase")) setPhase(tag.getInt("JcgPhase"));
-        transitionedToP2 = tag.getBoolean("JcgTransP2");
+        int savedPhase = tag.contains("JcgPhase") ? Mth.clamp(tag.getInt("JcgPhase"), 1, 2) : 1;
+        boolean savedTrans = tag.getBoolean("JcgTransP2");
+        // 只要存档中曾触发或进入过二阶段，读档后即永久锁定在二阶段，杜绝读档/回血后二次转阶段
+        if (savedPhase >= 2 || savedTrans) {
+            transitionedToP2 = true;
+            entityData.set(DATA_PHASE, 2);
+        } else {
+            transitionedToP2 = false;
+            entityData.set(DATA_PHASE, 1);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -492,6 +873,17 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     private PlayState mainAnimPredicate(AnimationState<JicangguiEntity> state) {
+        // 死亡状态拥有最高优先级：确保受致命一击瞬间立刻切入自定义 death 倒地动画并锁定末帧
+        if (!isAlive() || isDeadOrDying()) {
+            if (!"__death__".equals(lastClientAnimKey)) {
+                lastClientAnimKey = "__death__";
+                state.getController().transitionLength(2);
+                state.getController().forceAnimationReset();
+                state.getController().setAnimation(RawAnimation.begin().thenPlayAndHold("death"));
+            }
+            return PlayState.CONTINUE;
+        }
+
         String anim = getActionAnim();
         if (!anim.isEmpty()) {
             String key = anim + "#" + getActionSeq();
@@ -507,21 +899,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
 
         lastClientAnimKey = "";
-        if (!isAlive()) {
-            state.getController().transitionLength(2);
-            return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
-        }
-
+        // 不调用 walk / run 动画：非出招间隙统一维持待机架势，所有位移由方向垫步、大闪与招式突进承担
         state.getController().transitionLength(2);
-        int phase = getPhase();
-        double speedSq = getDeltaMovement().horizontalDistanceSqr();
-        if (state.isMoving() || speedSq > 0.0025D) {
-            if (phase == 2) {
-                return state.setAndContinue(RawAnimation.begin().thenLoop("run_p2"));
-            }
-            return state.setAndContinue(RawAnimation.begin().thenLoop(speedSq > 0.03D ? "run_p1" : "walk_p1"));
-        }
-        return state.setAndContinue(RawAnimation.begin().thenLoop(phase == 2 ? "idle_p2" : "idle_p1"));
+        return state.setAndContinue(RawAnimation.begin().thenLoop(getPhase() == 2 ? "idle_p2" : "idle_p1"));
     }
 
     @Override

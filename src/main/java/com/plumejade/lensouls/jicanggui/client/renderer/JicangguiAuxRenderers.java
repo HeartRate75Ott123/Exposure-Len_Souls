@@ -1,7 +1,9 @@
 package com.plumejade.lensouls.jicanggui.client.renderer;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.DelayedHazardEntity;
@@ -40,10 +42,58 @@ public final class JicangguiAuxRenderers {
     private JicangguiAuxRenderers() {
     }
 
+    /**
+     * 冰刺专用单通道发光 RenderType：
+     * 沿用 {@code RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER} 保留 Iris Bloom 极光发光，
+     * 开启 {@code COLOR_DEPTH_WRITE + CULL} 阻挡光影体积云穿透与背面重影，
+     * 关闭 {@code sortOnUpload} 消除移动时相交晶面动态跳序轻颤，同时保持原版/Sodium 单批次合批性能。
+     */
+    private static final class IceRenderTypes extends RenderType {
+        private IceRenderTypes() {
+            super("", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {});
+        }
+
+        static final RenderType ICE_SPIKE_EMISSIVE = create(
+                "lensouls_ice_spike_emissive",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                false,
+                false,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                        .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(CULL)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setOverlayState(OVERLAY)
+                        .createCompositeState(false)
+        );
+    }
+
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，晶白内核 + 冰青外棱）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，单通道合批 + 预计算六棱查找表零三角函数开销）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
+        private static final int HEX_SIDES = 6;
+        private static final float[] HEX_COS = new float[HEX_SIDES + 1];
+        private static final float[] HEX_SIN = new float[HEX_SIDES + 1];
+        private static final float[] HEX_MID_COS = new float[HEX_SIDES];
+        private static final float[] HEX_MID_SIN = new float[HEX_SIDES];
+
+        static {
+            for (int i = 0; i <= HEX_SIDES; i++) {
+                double a = Math.PI * 2.0D * i / HEX_SIDES;
+                HEX_COS[i] = (float) Math.cos(a);
+                HEX_SIN[i] = (float) Math.sin(a);
+            }
+            for (int i = 0; i < HEX_SIDES; i++) {
+                double aMid = Math.PI * (2.0D * i + 1.0D) / HEX_SIDES;
+                HEX_MID_COS[i] = (float) Math.cos(aMid);
+                HEX_MID_SIN[i] = (float) Math.sin(aMid);
+            }
+        }
+
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
             super(ctx);
         }
@@ -59,11 +109,10 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
-            // 外层冰青六棱锥主刺
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
-            // 内层纯白晶核
+            // 单通道统一提交：全部冰刺共享一个缓冲区无中途 flush 断批；先绘晶核再包覆外晶与副刺
+            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
             drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F);
+            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
 
             // 斜生冰簇副刺 1 & 2
             poseStack.pushPose();
@@ -84,24 +133,51 @@ public final class JicangguiAuxRenderers {
 
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
                                              float r, float g, float b, float a) {
-            Matrix4f mat = ps.last().pose();
-            int sides = 6;
+            PoseStack.Pose pose = ps.last();
             float midY = height * 0.28F;
             float midR = baseR * 0.85F;
-            for (int i = 0; i < sides; i++) {
-                double a0 = Math.PI * 2.0D * i / sides;
-                double a1 = Math.PI * 2.0D * (i + 1) / sides;
-                float bx0 = (float) (Math.cos(a0) * baseR), bz0 = (float) (Math.sin(a0) * baseR);
-                float bx1 = (float) (Math.cos(a1) * baseR), bz1 = (float) (Math.sin(a1) * baseR);
-                float mx0 = (float) (Math.cos(a0) * midR), mz0 = (float) (Math.sin(a0) * midR);
-                float mx1 = (float) (Math.cos(a1) * midR), mz1 = (float) (Math.sin(a1) * midR);
-                float shade = 0.82F + 0.18F * (i % 2);
-                // 底座梯形面
-                quadEmissive(vc, mat, bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0, r * shade, g * shade, b, a);
-                // 尖锥面（顶部渐白发光）
-                quadEmissive(vc, mat, mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
-                        Math.min(1.0F, r * shade + 0.15F), Math.min(1.0F, g * shade + 0.12F), 1.0F, a);
+            float slopeH = height - midY;
+            float slopeLen = Mth.sqrt(midR * midR + slopeH * slopeH);
+            float tipNy = slopeLen > 1.0E-4F ? (midR / slopeLen) : 0.25F;
+            float tipNr = slopeLen > 1.0E-4F ? (slopeH / slopeLen) : 0.96F;
+
+            for (int i = 0; i < HEX_SIDES; i++) {
+                float c0 = HEX_COS[i], s0 = HEX_SIN[i];
+                float c1 = HEX_COS[i + 1], s1 = HEX_SIN[i + 1];
+                float nx = HEX_MID_COS[i];
+                float nz = HEX_MID_SIN[i];
+
+                float bx0 = c0 * baseR, bz0 = s0 * baseR;
+                float bx1 = c1 * baseR, bz1 = s1 * baseR;
+                float mx0 = c0 * midR, mz0 = s0 * midR;
+                float mx1 = c1 * midR, mz1 = s1 * midR;
+                float shade = (i & 1) == 0 ? 0.82F : 1.00F;
+
+                // 外向 CCW 绕序（配合 CULL 剔除背面 + COLOR_DEPTH_WRITE 写入深度缓冲）
+                quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
+                        r * shade, g * shade, b, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
+                quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,
+                        Math.min(1.0F, r * shade + 0.15F), Math.min(1.0F, g * shade + 0.12F), 1.0F, a,
+                        LightTexture.FULL_BRIGHT, nx * tipNr, tipNy, nz * tipNr);
             }
+        }
+
+        private static void quadLit(VertexConsumer vc, PoseStack.Pose pose,
+                                    float x0, float y0, float z0,
+                                    float x1, float y1, float z1,
+                                    float x2, float y2, float z2,
+                                    float x3, float y3, float z3,
+                                    float r, float g, float b, float a,
+                                    int light, float nx, float ny, float nz) {
+            Matrix4f m = pose.pose();
+            vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(1, 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(0, 1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
         }
 
         @Override

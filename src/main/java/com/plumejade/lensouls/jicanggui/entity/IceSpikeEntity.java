@@ -38,6 +38,7 @@ public class IceSpikeEntity extends Entity {
     private boolean playSingleSound;
     private boolean visualOnly;
     private int totalLife = 54;
+    private int serverAge;
     private boolean erupted;
     /** 客户端本地单调年龄（避免服务端异步同步 DATA_AGE 与客户端 partialTick 错相导致锯齿抽搐） */
     private int clientAge = -1;
@@ -78,7 +79,7 @@ public class IceSpikeEntity extends Entity {
     }
 
     public int getWarmup() { return entityData.get(DATA_WARMUP); }
-    public int getAgeTicks() { return entityData.get(DATA_AGE); }
+    public int getAgeTicks() { return level().isClientSide ? entityData.get(DATA_AGE) : serverAge; }
     public float getSpikeScale() { return entityData.get(DATA_SCALE); }
 
     /** 客户端渲染破土伸展比例（0 = 埋藏，1 = 完全破土，尾部平滑回缩）。 */
@@ -138,8 +139,11 @@ public class IceSpikeEntity extends Entity {
             }
             return;
         }
-        int age = getAgeTicks() + 1;
-        entityData.set(DATA_AGE, age);
+        int age = ++serverAge;
+        // 客户端已本地单调推进 clientAge，服务端仅每 10 tick 校准一次 DATA_AGE（供中途入视距玩家对齐），减少 90% 同步发包
+        if (age % 10 == 0) {
+            entityData.set(DATA_AGE, age);
+        }
         int warmup = getWarmup();
         if (!erupted && age >= warmup) {
             erupted = true;

@@ -43,42 +43,22 @@ public final class JicangguiAuxRenderers {
     }
 
     /**
-     * 冰刺专用发光 RenderType：
-     * <ul>
-     *   <li>{@code ICE_SPIKE_CORE_OPAQUE}：不透明发光晶核（{@code NO_TRANSPARENCY + COLOR_DEPTH_WRITE}），
-     *       写入 Iris 不透明深度 {@code depthtex1}，大幅抑制玩家移动时的光影 TAA 重投影抖动；</li>
-     *   <li>{@code ICE_SPIKE_EMISSIVE}：半透明发光外晶（{@code COLOR_DEPTH_WRITE + CULL}，关闭 {@code sortOnUpload}），
-     *       既写入 {@code depthtex0} 彻底防止光影体积云穿透，又消除镜头移动时相交晶面动态重排造成的轻颤闪烁。</li>
-     * </ul>
+     * 冰刺专用单通道发光 RenderType：
+     * 沿用 {@code RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER} 保留 Iris Bloom 极光发光，
+     * 开启 {@code COLOR_DEPTH_WRITE + CULL} 阻挡光影体积云穿透与背面重影，
+     * 关闭 {@code sortOnUpload} 消除移动时相交晶面动态跳序轻颤，同时保持原版/Sodium 单批次合批性能。
      */
     private static final class IceRenderTypes extends RenderType {
         private IceRenderTypes() {
             super("", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {});
         }
 
-        static final RenderType ICE_SPIKE_CORE_OPAQUE = create(
-                "lensouls_ice_spike_core_opaque",
-                DefaultVertexFormat.NEW_ENTITY,
-                VertexFormat.Mode.QUADS,
-                1536,
-                true,
-                false,
-                CompositeState.builder()
-                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-                        .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
-                        .setTransparencyState(NO_TRANSPARENCY)
-                        .setCullState(CULL)
-                        .setWriteMaskState(COLOR_DEPTH_WRITE)
-                        .setOverlayState(OVERLAY)
-                        .createCompositeState(false)
-        );
-
         static final RenderType ICE_SPIKE_EMISSIVE = create(
                 "lensouls_ice_spike_emissive",
                 DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS,
                 1536,
-                true,
+                false,
                 false,
                 CompositeState.builder()
                         .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
@@ -92,9 +72,28 @@ public final class JicangguiAuxRenderers {
     }
 
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，不透明晶核写 depthtex1 + 半透明外晶写 depthtex0）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，单通道合批 + 预计算六棱查找表零三角函数开销）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
+        private static final int HEX_SIDES = 6;
+        private static final float[] HEX_COS = new float[HEX_SIDES + 1];
+        private static final float[] HEX_SIN = new float[HEX_SIDES + 1];
+        private static final float[] HEX_MID_COS = new float[HEX_SIDES];
+        private static final float[] HEX_MID_SIN = new float[HEX_SIDES];
+
+        static {
+            for (int i = 0; i <= HEX_SIDES; i++) {
+                double a = Math.PI * 2.0D * i / HEX_SIDES;
+                HEX_COS[i] = (float) Math.cos(a);
+                HEX_SIN[i] = (float) Math.sin(a);
+            }
+            for (int i = 0; i < HEX_SIDES; i++) {
+                double aMid = Math.PI * (2.0D * i + 1.0D) / HEX_SIDES;
+                HEX_MID_COS[i] = (float) Math.cos(aMid);
+                HEX_MID_SIN[i] = (float) Math.sin(aMid);
+            }
+        }
+
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
             super(ctx);
         }
@@ -110,12 +109,9 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            // 1. 内层纯白晶核走不透明发光通道（写入 depthtex1，稳定光影 TAA 重投影）
-            VertexConsumer coreVc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_CORE_OPAQUE);
-            drawCrystalSpike(poseStack, coreVc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 1.00F);
-
-            // 2. 外层冰青主刺与斜生副刺走固定顺序半透明发光通道（关闭 sortOnUpload 杜绝移动时晶面跳序轻颤）
+            // 单通道统一提交：全部冰刺共享一个缓冲区无中途 flush 断批；先绘晶核再包覆外晶与副刺
             VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
+            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F);
             drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
 
             // 斜生冰簇副刺 1 & 2
@@ -138,7 +134,6 @@ public final class JicangguiAuxRenderers {
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
                                              float r, float g, float b, float a) {
             PoseStack.Pose pose = ps.last();
-            int sides = 6;
             float midY = height * 0.28F;
             float midR = baseR * 0.85F;
             float slopeH = height - midY;
@@ -146,20 +141,19 @@ public final class JicangguiAuxRenderers {
             float tipNy = slopeLen > 1.0E-4F ? (midR / slopeLen) : 0.25F;
             float tipNr = slopeLen > 1.0E-4F ? (slopeH / slopeLen) : 0.96F;
 
-            for (int i = 0; i < sides; i++) {
-                double a0 = Math.PI * 2.0D * i / sides;
-                double a1 = Math.PI * 2.0D * (i + 1) / sides;
-                double aMid = 0.5D * (a0 + a1);
-                float nx = (float) Math.cos(aMid);
-                float nz = (float) Math.sin(aMid);
+            for (int i = 0; i < HEX_SIDES; i++) {
+                float c0 = HEX_COS[i], s0 = HEX_SIN[i];
+                float c1 = HEX_COS[i + 1], s1 = HEX_SIN[i + 1];
+                float nx = HEX_MID_COS[i];
+                float nz = HEX_MID_SIN[i];
 
-                float bx0 = (float) (Math.cos(a0) * baseR), bz0 = (float) (Math.sin(a0) * baseR);
-                float bx1 = (float) (Math.cos(a1) * baseR), bz1 = (float) (Math.sin(a1) * baseR);
-                float mx0 = (float) (Math.cos(a0) * midR), mz0 = (float) (Math.sin(a0) * midR);
-                float mx1 = (float) (Math.cos(a1) * midR), mz1 = (float) (Math.sin(a1) * midR);
-                float shade = 0.82F + 0.18F * (i % 2);
+                float bx0 = c0 * baseR, bz0 = s0 * baseR;
+                float bx1 = c1 * baseR, bz1 = s1 * baseR;
+                float mx0 = c0 * midR, mz0 = s0 * midR;
+                float mx1 = c1 * midR, mz1 = s1 * midR;
+                float shade = (i & 1) == 0 ? 0.82F : 1.00F;
 
-                // 外向 CCW 绕序（配合 CULL 剔除背面 + COLOR_DEPTH_WRITE 写入 depthtex0）
+                // 外向 CCW 绕序（配合 CULL 剔除背面 + COLOR_DEPTH_WRITE 写入深度缓冲）
                 quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
                         r * shade, g * shade, b, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
                 quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,

@@ -49,7 +49,7 @@ public final class JicangguiEntities {
                     .<IceSpikeEntity>of(IceSpikeEntity::new, MobCategory.MISC)
                     .sized(0.95F, 2.6F)
                     .clientTrackingRange(64)
-                    .updateInterval(1)
+                    .updateInterval(10)
                     .noSave()
                     .build("jicanggui_ice_spike"));
 

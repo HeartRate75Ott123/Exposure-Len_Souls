@@ -214,7 +214,22 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     // ------------------------------------------------------------------
 
     public int getPhase() { return entityData.get(DATA_PHASE); }
-    public void setPhase(int phase) { entityData.set(DATA_PHASE, Mth.clamp(phase, 1, 2)); }
+
+    /** 一旦触发或进入二阶段即永久锁定，不可逆转回一阶段，也不再重复触发转阶段演出。 */
+    public boolean hasEnteredPhase2() {
+        return transitionedToP2 || getPhase() >= 2;
+    }
+
+    public void setPhase(int phase) {
+        int clamped = Mth.clamp(phase, 1, 2);
+        if (transitionedToP2 || getPhase() >= 2) {
+            clamped = 2;
+            transitionedToP2 = true;
+        } else if (clamped >= 2) {
+            transitionedToP2 = true;
+        }
+        entityData.set(DATA_PHASE, clamped);
+    }
 
     public String getActionAnim() { return entityData.get(DATA_ACTION_ANIM); }
     public int getActionTick() { return entityData.get(DATA_ACTION_TICK); }
@@ -396,8 +411,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         // 投技逐帧同步与防卡死检查
         grabController.tick();
 
-        // 转阶段检查（50% HP 强锁血无敌触发）
-        if (!transitionedToP2 && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
+        // 转阶段检查（仅首次跌至 50% HP 时触发；进入二阶段后即使回血超过 50% 再回落也不再重复触发）
+        if (!hasEnteredPhase2() && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
             beginPhaseTransition();
         }
 
@@ -492,6 +507,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     private void beginPhaseTransition() {
+        if (hasEnteredPhase2() || isTransitioning()) return;
         transitionedToP2 = true;
         setTransitioning(true);
         setHealth(getMaxHealth() * PHASE_2_THRESHOLD);
@@ -501,7 +517,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     public void finishPhaseTransition() {
+        transitionedToP2 = true;
         setPhase(2);
+        if (!isTransitioning()) return;
         setTransitioning(false);
         phase2ElapsedTicks = 0;
         clearCounterHurt();
@@ -538,9 +556,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         // 剑脊格挡减伤
         float actual = amount * (1.0F - guardReduction);
 
-        // 锁血防一击跳过二阶段演出
+        // 首次 50% HP 锁血防一击跳过二阶段演出（已进入二阶段后不再锁血或重复转阶段）
         float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;
-        if (!transitionedToP2 && getHealth() - actual <= floorHp) {
+        if (!hasEnteredPhase2() && getHealth() - actual <= floorHp) {
             actual = Math.max(0.0F, getHealth() - floorHp);
             boolean res = actual > 0.0F ? super.hurt(source, actual) : true;
             setHealth(floorHp);
@@ -825,15 +843,24 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("JcgPhase", getPhase());
-        tag.putBoolean("JcgTransP2", transitionedToP2);
+        boolean enteredP2 = hasEnteredPhase2();
+        tag.putInt("JcgPhase", enteredP2 ? 2 : getPhase());
+        tag.putBoolean("JcgTransP2", enteredP2);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("JcgPhase")) setPhase(tag.getInt("JcgPhase"));
-        transitionedToP2 = tag.getBoolean("JcgTransP2");
+        int savedPhase = tag.contains("JcgPhase") ? Mth.clamp(tag.getInt("JcgPhase"), 1, 2) : 1;
+        boolean savedTrans = tag.getBoolean("JcgTransP2");
+        // 只要存档中曾触发或进入过二阶段，读档后即永久锁定在二阶段，杜绝读档/回血后二次转阶段
+        if (savedPhase >= 2 || savedTrans) {
+            transitionedToP2 = true;
+            entityData.set(DATA_PHASE, 2);
+        } else {
+            transitionedToP2 = false;
+            entityData.set(DATA_PHASE, 1);
+        }
     }
 
     // ------------------------------------------------------------------

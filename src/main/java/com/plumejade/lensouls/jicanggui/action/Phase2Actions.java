@@ -11,10 +11,19 @@ import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import com.plumejade.lensouls.jicanggui.registry.JicangguiSounds;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 阶段二（50% ~ 0% HP）：熔岩火刀（凌空放大至 2.2x ~ 3.5x）× 极光冰手（捶地破土冰刺 + 深度冰冻）。
@@ -686,10 +695,12 @@ public final class Phase2Actions {
     }
 
     // ------------------------------------------------------------------
-    //  7. 二阶段投技：《极冰锁喉·熔刃贯穿》
+    //  7. 二阶段投技：《极冰锁喉·熔刃贯穿》（三段电影级演出：右手冻结冰牢 → 1.5x 熔岩巨剑贯穿定身 → 抽剑爆炎轰飞）
     // ------------------------------------------------------------------
     private static final class GrabFrostPierceAction extends BossAction {
         private boolean grabbed;
+        private boolean pierced;
+        private final List<IceSpikeEntity> iceCage = new ArrayList<>();
 
         GrabFrostPierceAction() {
             super("p2_grab_frost_pierce", "p2_grab_frost_pierce", 52, 125, 2.0D, 11.5D, 15, 2, ActionCategory.GRAB);
@@ -706,8 +717,46 @@ public final class Phase2Actions {
         @Override
         protected void onStart(JicangguiEntity boss, @Nullable LivingEntity target) {
             grabbed = false;
+            pierced = false;
+            clearIceCage();
             boss.playBossSound(JicangguiSounds.GRAB_WARN.get(), 1.45F, 1.1F);
             boss.broadcastVfx(VfxKind.GRAB_WARN_SPARK, boss.position().add(0, 2.1D, 0), boss.yBodyRot, 0.0F, 2.2F, FROST_COLOR, 14);
+        }
+
+        private void spawnIceCage(JicangguiEntity boss, LivingEntity victim) {
+            clearIceCage();
+            Vec3 center = victim.position();
+            double baseY = boss.findSurfaceY(center.x, boss.getY(), center.z);
+            float baseYaw = boss.yBodyRot;
+            // 围绕玩家周身破土升起 3 根纯视觉极光冰晶，直观呈现“寒冰右手冻结成冰雕”
+            for (int i = 0; i < 3; i++) {
+                double ang = Math.toRadians(baseYaw + i * 120.0D + 30.0D);
+                double r = 0.72D;
+                Vec3 pos = new Vec3(center.x + Math.cos(ang) * r, baseY, center.z + Math.sin(ang) * r);
+                IceSpikeEntity crystal = IceSpikeEntity.createVisualCrystal(
+                        boss.level(), pos, baseYaw + i * 120.0F, 2, 22, 0.62F + (i == 0 ? 0.14F : 0.04F));
+                boss.level().addFreshEntity(crystal);
+                iceCage.add(crystal);
+            }
+        }
+
+        private void shatterIceCage(JicangguiEntity boss, @Nullable LivingEntity victim) {
+            if (boss.level() instanceof ServerLevel sl) {
+                BlockParticleOption iceDebris = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
+                Vec3 center = victim != null ? victim.position().add(0.0D, 1.0D, 0.0D) : boss.position().add(0.0D, 1.2D, 0.0D);
+                sl.sendParticles(iceDebris, center.x, center.y, center.z, 34, 0.65D, 0.85D, 0.65D, 0.24D);
+                sl.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 22, 0.75D, 0.85D, 0.75D, 0.14D);
+            }
+            clearIceCage();
+        }
+
+        private void clearIceCage() {
+            for (IceSpikeEntity spike : iceCage) {
+                if (spike != null && !spike.isRemoved()) {
+                    spike.discard();
+                }
+            }
+            iceCage.clear();
         }
 
         @Override
@@ -734,13 +783,16 @@ public final class Phase2Actions {
             }
             if (!grabbed && t >= 11 && t <= 16) {
                 LivingEntity victim = HitboxHelper.findGrabTarget(boss, 1.9D, 1.4D, 1.8D, 2.6D);
-                if (victim != null && boss.getGrabController().startGrab(victim, GrabController.GrabPose.FROST_PIERCE, 22)) {
+                if (victim != null && boss.getGrabController().startGrab(victim, GrabController.GrabPose.FROST_PIERCE, 30)) {
                     grabbed = true;
                     boss.setDeltaMovement(Vec3.ZERO);
-                    victim.setTicksFrozen(220);
+                    victim.setTicksFrozen(260);
+                    victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    boss.playBossSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 1.2F, 1.25F);
-                    boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.35F, FROST_COLOR, 20);
+                    boss.playBossSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 1.3F, 1.25F);
+                    spawnIceCage(boss, victim);
+                    boss.broadcastVfx(VfxKind.FROST_RING, victim.position(), boss.yBodyRot, 0.0F, 2.6F, FROST_COLOR, 16);
+                    boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.05F, FROST_COLOR, 18);
                 }
             }
             if (t == 18 && !grabbed) {
@@ -749,25 +801,90 @@ public final class Phase2Actions {
                 finishEarly();
                 return;
             }
-            if (grabbed && t == 31) {
-                LivingEntity v = boss.getGrabController().getGrabbedTarget();
+            if (!grabbed) return;
+
+            boss.setDeltaMovement(0.0D, boss.getDeltaMovement().y, 0.0D);
+            LivingEntity v = boss.getGrabController().getGrabbedTarget();
+
+            // 段 1（T=15..25）：右手寒冰极速冻结演出（飘雪雾气 + 两次冰冻侵蚀脉动 + 冰裂音效）
+            if (t >= 15 && t <= 25 && v != null) {
+                v.setTicksFrozen(260);
+                if (t % 2 == 0 && boss.level() instanceof ServerLevel sl) {
+                    Vec3 vc = v.position().add(0.0D, v.getBbHeight() * 0.55D, 0.0D);
+                    sl.sendParticles(ParticleTypes.SNOWFLAKE, vc.x, vc.y, vc.z, 8, 0.48D, 0.65D, 0.48D, 0.04D);
+                    sl.sendParticles(ParticleTypes.CLOUD, vc.x, vc.y - 0.25D, vc.z, 3, 0.35D, 0.30D, 0.35D, 0.02D);
+                }
+                if (t == 17 || t == 22) {
+                    v.invulnerableTime = 0;
+                    HitboxHelper.applyHit(boss, v, 1.5F, 0.0D, 0.0D, HitboxHelper.ElementTag.FROST, false);
+                    boss.playBossSound(SoundEvents.PLAYER_HURT_FREEZE, 1.2F, t == 17 ? 1.05F : 1.25F);
+                    boss.broadcastVfx(VfxKind.FROST_RING, v.position().add(0.0D, 0.9D, 0.0D),
+                            boss.yBodyRot, 0.0F, t == 17 ? 2.1F : 1.65F, FROST_COLOR, 10);
+                }
+            }
+
+            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑亮起刀光与星芒
+            if (t == 25) {
+                boss.setSwordTrailActive(true);
+                boss.playBossSound(JicangguiSounds.SWING_FLAME.get(), 1.35F, 0.92F);
+                Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+                Vec3 right = HitboxHelper.horizontalRight(fwd);
+                Vec3 chargeSpot = boss.position().add(right.scale(-0.75D)).add(0.0D, 1.35D, 0.0D);
+                boss.broadcastVfx(VfxKind.PARRY_SPARK, chargeSpot, boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 9);
+            }
+
+            // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！碎冰炸裂 + 穿背焰爆 + 剑身串刺定身 6 tick
+            if (t == 28 && !pierced) {
+                pierced = true;
+                shatterIceCage(boss, v);
+                boss.playBossSound(JicangguiSounds.THRUST.get(), 1.55F, 0.88F);
+                boss.playBossSound(SoundEvents.GLASS_BREAK, 1.45F, 0.95F);
+                if (v != null) {
+                    float mult = boss.getGrabController().getStruggleDamageMultiplier();
+                    v.invulnerableTime = 0;
+                    HitboxHelper.applyHit(boss, v, 8.0F * mult, 0.0D, 0.0D, HitboxHelper.ElementTag.FIRE, true);
+                    Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+                    Vec3 chest = v.position().add(0.0D, v.getBbHeight() * 0.56D, 0.0D);
+                    Vec3 exitBack = chest.add(fwd.scale(0.95D));
+                    boss.broadcastVfx(VfxKind.PARRY_SPARK, chest, boss.yBodyRot, 0.0F, 2.3F, 0xFFFFE090, 10);
+                    boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, exitBack, boss.yBodyRot, 0.0F, 1.45F, MAGMA_COLOR, 14);
+                    boss.broadcastVfx(VfxKind.SHOCKWAVE_RING, chest, boss.yBodyRot, 0.0F, 3.4F, MAGMA_COLOR, 12);
+                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, chest, 0.0F, 0.0F, 0.95F, 0, 9);
+                }
+            }
+
+            // 贯穿定身灼烧期（T=29..33）：玩家被钉在熔岩巨剑上，胸前与后背不断喷溅烈焰与熔浆
+            if (pierced && t >= 29 && t <= 33 && v != null && boss.level() instanceof ServerLevel sl) {
+                Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+                Vec3 chest = v.position().add(0.0D, v.getBbHeight() * 0.56D, 0.0D);
+                Vec3 exitBack = chest.add(fwd.scale(0.85D));
+                sl.sendParticles(ParticleTypes.FLAME, exitBack.x, exitBack.y, exitBack.z, 10, 0.22D, 0.28D, 0.22D, 0.14D);
+                sl.sendParticles(ParticleTypes.LAVA, chest.x, chest.y, chest.z, 3, 0.25D, 0.25D, 0.25D, 0.08D);
+            }
+
+            // 段 3（T=34）：剑身熔岩爆裂 + 抽剑轰飞（取消斜砍屏幕闪线，纯粹突出“贯穿爆炎”冲击）
+            if (t == 34) {
                 float mult = boss.getGrabController().getStruggleDamageMultiplier();
                 boss.getGrabController().releaseGrab();
                 if (v != null) {
-                    boss.playBossSound(JicangguiSounds.THRUST.get(), 1.5F, 0.85F);
-                    boss.playBossSound(JicangguiSounds.FLAME_JET.get(), 1.35F, 1.05F);
-                    HitboxHelper.applyHit(boss, v, 20.0F * mult, 1.85D, 0.45D, HitboxHelper.ElementTag.FIRE, true);
+                    v.invulnerableTime = 0;
+                    boss.playBossSound(JicangguiSounds.FLAME_JET.get(), 1.5F, 0.95F);
+                    boss.playBossSound(JicangguiSounds.SLAM.get(), 1.45F, 0.88F);
+                    HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
                     boss.broadcastVfx(VfxKind.FLAME_PILLAR, v.position(), boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 22);
-                    boss.broadcastVfx(VfxKind.BEHEAD_SCREEN_CUT, v.position().add(0, 1.4D, 0), boss.yBodyRot, 0.0F, 1.0F, MAGMA_COLOR, 14);
-                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, v.position(), 0.0F, 0.0F, 1.25F, 0, 14);
+                    boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, 1.1D, 0.0D), boss.yBodyRot, 0.0F, 1.8F, MAGMA_COLOR, 16);
+                    boss.broadcastVfx(VfxKind.SHOCKWAVE_RING, v.position().add(0.0D, 0.6D, 0.0D), boss.yBodyRot, 0.0F, 4.8F, MAGMA_COLOR, 14);
+                    boss.broadcastVfx(VfxKind.DEBRIS_CONE, v.position(), boss.yBodyRot, 0.0F, 1.25F, 0, 18);
+                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, v.position(), 0.0F, 0.0F, 1.35F, 0, 14);
                 }
             }
+            if (t == 39) boss.setSwordTrailActive(false);
         }
 
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            if (grabbed && t == 40 && target != null) {
+            if (grabbed && t == 42 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
                 if (d <= 10.0D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 82) {
@@ -782,6 +899,8 @@ public final class Phase2Actions {
 
         @Override
         protected void onStop(JicangguiEntity boss, boolean interrupted) {
+            clearIceCage();
+            boss.setSwordTrailActive(false);
             if (interrupted) boss.getGrabController().releaseGrab();
         }
     }

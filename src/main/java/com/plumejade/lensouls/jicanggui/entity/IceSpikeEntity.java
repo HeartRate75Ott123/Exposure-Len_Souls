@@ -29,11 +29,14 @@ public class IceSpikeEntity extends Entity {
             SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SCALE =
             SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_HOLD_TICKS =
+            SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.INT);
 
     @Nullable
     private UUID ownerUuid;
     private float damage = 12.0F;
     private boolean playSingleSound;
+    private boolean visualOnly;
     private int totalLife = 54;
     private boolean erupted;
     /** 客户端本地单调年龄（避免服务端异步同步 DATA_AGE 与客户端 partialTick 错相导致锯齿抽搐） */
@@ -53,7 +56,24 @@ public class IceSpikeEntity extends Entity {
         spike.playSingleSound = playSingleSound;
         spike.entityData.set(DATA_WARMUP, Math.max(1, warmupTicks));
         spike.entityData.set(DATA_SCALE, scale);
+        spike.entityData.set(DATA_HOLD_TICKS, 24);
         spike.totalLife = warmupTicks + 34;
+        return spike;
+    }
+
+    /** 纯视觉冰晶柱（无伤害、无击退，用于《极冰锁喉·熔刃贯穿》投技冻结冰牢演出，可由服务端在贯穿瞬间提前碎裂销毁）。 */
+    public static IceSpikeEntity createVisualCrystal(Level level, Vec3 pos, float yawDeg,
+                                                     int warmupTicks, int holdTicks, float scale) {
+        IceSpikeEntity spike = new IceSpikeEntity(JicangguiEntities.ICE_SPIKE.get(), level);
+        spike.setPos(pos);
+        spike.setYRot(yawDeg);
+        spike.visualOnly = true;
+        int w = Math.max(1, warmupTicks);
+        int h = Math.max(6, holdTicks);
+        spike.entityData.set(DATA_WARMUP, w);
+        spike.entityData.set(DATA_SCALE, scale);
+        spike.entityData.set(DATA_HOLD_TICKS, h);
+        spike.totalLife = w + h + 10;
         return spike;
     }
 
@@ -81,8 +101,9 @@ public class IceSpikeEntity extends Entity {
             float smooth = u * u * (3.0F - 2.0F * u);
             return 1.08F - 0.08F * smooth;
         }
-        if (t < 24.0F) return 1.0F;
-        float u = Math.min(1.0F, (t - 24.0F) / 10.0F);
+        float hold = Math.max(6, entityData.get(DATA_HOLD_TICKS));
+        if (t < hold) return 1.0F;
+        float u = Math.min(1.0F, (t - hold) / 10.0F);
         // 平滑缓动回缩入地
         return Math.max(0.0F, 1.0F - u * u * (3.0F - 2.0F * u));
     }
@@ -103,6 +124,7 @@ public class IceSpikeEntity extends Entity {
         builder.define(DATA_WARMUP, 12);
         builder.define(DATA_AGE, 0);
         builder.define(DATA_SCALE, 1.0F);
+        builder.define(DATA_HOLD_TICKS, 24);
     }
 
     @Override
@@ -121,17 +143,19 @@ public class IceSpikeEntity extends Entity {
         int warmup = getWarmup();
         if (!erupted && age >= warmup) {
             erupted = true;
-            JicangguiEntity owner = resolveOwner();
-            if (owner != null) {
-                float r = 1.25F * getSpikeScale();
-                HitboxHelper.hitRing(owner, position(), 0.0D, r, 3.2D * getSpikeScale(),
-                        damage, 0.45D, 0.58D, HitboxHelper.ElementTag.FROST, false);
-                owner.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, position(), getYRot(), 0.0F, getSpikeScale(), 0xFF5CF4FF, 18);
-                owner.broadcastVfx(VfxKind.DEBRIS_RING, position(), 0.0F, 0.0F, 0.75F, 0, 14);
-            }
-            if (playSingleSound) {
-                level().playSound(null, getX(), getY(), getZ(),
-                        JicangguiSounds.ICE_SPIKE_SINGLE.get(), SoundSource.HOSTILE, 1.35F, 0.95F + random.nextFloat() * 0.15F);
+            if (!visualOnly) {
+                JicangguiEntity owner = resolveOwner();
+                if (owner != null) {
+                    float r = 1.25F * getSpikeScale();
+                    HitboxHelper.hitRing(owner, position(), 0.0D, r, 3.2D * getSpikeScale(),
+                            damage, 0.45D, 0.58D, HitboxHelper.ElementTag.FROST, false);
+                    owner.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, position(), getYRot(), 0.0F, getSpikeScale(), 0xFF5CF4FF, 18);
+                    owner.broadcastVfx(VfxKind.DEBRIS_RING, position(), 0.0F, 0.0F, 0.75F, 0, 14);
+                }
+                if (playSingleSound) {
+                    level().playSound(null, getX(), getY(), getZ(),
+                            JicangguiSounds.ICE_SPIKE_SINGLE.get(), SoundSource.HOSTILE, 1.35F, 0.95F + random.nextFloat() * 0.15F);
+                }
             }
         }
         if (age >= totalLife) {

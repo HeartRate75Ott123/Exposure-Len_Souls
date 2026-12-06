@@ -41,7 +41,7 @@ public final class JicangguiAuxRenderers {
     }
 
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，晶白内核 + 冰青外棱）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，真实棱面法线 + 柔和光照防光影过曝）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
@@ -55,53 +55,88 @@ public final class JicangguiAuxRenderers {
             if (prog <= 0.01F) return;
 
             float s = entity.getSpikeScale();
+            // 使用普通半透明实体管线 + 柔和光照下限（8/11），避免 Iris 光影下 entityTranslucentEmissive + FULL_BRIGHT 过曝发白，
+            // 同时在无光影和夜间依然保持通透清冽的冰晶质感
+            int blockL = LightTexture.block(packedLight);
+            int skyL = LightTexture.sky(packedLight);
+            int outerLight = LightTexture.pack(Math.max(blockL, 8), Math.max(skyL, 8));
+            int coreLight = LightTexture.pack(Math.max(blockL, 11), Math.max(skyL, 10));
+
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
-            // 外层冰青六棱锥主刺
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
-            // 内层纯白晶核
-            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F);
+            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(WHITE_TEX));
+            // 先绘制内层冰芯，再包裹外层六棱冰晶（确保内外通透层次清晰）
+            drawCrystalSpike(poseStack, vc, 0.21F, 2.20F, 0.58F, 0.90F, 0.98F, 0.80F, coreLight);
+            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.24F, 0.78F, 0.96F, 0.68F, outerLight);
 
             // 斜生冰簇副刺 1 & 2
             poseStack.pushPose();
             poseStack.translate(0.28F, 0.0F, 0.14F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
-            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F);
+            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.28F, 0.82F, 0.96F, 0.66F, outerLight);
             poseStack.popPose();
 
             poseStack.pushPose();
             poseStack.translate(-0.24F, 0.0F, -0.18F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
-            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F);
+            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.68F, 0.94F, 0.66F, outerLight);
             poseStack.popPose();
 
             poseStack.popPose();
         }
 
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
-                                             float r, float g, float b, float a) {
-            Matrix4f mat = ps.last().pose();
+                                             float r, float g, float b, float a, int light) {
+            PoseStack.Pose pose = ps.last();
             int sides = 6;
             float midY = height * 0.28F;
             float midR = baseR * 0.85F;
+            float slopeH = height - midY;
+            float slopeLen = Mth.sqrt(midR * midR + slopeH * slopeH);
+            float tipNy = slopeLen > 1.0E-4F ? (midR / slopeLen) : 0.25F;
+            float tipNr = slopeLen > 1.0E-4F ? (slopeH / slopeLen) : 0.96F;
+
             for (int i = 0; i < sides; i++) {
                 double a0 = Math.PI * 2.0D * i / sides;
                 double a1 = Math.PI * 2.0D * (i + 1) / sides;
+                double aMid = 0.5D * (a0 + a1);
+                float nx = (float) Math.cos(aMid);
+                float nz = (float) Math.sin(aMid);
+
                 float bx0 = (float) (Math.cos(a0) * baseR), bz0 = (float) (Math.sin(a0) * baseR);
                 float bx1 = (float) (Math.cos(a1) * baseR), bz1 = (float) (Math.sin(a1) * baseR);
                 float mx0 = (float) (Math.cos(a0) * midR), mz0 = (float) (Math.sin(a0) * midR);
                 float mx1 = (float) (Math.cos(a1) * midR), mz1 = (float) (Math.sin(a1) * midR);
-                float shade = 0.82F + 0.18F * (i % 2);
-                // 底座梯形面
-                quadEmissive(vc, mat, bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0, r * shade, g * shade, b, a);
-                // 尖锥面（顶部渐白发光）
-                quadEmissive(vc, mat, mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
-                        Math.min(1.0F, r * shade + 0.15F), Math.min(1.0F, g * shade + 0.12F), 1.0F, a);
+                float shade = 0.80F + 0.16F * (i % 2);
+                // 底座梯形面（真实外向法线，呈现鲜明晶棱折射感）
+                quadLit(vc, pose, bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0,
+                        r * shade * 0.90F, g * shade * 0.92F, b * 0.96F, a, light, nx, 0.12F, nz);
+                // 尖锥面（顶部柔和冰白过渡，不触碰过曝纯白）
+                quadLit(vc, pose, mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
+                        Math.min(0.84F, r * shade + 0.14F), Math.min(0.95F, g * shade + 0.10F), Math.min(0.99F, b + 0.03F),
+                        a, light, nx * tipNr, tipNy, nz * tipNr);
             }
+        }
+
+        private static void quadLit(VertexConsumer vc, PoseStack.Pose pose,
+                                    float x0, float y0, float z0,
+                                    float x1, float y1, float z1,
+                                    float x2, float y2, float z2,
+                                    float x3, float y3, float z3,
+                                    float r, float g, float b, float a,
+                                    int light, float nx, float ny, float nz) {
+            Matrix4f m = pose.pose();
+            vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(1, 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(0, 1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
         }
 
         @Override

@@ -1,7 +1,9 @@
 package com.plumejade.lensouls.jicanggui.client.renderer;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.DelayedHazardEntity;
@@ -40,8 +42,36 @@ public final class JicangguiAuxRenderers {
     private JicangguiAuxRenderers() {
     }
 
+    /**
+     * 冰刺专用半透明发光 RenderType：沿用 {@code RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER} 以写入 Iris Bloom 发光层，
+     * 同时开启 {@code COLOR_DEPTH_WRITE} 与背面剔除（{@code CULL}），确保写入 {@code depthtex0} 深度缓冲，
+     * 彻底解决部分光影体积云与地平线雾穿透冰刺的问题。
+     */
+    private static final class IceRenderTypes extends RenderType {
+        private IceRenderTypes() {
+            super("", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {});
+        }
+
+        static final RenderType ICE_SPIKE_EMISSIVE = create(
+                "lensouls_ice_spike_emissive",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                true,
+                true,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                        .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(CULL)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setOverlayState(OVERLAY)
+                        .createCompositeState(false)
+        );
+    }
+
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，走 entityTranslucentEmissive 写入 Iris 发光层，压低亮度防过曝）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，写入 Iris 发光层 + 深度缓冲防光影云层穿透）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
@@ -59,13 +89,11 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            // 保持 entityTranslucentEmissive 以确保写入 Iris 光影发光/Bloom 层（与火弹一致），
-            // 但将原版过曝的纯白晶核 (0.95,1,1) 与高亮外棱整体压低至约 45% 亮度且严控红通道，
-            // 令光影下呈现清冽极光青蓝泛光而不发白死曝，非光影下晶棱层次同样通透分明
-            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
+            // 使用开启 COLOR_DEPTH_WRITE 的发光半透明管线：既保留 Iris Bloom 极光泛光，又写入深度缓冲遮挡光影体积云
+            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
             // 先绘内层极光晶芯（可控青蓝发光核心，R<=0.28 绝不白曝）
             drawCrystalSpike(poseStack, vc, 0.20F, 2.15F, 0.18F, 0.60F, 0.78F, 0.84F, true);
-            // 再包覆外层深冰蓝六棱主刺（较低亮度 + 强棱面明暗对比）
+            // 再包覆外层深冰蓝六棱主刺（外表面离镜头更近，透过深度测试自然混叠在内芯之上并写入外层深度）
             drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.06F, 0.36F, 0.56F, 0.70F, false);
 
             // 斜生冰簇副刺 1 & 2
@@ -114,11 +142,12 @@ public final class JicangguiAuxRenderers {
                 float tipG = core ? Math.min(0.74F, g * shade + 0.10F) : Math.min(0.52F, g * shade + 0.10F);
                 float tipB = core ? Math.min(0.88F, b + 0.08F) : Math.min(0.70F, b + 0.10F);
 
+                // 外向 CCW 绕序（配合 CULL 剔除背面，避免内外层背面重影）
                 // 底座梯形面
-                quadLit(vc, pose, bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0,
+                quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
                         r * shade * 0.85F, g * shade * 0.88F, b * 0.92F, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
                 // 尖锥面（尖端微亮引导 Bloom 聚焦在冰尖与晶芯，不全局过曝）
-                quadLit(vc, pose, mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
+                quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,
                         tipR, tipG, tipB, Math.min(0.92F, a + 0.04F), LightTexture.FULL_BRIGHT, nx * tipNr, tipNy, nz * tipNr);
             }
         }

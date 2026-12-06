@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.DelayedHazardEntity;
 import com.plumejade.lensouls.jicanggui.entity.FakeDebrisEntity;
@@ -75,6 +76,9 @@ public final class JicangguiAuxRenderers {
     //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，单通道合批 + 预计算六棱查找表零三角函数开销）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
+        /** 光影模式下的亮度柔化系数（非光影固定 1.0，光影下统一乘此系数以缓和 Iris Bloom 泛光过亮）。 */
+        private static final float SHADER_BRIGHTNESS_SCALE = 0.78F;
+
         private static final int HEX_SIDES = 6;
         private static final float[] HEX_COS = new float[HEX_SIDES + 1];
         private static final float[] HEX_SIN = new float[HEX_SIDES + 1];
@@ -110,29 +114,31 @@ public final class JicangguiAuxRenderers {
             poseStack.scale(s, s * prog, s);
 
             // 单通道统一提交：全部冰刺共享一个缓冲区无中途 flush 断批；先绘晶核再包覆外晶与副刺
+            // 光影激活时仅对最终 RGB 乘柔化系数，保持管线、深度写入与合批完全一致
+            float brightness = IrisCompat.isShadersActive() ? SHADER_BRIGHTNESS_SCALE : 1.0F;
             VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
-            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F);
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
+            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F, brightness);
+            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F, brightness);
 
             // 斜生冰簇副刺 1 & 2
             poseStack.pushPose();
             poseStack.translate(0.28F, 0.0F, 0.14F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
-            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F);
+            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F, brightness);
             poseStack.popPose();
 
             poseStack.pushPose();
             poseStack.translate(-0.24F, 0.0F, -0.18F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
-            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F);
+            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F, brightness);
             poseStack.popPose();
 
             poseStack.popPose();
         }
 
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
-                                             float r, float g, float b, float a) {
+                                             float r, float g, float b, float a, float brightness) {
             PoseStack.Pose pose = ps.last();
             float midY = height * 0.28F;
             float midR = baseR * 0.85F;
@@ -155,9 +161,12 @@ public final class JicangguiAuxRenderers {
 
                 // 外向 CCW 绕序（配合 CULL 剔除背面 + COLOR_DEPTH_WRITE 写入深度缓冲）
                 quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
-                        r * shade, g * shade, b, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
+                        r * shade * brightness, g * shade * brightness, b * brightness, a,
+                        LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
                 quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,
-                        Math.min(1.0F, r * shade + 0.15F), Math.min(1.0F, g * shade + 0.12F), 1.0F, a,
+                        Math.min(1.0F, r * shade + 0.15F) * brightness,
+                        Math.min(1.0F, g * shade + 0.12F) * brightness,
+                        brightness, a,
                         LightTexture.FULL_BRIGHT, nx * tipNr, tipNy, nz * tipNr);
             }
         }

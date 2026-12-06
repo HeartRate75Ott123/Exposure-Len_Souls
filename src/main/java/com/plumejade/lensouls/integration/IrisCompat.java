@@ -12,15 +12,28 @@ import java.util.Optional;
  */
 public final class IrisCompat {
 
+    private static final Method GET_CURRENT_PACK = resolveGetCurrentPack();
+
     private IrisCompat() {
+    }
+
+    private static Method resolveGetCurrentPack() {
+        try {
+            Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
+            return irisClass.getMethod("getCurrentPack");
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     /** 当前是否处于 Iris 光影渲染（shaderpack 已激活）。 */
     public static boolean isShadersActive() {
+        Method method = GET_CURRENT_PACK;
+        if (method == null) {
+            return false;
+        }
         try {
-            Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
-            Method getCurrentPack = irisClass.getMethod("getCurrentPack");
-            Object pack = getCurrentPack.invoke(null);
+            Object pack = method.invoke(null);
             return pack instanceof Optional<?> opt && opt.isPresent();
         } catch (Throwable ignored) {
             return false;

@@ -77,7 +77,7 @@ public final class JicangguiAuxRenderers {
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
         /** 光影模式下的亮度柔化系数（非光影固定 1.0，光影下统一乘此系数以缓和 Iris Bloom 泛光过亮）。 */
-        private static final float SHADER_BRIGHTNESS_SCALE = 0.78F;
+        private static final float SHADER_BRIGHTNESS_SCALE = 0.70F;
 
         private static final int HEX_SIDES = 6;
         private static final float[] HEX_COS = new float[HEX_SIDES + 1];

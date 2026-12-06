@@ -43,14 +43,35 @@ public final class JicangguiAuxRenderers {
     }
 
     /**
-     * 冰刺专用半透明发光 RenderType：沿用 {@code RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER} 以写入 Iris Bloom 发光层，
-     * 同时开启 {@code COLOR_DEPTH_WRITE} 与背面剔除（{@code CULL}），确保写入 {@code depthtex0} 深度缓冲，
-     * 彻底解决部分光影体积云与地平线雾穿透冰刺的问题。
+     * 冰刺专用发光 RenderType：
+     * <ul>
+     *   <li>{@code ICE_SPIKE_CORE_OPAQUE}：不透明发光晶核（{@code NO_TRANSPARENCY + COLOR_DEPTH_WRITE}），
+     *       写入 Iris 不透明深度 {@code depthtex1}，大幅抑制玩家移动时的光影 TAA 重投影抖动；</li>
+     *   <li>{@code ICE_SPIKE_EMISSIVE}：半透明发光外晶（{@code COLOR_DEPTH_WRITE + CULL}，关闭 {@code sortOnUpload}），
+     *       既写入 {@code depthtex0} 彻底防止光影体积云穿透，又消除镜头移动时相交晶面动态重排造成的轻颤闪烁。</li>
+     * </ul>
      */
     private static final class IceRenderTypes extends RenderType {
         private IceRenderTypes() {
             super("", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {});
         }
+
+        static final RenderType ICE_SPIKE_CORE_OPAQUE = create(
+                "lensouls_ice_spike_core_opaque",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                true,
+                false,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                        .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
+                        .setTransparencyState(NO_TRANSPARENCY)
+                        .setCullState(CULL)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setOverlayState(OVERLAY)
+                        .createCompositeState(false)
+        );
 
         static final RenderType ICE_SPIKE_EMISSIVE = create(
                 "lensouls_ice_spike_emissive",
@@ -58,7 +79,7 @@ public final class JicangguiAuxRenderers {
                 VertexFormat.Mode.QUADS,
                 1536,
                 true,
-                true,
+                false,
                 CompositeState.builder()
                         .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
                         .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
@@ -71,7 +92,7 @@ public final class JicangguiAuxRenderers {
     }
 
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，写入 Iris 发光层 + 深度缓冲防光影云层穿透）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，不透明晶核写 depthtex1 + 半透明外晶写 depthtex0）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
@@ -89,12 +110,12 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            // 统一使用开启 COLOR_DEPTH_WRITE + CULL 的发光半透明管线（光影与非光影同配色，
-            // 先画纯白晶核再包覆外层冰青晶棱，既彻底防体积云穿透、消除背面重影，又保持初版清透高亮度）
+            // 1. 内层纯白晶核走不透明发光通道（写入 depthtex1，稳定光影 TAA 重投影）
+            VertexConsumer coreVc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_CORE_OPAQUE);
+            drawCrystalSpike(poseStack, coreVc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 1.00F);
+
+            // 2. 外层冰青主刺与斜生副刺走固定顺序半透明发光通道（关闭 sortOnUpload 杜绝移动时晶面跳序轻颤）
             VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
-            // 内层纯白晶核（先绘制写入内芯深度，外层更靠近镜头会通过深度测试自然叠覆其上）
-            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F);
-            // 外层冰青六棱锥主刺
             drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F);
 
             // 斜生冰簇副刺 1 & 2

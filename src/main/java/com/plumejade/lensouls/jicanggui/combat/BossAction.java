@@ -16,6 +16,7 @@ public abstract class BossAction {
     /** 招式战术类别（用于类别共享冷却与节奏编排，防止连环投技/无限瞬身/无限远程复读）。 */
     public enum ActionCategory {
         MELEE,
+        QUICKSTEP,
         MOBILITY,
         GRAB,
         RANGED_ZONE,
@@ -117,18 +118,19 @@ public abstract class BossAction {
         return weight;
     }
 
-    /** 招式收招后的极短喘息间隔（以连续出招压制为主，周旋极少）。 */
+    /** 招式收招后的极短喘息间隔（以连续出招与小闪衔接为主，消灭原地发呆）。 */
     public int getRecoveryTicks(JicangguiEntity boss) {
         boolean p2 = boss.getPhase() == 2;
         var rand = boss.getRandom();
         return switch (category) {
-            case MOBILITY -> p2 ? rand.nextInt(2) : 1 + rand.nextInt(2);
-            case MELEE -> p2 ? 1 + rand.nextInt(3) : 2 + rand.nextInt(3);
-            case COUNTER -> p2 ? 1 + rand.nextInt(3) : 2 + rand.nextInt(3);
-            case RANGED_ZONE -> p2 ? 2 + rand.nextInt(3) : 3 + rand.nextInt(3);
-            case GRAB -> p2 ? 3 + rand.nextInt(3) : 4 + rand.nextInt(4);
-            case ULTIMATE -> 7 + rand.nextInt(5);
-            case TRANSITION -> 2;
+            case QUICKSTEP -> 0;
+            case MOBILITY -> p2 ? 0 : rand.nextInt(2);
+            case MELEE -> p2 ? rand.nextInt(2) : 1 + rand.nextInt(2);
+            case COUNTER -> p2 ? 1 + rand.nextInt(2) : 1 + rand.nextInt(3);
+            case RANGED_ZONE -> p2 ? 1 + rand.nextInt(2) : 2 + rand.nextInt(2);
+            case GRAB -> p2 ? 2 + rand.nextInt(3) : 3 + rand.nextInt(3);
+            case ULTIMATE -> 5 + rand.nextInt(4);
+            case TRANSITION -> 1;
         };
     }
 
@@ -213,5 +215,19 @@ public abstract class BossAction {
         double nextY = yVel > -99.0D ? yVel : boss.getDeltaMovement().y;
         boss.setDeltaMovement(fwd.x * spd, nextY, fwd.z * spd);
         boss.hasImpulse = true;
+    }
+
+    /** 沿指定水平单位方向施加物理迅步滑行速度（小闪垫步专用，视觉连贯且不穿墙）。 */
+    protected static void glideAlong(JicangguiEntity boss, Vec3 horizDir, double speed, double yVel) {
+        double nextY = yVel > -99.0D ? yVel : boss.getDeltaMovement().y;
+        boss.setDeltaMovement(horizDir.x * speed, nextY, horizDir.z * speed);
+        boss.hasImpulse = true;
+    }
+
+    /** 探测沿某水平方向滑出指定距离是否会撞墙，用于小闪左右侧翼选路。 */
+    protected static boolean isGlidePathClear(JicangguiEntity boss, Vec3 horizDir, double probeDist) {
+        Vec3 check = boss.position().add(horizDir.x * probeDist, 0.2D, horizDir.z * probeDist);
+        var box = boss.getDimensions(boss.getPose()).makeBoundingBox(check.x, check.y, check.z);
+        return boss.level().noCollision(boss, box);
     }
 }

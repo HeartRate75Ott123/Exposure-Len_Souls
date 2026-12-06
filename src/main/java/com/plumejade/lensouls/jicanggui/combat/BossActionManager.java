@@ -41,6 +41,7 @@ public final class BossActionManager {
     private BossAction current;
     private int recoveryTicks;
     private int ticksSinceLastBlink = 100;
+    private int ticksSinceLastQuickstep = 100;
 
     public BossActionManager(JicangguiEntity boss) {
         this.boss = boss;
@@ -73,6 +74,7 @@ public final class BossActionManager {
         recentHistory.clear();
         recoveryTicks = 0;
         ticksSinceLastBlink = 100;
+        ticksSinceLastQuickstep = 100;
     }
 
     /** 检查某招式当前是否可由常规选招或派生分支启动（遵守个人 CD、类别共享 CD 与禁立即复读）。 */
@@ -107,6 +109,7 @@ public final class BossActionManager {
 
     public void tick(@Nullable LivingEntity target) {
         ticksSinceLastBlink = Math.min(1000, ticksSinceLastBlink + 1);
+        ticksSinceLastQuickstep = Math.min(1000, ticksSinceLastQuickstep + 1);
 
         // 衰减个人冷却
         if (!cooldowns.isEmpty()) {
@@ -140,6 +143,8 @@ public final class BossActionManager {
                 current = registry.get(branch).get();
                 if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
                     ticksSinceLastBlink = 0;
+                } else if (current.getCategory() == BossAction.ActionCategory.QUICKSTEP) {
+                    ticksSinceLastQuickstep = 0;
                 }
                 boss.setActiveAction(current.getAnimName(), 0);
                 current.start(boss, target);
@@ -169,12 +174,20 @@ public final class BossActionManager {
             // 兜底放宽类别冷却与最近 1 招禁令，防止极端情况下发呆卡死
             chosen = pickAction(target, ctx, false);
         }
-        if (chosen == null && ctx.dist() > 6.5D && ticksSinceLastBlink >= 14) {
-            // 取消步行后：若玩家拉远且所有中远程招恰巧全在冷却，强制用瞬身追进不站桩
+        if (chosen == null && ctx.dist() > 8.5D && ticksSinceLastBlink >= 14) {
+            // 远距兜底：若玩家拉远且所有中远程招全在冷却，直接大闪追进不站桩
             String blinkId = boss.getPhase() == 2 ? "p2_blink_rush" : "p1_blink_step";
             Supplier<BossAction> blinkFactory = registry.get(blinkId);
             if (blinkFactory != null) {
                 chosen = blinkFactory.get();
+            }
+        }
+        if (chosen == null && ctx.dist() > 3.6D && ticksSinceLastQuickstep >= 10) {
+            // 中距兜底：消除 4~8.5 格死区发呆，直接用物理小闪垫步跨入斩击范围
+            String qsId = boss.getPhase() == 2 ? "p2_quick_step" : "p1_quick_step";
+            Supplier<BossAction> qsFactory = registry.get(qsId);
+            if (qsFactory != null) {
+                chosen = qsFactory.get();
             }
         }
         if (chosen == null) return;
@@ -182,6 +195,8 @@ public final class BossActionManager {
         current = chosen;
         if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
             ticksSinceLastBlink = 0;
+        } else if (current.getCategory() == BossAction.ActionCategory.QUICKSTEP) {
+            ticksSinceLastQuickstep = 0;
         }
         boss.setActiveAction(current.getAnimName(), 0);
         current.start(boss, target);
@@ -253,8 +268,11 @@ public final class BossActionManager {
         if (catCd > 0) {
             categoryCooldowns.merge(action.getCategory(), catCd, Math::max);
         }
-        // 纯派生终结技（weight == 0）不顶替起手招式在历史队列中的位置，防止起手招逃避防复读惩罚
-        if (action.getWeight() > 0 && action.getCategory() != BossAction.ActionCategory.TRANSITION) {
+        // 纯派生终结技（weight == 0）与小闪垫步（QUICKSTEP）不冲淡进攻招历史队列，
+        // 杜绝“重劈 → 小闪 → 重劈”绕过防复读惩罚
+        if (action.getWeight() > 0
+                && action.getCategory() != BossAction.ActionCategory.TRANSITION
+                && action.getCategory() != BossAction.ActionCategory.QUICKSTEP) {
             recentHistory.addFirst(action.getId());
             while (recentHistory.size() > HISTORY_LIMIT) {
                 recentHistory.removeLast();
@@ -265,8 +283,9 @@ public final class BossActionManager {
     private static int getCategoryCooldown(BossAction.ActionCategory category, int phase) {
         boolean p2 = phase == 2;
         return switch (category) {
+            case QUICKSTEP -> p2 ? 14 : 18;
             case GRAB -> p2 ? 105 : 120;
-            case MOBILITY -> p2 ? 20 : 26;
+            case MOBILITY -> p2 ? 36 : 44;
             case RANGED_ZONE -> p2 ? 40 : 48;
             case COUNTER -> 75;
             case ULTIMATE -> 220;

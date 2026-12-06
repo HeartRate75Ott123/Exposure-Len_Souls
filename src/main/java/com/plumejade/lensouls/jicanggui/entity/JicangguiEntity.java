@@ -45,7 +45,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -62,6 +65,11 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public static final double MAX_HEALTH = 750.0D;
     public static final float PHASE_2_THRESHOLD = 0.50F;
+    /** 2.2s 自定义倒地死亡动画 (44t) + 0.4s 留停，避免被原版 20t 提前移除 */
+    private static final int DEATH_DURATION_TICKS = 52;
+    /** 服务端血条可见距离（带 6 格滞回防边界闪烁，避免超远距离触发原版血条或跨场残留） */
+    private static final double BOSS_BAR_ENTER_RANGE_SQ = 60.0D * 60.0D;
+    private static final double BOSS_BAR_EXIT_RANGE_SQ = 66.0D * 66.0D;
 
     private static final EntityDataAccessor<Integer> DATA_PHASE =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
@@ -80,6 +88,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     /** 服务端权威战斗身体朝向（度）；NaN 表示脱战，恢复原版自然朝向。彻底解决客户端原地卡死 75° 与侧滑拧身问题。 */
     private static final EntityDataAccessor<Float> DATA_COMBAT_YAW =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.FLOAT);
+    /** 同步给客户端的专属 BossBar UUID，用于多季沧癸同屏时精确 1 对 1 绑定阶段与受击残影状态。 */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_BOSS_BAR_ID =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
     private final BossActionManager actionManager = new BossActionManager(this);
@@ -120,11 +131,15 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private String lastClientAnimKey = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
+    private final Set<ServerPlayer> trackingPlayers = new HashSet<>();
 
     public JicangguiEntity(EntityType<? extends JicangguiEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
         this.xpReward = 800;
+        if (!level.isClientSide) {
+            this.entityData.set(DATA_BOSS_BAR_ID, Optional.of(this.bossEvent.getId()));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -149,6 +164,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         builder.define(DATA_GRABBED_ID, -1);
         builder.define(DATA_TRANSITIONING, false);
         builder.define(DATA_COMBAT_YAW, Float.NaN);
+        builder.define(DATA_BOSS_BAR_ID, Optional.empty());
     }
 
     @Override
@@ -266,7 +282,14 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public GrabController getGrabController() { return grabController; }
     public BossActionManager getActionManager() { return actionManager; }
-    public UUID getBossBarId() { return bossEvent.getId(); }
+
+    @Nullable
+    public UUID getBossBarId() {
+        if (!level().isClientSide) {
+            return bossEvent.getId();
+        }
+        return entityData.get(DATA_BOSS_BAR_ID).orElse(null);
+    }
 
     public void setGuardReduction(float reduction) {
         this.guardReduction = Mth.clamp(reduction, 0.0F, 0.95F);
@@ -350,14 +373,21 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             return;
         }
 
-        // 同步 Boss 血条名称与进度
-        bossEvent.setName(this.getDisplayName());
-        bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-
         if (!isAlive()) {
             grabController.releaseGrab();
-            clearCombatYaw();
+            if (!bossEvent.getPlayers().isEmpty()) {
+                bossEvent.setProgress(0.0F);
+                bossEvent.removeAllPlayers();
+            }
+            trackingPlayers.clear();
             return;
+        }
+
+        // 同步 Boss 血条名称、进度与可见距离（距离过远自动移除，避免超视距挂载原版血条）
+        bossEvent.setName(this.getDisplayName());
+        bossEvent.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
+        if ((this.tickCount & 3) == 0) {
+            syncBossBarPlayers();
         }
 
         // 投技逐帧同步与防卡死检查
@@ -518,17 +548,40 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    protected void tickDeath() {
+        ++this.deathTime;
+        // 死亡倒地演出期间阻尼水平滑行，避免尸体被最后一击推飞导致动画错位
+        Vec3 dm = this.getDeltaMovement();
+        this.setDeltaMovement(dm.x * 0.55D, dm.y, dm.z * 0.55D);
+        if (this.deathTime >= DEATH_DURATION_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    @Override
     public void die(DamageSource damageSource) {
         grabController.releaseGrab();
         actionManager.interruptCurrent();
         setSwordTrailActive(false);
+        setTransitioning(false);
         setActiveAction("death", 0);
+        // 保持 bossEvent.isVisible() 在 super.die 期间有效，确保 CopySoulDropHandler 正常识别 Boss 掉落
         super.die(damageSource);
+        if (!level().isClientSide) {
+            bossEvent.setProgress(0.0F);
+            bossEvent.removeAllPlayers();
+            trackingPlayers.clear();
+        }
     }
 
     @Override
     public void remove(RemovalReason reason) {
         grabController.releaseGrab();
+        if (!level().isClientSide) {
+            bossEvent.removeAllPlayers();
+            trackingPlayers.clear();
+        }
         super.remove(reason);
     }
 
@@ -552,13 +605,36 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        bossEvent.addPlayer(player);
+        trackingPlayers.add(player);
+        if (isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
+            bossEvent.addPlayer(player);
+        }
     }
 
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
+        trackingPlayers.remove(player);
         bossEvent.removePlayer(player);
+    }
+
+    private void syncBossBarPlayers() {
+        var it = trackingPlayers.iterator();
+        while (it.hasNext()) {
+            ServerPlayer p = it.next();
+            if (p.isRemoved() || p.level() != this.level()) {
+                bossEvent.removePlayer(p);
+                it.remove();
+                continue;
+            }
+            double distSq = this.distanceToSqr(p);
+            boolean shown = bossEvent.getPlayers().contains(p);
+            if (!shown && distSq <= BOSS_BAR_ENTER_RANGE_SQ) {
+                bossEvent.addPlayer(p);
+            } else if (shown && distSq > BOSS_BAR_EXIT_RANGE_SQ) {
+                bossEvent.removePlayer(p);
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -696,6 +772,17 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     private PlayState mainAnimPredicate(AnimationState<JicangguiEntity> state) {
+        // 死亡状态拥有最高优先级：确保受致命一击瞬间立刻切入自定义 death 倒地动画并锁定末帧
+        if (!isAlive() || isDeadOrDying()) {
+            if (!"__death__".equals(lastClientAnimKey)) {
+                lastClientAnimKey = "__death__";
+                state.getController().transitionLength(2);
+                state.getController().forceAnimationReset();
+                state.getController().setAnimation(RawAnimation.begin().thenPlayAndHold("death"));
+            }
+            return PlayState.CONTINUE;
+        }
+
         String anim = getActionAnim();
         if (!anim.isEmpty()) {
             String key = anim + "#" + getActionSeq();
@@ -711,12 +798,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
 
         lastClientAnimKey = "";
-        if (!isAlive()) {
-            state.getController().transitionLength(2);
-            return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
-        }
-
-        // 不调用 walk / run 动画：非出招间隙统一维持待机架势，所有位移由 dash_blink 与招式突进承担
+        // 不调用 walk / run 动画：非出招间隙统一维持待机架势，所有位移由方向垫步、大闪与招式突进承担
         state.getController().transitionLength(2);
         return state.setAndContinue(RawAnimation.begin().thenLoop(getPhase() == 2 ? "idle_p2" : "idle_p1"));
     }

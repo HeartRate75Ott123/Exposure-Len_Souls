@@ -5,6 +5,7 @@ import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -26,6 +27,18 @@ public class JicangguiRenderer extends GeoEntityRenderer<JicangguiEntity> {
         super(context, new JicangguiModel());
         this.shadowRadius = 0.85F;
         this.addRenderLayer(new JicangguiEmissiveLayer(this));
+    }
+
+    /** 禁用原版生物死亡时的 90° 侧倒倾翻，完全交由自定义 death 骨骼动画演出。 */
+    @Override
+    protected float getDeathMaxRotation(JicangguiEntity animatable) {
+        return 0.0F;
+    }
+
+    /** 死亡倒地动画期间不再保持全程原版通红覆盖，仅保留受击瞬间的闪红反馈。 */
+    @Override
+    public int getPackedOverlay(JicangguiEntity animatable, float u, float partialTick) {
+        return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(animatable.hurtTime > 0));
     }
 
     @Override

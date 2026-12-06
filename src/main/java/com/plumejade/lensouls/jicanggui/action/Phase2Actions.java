@@ -53,7 +53,7 @@ public final class Phase2Actions {
         private double speedMult = 1.0D;
 
         P2QuickStepAction() {
-            super("p2_quick_step", "p2_step_fwd", 7, 10, 0.0D, 9.6D, 12, 2, ActionCategory.QUICKSTEP);
+            super("p2_quick_step", "p2_step_fwd", 7, 6, 0.0D, 10.0D, 24, 2, ActionCategory.QUICKSTEP);
         }
 
         @Override
@@ -63,13 +63,14 @@ public final class Phase2Actions {
 
         @Override
         public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
-            if (ctx.dist() > 5.4D || (ctx.dist() > 3.8D && ctx.targetRadialSpeed() > 0.08D)) {
-                return 28; // 消除 5.4~9.6 格中距死区 & 拦截后撤风筝，高速前窜切入巨刃斩程
+            if (ctx.dist() > 5.0D || (ctx.dist() > 3.5D && ctx.targetRadialSpeed() > 0.06D)) {
+                return 46; // 消除中距死区 & 拦截后撤风筝，高频前窜切入巨刃斩程
             }
-            int w = ctx.comboDepth() >= 2 ? 18 : 10;
-            if (ctx.targetBlocking()) w += 8;
-            if (ctx.recentMeleeHits() >= 2) w += 7;
-            if (ctx.absAngleDeg() > 70.0D) w += 6;
+            int w = ctx.comboDepth() >= 2 ? 44 : (ctx.comboDepth() == 1 ? 32 : 24);
+            if (ctx.targetBlocking()) w += 12;
+            if (ctx.recentMeleeHits() >= 2) w += 10;
+            if (ctx.absAngleDeg() > 60.0D) w += 10;
+            if (Math.abs(ctx.targetLateralSpeed()) > 0.07D) w += 8;
             return w;
         }
 
@@ -85,54 +86,53 @@ public final class Phase2Actions {
                     ? (lat > 0.0D ? 1.0D : -1.0D)
                     : (boss.getRandom().nextBoolean() ? 1.0D : -1.0D);
 
-            if (d > 5.0D || (d > 3.8D && radial > 0.08D)) {
+            if (d > 5.0D || (d > 3.6D && radial > 0.08D)) {
                 stepMode = StepMode.STEP_IN;
-                speedMult = net.minecraft.util.Mth.clamp((d - 2.6D) / 2.7D, 0.96D, 1.36D);
+                speedMult = net.minecraft.util.Mth.clamp((d - 2.3D) / 2.5D, 1.08D, 1.52D);
                 glideDir = pickClearDir(boss,
                         fwd.scale(0.92D).add(right.scale(side * 0.39D)).normalize(),
                         fwd.scale(0.92D).add(right.scale(-side * 0.39D)).normalize(),
-                        fwd);
-            } else if (d < 3.6D && (boss.getRecentMeleeHitsCount() >= 1 || boss.getRandom().nextInt(100) < 25)) {
+                        fwd, 3.0D);
+            } else if (d < 3.4D && (boss.getRecentMeleeHitsCount() >= 1 || boss.getRandom().nextInt(100) < 22)) {
                 stepMode = StepMode.STEP_BACK;
-                speedMult = 1.0D;
+                speedMult = 1.20D;
                 glideDir = pickClearDir(boss,
                         fwd.scale(-0.88D).add(right.scale(side * 0.47D)).normalize(),
                         fwd.scale(-0.88D).add(right.scale(-side * 0.47D)).normalize(),
-                        right.scale(side));
+                        right.scale(side), 2.8D);
             } else {
                 stepMode = StepMode.SIDE_GLIDE;
-                speedMult = 1.06D;
-                glideDir = pickClearDir(boss,
-                        fwd.scale(0.42D).add(right.scale(side * 0.91D)).normalize(),
-                        fwd.scale(0.42D).add(right.scale(-side * 0.91D)).normalize(),
-                        fwd);
+                speedMult = 1.60D;
+                // 大幅冰火横向侧滑步（~77°），真实横移约 4.2~5.0 格
+                Vec3 pDir = fwd.scale(0.22D).add(right.scale(side * 0.975D)).normalize();
+                Vec3 aDir = fwd.scale(0.22D).add(right.scale(-side * 0.975D)).normalize();
+                glideDir = pickClearDir(boss, pDir, aDir, pickClearDir(boss, pDir, aDir, fwd, 2.2D), 3.6D);
             }
 
             resolvedAnim = resolveStepAnim(glideDir, fwd, right, "p2");
             boss.playBossSound(JicangguiSounds.DASH.get(), 0.92F, 1.38F);
         }
 
-        private static Vec3 pickClearDir(JicangguiEntity boss, Vec3 primary, Vec3 alt, Vec3 fallback) {
-            if (isGlidePathClear(boss, primary, 2.5D)) return primary;
-            if (isGlidePathClear(boss, alt, 2.5D)) return alt;
+        private static Vec3 pickClearDir(JicangguiEntity boss, Vec3 primary, Vec3 alt, Vec3 fallback, double dist) {
+            if (isGlidePathClear(boss, primary, dist)) return primary;
+            if (isGlidePathClear(boss, alt, dist)) return alt;
             return fallback;
         }
 
         @Override
         protected void onTick(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            faceTarget(boss, target, 40.0F);
+            faceTarget(boss, target, 45.0F);
             if (t == 1) {
-                glideAlong(boss, glideDir, 0.94D * speedMult, 0.14D);
+                glideAlong(boss, glideDir, 1.18D * speedMult, 0.18D);
                 boss.broadcastVfx(VfxKind.GEO_AFTERIMAGE, boss.position(), boss.yBodyRot, 0.0F, 1.0F, FROST_COLOR, 7);
             } else if (t == 2) {
-                glideAlong(boss, glideDir, 0.84D * speedMult, -100.0D);
+                glideAlong(boss, glideDir, 1.08D * speedMult, -100.0D);
             } else if (t == 3) {
-                glideAlong(boss, glideDir, 0.60D * speedMult, -100.0D);
+                glideAlong(boss, glideDir, 0.88D * speedMult, -100.0D);
                 boss.broadcastVfx(VfxKind.GEO_AFTERIMAGE, boss.position(), boss.yBodyRot, 0.0F, 1.0F, MAGMA_COLOR, 6);
             } else if (t == 4) {
-                Vec3 v = boss.getDeltaMovement();
-                boss.setDeltaMovement(v.x * 0.25D, v.y, v.z * 0.25D);
-                faceTarget(boss, target, 65.0F);
+                glideAlong(boss, glideDir, 0.42D * speedMult, -100.0D);
+                faceTarget(boss, target, 75.0F);
             }
         }
 
@@ -371,8 +371,8 @@ public final class Phase2Actions {
                         && boss.getRandom().nextInt(100) < 35) {
                     return "p2_frost_slam";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step")
-                        && boss.getRandom().nextInt(100) < 68) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step")
+                        && boss.getRandom().nextInt(100) < 84) {
                     return "p2_quick_step";
                 }
                 if (d > 8.5D && mgr.isActionReady("p2_blink_rush")) {
@@ -450,8 +450,8 @@ public final class Phase2Actions {
                         && boss.getRandom().nextInt(100) < 36) {
                     return "p2_colossal_crescent";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step")
-                        && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step")
+                        && boss.getRandom().nextInt(100) < 82) {
                     return "p2_quick_step";
                 }
                 if (d > 9.0D && mgr.isActionReady("p2_blink_rush")
@@ -525,8 +525,8 @@ public final class Phase2Actions {
                     return "p2_grab_frost_pierce";
                 }
                 // 否则高概率接小闪垫步或大闪追击早取消收招
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step")
-                        && boss.getRandom().nextInt(100) < 62) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step")
+                        && boss.getRandom().nextInt(100) < 80) {
                     return "p2_quick_step";
                 }
                 if (d > 9.0D && mgr.isActionReady("p2_blink_rush")
@@ -602,7 +602,7 @@ public final class Phase2Actions {
                 if (d <= 6.5D && mgr.isActionReady("p2_colossal_crescent") && boss.getRandom().nextInt(100) < 40) {
                     return "p2_colossal_crescent";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 62) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 80) {
                     return "p2_quick_step";
                 }
                 if (d > 9.0D && mgr.isActionReady("p2_blink_rush") && boss.getRandom().nextInt(100) < 60) {
@@ -674,7 +674,7 @@ public final class Phase2Actions {
                         && mgr.isActionReady("p2_grab_frost_pierce") && boss.getRandom().nextInt(100) < 52) {
                     return "p2_grab_frost_pierce";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 82) {
                     return "p2_quick_step";
                 }
                 if (d > 9.0D && mgr.isActionReady("p2_blink_rush") && boss.getRandom().nextInt(100) < 65) {
@@ -770,7 +770,7 @@ public final class Phase2Actions {
             if (grabbed && t == 40 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 9.5D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 10.0D && mgr.isActionReady("p2_quick_step") && boss.getRandom().nextInt(100) < 82) {
                     return "p2_quick_step";
                 }
                 if (d > 9.0D && mgr.isActionReady("p2_blink_rush") && boss.getRandom().nextInt(100) < 65) {

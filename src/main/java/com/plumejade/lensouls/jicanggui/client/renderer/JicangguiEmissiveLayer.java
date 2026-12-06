@@ -31,6 +31,8 @@ public class JicangguiEmissiveLayer extends GeoRenderLayer<JicangguiEntity> {
     public void render(PoseStack poseStack, JicangguiEntity entity, BakedGeoModel bakedModel,
                        RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                        float partialTick, int packedLight, int packedOverlay) {
+        // 死亡动画倒地尾段熄灭双目与手部自发光
+        if (!entity.isAlive() && entity.deathTime >= 35) return;
         ResourceLocation tex = entity.getPhase() >= 2 ? EMISSIVE_P2 : EMISSIVE_P1;
         RenderType glowType = RenderType.eyes(tex);
         getRenderer().reRender(bakedModel, poseStack, bufferSource, entity, glowType,

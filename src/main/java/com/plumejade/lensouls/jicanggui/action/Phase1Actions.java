@@ -61,7 +61,7 @@ public final class Phase1Actions {
         private double speedMult = 1.0D;
 
         QuickStepAction() {
-            super("p1_quick_step", "p1_step_fwd", 8, 12, 0.0D, 9.0D, 12, 1, ActionCategory.QUICKSTEP);
+            super("p1_quick_step", "p1_step_fwd", 8, 8, 0.0D, 9.5D, 24, 1, ActionCategory.QUICKSTEP);
         }
 
         @Override
@@ -71,13 +71,14 @@ public final class Phase1Actions {
 
         @Override
         public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
-            if (ctx.dist() > 4.8D || (ctx.dist() > 3.6D && ctx.targetRadialSpeed() > 0.08D)) {
-                return 28; // 消除中距死区 & 拦截后撤风筝，高速前窜贴脸
+            if (ctx.dist() > 4.4D || (ctx.dist() > 3.2D && ctx.targetRadialSpeed() > 0.06D)) {
+                return 46; // 消除中距死区 & 拦截后撤风筝，高频前窜贴脸
             }
-            int w = ctx.comboDepth() >= 2 ? 18 : 10; // 打完 2~3 招连段后自然垫步调身位重整节奏
-            if (ctx.targetBlocking()) w += 8;
-            if (ctx.recentMeleeHits() >= 2) w += 7;
-            if (ctx.absAngleDeg() > 70.0D) w += 6;
+            int w = ctx.comboDepth() >= 2 ? 44 : (ctx.comboDepth() == 1 ? 32 : 24);
+            if (ctx.targetBlocking()) w += 12;
+            if (ctx.recentMeleeHits() >= 2) w += 10;
+            if (ctx.absAngleDeg() > 60.0D) w += 10;
+            if (Math.abs(ctx.targetLateralSpeed()) > 0.07D) w += 8;
             return w;
         }
 
@@ -93,28 +94,27 @@ public final class Phase1Actions {
                     ? (lat > 0.0D ? 1.0D : -1.0D)
                     : (boss.getRandom().nextBoolean() ? 1.0D : -1.0D);
 
-            if (d > 4.6D || (d > 3.6D && radial > 0.08D)) {
+            if (d > 4.6D || (d > 3.5D && radial > 0.08D)) {
                 stepMode = StepMode.STEP_IN;
-                speedMult = Mth.clamp((d - 2.3D) / 2.5D, 0.94D, 1.32D);
+                speedMult = Mth.clamp((d - 2.0D) / 2.3D, 1.05D, 1.48D);
                 glideDir = pickClearDir(boss,
                         fwd.scale(0.92D).add(right.scale(side * 0.39D)).normalize(),
                         fwd.scale(0.92D).add(right.scale(-side * 0.39D)).normalize(),
-                        fwd);
-            } else if (d < 3.4D && (boss.getRecentMeleeHitsCount() >= 1 || boss.getRandom().nextInt(100) < 26)) {
+                        fwd, 2.8D);
+            } else if (d < 3.3D && (boss.getRecentMeleeHitsCount() >= 1 || boss.getRandom().nextInt(100) < 22)) {
                 stepMode = StepMode.STEP_BACK;
-                speedMult = 0.95D;
+                speedMult = 1.15D;
                 glideDir = pickClearDir(boss,
                         fwd.scale(-0.88D).add(right.scale(side * 0.47D)).normalize(),
                         fwd.scale(-0.88D).add(right.scale(-side * 0.47D)).normalize(),
-                        right.scale(side));
+                        right.scale(side), 2.6D);
             } else {
                 stepMode = StepMode.SIDE_GLIDE;
-                speedMult = 1.0D;
-                // 小角度斜侧滑步（~65°），直线滑出约 2.4~2.9 格，绕盾拦截侧移又不飞出屏幕
-                glideDir = pickClearDir(boss,
-                        fwd.scale(0.42D).add(right.scale(side * 0.91D)).normalize(),
-                        fwd.scale(0.42D).add(right.scale(-side * 0.91D)).normalize(),
-                        fwd);
+                speedMult = 1.48D;
+                // 大幅横向侧滑步（~77°），真实横移约 3.8~4.5 格，拉出鲜明的绕盾切角身位
+                Vec3 pDir = fwd.scale(0.22D).add(right.scale(side * 0.975D)).normalize();
+                Vec3 aDir = fwd.scale(0.22D).add(right.scale(-side * 0.975D)).normalize();
+                glideDir = pickClearDir(boss, pDir, aDir, pickClearDir(boss, pDir, aDir, fwd, 2.1D), 3.4D);
             }
 
             // 根据防撞墙后最终选定的真实滑行方向映射四向动作（保证动作倾斜与移动方向 100% 同步）
@@ -122,31 +122,30 @@ public final class Phase1Actions {
             boss.playBossSound(JicangguiSounds.DASH.get(), 0.85F, 1.34F);
         }
 
-        private static Vec3 pickClearDir(JicangguiEntity boss, Vec3 primary, Vec3 alt, Vec3 fallback) {
-            if (isGlidePathClear(boss, primary, 2.3D)) return primary;
-            if (isGlidePathClear(boss, alt, 2.3D)) return alt;
+        private static Vec3 pickClearDir(JicangguiEntity boss, Vec3 primary, Vec3 alt, Vec3 fallback, double dist) {
+            if (isGlidePathClear(boss, primary, dist)) return primary;
+            if (isGlidePathClear(boss, alt, dist)) return alt;
             return fallback;
         }
 
         @Override
         protected void onTick(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            faceTarget(boss, target, 36.0F);
-            // T=1..4：4 tick 物理迅步滑行（T=1 微跃脱地防阻力吞位移，仅 2 个轻残影，和大闪瞬移区分度极高）
+            faceTarget(boss, target, 40.0F);
+            // T=1..5：贴地微跃摆脱方块高摩擦，横向侧滑实测可达 ~4 格，仅留 2 个轻残影与大闪瞬移清晰分层
             if (t == 1) {
-                glideAlong(boss, glideDir, 0.86D * speedMult, 0.14D);
+                glideAlong(boss, glideDir, 1.06D * speedMult, 0.18D);
                 boss.broadcastVfx(VfxKind.GEO_AFTERIMAGE, boss.position(), boss.yBodyRot, 0.0F, 1.0F, EMERALD_COLOR, 7);
             } else if (t == 2) {
-                glideAlong(boss, glideDir, 0.78D * speedMult, -100.0D);
+                glideAlong(boss, glideDir, 0.98D * speedMult, -100.0D);
             } else if (t == 3) {
-                glideAlong(boss, glideDir, 0.58D * speedMult, -100.0D);
+                glideAlong(boss, glideDir, 0.82D * speedMult, -100.0D);
                 boss.broadcastVfx(VfxKind.GEO_AFTERIMAGE, boss.position(), boss.yBodyRot, 0.0F, 1.0F, FLAME_COLOR, 6);
             } else if (t == 4) {
-                glideAlong(boss, glideDir, 0.34D * speedMult, -100.0D);
+                glideAlong(boss, glideDir, 0.56D * speedMult, -100.0D);
             } else if (t == 5) {
-                // 急停踩实准备出刀
-                Vec3 v = boss.getDeltaMovement();
-                boss.setDeltaMovement(v.x * 0.25D, v.y, v.z * 0.25D);
-                faceTarget(boss, target, 60.0F);
+                // 尾段刹车踩实并瞬时锁敌准备接刀
+                glideAlong(boss, glideDir, 0.22D * speedMult, -100.0D);
+                faceTarget(boss, target, 70.0F);
             }
         }
 
@@ -376,10 +375,11 @@ public final class Phase1Actions {
                 if (blocking && d <= 3.9D && roll < 62 && mgr.isActionReady("p1_grab_behead")) {
                     return "p1_grab_behead";
                 }
-                // 近距强压二择：快刀挑空 / 慢刀抓滚，以连续连招压制为主
+                // 近距强压三择：快刀挑空 / 慢刀抓滚 / 侧步垫步绕角
                 if (d <= 5.2D) {
-                    if (roll < 48 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
-                    if (roll < 84 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
+                    if (roll < 36 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
+                    if (roll < 64 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
+                    if (roll < 86 && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
                     if (mgr.isActionReady("p1_gale_combo")) return "p1_gale_combo";
                 } else if (d <= 7.5D && (hitTarget || roll < 60)) {
                     if (mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
@@ -390,7 +390,7 @@ public final class Phase1Actions {
             }
             // 未派生连招时，早取消尾摇接小闪垫步或远距大闪，彻底消灭收招站桩
             if (t == 24) {
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 75) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 88) {
                     return "p1_quick_step";
                 }
                 if (d > 8.5D && mgr.isActionReady("p1_blink_step")) {
@@ -443,7 +443,7 @@ public final class Phase1Actions {
                 if (hitTarget && d >= 1.5D && d <= 6.0D && mgr.isActionReady("p1_grab_kick") && boss.getRandom().nextInt(100) < 42) {
                     return "p1_grab_kick";
                 }
-                if (d <= 8.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 62) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 80) {
                     return "p1_quick_step";
                 }
                 if (d > 7.5D && mgr.isActionReady("p1_blink_step")) {
@@ -513,7 +513,7 @@ public final class Phase1Actions {
                 if (mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
             }
             if (t == 34) {
-                if (d <= 8.8D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 82) {
                     return "p1_quick_step";
                 }
                 if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
@@ -596,8 +596,8 @@ public final class Phase1Actions {
                     return "p1_guard_counter";
                 }
                 // 中近距早取消尾摇接小闪垫步调身位
-                if (d <= 8.8D && mgr.isActionReady("p1_quick_step")
-                        && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step")
+                        && boss.getRandom().nextInt(100) < 82) {
                     return "p1_quick_step";
                 }
                 // 玩家拉远后直接大闪贴脸续压
@@ -807,7 +807,7 @@ public final class Phase1Actions {
                 if (mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
             }
             if (!meleeParried && t == 27) {
-                if (d <= 8.8D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 65) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 82) {
                     return "p1_quick_step";
                 }
                 if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
@@ -1015,7 +1015,7 @@ public final class Phase1Actions {
                 if (d <= 6.2D && mgr.isActionReady("p1_gale_combo") && boss.getRandom().nextInt(100) < 42) {
                     return "p1_gale_combo";
                 }
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 60) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 78) {
                     return "p1_quick_step";
                 }
                 if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 62) {
@@ -1492,7 +1492,7 @@ public final class Phase1Actions {
             if (grabbed && t == 42 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 60) {
+                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 78) {
                     return "p1_quick_step";
                 }
                 if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {

@@ -187,7 +187,7 @@ public final class BossActionManager {
                 chosen = blinkFactory.get();
             }
         }
-        if (chosen == null && ctx.dist() > 3.2D && ticksSinceLastQuickstep >= 6) {
+        if (chosen == null && ctx.dist() > 3.2D && ticksSinceLastQuickstep >= 5) {
             // 中距兜底：彻底消灭 3.2~7.8 格死区发呆，直接方向垫步切入斩程
             String qsId = boss.getPhase() == 2 ? "p2_quick_step" : "p1_quick_step";
             Supplier<BossAction> qsFactory = registry.get(qsId);
@@ -307,7 +307,7 @@ public final class BossActionManager {
     private static int getCategoryCooldown(BossAction.ActionCategory category, int phase) {
         boolean p2 = phase == 2;
         return switch (category) {
-            case QUICKSTEP -> p2 ? 8 : 10;
+            case QUICKSTEP -> p2 ? 6 : 8;
             case GRAB -> p2 ? 95 : 110;
             case MOBILITY -> p2 ? 26 : 32;
             case RANGED_ZONE -> p2 ? 30 : 36;

@@ -8,6 +8,7 @@ import com.plumejade.lensouls.jicanggui.network.BossVfxPayload;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -65,8 +66,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public static final double MAX_HEALTH = 750.0D;
     public static final float PHASE_2_THRESHOLD = 0.50F;
-    /** 2.2s 自定义倒地死亡动画 (44t) + 0.4s 留停，避免被原版 20t 提前移除 */
-    private static final int DEATH_DURATION_TICKS = 52;
+    /** 尸体化灰渐隐起始 tick（对应 death 动画 2.0s 落地瞬间） */
+    public static final int DEATH_FADE_START_TICKS = 40;
+    /** 2.2s 自定义倒地死亡动画 (44t) + 1.0s 余烬化灰渐隐过渡，彻底避免突然消失 */
+    public static final int DEATH_DURATION_TICKS = 64;
     /** 服务端血条可见距离（带 6 格滞回防边界闪烁，避免超远距离触发原版血条或跨场残留） */
     private static final double BOSS_BAR_ENTER_RANGE_SQ = 60.0D * 60.0D;
     private static final double BOSS_BAR_EXIT_RANGE_SQ = 66.0D * 66.0D;
@@ -547,15 +550,86 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         return super.hurt(source, actual);
     }
 
+    /** 死亡化灰过渡期尸体透明度（0..40t 恒为 1.0，40..63t 平滑缓动归零）。 */
+    public float getDeathCorpseAlpha(float partialTick) {
+        float dt = this.deathTime + partialTick;
+        if (dt <= DEATH_FADE_START_TICKS) return 1.0F;
+        float span = Math.max(1.0F, (DEATH_DURATION_TICKS - 1) - DEATH_FADE_START_TICKS);
+        float u = Mth.clamp((dt - DEATH_FADE_START_TICKS) / span, 0.0F, 1.0F);
+        return 1.0F - u * u * (3.0F - 2.0F * u);
+    }
+
     @Override
     protected void tickDeath() {
         ++this.deathTime;
         // 死亡倒地演出期间阻尼水平滑行，避免尸体被最后一击推飞导致动画错位
         Vec3 dm = this.getDeltaMovement();
         this.setDeltaMovement(dm.x * 0.55D, dm.y, dm.z * 0.55D);
-        if (this.deathTime >= DEATH_DURATION_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
-            this.level().broadcastEntityEvent(this, (byte) 60);
+
+        // 客户端（38..62t）：沿仰卧尸身持续飘起余烬、魂火与霜灰粒子，配合模型半透明淡出
+        if (this.level().isClientSide()) {
+            if (this.deathTime >= DEATH_FADE_START_TICKS - 2 && this.deathTime < DEATH_DURATION_TICKS) {
+                spawnClientDissolveParticles();
+            }
+            return;
+        }
+
+        // 服务端（T=40t）：落地开始化灰瞬间触发轻柔魂散音效与贴地光环
+        if (this.deathTime == DEATH_FADE_START_TICKS) {
+            playBossSound(SoundEvents.SOUL_ESCAPE.value(), 1.35F, 0.85F);
+            Vec3 back = HitboxHelper.horizontalForward(this.yBodyRot).scale(-0.75D);
+            Vec3 spot = this.position().add(back);
+            if (getPhase() >= 2) {
+                broadcastVfx(VfxKind.FROST_RING, spot, this.yBodyRot, 0.0F, 3.2F, 0xFF5CF4FF, 22);
+            } else {
+                broadcastVfx(VfxKind.SHOCKWAVE_RING, spot, this.yBodyRot, 0.0F, 3.0F, 0xFF54FF9A, 22);
+            }
+        }
+
+        // 服务端（T=64t）：尸体已完全透明，改为一缕魂烬升腾收尾（替代原版生硬大白烟），再平滑移除实体
+        if (this.deathTime >= DEATH_DURATION_TICKS && !this.isRemoved()) {
+            if (this.level() instanceof ServerLevel sl) {
+                Vec3 back = HitboxHelper.horizontalForward(this.yBodyRot).scale(-0.75D);
+                Vec3 c = this.position().add(back).add(0.0D, 0.45D, 0.0D);
+                sl.sendParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 14, 0.75D, 0.35D, 0.75D, 0.05D);
+                sl.sendParticles(ParticleTypes.WHITE_ASH, c.x, c.y, c.z, 26, 0.90D, 0.30D, 0.90D, 0.03D);
+                sl.sendParticles(getPhase() >= 2 ? ParticleTypes.SNOWFLAKE : ParticleTypes.FLAME,
+                        c.x, c.y, c.z, 18, 0.80D, 0.28D, 0.80D, 0.04D);
+            }
             this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    private void spawnClientDissolveParticles() {
+        var rand = this.level().random;
+        Vec3 fwd = HitboxHelper.horizontalForward(this.yBodyRot);
+        Vec3 right = HitboxHelper.horizontalRight(fwd);
+        float progress = Mth.clamp((this.deathTime - (DEATH_FADE_START_TICKS - 2))
+                / (float) (DEATH_DURATION_TICKS - (DEATH_FADE_START_TICKS - 2)), 0.0F, 1.0F);
+        // 中段消散最密，首尾平滑起落
+        int count = 3 + (int) Math.round(Math.sin(progress * Math.PI) * 6.0D);
+        boolean p2 = getPhase() >= 2;
+        for (int i = 0; i < count; i++) {
+            // death 动画向后仰卧：沿 -fwd 分布约 2.1 格躯干范围
+            double along = -0.25D + rand.nextDouble() * 2.15D;
+            double side = (rand.nextDouble() - 0.5D) * 1.15D;
+            double px = this.getX() - fwd.x * along + right.x * side;
+            double py = this.getY() + 0.14D + rand.nextDouble() * 0.48D;
+            double pz = this.getZ() - fwd.z * along + right.z * side;
+            double vx = (rand.nextDouble() - 0.5D) * 0.025D;
+            double vy = 0.045D + rand.nextDouble() * 0.075D;
+            double vz = (rand.nextDouble() - 0.5D) * 0.025D;
+
+            int roll = rand.nextInt(10);
+            if (roll < 4) {
+                this.level().addParticle(ParticleTypes.WHITE_ASH, px, py, pz, vx, vy * 0.75D, vz);
+            } else if (roll < 7) {
+                this.level().addParticle(p2 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, px, py, pz, vx, vy, vz);
+            } else if (roll < 9) {
+                this.level().addParticle(p2 ? ParticleTypes.SNOWFLAKE : ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, vx, vy * 0.85D, vz);
+            } else {
+                this.level().addParticle(ParticleTypes.SOUL, px, py, pz, vx, vy * 1.15D, vz);
+            }
         }
     }
 

@@ -4,10 +4,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.util.Color;
+
+import javax.annotation.Nullable;
 
 /**
  * 季沧癸 GeckoLib 4 主渲染器：
@@ -41,9 +47,47 @@ public class JicangguiRenderer extends GeoEntityRenderer<JicangguiEntity> {
         return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(animatable.hurtTime > 0));
     }
 
+    /** 尸体消散段（deathTime >= 40）切换半透明管线以支持平滑羽化淡出；存活期间保持常规管线零开销。 */
+    @Override
+    public RenderType getRenderType(JicangguiEntity animatable, ResourceLocation texture,
+                                    @Nullable MultiBufferSource bufferSource, float partialTick) {
+        if ((!animatable.isAlive() || animatable.deathTime > 0)
+                && animatable.deathTime >= JicangguiEntity.DEATH_FADE_START_TICKS) {
+            return RenderType.entityTranslucent(texture);
+        }
+        return super.getRenderType(animatable, texture, bufferSource, partialTick);
+    }
+
+    /** 尸体化灰消散期间（40t..64t）平滑淡出透明并微沉为余烬灰调，彻底消除突然消失的突兀感。 */
+    @Override
+    public Color getRenderColor(JicangguiEntity animatable, float partialTick, int packedLight) {
+        if (!animatable.isAlive() || animatable.deathTime > 0) {
+            float alpha = animatable.getDeathCorpseAlpha(partialTick);
+            if (alpha < 0.999F) {
+                float u = 1.0F - alpha;
+                float shade = 1.0F - 0.32F * u;
+                return Color.ofRGBA(shade, shade, Math.min(1.0F, shade + 0.04F * u), Math.max(0.0F, alpha));
+            }
+        }
+        return super.getRenderColor(animatable, partialTick, packedLight);
+    }
+
+    /** 脚底投影随尸体消散同步收缩至 0，避免实体消失瞬间黑影突然闪没。 */
+    @Override
+    protected float getShadowRadius(JicangguiEntity entity) {
+        float base = super.getShadowRadius(entity);
+        if (!entity.isAlive() || entity.deathTime > 0) {
+            return base * Mth.clamp(entity.getDeathCorpseAlpha(0.0F), 0.0F, 1.0F);
+        }
+        return base;
+    }
+
     @Override
     public void render(JicangguiEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
+        if ((!entity.isAlive() || entity.deathTime > 0) && entity.getDeathCorpseAlpha(partialTick) <= 0.01F) {
+            return;
+        }
         for (String name : TRACKED_BONES) {
             getGeoModel().getBone(name).ifPresent(b -> b.setTrackingMatrices(true));
         }

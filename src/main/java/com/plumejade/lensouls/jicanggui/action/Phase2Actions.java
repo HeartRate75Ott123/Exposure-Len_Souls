@@ -41,51 +41,75 @@ public final class Phase2Actions {
     }
 
     // ------------------------------------------------------------------
-    //  1. 二阶段极速瞬身突进（双模冰火瞬身：中远距贴脸 / 近身受压战术拉开 + 守 CD 派生）
+    //  1. 二阶段三模式极速瞬身（前闪突进 / 侧移切翼 / 后撤拉扯；落位即无缝接招）
     // ------------------------------------------------------------------
     private static final class P2BlinkRushAction extends BossAction {
-        private boolean disengageMode;
+        private enum Mode { ADVANCE, SIDESTEP, RETREAT }
+
+        private Mode mode = Mode.ADVANCE;
 
         P2BlinkRushAction() {
-            super("p2_blink_rush", "dash_blink", 14, 42, 0.0D, 28.0D, 18, 2, ActionCategory.MOBILITY);
-        }
-
-        @Override
-        public boolean canUse(JicangguiEntity boss, LivingEntity target, double dist) {
-            if (!super.canUse(boss, target, dist)) return false;
-            if (dist < 4.5D) {
-                return boss.getRecentMeleeHitsCount() >= 2 || boss.getTimeTargetHuggingTicks() >= 55;
-            }
-            return true;
+            super("p2_blink_rush", "dash_blink", 14, 28, 0.0D, 46.0D, 16, 2, ActionCategory.MOBILITY);
         }
 
         @Override
         public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
-            if (ctx.dist() < 4.5D) {
-                return ctx.recentMeleeHits() >= 2 ? 22 : 12;
+            if (ctx.dist() > 8.5D) {
+                int w = 30;
+                if (ctx.kitingTicks() > 22) w += 12;
+                if (ctx.targetUsingItem()) w += 12;
+                return w;
             }
-            int w = weight;
-            if (ctx.kitingTicks() > 28) w += 12;
-            if (ctx.targetUsingItem()) w += 12;
-            return w;
+            if (ctx.dist() >= 4.5D) {
+                return ctx.targetUsingItem() ? 18 : 9;
+            }
+            // 近距少周旋，仅在承压或切侧翼时触发
+            if (ctx.recentMeleeHits() >= 2) return 16;
+            if (ctx.targetBlocking() || ctx.absAngleDeg() > 80.0D) return 9;
+            return 5;
         }
 
         @Override
         protected void onStart(JicangguiEntity boss, @Nullable LivingEntity target) {
-            disengageMode = target != null && boss.distanceTo(target) < 4.5D;
+            if (target == null) {
+                mode = Mode.ADVANCE;
+                return;
+            }
+            double d = boss.distanceTo(target);
+            if (d > 7.5D) {
+                mode = Mode.ADVANCE;
+            } else if (d < 4.5D && (boss.getRecentMeleeHitsCount() >= 2
+                    || (boss.getTimeTargetHuggingTicks() >= 45 && boss.getRandom().nextBoolean()))) {
+                mode = boss.getRandom().nextInt(100) < 55 ? Mode.RETREAT : Mode.SIDESTEP;
+            } else {
+                mode = boss.getRandom().nextInt(100) < 82 ? Mode.SIDESTEP : Mode.ADVANCE;
+            }
         }
 
         @Override
         protected void onTick(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            faceTarget(boss, target, 40.0F);
+            faceTarget(boss, target, 42.0F);
             if (t == 2 && target != null) {
                 Vec3 start = boss.position();
-                double angle = disengageMode
-                        ? (boss.getRandom().nextBoolean() ? 32.0D : -32.0D)
-                        : (boss.getRandom().nextBoolean() ? 55.0D : -55.0D);
-                double dist = disengageMode ? (7.8D + boss.getRandom().nextDouble() * 1.6D) : 3.6D;
+                double sign = boss.getRandom().nextBoolean() ? 1.0D : -1.0D;
+                double angle;
+                double dist;
+                switch (mode) {
+                    case RETREAT -> {
+                        angle = sign * (26.0D + boss.getRandom().nextDouble() * 14.0D);
+                        dist = 8.0D + boss.getRandom().nextDouble() * 1.6D;
+                    }
+                    case SIDESTEP -> {
+                        angle = sign * (86.0D + boss.getRandom().nextDouble() * 28.0D);
+                        dist = 3.6D + boss.getRandom().nextDouble() * 1.2D;
+                    }
+                    default -> {
+                        angle = sign * (44.0D + boss.getRandom().nextDouble() * 20.0D);
+                        dist = 3.4D + boss.getRandom().nextDouble() * 1.0D;
+                    }
+                }
                 Vec3 dest = boss.findSafeBlinkPos(target, dist, angle);
-                boss.playBossSound(JicangguiSounds.DASH.get(), 1.3F, 1.15F);
+                boss.playBossSound(JicangguiSounds.DASH.get(), 1.3F, mode == Mode.SIDESTEP ? 1.22F : 1.15F);
                 boss.broadcastVfx(VfxKind.DASH_BLINK, start.add(0, 1.4D, 0), boss.yBodyRot, 0.0F, 1.6F, FROST_COLOR, 14);
                 for (int i = 0; i < 4; i++) {
                     Vec3 p = start.lerp(dest, i / 4.0D);
@@ -101,18 +125,19 @@ public final class Phase2Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            if (t != 9 || target == null) return null;
+            if (t != 8 || target == null) return null;
             var mgr = boss.getActionManager();
             double d = boss.distanceTo(target);
-            if (boss.getRandom().nextInt(100) < 18) return null;
+            // 二阶段极低停顿（6%），落位即狂攻
+            if (boss.getRandom().nextInt(100) < 6) return null;
 
-            if (disengageMode) {
+            if (mode == Mode.RETREAT) {
                 String[] pool = {"p2_magma_cleave", "p2_ice_spike_hunt", "p2_frost_slam"};
-                int[] weights = {d >= 3.5D && d <= 16.0D ? 42 : 0, d >= 4.5D ? 34 : 0, 24};
+                int[] weights = {(d >= 3.5D && d <= 16.0D) ? 44 : 0, d >= 4.5D ? 34 : 0, 22};
                 return pickReadyBranch(boss, pool, weights);
             }
 
-            if (d <= 8.5D) {
+            if (d <= 9.0D) {
                 boolean blocking = target instanceof net.minecraft.world.entity.player.Player p && p.isBlocking();
                 boolean frozen = target.getTicksFrozen() >= 80;
                 if ((blocking || frozen) && d >= 2.0D && mgr.isActionReady("p2_grab_frost_pierce")) {
@@ -195,13 +220,17 @@ public final class Phase2Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            // 两连回旋结束后若玩家顺势拉远，有概率衔接裂地焚潮长红毯追击
+            // 两连回旋结束后高连贯追击：拉远接裂地焚潮，近距接霜棘捶地
             if (t == 40 && target != null) {
                 double d = boss.distanceTo(target);
-                if (d >= 6.5D && d <= 14.5D
-                        && boss.getActionManager().isActionReady("p2_magma_cleave")
-                        && boss.getRandom().nextInt(100) < 38) {
+                var mgr = boss.getActionManager();
+                if (d >= 6.5D && d <= 15.0D && mgr.isActionReady("p2_magma_cleave")
+                        && boss.getRandom().nextInt(100) < 48) {
                     return "p2_magma_cleave";
+                }
+                if (d < 6.5D && mgr.isActionReady("p2_frost_slam")
+                        && boss.getRandom().nextInt(100) < 32) {
+                    return "p2_frost_slam";
                 }
             }
             return null;
@@ -263,11 +292,18 @@ public final class Phase2Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            // 纵劈收招若玩家趁机贴身抢攻，有概率直接转入火轮旋风清场
-            if (t == 42 && target != null && boss.distanceTo(target) <= 4.5D
-                    && boss.getActionManager().isActionReady("p2_inferno_cyclone")
-                    && boss.getRandom().nextInt(100) < 34) {
-                return "p2_inferno_cyclone";
+            // 纵劈收招无缝变招：贴脸转火轮旋风，远距瞬身追击
+            if (t == 42 && target != null) {
+                double d = boss.distanceTo(target);
+                var mgr = boss.getActionManager();
+                if (d <= 4.8D && mgr.isActionReady("p2_inferno_cyclone")
+                        && boss.getRandom().nextInt(100) < 44) {
+                    return "p2_inferno_cyclone";
+                }
+                if (d > 8.0D && mgr.isActionReady("p2_blink_rush")
+                        && boss.getRandom().nextInt(100) < 40) {
+                    return "p2_blink_rush";
+                }
             }
             return null;
         }

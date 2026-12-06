@@ -40,6 +40,7 @@ public final class BossActionManager {
     @Nullable
     private BossAction current;
     private int recoveryTicks;
+    private int ticksSinceLastBlink = 100;
 
     public BossActionManager(JicangguiEntity boss) {
         this.boss = boss;
@@ -71,6 +72,7 @@ public final class BossActionManager {
         categoryCooldowns.clear();
         recentHistory.clear();
         recoveryTicks = 0;
+        ticksSinceLastBlink = 100;
     }
 
     /** 检查某招式当前是否可由常规选招或派生分支启动（遵守个人 CD、类别共享 CD 与禁立即复读）。 */
@@ -104,6 +106,8 @@ public final class BossActionManager {
     }
 
     public void tick(@Nullable LivingEntity target) {
+        ticksSinceLastBlink = Math.min(1000, ticksSinceLastBlink + 1);
+
         // 衰减个人冷却
         if (!cooldowns.isEmpty()) {
             cooldowns.entrySet().removeIf(e -> {
@@ -134,6 +138,9 @@ public final class BossActionManager {
                 recordFinishedAction(current);
                 current.stop(boss, false);
                 current = registry.get(branch).get();
+                if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
+                    ticksSinceLastBlink = 0;
+                }
                 boss.setActiveAction(current.getAnimName(), 0);
                 current.start(boss, target);
                 return;
@@ -162,9 +169,20 @@ public final class BossActionManager {
             // 兜底放宽类别冷却与最近 1 招禁令，防止极端情况下发呆卡死
             chosen = pickAction(target, ctx, false);
         }
+        if (chosen == null && ctx.dist() > 6.5D && ticksSinceLastBlink >= 14) {
+            // 取消步行后：若玩家拉远且所有中远程招恰巧全在冷却，强制用瞬身追进不站桩
+            String blinkId = boss.getPhase() == 2 ? "p2_blink_rush" : "p1_blink_step";
+            Supplier<BossAction> blinkFactory = registry.get(blinkId);
+            if (blinkFactory != null) {
+                chosen = blinkFactory.get();
+            }
+        }
         if (chosen == null) return;
 
         current = chosen;
+        if (current.getCategory() == BossAction.ActionCategory.MOBILITY) {
+            ticksSinceLastBlink = 0;
+        }
         boss.setActiveAction(current.getAnimName(), 0);
         current.start(boss, target);
     }
@@ -248,7 +266,7 @@ public final class BossActionManager {
         boolean p2 = phase == 2;
         return switch (category) {
             case GRAB -> p2 ? 105 : 120;
-            case MOBILITY -> p2 ? 36 : 44;
+            case MOBILITY -> p2 ? 20 : 26;
             case RANGED_ZONE -> p2 ? 40 : 48;
             case COUNTER -> 75;
             case ULTIMATE -> 220;

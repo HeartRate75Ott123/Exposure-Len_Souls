@@ -117,18 +117,18 @@ public abstract class BossAction {
         return weight;
     }
 
-    /** 招式收招后的喘息/走位对峙时间（按类别与阶段拉开轻重节奏，避免机械连发）。 */
+    /** 招式收招后的极短喘息间隔（以连续出招压制为主，周旋极少）。 */
     public int getRecoveryTicks(JicangguiEntity boss) {
         boolean p2 = boss.getPhase() == 2;
         var rand = boss.getRandom();
         return switch (category) {
-            case MOBILITY -> p2 ? 3 + rand.nextInt(4) : 4 + rand.nextInt(5);
-            case MELEE -> p2 ? 5 + rand.nextInt(5) : 7 + rand.nextInt(6);
-            case COUNTER -> p2 ? 6 + rand.nextInt(4) : 8 + rand.nextInt(5);
-            case RANGED_ZONE -> p2 ? 7 + rand.nextInt(5) : 10 + rand.nextInt(7);
-            case GRAB -> p2 ? 9 + rand.nextInt(5) : 12 + rand.nextInt(7);
-            case ULTIMATE -> 16 + rand.nextInt(8);
-            case TRANSITION -> 4;
+            case MOBILITY -> p2 ? rand.nextInt(2) : 1 + rand.nextInt(2);
+            case MELEE -> p2 ? 1 + rand.nextInt(3) : 2 + rand.nextInt(3);
+            case COUNTER -> p2 ? 1 + rand.nextInt(3) : 2 + rand.nextInt(3);
+            case RANGED_ZONE -> p2 ? 2 + rand.nextInt(3) : 3 + rand.nextInt(3);
+            case GRAB -> p2 ? 3 + rand.nextInt(3) : 4 + rand.nextInt(4);
+            case ULTIMATE -> 7 + rand.nextInt(5);
+            case TRANSITION -> 2;
         };
     }
 

@@ -49,62 +49,80 @@ public final class Phase1Actions {
     }
 
     // ------------------------------------------------------------------
-    //  1. 折线瞬身（双模高机动：中远距贴脸发动机 / 近身承压战术拉扯）
+    //  1. 三模式瞬身步（前闪突进 / 侧移调身位 / 后撤拉扯；少周旋，落位即无缝衔接出招）
     // ------------------------------------------------------------------
     private static final class BlinkStepAction extends BossAction {
-        private boolean disengageMode;
+        private enum Mode { ADVANCE, SIDESTEP, RETREAT }
+
+        private Mode mode = Mode.ADVANCE;
 
         BlinkStepAction() {
-            super("p1_blink_step", "dash_blink_p1", 14, 48, 0.0D, 24.0D, 18, 1, ActionCategory.MOBILITY);
-        }
-
-        @Override
-        public boolean canUse(JicangguiEntity boss, LivingEntity target, double dist) {
-            if (!super.canUse(boss, target, dist)) return false;
-            // 近距仅在被贴脸贪刀/久缠时触发战术拉扯，避免无意义原地乱闪
-            if (dist < 4.5D) {
-                return boss.getRecentMeleeHitsCount() >= 2 || boss.getTimeTargetHuggingTicks() >= 55;
-            }
-            return true;
+            super("p1_blink_step", "dash_blink_p1", 14, 34, 0.0D, 44.0D, 16, 1, ActionCategory.MOBILITY);
         }
 
         @Override
         public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
-            int w = weight;
-            if (ctx.dist() < 4.5D) {
-                // 贴脸受压战术拉开
-                w = ctx.recentMeleeHits() >= 2 ? 22 : 12;
-            } else {
-                if (ctx.kitingTicks() > 30) w += 12;
+            if (ctx.dist() > 7.2D) {
+                int w = 28;
+                if (ctx.kitingTicks() > 25) w += 12;
                 if (ctx.targetUsingItem()) w += 10;
+                return w;
             }
-            return w;
+            if (ctx.dist() >= 4.5D) {
+                // 中距以直接出招为主，少量侧移/前闪变节奏
+                return ctx.targetUsingItem() ? 16 : 9;
+            }
+            // 近距尽量少周旋：仅在连吃近战贪刀或破盾绕侧时适度触发，其余优先直接拼刀连招
+            if (ctx.recentMeleeHits() >= 2) return 15;
+            if (ctx.targetBlocking() || ctx.absAngleDeg() > 80.0D) return 9;
+            return 5;
         }
 
         @Override
         protected void onStart(JicangguiEntity boss, @Nullable LivingEntity target) {
-            disengageMode = target != null && boss.distanceTo(target) < 4.5D;
+            if (target == null) {
+                mode = Mode.ADVANCE;
+                return;
+            }
+            double d = boss.distanceTo(target);
+            if (d > 6.5D) {
+                mode = Mode.ADVANCE;
+            } else if (d < 4.5D && (boss.getRecentMeleeHitsCount() >= 2
+                    || (boss.getTimeTargetHuggingTicks() >= 45 && boss.getRandom().nextBoolean()))) {
+                mode = boss.getRandom().nextInt(100) < 55 ? Mode.RETREAT : Mode.SIDESTEP;
+            } else {
+                mode = boss.getRandom().nextInt(100) < 82 ? Mode.SIDESTEP : Mode.ADVANCE;
+            }
         }
 
         @Override
         protected void onTick(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            faceTarget(boss, target, 35.0F);
+            faceTarget(boss, target, 38.0F);
             if (t == 3 && target != null) {
                 Vec3 start = boss.position();
+                double sign = boss.getRandom().nextBoolean() ? 1.0D : -1.0D;
                 double angle;
                 double dist;
-                if (disengageMode) {
-                    // 斜后方拉开至中距，准备弹幕或绯红阵反制
-                    angle = boss.getRandom().nextBoolean() ? 35.0D : -35.0D;
-                    dist = 7.2D + boss.getRandom().nextDouble() * 1.8D;
-                } else {
-                    angle = boss.getRandom().nextBoolean() ? 65.0D : -65.0D;
-                    dist = 3.2D + boss.getRandom().nextDouble() * 1.3D;
+                switch (mode) {
+                    case RETREAT -> {
+                        // 斜后方拉开至中距，立刻衔接弹幕/绯红阵/远投
+                        angle = sign * (26.0D + boss.getRandom().nextDouble() * 14.0D);
+                        dist = 7.4D + boss.getRandom().nextDouble() * 1.6D;
+                    }
+                    case SIDESTEP -> {
+                        // 侧向环绕闪移 85°~115°，瞬间切入侧翼调整身位并顺势出刀
+                        angle = sign * (85.0D + boss.getRandom().nextDouble() * 30.0D);
+                        dist = 3.2D + boss.getRandom().nextDouble() * 1.1D;
+                    }
+                    default -> {
+                        // 前闪斜插贴脸
+                        angle = sign * (42.0D + boss.getRandom().nextDouble() * 20.0D);
+                        dist = 3.0D + boss.getRandom().nextDouble() * 1.1D;
+                    }
                 }
                 Vec3 dest = boss.findSafeBlinkPos(target, dist, angle);
-                boss.playBossSound(JicangguiSounds.DASH.get(), 1.15F, 1.05F);
+                boss.playBossSound(JicangguiSounds.DASH.get(), 1.15F, mode == Mode.SIDESTEP ? 1.15F : 1.05F);
                 boss.broadcastVfx(VfxKind.DASH_BLINK, start.add(0, 1.3D, 0), boss.yBodyRot, 0.0F, 1.3F, EMERALD_COLOR, 14);
-                // 沿路径留 3 个真实骨骼残影
                 for (int i = 0; i < 3; i++) {
                     Vec3 p = start.lerp(dest, i / 3.0D);
                     boss.broadcastVfx(VfxKind.GEO_AFTERIMAGE, p, boss.yBodyRot, 0.0F, 1.0F,
@@ -119,48 +137,55 @@ public final class Phase1Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            if (t != 11 || target == null) return null;
+            if (t != 10 || target == null) return null;
             var mgr = boss.getActionManager();
             double d = boss.distanceTo(target);
 
-            // 留 ~20% 概率不立即派生，制造节奏停顿与心理博弈
-            if (boss.getRandom().nextInt(100) < 20) return null;
+            // 仅保留极少停顿（8%），以瞬身落位即连续出招为主
+            if (boss.getRandom().nextInt(100) < 8) return null;
 
-            if (disengageMode) {
-                if (d >= 5.5D && mgr.isActionReady("p1_fire_barrage") && boss.getRandom().nextBoolean()) {
-                    return "p1_fire_barrage";
-                }
-                if (d >= 3.0D && mgr.isActionReady("p1_crimson_judgement")) {
-                    return "p1_crimson_judgement";
-                }
-                if (d >= 5.5D && mgr.isActionReady("p1_fire_barrage")) {
-                    return "p1_fire_barrage";
-                }
-                return null;
+            if (mode == Mode.RETREAT) {
+                String[] rPool = {"p1_fire_barrage", "p1_crimson_judgement", "p1_grab_igni"};
+                int[] rWeights = {d >= 5.5D ? 44 : 0, d >= 2.5D ? 36 : 0, (d >= 4.2D && d <= 13.5D) ? 20 : 0};
+                return pickReadyP1Branch(boss, rPool, rWeights);
             }
 
-            if (d <= 6.5D) {
+            if (d <= 6.8D) {
                 boolean blocking = target instanceof net.minecraft.world.entity.player.Player p && p.isBlocking();
                 if (blocking && d <= 4.0D && mgr.isActionReady("p1_grab_behead")) return "p1_grab_behead";
-                if (blocking && d <= 5.8D && mgr.isActionReady("p1_grab_kick")) return "p1_grab_kick";
+                if (blocking && d <= 6.0D && mgr.isActionReady("p1_grab_kick")) return "p1_grab_kick";
 
-                String[] pool = {"p1_gale_combo", "p1_heavy_cleave", "p1_delayed_slam", "p1_grab_kick", "p1_grab_igni"};
-                int[] weights = {32, 28, 16, d >= 1.5D && d <= 6.0D ? 14 : 0, d >= 4.2D ? 14 : 0};
-                int total = 0;
-                for (int i = 0; i < pool.length; i++) {
-                    if (weights[i] > 0 && mgr.isActionReady(pool[i])) total += weights[i];
-                }
-                if (total <= 0) return null;
-                int r = boss.getRandom().nextInt(total);
-                int acc = 0;
-                for (int i = 0; i < pool.length; i++) {
-                    if (weights[i] <= 0 || !mgr.isActionReady(pool[i])) continue;
-                    acc += weights[i];
-                    if (r < acc) return pool[i];
-                }
+                String[] pool = {"p1_gale_combo", "p1_heavy_cleave", "p1_delayed_slam", "p1_grab_kick", "p1_grab_behead", "p1_grab_igni"};
+                int[] weights = {
+                        32,
+                        28,
+                        16,
+                        (d >= 1.5D && d <= 6.2D) ? 14 : 0,
+                        d <= 4.2D ? 10 : 0,
+                        d >= 4.2D ? 12 : 0
+                };
+                return pickReadyP1Branch(boss, pool, weights);
             }
             return null;
         }
+    }
+
+    @Nullable
+    private static String pickReadyP1Branch(JicangguiEntity boss, String[] pool, int[] weights) {
+        var mgr = boss.getActionManager();
+        int total = 0;
+        for (int i = 0; i < pool.length; i++) {
+            if (weights[i] > 0 && mgr.isActionReady(pool[i])) total += weights[i];
+        }
+        if (total <= 0) return null;
+        int r = boss.getRandom().nextInt(total);
+        int acc = 0;
+        for (int i = 0; i < pool.length; i++) {
+            if (weights[i] <= 0 || !mgr.isActionReady(pool[i])) continue;
+            acc += weights[i];
+            if (r < acc) return pool[i];
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------
@@ -219,14 +244,14 @@ public final class Phase1Actions {
             if (blocking && d <= 3.8D && roll < 58 && mgr.isActionReady("p1_grab_behead")) {
                 return "p1_grab_behead";
             }
-            // 近距二择：快刀挑空 / 慢刀抓滚，保留 ~26% 停顿窗口避免打空还瞎派生
-            if (d <= 4.8D) {
-                if (roll < 42 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
-                if (roll < 74 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
-            } else if (d <= 7.2D && (hitTarget || roll < 45)) {
+            // 近距强压二择：快刀挑空 / 慢刀抓滚，以连续连招压制为主
+            if (d <= 5.0D) {
+                if (roll < 48 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
+                if (roll < 84 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
+            } else if (d <= 7.5D && (hitTarget || roll < 60)) {
                 if (mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
-            } else if (d > 6.5D && d <= 14.0D && roll < 32 && mgr.isActionReady("p1_blink_backslash")) {
-                // 玩家后撤逃离后有概率顺势绕背居合追击
+            } else if (d > 6.5D && d <= 16.0D && roll < 45 && mgr.isActionReady("p1_blink_backslash")) {
+                // 玩家后撤逃离后高概率顺势绕背居合追击
                 return "p1_blink_backslash";
             }
             return null;
@@ -257,6 +282,19 @@ public final class Phase1Actions {
                         boss.yBodyRot, 0.0F, 0.9F, 0, 16);
             }
             if (t == 15) boss.setSwordTrailActive(false);
+        }
+
+        @Nullable
+        @Override
+        public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
+            if (t == 19 && target != null) {
+                double d = boss.distanceTo(target);
+                var mgr = boss.getActionManager();
+                if (d >= 1.5D && d <= 5.5D && mgr.isActionReady("p1_grab_kick") && boss.getRandom().nextInt(100) < 28) {
+                    return "p1_grab_kick";
+                }
+            }
+            return null;
         }
     }
 
@@ -364,12 +402,20 @@ public final class Phase1Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            // 连招收尾若检测到玩家贴脸贪刀，有概率顺势架刀弹反
-            if (t == 40 && target != null && boss.distanceTo(target) <= 4.2D
-                    && boss.getRecentMeleeHitsCount() >= 2
-                    && boss.getActionManager().isActionReady("p1_guard_counter")
-                    && boss.getRandom().nextInt(100) < 38) {
-                return "p1_guard_counter";
+            if (t == 40 && target != null) {
+                double d = boss.distanceTo(target);
+                var mgr = boss.getActionManager();
+                // 贴脸贪刀顺势弹反
+                if (d <= 4.2D && boss.getRecentMeleeHitsCount() >= 2
+                        && mgr.isActionReady("p1_guard_counter")
+                        && boss.getRandom().nextInt(100) < 42) {
+                    return "p1_guard_counter";
+                }
+                // 玩家拉远后直接瞬身贴脸续压
+                if (d > 6.0D && d <= 18.0D && mgr.isActionReady("p1_blink_step")
+                        && boss.getRandom().nextInt(100) < 45) {
+                    return "p1_blink_step";
+                }
             }
             return null;
         }

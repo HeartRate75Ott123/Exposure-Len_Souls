@@ -106,11 +106,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private int timeTargetKitingTicks;
     private int timeTargetHuggingTicks;
     private int phase2ElapsedTicks;
-    private int neutralStrafeDir = 1;
-    private int neutralStrafeTimer;
     private int lastCrimsonPattern = -1;
     private String lastClientAnimKey = "";
-    private String lastLocomotionAnim = "";
     private int nextTelegraphZoneId = 1;
     private final Map<Integer, TelegraphGroup> trackedTelegraphs = new HashMap<>();
 
@@ -319,42 +316,21 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         // 招式引擎驱动
         actionManager.tick(target);
 
-        // 非出招、非转阶段期间：远距疾冲逼近，中近距喘息期带压迫感侧步对峙，避免呆板站桩
+        // 非出招、非转阶段期间：完全禁止步行/跑步滑行，所有位移交由三模式 dash_blink 与招式突进完成；
+        // 极短喘息期内原地锁敌凝视，保持高攻欲连续出招节奏
+        getNavigation().stop();
+        setZza(0.0F);
+        setXxa(0.0F);
         if (!actionManager.isBusy() && !isTransitioning() && target != null) {
-            double dist = distanceTo(target);
-            getLookControl().setLookAt(target, 32.0F, 32.0F);
-            double chaseSpeed = getPhase() == 2 ? 1.38D : 1.24D;
-
-            if (--neutralStrafeTimer <= 0) {
-                neutralStrafeTimer = 24 + getRandom().nextInt(26);
-                neutralStrafeDir = getRandom().nextBoolean() ? 1 : -1;
-            }
-
-            boolean inStalkWindow = actionManager.getRecoveryTicks() > 2 && dist <= 7.2D;
-            if (inStalkWindow) {
-                getNavigation().stop();
-                // 保持面向玩家并侧步压迫走位
-                double dx = target.getX() - getX();
-                double dz = target.getZ() - getZ();
-                float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
-                float delta = Mth.wrapDegrees(desired - yBodyRot);
-                float nextYaw = yBodyRot + Mth.clamp(delta, -18.0F, 18.0F);
-                setYRot(nextYaw);
-                yBodyRot = nextYaw;
-                yHeadRot = nextYaw;
-
-                float fwd = dist < 2.5D ? -0.22F : (dist > 4.6D ? 0.36F : 0.12F);
-                float strafe = neutralStrafeDir * (getPhase() == 2 ? 0.52F : 0.42F);
-                getMoveControl().strafe(fwd, strafe);
-            } else if (dist > 2.6D) {
-                getNavigation().moveTo(target, chaseSpeed);
-            } else {
-                getNavigation().stop();
-            }
-        } else {
-            getNavigation().stop();
-            setZza(0.0F);
-            setXxa(0.0F);
+            getLookControl().setLookAt(target, 36.0F, 36.0F);
+            double dx = target.getX() - getX();
+            double dz = target.getZ() - getZ();
+            float desired = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+            float delta = Mth.wrapDegrees(desired - yBodyRot);
+            float nextYaw = yBodyRot + Mth.clamp(delta, -22.0F, 22.0F);
+            setYRot(nextYaw);
+            yBodyRot = nextYaw;
+            yHeadRot = nextYaw;
         }
 
         if (hurtRecentTicks > 0) hurtRecentTicks--;
@@ -610,7 +586,6 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private PlayState mainAnimPredicate(AnimationState<JicangguiEntity> state) {
         String anim = getActionAnim();
         if (!anim.isEmpty()) {
-            lastLocomotionAnim = "";
             String key = anim + "#" + getActionSeq();
             if (!key.equals(lastClientAnimKey)) {
                 lastClientAnimKey = key;
@@ -625,42 +600,13 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         lastClientAnimKey = "";
         if (!isAlive()) {
-            lastLocomotionAnim = "";
             state.getController().transitionLength(2);
             return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
         }
 
-        // 待机 / 走 / 跑使用 4 tick 平滑过渡 + 滞回阈值，杜绝 idle ↔ walk ↔ run 临界抖动与单帧闪烁
-        state.getController().transitionLength(4);
-        int phase = getPhase();
-        double dx = getX() - xo;
-        double dz = getZ() - zo;
-        double speedSq = Math.max(dx * dx + dz * dz, getDeltaMovement().horizontalDistanceSqr());
-        float limbSpeed = this.walkAnimation.speed();
-
-        boolean wasMoving = "walk_p1".equals(lastLocomotionAnim)
-                || "run_p1".equals(lastLocomotionAnim)
-                || "run_p2".equals(lastLocomotionAnim);
-        boolean moving = wasMoving
-                ? (state.isMoving() || limbSpeed > 0.025F || speedSq > 0.0008D)
-                : (state.isMoving() || limbSpeed > 0.06F || speedSq > 0.0025D);
-
-        String targetLoco;
-        if (moving) {
-            if (phase == 2) {
-                targetLoco = "run_p2";
-            } else {
-                boolean wasRunning = "run_p1".equals(lastLocomotionAnim);
-                boolean running = wasRunning
-                        ? (limbSpeed > 0.22F || speedSq > 0.012D)
-                        : (limbSpeed > 0.36F || speedSq > 0.028D);
-                targetLoco = running ? "run_p1" : "walk_p1";
-            }
-        } else {
-            targetLoco = phase == 2 ? "idle_p2" : "idle_p1";
-        }
-        lastLocomotionAnim = targetLoco;
-        return state.setAndContinue(RawAnimation.begin().thenLoop(targetLoco));
+        // 不调用 walk / run 动画：非出招间隙统一维持待机架势，所有位移由 dash_blink 与招式突进承担
+        state.getController().transitionLength(2);
+        return state.setAndContinue(RawAnimation.begin().thenLoop(getPhase() == 2 ? "idle_p2" : "idle_p1"));
     }
 
     @Override

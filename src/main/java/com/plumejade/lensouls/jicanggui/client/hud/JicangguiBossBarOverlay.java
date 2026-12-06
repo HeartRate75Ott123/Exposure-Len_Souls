@@ -24,6 +24,7 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -55,6 +56,7 @@ public final class JicangguiBossBarOverlay {
     private static final int DRAW_W = 124;
     private static final int DRAW_H = 53; // 保持 256:110 原始比例（原 248×106 的 0.5x）
     private static final long STATE_EXPIRE_NANOS = 5_000_000_000L;
+    private static final long REAPPEAR_SNAP_NANOS = 500_000_000L;
 
     private static final class BarAnimState {
         float ghostHp = 1.0F;
@@ -65,6 +67,9 @@ public final class JicangguiBossBarOverlay {
         long lastFrameNanos;
         long lastSeenNanos;
         boolean initialized;
+        boolean phaseSynced;
+        @Nullable
+        WeakReference<LerpingBossEvent> barRef;
     }
 
     /** 每条 BossBar 独立维护动画状态，彻底消灭多只季沧癸同屏时的闪白、阶段错乱与残影抖动。 */
@@ -104,19 +109,29 @@ public final class JicangguiBossBarOverlay {
         event.setIncrement(DRAW_H + 1);
 
         BarAnimState state = BAR_STATES.computeIfAbsent(barId, id -> new BarAnimState());
+        boolean freshBar = !state.initialized
+                || state.barRef == null
+                || state.barRef.get() != bar
+                || (now - state.lastSeenNanos) > REAPPEAR_SNAP_NANOS;
         state.lastSeenNanos = now;
 
         int phase = boss != null ? boss.getPhase() : state.lastKnownPhase;
         state.lastKnownPhase = phase;
         float targetPhase = phase >= 2 ? 1.0F : 0.0F;
 
-        if (!state.initialized) {
+        if (freshBar) {
+            // 新建 LerpingBossEvent（重生/传送/重新进入范围）或中断后再出现时直接对齐真实血量与阶段，不播放虚假扣血过渡
             state.initialized = true;
+            state.barRef = new WeakReference<>(bar);
             state.lastHp = hp;
             state.ghostHp = hp;
             state.hurtFlash = 0.0F;
             state.phaseMix = targetPhase;
+            state.phaseSynced = (boss != null);
             state.lastFrameNanos = now;
+        } else if (!state.phaseSynced && boss != null) {
+            state.phaseSynced = true;
+            state.phaseMix = targetPhase;
         }
 
         float dt = Mth.clamp((now - state.lastFrameNanos) / 1.0E9F, 0.001F, 0.1F);

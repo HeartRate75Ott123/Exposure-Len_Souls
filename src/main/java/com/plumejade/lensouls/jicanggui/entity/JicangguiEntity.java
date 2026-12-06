@@ -402,8 +402,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
 
         // 同步 Boss 血条名称、进度与可见距离（距离过远自动移除，避免超视距挂载原版血条）
-        bossEvent.setName(this.getDisplayName());
-        bossEvent.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
+        syncBossBarStatus();
         if ((this.tickCount & 3) == 0) {
             syncBossBarPlayers();
         }
@@ -699,6 +698,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         super.startSeenByPlayer(player);
         trackingPlayers.add(player);
         if (isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
+            // 在发送 ADD 包前先同步真实血量与名称，避免区块重载/传送回来时先发满血 1.0 再跌落到当前血量
+            syncBossBarStatus();
             bossEvent.addPlayer(player);
         }
     }
@@ -708,6 +709,13 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         super.stopSeenByPlayer(player);
         trackingPlayers.remove(player);
         bossEvent.removePlayer(player);
+    }
+
+    private void syncBossBarStatus() {
+        bossEvent.setName(this.getDisplayName());
+        float maxHp = this.getMaxHealth();
+        float ratio = maxHp > 0.0F ? Mth.clamp(this.getHealth() / maxHp, 0.0F, 1.0F) : 0.0F;
+        bossEvent.setProgress(ratio);
     }
 
     private void syncBossBarPlayers() {
@@ -722,6 +730,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             double distSq = this.distanceToSqr(p);
             boolean shown = bossEvent.getPlayers().contains(p);
             if (!shown && distSq <= BOSS_BAR_ENTER_RANGE_SQ) {
+                syncBossBarStatus();
                 bossEvent.addPlayer(p);
             } else if (shown && distSq > BOSS_BAR_EXIT_RANGE_SQ) {
                 bossEvent.removePlayer(p);
@@ -861,6 +870,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             transitionedToP2 = false;
             entityData.set(DATA_PHASE, 1);
         }
+        // 读档后立即将 bossEvent 进度同步为存档真实血量，杜绝首帧 ADD 包发出默认满血 1.0
+        syncBossBarStatus();
     }
 
     // ------------------------------------------------------------------

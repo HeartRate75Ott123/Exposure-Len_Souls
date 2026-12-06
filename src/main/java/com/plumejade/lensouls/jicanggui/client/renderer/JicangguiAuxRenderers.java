@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
+import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.DelayedHazardEntity;
 import com.plumejade.lensouls.jicanggui.entity.FakeDebrisEntity;
@@ -89,32 +90,54 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            // 使用开启 COLOR_DEPTH_WRITE 的发光半透明管线：既保留 Iris Bloom 极光泛光，又写入深度缓冲遮挡光影体积云
-            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
-            // 先绘内层极光晶芯（可控青蓝发光核心，R<=0.28 绝不白曝）
-            drawCrystalSpike(poseStack, vc, 0.20F, 2.15F, 0.18F, 0.60F, 0.78F, 0.84F, true);
-            // 再包覆外层深冰蓝六棱主刺（外表面离镜头更近，透过深度测试自然混叠在内芯之上并写入外层深度）
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.06F, 0.36F, 0.56F, 0.70F, false);
+            // 按当前是否开启 Iris 光影自动分流（支持游戏内热切换）：
+            // - 光影模式：使用开启 COLOR_DEPTH_WRITE 的发光半透明管线（防体积云穿透）+ 压低亮度防 Bloom 死白；
+            // - 非光影模式：完全保留初版高透亮极光冰晶配色与质感
+            if (IrisCompat.isShadersActive()) {
+                VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
+                // 先绘内层极光晶芯（可控青蓝发光核心，R<=0.28 绝不白曝）
+                drawCrystalSpike(poseStack, vc, 0.20F, 2.15F, 0.18F, 0.60F, 0.78F, 0.84F, true, true);
+                // 再包覆外层深冰蓝六棱主刺（外表面离镜头更近，自然叠加在内芯之上并写入 depthtex0 遮挡光影云层）
+                drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.06F, 0.36F, 0.56F, 0.70F, false, true);
 
-            // 斜生冰簇副刺 1 & 2
-            poseStack.pushPose();
-            poseStack.translate(0.28F, 0.0F, 0.14F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
-            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.07F, 0.38F, 0.58F, 0.68F, false);
-            poseStack.popPose();
+                poseStack.pushPose();
+                poseStack.translate(0.28F, 0.0F, 0.14F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
+                drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.07F, 0.38F, 0.58F, 0.68F, false, true);
+                poseStack.popPose();
 
-            poseStack.pushPose();
-            poseStack.translate(-0.24F, 0.0F, -0.18F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
-            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.04F, 0.28F, 0.48F, 0.68F, false);
-            poseStack.popPose();
+                poseStack.pushPose();
+                poseStack.translate(-0.24F, 0.0F, -0.18F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
+                drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.04F, 0.28F, 0.48F, 0.68F, false, true);
+                poseStack.popPose();
+            } else {
+                VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
+                // 外层冰青六棱锥主刺（初版清透高亮度）
+                drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F, false, false);
+                // 内层纯白晶核
+                drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F, true, false);
+
+                poseStack.pushPose();
+                poseStack.translate(0.28F, 0.0F, 0.14F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
+                drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F, false, false);
+                poseStack.popPose();
+
+                poseStack.pushPose();
+                poseStack.translate(-0.24F, 0.0F, -0.18F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
+                drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F, false, false);
+                poseStack.popPose();
+            }
 
             poseStack.popPose();
         }
 
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
-                                             float r, float g, float b, float a, boolean core) {
+                                             float r, float g, float b, float a, boolean core, boolean shadersActive) {
             PoseStack.Pose pose = ps.last();
             int sides = 6;
             float midY = height * 0.28F;
@@ -135,20 +158,25 @@ public final class JicangguiAuxRenderers {
                 float bx1 = (float) (Math.cos(a1) * baseR), bz1 = (float) (Math.sin(a1) * baseR);
                 float mx0 = (float) (Math.cos(a0) * midR), mz0 = (float) (Math.sin(a0) * midR);
                 float mx1 = (float) (Math.cos(a1) * midR), mz1 = (float) (Math.sin(a1) * midR);
-                // 增强相邻晶面明暗对比（0.72 / 1.00），避免在光影泛光下糊成一片
-                float shade = 0.72F + 0.28F * (i % 2);
 
-                float tipR = core ? Math.min(0.32F, r * shade + 0.08F) : Math.min(0.16F, r * shade + 0.05F);
-                float tipG = core ? Math.min(0.74F, g * shade + 0.10F) : Math.min(0.52F, g * shade + 0.10F);
-                float tipB = core ? Math.min(0.88F, b + 0.08F) : Math.min(0.70F, b + 0.10F);
-
-                // 外向 CCW 绕序（配合 CULL 剔除背面，避免内外层背面重影）
-                // 底座梯形面
-                quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
-                        r * shade * 0.85F, g * shade * 0.88F, b * 0.92F, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
-                // 尖锥面（尖端微亮引导 Bloom 聚焦在冰尖与晶芯，不全局过曝）
-                quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,
-                        tipR, tipG, tipB, Math.min(0.92F, a + 0.04F), LightTexture.FULL_BRIGHT, nx * tipNr, tipNy, nz * tipNr);
+                if (shadersActive) {
+                    // 光影路径：增强相邻晶面明暗对比 + 严控红通道 + 外向 CCW 绕序配合 CULL/深度写入
+                    float shade = 0.72F + 0.28F * (i % 2);
+                    float tipR = core ? Math.min(0.32F, r * shade + 0.08F) : Math.min(0.16F, r * shade + 0.05F);
+                    float tipG = core ? Math.min(0.74F, g * shade + 0.10F) : Math.min(0.52F, g * shade + 0.10F);
+                    float tipB = core ? Math.min(0.88F, b + 0.08F) : Math.min(0.70F, b + 0.10F);
+                    quadLit(vc, pose, bx0, 0, bz0, mx0, midY, mz0, mx1, midY, mz1, bx1, 0, bz1,
+                            r * shade * 0.85F, g * shade * 0.88F, b * 0.92F, a, LightTexture.FULL_BRIGHT, nx, 0.12F, nz);
+                    quadLit(vc, pose, mx0, midY, mz0, 0, height, 0, 0, height, 0, mx1, midY, mz1,
+                            tipR, tipG, tipB, Math.min(0.92F, a + 0.04F), LightTexture.FULL_BRIGHT, nx * tipNr, tipNy, nz * tipNr);
+                } else {
+                    // 非光影路径：完全还原初版清透亮白冰晶视觉
+                    float shade = 0.82F + 0.18F * (i % 2);
+                    quadEmissive(vc, pose.pose(), bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0,
+                            r * shade, g * shade, b, a);
+                    quadEmissive(vc, pose.pose(), mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
+                            Math.min(1.0F, r * shade + 0.15F), Math.min(1.0F, g * shade + 0.12F), 1.0F, a);
+                }
             }
         }
 

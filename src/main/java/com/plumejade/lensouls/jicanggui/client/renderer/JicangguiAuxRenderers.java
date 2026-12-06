@@ -41,7 +41,7 @@ public final class JicangguiAuxRenderers {
     }
 
     // ------------------------------------------------------------------
-    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，真实棱面法线 + 柔和光照防光影过曝）
+    //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，双通道：半透明冰晶棱面 + 低强度 Iris 自发光层）
     // ------------------------------------------------------------------
     public static final class IceSpikeRenderer extends EntityRenderer<IceSpikeEntity> {
         public IceSpikeRenderer(EntityRendererProvider.Context ctx) {
@@ -55,41 +55,57 @@ public final class JicangguiAuxRenderers {
             if (prog <= 0.01F) return;
 
             float s = entity.getSpikeScale();
-            // 使用普通半透明实体管线 + 柔和光照下限（8/11），避免 Iris 光影下 entityTranslucentEmissive + FULL_BRIGHT 过曝发白，
-            // 同时在无光影和夜间依然保持通透清冽的冰晶质感
             int blockL = LightTexture.block(packedLight);
             int skyL = LightTexture.sky(packedLight);
-            int outerLight = LightTexture.pack(Math.max(blockL, 8), Math.max(skyL, 8));
-            int coreLight = LightTexture.pack(Math.max(blockL, 11), Math.max(skyL, 10));
+            int bodyLight = LightTexture.pack(Math.max(blockL, 7), Math.max(skyL, 7));
 
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
             poseStack.scale(s, s * prog, s);
 
-            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(WHITE_TEX));
-            // 先绘制内层冰芯，再包裹外层六棱冰晶（确保内外通透层次清晰）
-            drawCrystalSpike(poseStack, vc, 0.21F, 2.20F, 0.58F, 0.90F, 0.98F, 0.80F, coreLight);
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.24F, 0.78F, 0.96F, 0.68F, outerLight);
+            // 通道 1：标准半透明冰晶棱面（真实法线 + 冰蓝渐变，确保光影与非光影下都有清晰立体晶棱）
+            VertexConsumer bodyVc = buffer.getBuffer(RenderType.entityTranslucent(WHITE_TEX));
+            drawCrystalSpike(poseStack, bodyVc, 0.44F, 2.75F, 0.16F, 0.66F, 0.92F, 0.64F, bodyLight, false);
 
-            // 斜生冰簇副刺 1 & 2
             poseStack.pushPose();
             poseStack.translate(0.28F, 0.0F, 0.14F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
-            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.28F, 0.82F, 0.96F, 0.66F, outerLight);
+            drawCrystalSpike(poseStack, bodyVc, 0.24F, 1.45F, 0.20F, 0.72F, 0.94F, 0.62F, bodyLight, false);
             poseStack.popPose();
 
             poseStack.pushPose();
             poseStack.translate(-0.24F, 0.0F, -0.18F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
-            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.68F, 0.94F, 0.66F, outerLight);
+            drawCrystalSpike(poseStack, bodyVc, 0.22F, 1.25F, 0.14F, 0.58F, 0.90F, 0.62F, bodyLight, false);
+            poseStack.popPose();
+
+            // 通道 2：低强度 RenderType.eyes 加色发光层（写入 Iris gbuffers_spidereyes 发光层，压低 RGB 防 Bloom 过曝发白，
+            //        保留通透极光青蓝光晕；非光影下同样平滑叠加出晶亮内芯与冰尖微光）
+            VertexConsumer glowVc = buffer.getBuffer(RenderType.eyes(WHITE_TEX));
+            // 发光内芯（核心青蓝辉光，压低红通道避免光影泛白）
+            drawCrystalSpike(poseStack, glowVc, 0.22F, 2.25F, 0.09F, 0.36F, 0.50F, 0.80F, LightTexture.FULL_BRIGHT, true);
+            // 外棱极轻极光覆辉
+            drawCrystalSpike(poseStack, glowVc, 0.445F, 2.76F, 0.025F, 0.11F, 0.18F, 0.55F, LightTexture.FULL_BRIGHT, true);
+
+            poseStack.pushPose();
+            poseStack.translate(0.28F, 0.0F, 0.14F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
+            drawCrystalSpike(poseStack, glowVc, 0.243F, 1.46F, 0.03F, 0.13F, 0.20F, 0.55F, LightTexture.FULL_BRIGHT, true);
+            poseStack.popPose();
+
+            poseStack.pushPose();
+            poseStack.translate(-0.24F, 0.0F, -0.18F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
+            drawCrystalSpike(poseStack, glowVc, 0.223F, 1.26F, 0.025F, 0.10F, 0.18F, 0.55F, LightTexture.FULL_BRIGHT, true);
             poseStack.popPose();
 
             poseStack.popPose();
         }
 
         private static void drawCrystalSpike(PoseStack ps, VertexConsumer vc, float baseR, float height,
-                                             float r, float g, float b, float a, int light) {
+                                             float r, float g, float b, float a, int light, boolean emissivePass) {
             PoseStack.Pose pose = ps.last();
             int sides = 6;
             float midY = height * 0.28F;
@@ -110,14 +126,18 @@ public final class JicangguiAuxRenderers {
                 float bx1 = (float) (Math.cos(a1) * baseR), bz1 = (float) (Math.sin(a1) * baseR);
                 float mx0 = (float) (Math.cos(a0) * midR), mz0 = (float) (Math.sin(a0) * midR);
                 float mx1 = (float) (Math.cos(a1) * midR), mz1 = (float) (Math.sin(a1) * midR);
-                float shade = 0.80F + 0.16F * (i % 2);
-                // 底座梯形面（真实外向法线，呈现鲜明晶棱折射感）
+                float shade = 0.82F + 0.16F * (i % 2);
+
+                float tipR = emissivePass ? Math.min(0.32F, r * shade * 1.45F) : Math.min(0.76F, r * shade + 0.12F);
+                float tipG = emissivePass ? Math.min(0.62F, g * shade * 1.32F) : Math.min(0.92F, g * shade + 0.10F);
+                float tipB = emissivePass ? Math.min(0.76F, b * 1.25F) : Math.min(0.98F, b + 0.04F);
+
+                // 底座梯形面
                 quadLit(vc, pose, bx0, 0, bz0, bx1, 0, bz1, mx1, midY, mz1, mx0, midY, mz0,
-                        r * shade * 0.90F, g * shade * 0.92F, b * 0.96F, a, light, nx, 0.12F, nz);
-                // 尖锥面（顶部柔和冰白过渡，不触碰过曝纯白）
+                        r * shade * 0.88F, g * shade * 0.90F, b * 0.95F, a, light, nx, 0.12F, nz);
+                // 尖锥面
                 quadLit(vc, pose, mx0, midY, mz0, mx1, midY, mz1, 0, height, 0, 0, height, 0,
-                        Math.min(0.84F, r * shade + 0.14F), Math.min(0.95F, g * shade + 0.10F), Math.min(0.99F, b + 0.03F),
-                        a, light, nx * tipNr, tipNy, nz * tipNr);
+                        tipR, tipG, tipB, a, light, nx * tipNr, tipNy, nz * tipNr);
             }
         }
 

@@ -727,14 +727,26 @@ public final class Phase2Actions {
             clearIceCage();
             Vec3 center = victim.position();
             double baseY = boss.findSurfaceY(center.x, boss.getY(), center.z);
-            float baseYaw = boss.yBodyRot;
-            // 围绕玩家周身破土升起 3 根纯视觉极光冰晶，直观呈现“寒冰右手冻结成冰雕”
-            for (int i = 0; i < 3; i++) {
-                double ang = Math.toRadians(baseYaw + i * 120.0D + 30.0D);
-                double r = 0.72D;
-                Vec3 pos = new Vec3(center.x + Math.cos(ang) * r, baseY, center.z + Math.sin(ang) * r);
+            Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
+            Vec3 right = HitboxHelper.horizontalRight(fwd);
+
+            // 按 Boss 局部正交基布置 4 根修长冰牢晶柱：
+            // ① 前侧左右各 1 根位于玩家第一人称左右视野边缘（±38°~42°），尖端升至眼高附近，
+            //    第一人称清晰可见“被寒冰晶牢锁住”，同时正中央留出完整无遮挡走廊直视季沧癸与熔岩巨剑；
+            // ② 后侧左右各 1 根在第三人称下补全环抱冰牢形态，第一人称位于相机背后零干扰。
+            double[][] offsets = {
+                    {-0.56D, -0.48D, 0.84D, 11.0D}, // 前左框景晶柱（第一人称右侧边缘）
+                    {-0.56D,  0.48D, 0.84D, 11.0D}, // 前右框景晶柱（第一人称左侧边缘）
+                    { 0.46D, -0.56D, 0.76D, 10.0D}, // 后左包夹晶柱
+                    { 0.46D,  0.56D, 0.76D, 10.0D}  // 后右包夹晶柱
+            };
+            for (double[] spec : offsets) {
+                Vec3 offset = fwd.scale(spec[0]).add(right.scale(spec[1]));
+                Vec3 pos = new Vec3(center.x + offset.x, baseY, center.z + offset.z);
+                // 令每根晶柱的局部 +Z 朝向玩家中心，配合正 X 倾角向玩家肩侧微微合拢成牢笼感
+                float yawToCenter = (float) Math.toDegrees(Math.atan2(-offset.x, -offset.z));
                 IceSpikeEntity crystal = IceSpikeEntity.createVisualCrystal(
-                        boss.level(), pos, baseYaw + i * 120.0F, 2, 22, 0.62F + (i == 0 ? 0.14F : 0.04F));
+                        boss.level(), pos, yawToCenter, (float) spec[3], 2, 22, (float) spec[2]);
                 boss.level().addFreshEntity(crystal);
                 iceCage.add(crystal);
             }
@@ -744,8 +756,9 @@ public final class Phase2Actions {
             if (boss.level() instanceof ServerLevel sl) {
                 BlockParticleOption iceDebris = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
                 Vec3 center = victim != null ? victim.position().add(0.0D, 1.0D, 0.0D) : boss.position().add(0.0D, 1.2D, 0.0D);
-                sl.sendParticles(iceDebris, center.x, center.y, center.z, 34, 0.65D, 0.85D, 0.65D, 0.24D);
-                sl.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 22, 0.75D, 0.85D, 0.75D, 0.14D);
+                // 收束碎冰粒子数量：清脆一炸即散，不糊屏遮挡熔岩巨剑贯胸瞬间
+                sl.sendParticles(iceDebris, center.x, center.y, center.z, 14, 0.58D, 0.72D, 0.58D, 0.22D);
+                sl.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 10, 0.65D, 0.75D, 0.65D, 0.12D);
             }
             clearIceCage();
         }
@@ -793,12 +806,13 @@ public final class Phase2Actions {
                     victim.setTicksFrozen(300);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    // 极冰冻结为主干音效，单根冰刺大幅压低至极轻底层破土质感，绝不抢戏
-                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.14F, 1.10F);
+                    // 直接由极冰冻结接棒锁喉作为第二小节主干，移除单根冰刺声避免高亮串音
                     boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.65F, 1.08F);
                     spawnIceCage(boss, victim);
-                    boss.broadcastVfx(VfxKind.FROST_RING, victim.position(), boss.yBodyRot, 0.0F, 2.6F, FROST_COLOR, 16);
-                    boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.05F, FROST_COLOR, 18);
+                    // 抓中瞬间仅在脚底地面铺开 1 道干净的贴地寒霜环（去掉重复叠环的 ICE_SPIKE_ERUPT）
+                    double groundY = boss.findSurfaceY(victim.getX(), boss.getY(), victim.getZ());
+                    boss.broadcastVfx(VfxKind.FROST_RING, new Vec3(victim.getX(), groundY, victim.getZ()),
+                            boss.yBodyRot, 0.0F, 2.4F, FROST_COLOR, 12);
                 }
             }
             if (t == 18 && !grabbed) {
@@ -812,37 +826,30 @@ public final class Phase2Actions {
             boss.setDeltaMovement(0.0D, boss.getDeltaMovement().y, 0.0D);
             LivingEntity v = boss.getGrabController().getGrabbedTarget();
 
-            // 段 1（T=11..27）：右手寒冰极速冻结演出（持续清火 + 穿透防冻 + 满原版冰冻值，确保原版冻伤覆盖层全程满浓度，直到 T=28 熔岩贯穿实现“先冻再燃”）
+            // 段 1（T=11..27）：右手寒冰极速冻结演出（持续清火 + 穿透防冻 + 满原版冰冻值，去掉脏乱白烟与胸口套娃圆环，只保留清透雪花点缀）
             if (t >= 11 && t <= 27 && v != null) {
                 v.clearFire();
                 v.getPersistentData().putLong(
                         ForcedFreezePenetrationMixin.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 30L);
                 v.setTicksFrozen(300);
                 if (t >= 15 && t <= 25 && t % 2 == 0 && boss.level() instanceof ServerLevel sl) {
-                    Vec3 vc = v.position().add(0.0D, v.getBbHeight() * 0.55D, 0.0D);
-                    sl.sendParticles(ParticleTypes.SNOWFLAKE, vc.x, vc.y, vc.z, 8, 0.48D, 0.65D, 0.48D, 0.04D);
-                    sl.sendParticles(ParticleTypes.CLOUD, vc.x, vc.y - 0.25D, vc.z, 3, 0.35D, 0.30D, 0.35D, 0.02D);
+                    Vec3 vc = v.position().add(0.0D, v.getBbHeight() * 0.45D, 0.0D);
+                    sl.sendParticles(ParticleTypes.SNOWFLAKE, vc.x, vc.y, vc.z, 3, 0.48D, 0.55D, 0.48D, 0.03D);
                 }
                 if (t == 17 || t == 22) {
                     v.invulnerableTime = 0;
                     HitboxHelper.applyHit(boss, v, 1.5F, 0.0D, 0.0D, HitboxHelper.ElementTag.FROST, false);
                     v.setTicksFrozen(300);
-                    boss.broadcastVfx(VfxKind.FROST_RING, v.position().add(0.0D, 0.9D, 0.0D),
-                            boss.yBodyRot, 0.0F, t == 17 ? 2.1F : 1.65F, FROST_COLOR, 10);
                 }
             }
 
-            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑亮起刀光与星芒（退让给冻结主干与后续碎冰主干）
+            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑开启刀光（不再叠放大十字星芒抢镜）
             if (t == 25) {
                 boss.setSwordTrailActive(true);
                 boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.30F, 0.92F);
-                Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
-                Vec3 right = HitboxHelper.horizontalRight(fwd);
-                Vec3 chargeSpot = boss.position().add(right.scale(-0.75D)).add(0.0D, 1.35D, 0.0D);
-                boss.broadcastVfx(VfxKind.PARRY_SPARK, chargeSpot, boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 9);
             }
 
-            // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！碎冰炸裂 + 穿背焰爆 + 剑身串刺定身 6 tick
+            // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！清脆碎冰 + 穿背定向炽焰贯刺束（先冻再燃）
             if (t == 28 && !pierced) {
                 pierced = true;
                 shatterIceCage(boss, v);
@@ -855,24 +862,25 @@ public final class Phase2Actions {
                     HitboxHelper.applyHit(boss, v, 8.0F * mult, 0.0D, 0.0D, HitboxHelper.ElementTag.FIRE, true);
                     Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
                     Vec3 chest = v.position().add(0.0D, v.getBbHeight() * 0.56D, 0.0D);
-                    Vec3 exitBack = chest.add(fwd.scale(0.95D));
-                    boss.broadcastVfx(VfxKind.PARRY_SPARK, chest, boss.yBodyRot, 0.0F, 2.3F, 0xFFFFE090, 10);
-                    boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, exitBack, boss.yBodyRot, 0.0F, 1.45F, MAGMA_COLOR, 14);
-                    boss.broadcastVfx(VfxKind.SHOCKWAVE_RING, chest, boss.yBodyRot, 0.0F, 3.4F, MAGMA_COLOR, 12);
-                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, chest, 0.0F, 0.0F, 0.95F, 0, 9);
+                    Vec3 exitBack = chest.add(fwd.scale(0.55D));
+                    // 方向 B：穿背定向炽焰贯刺束替代原本胸口叠放的十字星芒/浮空环/圆球爆燃
+                    boss.broadcastVfx(VfxKind.PIERCE_FLAME_SPEAR, exitBack, boss.yBodyRot, 0.0F, 1.15F, MAGMA_COLOR, 10);
+                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, chest, 0.0F, 0.0F, 0.85F, 0, 8);
                 }
             }
 
-            // 贯穿定身灼烧期（T=29..33）：玩家被钉在熔岩巨剑上，胸前与后背不断喷溅烈焰与熔浆
+            // 贯穿定身灼烧期（T=29..33）：精简炽焰与熔滴粒子，保持被熔岩巨剑贯胸定身的清晰剪影
             if (pierced && t >= 29 && t <= 33 && v != null && boss.level() instanceof ServerLevel sl) {
                 Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
                 Vec3 chest = v.position().add(0.0D, v.getBbHeight() * 0.56D, 0.0D);
-                Vec3 exitBack = chest.add(fwd.scale(0.85D));
-                sl.sendParticles(ParticleTypes.FLAME, exitBack.x, exitBack.y, exitBack.z, 10, 0.22D, 0.28D, 0.22D, 0.14D);
-                sl.sendParticles(ParticleTypes.LAVA, chest.x, chest.y, chest.z, 3, 0.25D, 0.25D, 0.25D, 0.08D);
+                Vec3 exitBack = chest.add(fwd.scale(0.75D));
+                sl.sendParticles(ParticleTypes.FLAME, exitBack.x, exitBack.y, exitBack.z, 3, 0.18D, 0.22D, 0.18D, 0.10D);
+                if (t % 2 == 1) {
+                    sl.sendParticles(ParticleTypes.LAVA, chest.x, chest.y, chest.z, 1, 0.18D, 0.18D, 0.18D, 0.05D);
+                }
             }
 
-            // 段 3（T=34）：剑身熔岩爆裂 + 抽剑轰飞（取消斜砍屏幕闪线，纯粹突出“贯穿爆炎”冲击）
+            // 段 3（T=34）：剑身熔岩爆裂 + 抽剑轰飞（精简为单一流动火柱 + 单道贴地冲击环，去除多余爆燃球与飞天泥块）
             if (t == 34) {
                 float mult = boss.getGrabController().getStruggleDamageMultiplier();
                 boss.getGrabController().releaseGrab();
@@ -882,11 +890,11 @@ public final class Phase2Actions {
                     boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.58F, 0.95F);
                     boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.52F, 0.88F);
                     HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
-                    boss.broadcastVfx(VfxKind.FLAME_PILLAR, v.position(), boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 22);
-                    boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, 1.1D, 0.0D), boss.yBodyRot, 0.0F, 1.8F, MAGMA_COLOR, 16);
-                    boss.broadcastVfx(VfxKind.SHOCKWAVE_RING, v.position().add(0.0D, 0.6D, 0.0D), boss.yBodyRot, 0.0F, 4.8F, MAGMA_COLOR, 14);
-                    boss.broadcastVfx(VfxKind.DEBRIS_CONE, v.position(), boss.yBodyRot, 0.0F, 1.25F, 0, 18);
-                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, v.position(), 0.0F, 0.0F, 1.35F, 0, 14);
+                    double groundY = boss.findSurfaceY(v.getX(), boss.getY(), v.getZ());
+                    Vec3 groundPos = new Vec3(v.getX(), groundY, v.getZ());
+                    boss.broadcastVfx(VfxKind.FLAME_PILLAR, groundPos, boss.yBodyRot, 0.0F, 1.25F, MAGMA_COLOR, 14);
+                    boss.broadcastVfx(VfxKind.SHOCKWAVE_RING, groundPos, boss.yBodyRot, 0.0F, 3.6F, MAGMA_COLOR, 10);
+                    boss.broadcastVfx(VfxKind.CAMERA_SHAKE, v.position(), 0.0F, 0.0F, 1.20F, 0, 12);
                 }
             }
             if (t == 39) boss.setSwordTrailActive(false);

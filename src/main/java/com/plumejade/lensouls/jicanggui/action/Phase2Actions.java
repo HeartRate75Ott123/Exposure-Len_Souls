@@ -15,6 +15,7 @@ import com.plumejade.lensouls.mixin.ForcedFreezePenetrationMixin;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -806,8 +807,9 @@ public final class Phase2Actions {
                     victim.setTicksFrozen(300);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    // 直接由极冰冻结接棒锁喉作为第二小节主干，移除单根冰刺声避免高亮串音
-                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.65F, 1.08F);
+                    // 0.75s 紧凑极冰冻结接棒锁喉，按距 T=28 剩余帧数自适应微调语速，确保碎冰前已彻底放完不串音
+                    float freezePitch = Mth.clamp(15.5F / Math.max(10, 28 - t), 1.00F, 1.30F);
+                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.65F, freezePitch);
                     spawnIceCage(boss, victim);
                     // 抓中瞬间仅在脚底地面铺开 1 道干净的贴地寒霜环（去掉重复叠环的 ICE_SPIKE_ERUPT）
                     double groundY = boss.findSurfaceY(victim.getX(), boss.getY(), victim.getZ());
@@ -843,19 +845,19 @@ public final class Phase2Actions {
                 }
             }
 
-            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑开启刀光（不再叠放大十字星芒抢镜）
+            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑开启刀光（极轻刀光呼吸引子，确保不污染 T=28 碎冰纯净度）
             if (t == 25) {
                 boss.setSwordTrailActive(true);
-                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.30F, 0.92F);
+                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.20F, 0.92F);
             }
 
             // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！清脆碎冰 + 穿背定向炽焰贯刺束（先冻再燃）
             if (t == 28 && !pierced) {
                 pierced = true;
                 shatterIceCage(boss, v);
-                // 寒冰破碎为绝对主干音效；THRUST 本身有效响度极高，大幅压低退居低频贯胸底座
+                // 寒冰破碎独占绝对主干（此前 ICE_FREEZE 已收尾放完）；THRUST 退为极轻低频贯胸实感
                 boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.75F, 1.0F);
-                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.32F, 0.85F);
+                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.22F, 0.85F);
                 if (v != null) {
                     float mult = boss.getGrabController().getStruggleDamageMultiplier();
                     v.invulnerableTime = 0;
@@ -886,9 +888,9 @@ public final class Phase2Actions {
                 boss.getGrabController().releaseGrab();
                 if (v != null) {
                     v.invulnerableTime = 0;
-                    // 终结爆炎适度收束，保留轰飞收尾冲击同时给 ICE_SHATTER 冰屑余韵留出清晰空间
-                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.58F, 0.95F);
-                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.52F, 0.88F);
+                    // 终结爆炎适度收束，保留轰飞收尾冲击同时给 T=28 的 ICE_SHATTER 冰屑余韵留出清晰空间
+                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.52F, 0.95F);
+                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.48F, 0.88F);
                     HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
                     double groundY = boss.findSurfaceY(v.getX(), boss.getY(), v.getZ());
                     Vec3 groundPos = new Vec3(v.getX(), groundY, v.getZ());

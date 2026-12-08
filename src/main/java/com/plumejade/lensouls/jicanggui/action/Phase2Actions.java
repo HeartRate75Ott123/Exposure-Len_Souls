@@ -11,6 +11,7 @@ import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import com.plumejade.lensouls.jicanggui.registry.JicangguiSounds;
+import com.plumejade.lensouls.mixin.ForcedFreezePenetrationMixin;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -785,11 +786,16 @@ public final class Phase2Actions {
                 if (victim != null && boss.getGrabController().startGrab(victim, GrabController.GrabPose.FROST_PIERCE, 30)) {
                     grabbed = true;
                     boss.setDeltaMovement(Vec3.ZERO);
-                    victim.setTicksFrozen(260);
+                    // 先灭火并挂载极寒穿透标记，确保原版燃烧与皮革防冻不会清零 ticksFrozen，立刻拉满原版冰冻状态与冻伤覆盖层
+                    victim.clearFire();
+                    victim.getPersistentData().putLong(
+                            ForcedFreezePenetrationMixin.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 40L);
+                    victim.setTicksFrozen(300);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.65F, 1.25F);
-                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.45F, 1.0F);
+                    // 极冰冻结为主干音效，单根冰刺大幅压低让步为底层破土质感，避免喧宾夺主
+                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.25F, 1.15F);
+                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.55F, 1.12F);
                     spawnIceCage(boss, victim);
                     boss.broadcastVfx(VfxKind.FROST_RING, victim.position(), boss.yBodyRot, 0.0F, 2.6F, FROST_COLOR, 16);
                     boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.05F, FROST_COLOR, 18);
@@ -806,10 +812,13 @@ public final class Phase2Actions {
             boss.setDeltaMovement(0.0D, boss.getDeltaMovement().y, 0.0D);
             LivingEntity v = boss.getGrabController().getGrabbedTarget();
 
-            // 段 1（T=15..25）：右手寒冰极速冻结演出（飘雪雾气 + 两次冰冻侵蚀脉动 + 冰裂音效）
-            if (t >= 15 && t <= 25 && v != null) {
-                v.setTicksFrozen(260);
-                if (t % 2 == 0 && boss.level() instanceof ServerLevel sl) {
+            // 段 1（T=11..27）：右手寒冰极速冻结演出（持续清火 + 穿透防冻 + 满原版冰冻值，确保原版冻伤覆盖层全程满浓度，直到 T=28 熔岩贯穿实现“先冻再燃”）
+            if (t >= 11 && t <= 27 && v != null) {
+                v.clearFire();
+                v.getPersistentData().putLong(
+                        ForcedFreezePenetrationMixin.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 30L);
+                v.setTicksFrozen(300);
+                if (t >= 15 && t <= 25 && t % 2 == 0 && boss.level() instanceof ServerLevel sl) {
                     Vec3 vc = v.position().add(0.0D, v.getBbHeight() * 0.55D, 0.0D);
                     sl.sendParticles(ParticleTypes.SNOWFLAKE, vc.x, vc.y, vc.z, 8, 0.48D, 0.65D, 0.48D, 0.04D);
                     sl.sendParticles(ParticleTypes.CLOUD, vc.x, vc.y - 0.25D, vc.z, 3, 0.35D, 0.30D, 0.35D, 0.02D);
@@ -817,15 +826,16 @@ public final class Phase2Actions {
                 if (t == 17 || t == 22) {
                     v.invulnerableTime = 0;
                     HitboxHelper.applyHit(boss, v, 1.5F, 0.0D, 0.0D, HitboxHelper.ElementTag.FROST, false);
+                    v.setTicksFrozen(300);
                     boss.broadcastVfx(VfxKind.FROST_RING, v.position().add(0.0D, 0.9D, 0.0D),
                             boss.yBodyRot, 0.0F, t == 17 ? 2.1F : 1.65F, FROST_COLOR, 10);
                 }
             }
 
-            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑亮起刀光与星芒
+            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑亮起刀光与星芒（退让给冻结主干与后续碎冰主干）
             if (t == 25) {
                 boss.setSwordTrailActive(true);
-                boss.playBossSound(JicangguiSounds.SWING_FLAME.get(), 1.35F, 0.92F);
+                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.42F, 0.92F);
                 Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
                 Vec3 right = HitboxHelper.horizontalRight(fwd);
                 Vec3 chargeSpot = boss.position().add(right.scale(-0.75D)).add(0.0D, 1.35D, 0.0D);
@@ -836,8 +846,9 @@ public final class Phase2Actions {
             if (t == 28 && !pierced) {
                 pierced = true;
                 shatterIceCage(boss, v);
-                boss.playBossSound(JicangguiSounds.THRUST.get(), 1.55F, 0.88F);
-                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.5F, 1.0F);
+                // 寒冰破碎为主干音效；THRUST 本身响度偏高，压低并略降音高退居低频贯胸底座
+                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.65F, 1.0F);
+                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.48F, 0.85F);
                 if (v != null) {
                     float mult = boss.getGrabController().getStruggleDamageMultiplier();
                     v.invulnerableTime = 0;
@@ -867,8 +878,9 @@ public final class Phase2Actions {
                 boss.getGrabController().releaseGrab();
                 if (v != null) {
                     v.invulnerableTime = 0;
-                    boss.playBossSound(JicangguiSounds.FLAME_JET.get(), 1.5F, 0.95F);
-                    boss.playBossSound(JicangguiSounds.SLAM.get(), 1.45F, 0.88F);
+                    // 终结爆炎适度收束，保留轰飞收尾冲击同时不掩埋 ICE_SHATTER 冰屑余韵
+                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.68F, 0.95F);
+                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.62F, 0.88F);
                     HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
                     boss.broadcastVfx(VfxKind.FLAME_PILLAR, v.position(), boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 22);
                     boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, 1.1D, 0.0D), boss.yBodyRot, 0.0F, 1.8F, MAGMA_COLOR, 16);

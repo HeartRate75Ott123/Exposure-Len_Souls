@@ -882,5 +882,11 @@
   "entity.lensouls.jicanggui_fireball": "Inferno Orb",
   "entity.lensouls.jicanggui_ice_spike": "Glacial Ice Spike",
   "entity.lensouls.jicanggui_hazard": "Crimson Flame Array",
-  "entity.lensouls.jicanggui_fake_debris": "Debris"
+  "entity.lensouls.jicanggui_fake_debris": "Debris",
+  "entity.lensouls.wen_jing": "Wen Jing · Echo of Side A: Oath & Arcana",
+  "entity.lensouls.wen_jing_barrage": "Arcane Geometric Barrage",
+  "entity.lensouls.wen_jing_bolt": "Mechano-Oath Bolt",
+  "entity.lensouls.wen_jing_phantom_wolf": "Phantom Streamlight Wolf",
+  "entity.lensouls.wen_jing_drone": "Holographic Construct",
+  "entity.lensouls.wen_jing_hazard": "Mechano-Arcane Field"
 }

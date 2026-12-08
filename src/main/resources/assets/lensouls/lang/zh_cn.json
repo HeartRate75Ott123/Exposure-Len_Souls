@@ -882,5 +882,11 @@
   "entity.lensouls.jicanggui_fireball": "炽焰火弹",
   "entity.lensouls.jicanggui_ice_spike": "极光冰刺",
   "entity.lensouls.jicanggui_hazard": "烈焰判定阵",
-  "entity.lensouls.jicanggui_fake_debris": "碎石"
+  "entity.lensouls.jicanggui_fake_debris": "碎石",
+  "entity.lensouls.wen_jing": "文镜·机誓·秘法·a面的残响",
+  "entity.lensouls.wen_jing_barrage": "秘仪几何弹幕",
+  "entity.lensouls.wen_jing_bolt": "机誓光弹",
+  "entity.lensouls.wen_jing_phantom_wolf": "幽灵流光狼",
+  "entity.lensouls.wen_jing_drone": "全息构筑体",
+  "entity.lensouls.wen_jing_hazard": "秘仪机誓力场"
 }

@@ -30,6 +30,8 @@ public class BossToughnessAttributes {
         put("cataclysm:netherite_monstrosity", new ToughnessConfig(9, 200, 60));
         // 暮色先驱：四阶段 600 血，破防窗口给足（10 刀）
         put("lensouls:twilight_harbinger", new ToughnessConfig(10, 240, 80));
+        // 文镜·机誓·秘法·a面的残响：三阶段 650 血（10 刀削韧）
+        put("lensouls:wen_jing", new ToughnessConfig(10, 200, 60));
         put("cataclysm:scylla", new ToughnessConfig(9, 200, 60));
         put("cataclysm:ancient_remnant", new ToughnessConfig(9, 200, 60));
         put("cataclysm:the_harbinger", new ToughnessConfig(9, 200, 60));

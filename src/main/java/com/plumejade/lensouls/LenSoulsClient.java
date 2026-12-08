@@ -55,6 +55,8 @@ public class LenSoulsClient {
         modEventBus.addListener(LenSoulsClient::registerEntityRenderers);
         // ---- 季沧癸·海洋族冒险家·扭曲 ----
         com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.init(modEventBus);
+        // ---- 文镜·机誓·秘法·a面的残响 ----
+        com.plumejade.lensouls.wenjing.client.WenJingClientEvents.init(modEventBus);
         modEventBus.addListener(LenSoulsClient::registerLayerDefinitions);
         modEventBus.addListener(LenSoulsClient::registerLayers);
         modEventBus.addListener(LenSoulsClient::registerShaders);
@@ -87,6 +89,7 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.AbilityViewfinderFx.reset();
             com.plumejade.lensouls.ability.client.ClientTetherCache.clear();
             com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.reset();
+            com.plumejade.lensouls.wenjing.client.WenJingClientEvents.reset();
         });
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
         // ⑦ e5「誓约·封库」：检测到精妙背包 / 维度网络界面就自动关闭（ScreenEvent + ClientTick）

@@ -41,6 +41,8 @@ public class PacketHandler {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
         // ---- 季沧癸·海洋族冒险家·扭曲（特效 / 地面预警阵 / 投技同步 / 挣扎 QTE）----
         com.plumejade.lensouls.jicanggui.registry.JicangguiPackets.register(registrar);
+        // ---- 文镜·机誓·秘法·a面的残响（体素特效 / 骨骼残影 / 客户端音效）----
+        com.plumejade.lensouls.wenjing.registry.WenJingPackets.register(registrar);
 
         registrar.playToClient(
                 com.plumejade.lensouls.ability.network.GravityTetherSyncPacket.TYPE,

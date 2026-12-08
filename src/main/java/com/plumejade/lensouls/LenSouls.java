@@ -67,6 +67,9 @@ public class LenSouls {
         // ---- 季沧癸·海洋族冒险家·扭曲：实体与音效 ----
         com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
         com.plumejade.lensouls.jicanggui.registry.JicangguiSounds.register(modEventBus);
+        // ---- 文镜·机誓·秘法·a面的残响：实体与音效 ----
+        com.plumejade.lensouls.wenjing.registry.WenJingEntities.register(modEventBus);
+        com.plumejade.lensouls.wenjing.registry.WenJingSounds.register(modEventBus);
         com.plumejade.lensouls.recipe.DimensionalGunRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.CopySoulRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.PotionGlassPaneRecipes.register(modEventBus);

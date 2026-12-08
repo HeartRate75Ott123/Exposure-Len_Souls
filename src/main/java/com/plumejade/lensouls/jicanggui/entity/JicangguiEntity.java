@@ -810,6 +810,12 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         level().playSound(null, getX(), getEyeY(), getZ(), sound, SoundSource.HOSTILE, unifiedVol, pitch);
     }
 
+    /** 播放需要保留较低相对响度的叠层音效（不强制抬升至 1.45F，用于多音轨叠加时控制主次层次）。 */
+    public void playLayeredSound(SoundEvent sound, float volume, float pitch) {
+        level().playSound(null, getX(), getEyeY(), getZ(), sound, SoundSource.HOSTILE,
+                Mth.clamp(volume, 0.05F, 1.75F), pitch);
+    }
+
     /** 查找距目标指定角度偏移与距离、且不卡墙的安全落脚坐标。 */
     public Vec3 findSafeBlinkPos(LivingEntity target, double desiredDist, double angleOffsetDeg) {
         Vec3 toBoss = position().subtract(target.position());

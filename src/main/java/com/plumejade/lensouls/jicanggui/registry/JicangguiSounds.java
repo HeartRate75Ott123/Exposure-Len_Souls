@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 季沧癸重制版音效注册表。
  * <ul>
- *   <li>全部 28 个独立战斗音效已转码为标准单声道 Ogg Vorbis 放于 {@code sounds/jicanggui/}；</li>
+ *   <li>全部 30 个独立战斗音效已转码为标准单声道 Ogg Vorbis 放于 {@code sounds/jicanggui/}；</li>
  *   <li>统一战斗曲 {@code bgm_boss}（两阶段贯通不切曲）与结构靠近曲 {@code bgm_structure} 为立体声 Ogg；</li>
  *   <li>受击与击败音效在实体中直接调用原版 {@code SoundEvents.WITHER_HURT} 与 {@code SoundEvents.ENDER_DRAGON_DEATH}。</li>
  * </ul>
@@ -38,6 +38,8 @@ public final class JicangguiSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ZONE_TELEGRAPH = reg("jicanggui.zone_telegraph");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_SPIKE_SINGLE = reg("jicanggui.ice_spike_single");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_SPIKE_WAVE = reg("jicanggui.ice_spike_wave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_FREEZE = reg("jicanggui.ice_freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_SHATTER = reg("jicanggui.ice_shatter");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> BGM_BOSS = reg("jicanggui.bgm_boss");
     public static final DeferredHolder<SoundEvent, SoundEvent> BGM_STRUCTURE = reg("jicanggui.bgm_structure");

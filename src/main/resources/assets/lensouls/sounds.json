@@ -327,6 +327,22 @@
       }
     ]
   },
+  "jicanggui.ice_freeze": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_freeze",
+        "stream": false
+      }
+    ]
+  },
+  "jicanggui.ice_shatter": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_shatter",
+        "stream": false
+      }
+    ]
+  },
   "jicanggui.bgm_boss": {
     "sounds": [
       {

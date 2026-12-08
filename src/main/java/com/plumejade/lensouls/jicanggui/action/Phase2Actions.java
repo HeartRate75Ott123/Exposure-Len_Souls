@@ -14,7 +14,6 @@ import com.plumejade.lensouls.jicanggui.registry.JicangguiSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -789,7 +788,8 @@ public final class Phase2Actions {
                     victim.setTicksFrozen(260);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    boss.playBossSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 1.3F, 1.25F);
+                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.65F, 1.25F);
+                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.45F, 1.0F);
                     spawnIceCage(boss, victim);
                     boss.broadcastVfx(VfxKind.FROST_RING, victim.position(), boss.yBodyRot, 0.0F, 2.6F, FROST_COLOR, 16);
                     boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.05F, FROST_COLOR, 18);
@@ -817,7 +817,6 @@ public final class Phase2Actions {
                 if (t == 17 || t == 22) {
                     v.invulnerableTime = 0;
                     HitboxHelper.applyHit(boss, v, 1.5F, 0.0D, 0.0D, HitboxHelper.ElementTag.FROST, false);
-                    boss.playBossSound(SoundEvents.PLAYER_HURT_FREEZE, 1.2F, t == 17 ? 1.05F : 1.25F);
                     boss.broadcastVfx(VfxKind.FROST_RING, v.position().add(0.0D, 0.9D, 0.0D),
                             boss.yBodyRot, 0.0F, t == 17 ? 2.1F : 1.65F, FROST_COLOR, 10);
                 }
@@ -838,7 +837,7 @@ public final class Phase2Actions {
                 pierced = true;
                 shatterIceCage(boss, v);
                 boss.playBossSound(JicangguiSounds.THRUST.get(), 1.55F, 0.88F);
-                boss.playBossSound(SoundEvents.GLASS_BREAK, 1.45F, 0.95F);
+                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.5F, 1.0F);
                 if (v != null) {
                     float mult = boss.getGrabController().getStruggleDamageMultiplier();
                     v.invulnerableTime = 0;

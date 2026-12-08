@@ -793,9 +793,9 @@ public final class Phase2Actions {
                     victim.setTicksFrozen(300);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
                     boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    // 极冰冻结为主干音效，单根冰刺大幅压低让步为底层破土质感，避免喧宾夺主
-                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.25F, 1.15F);
-                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.55F, 1.12F);
+                    // 极冰冻结为主干音效，单根冰刺大幅压低至极轻底层破土质感，绝不抢戏
+                    boss.playLayeredSound(JicangguiSounds.ICE_SPIKE_SINGLE.get(), 0.14F, 1.10F);
+                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.65F, 1.08F);
                     spawnIceCage(boss, victim);
                     boss.broadcastVfx(VfxKind.FROST_RING, victim.position(), boss.yBodyRot, 0.0F, 2.6F, FROST_COLOR, 16);
                     boss.broadcastVfx(VfxKind.ICE_SPIKE_ERUPT, victim.position(), boss.yBodyRot, 0.0F, 1.05F, FROST_COLOR, 18);
@@ -835,7 +835,7 @@ public final class Phase2Actions {
             // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑亮起刀光与星芒（退让给冻结主干与后续碎冰主干）
             if (t == 25) {
                 boss.setSwordTrailActive(true);
-                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.42F, 0.92F);
+                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.30F, 0.92F);
                 Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
                 Vec3 right = HitboxHelper.horizontalRight(fwd);
                 Vec3 chargeSpot = boss.position().add(right.scale(-0.75D)).add(0.0D, 1.35D, 0.0D);
@@ -846,9 +846,9 @@ public final class Phase2Actions {
             if (t == 28 && !pierced) {
                 pierced = true;
                 shatterIceCage(boss, v);
-                // 寒冰破碎为主干音效；THRUST 本身响度偏高，压低并略降音高退居低频贯胸底座
-                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.65F, 1.0F);
-                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.48F, 0.85F);
+                // 寒冰破碎为绝对主干音效；THRUST 本身有效响度极高，大幅压低退居低频贯胸底座
+                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.75F, 1.0F);
+                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.32F, 0.85F);
                 if (v != null) {
                     float mult = boss.getGrabController().getStruggleDamageMultiplier();
                     v.invulnerableTime = 0;
@@ -878,9 +878,9 @@ public final class Phase2Actions {
                 boss.getGrabController().releaseGrab();
                 if (v != null) {
                     v.invulnerableTime = 0;
-                    // 终结爆炎适度收束，保留轰飞收尾冲击同时不掩埋 ICE_SHATTER 冰屑余韵
-                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.68F, 0.95F);
-                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.62F, 0.88F);
+                    // 终结爆炎适度收束，保留轰飞收尾冲击同时给 ICE_SHATTER 冰屑余韵留出清晰空间
+                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.58F, 0.95F);
+                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.52F, 0.88F);
                     HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
                     boss.broadcastVfx(VfxKind.FLAME_PILLAR, v.position(), boss.yBodyRot, 0.0F, 1.85F, MAGMA_COLOR, 22);
                     boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, 1.1D, 0.0D), boss.yBodyRot, 0.0F, 1.8F, MAGMA_COLOR, 16);

@@ -7,11 +7,14 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.jicanggui.client.shader.JicangguiShaders;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -148,6 +151,9 @@ public final class JicangguiWorldVfx {
         }
     }
 
+    private static final ResourceLocation WHITE_TEX =
+            ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+
     private static final Map<Integer, List<TrailPoint>> TRAILS = new HashMap<>();
     private static final Map<Integer, ProjTrail> PROJ_TRAILS = new HashMap<>();
     private static final List<SlashWave> SLASH_WAVES = new ArrayList<>();
@@ -277,8 +283,13 @@ public final class JicangguiWorldVfx {
         FLAME_JETS.clear();
     }
 
+    public static boolean wantsProjectileTrailRender() {
+        return !PROJ_TRAILS.isEmpty();
+    }
+
     public static boolean wantsRender() {
-        return !TRAILS.isEmpty() || !PROJ_TRAILS.isEmpty() || !SLASH_WAVES.isEmpty() || !ZONES.isEmpty()
+        boolean trailsInAfterLevel = !IrisCompat.isShadersActive() && !PROJ_TRAILS.isEmpty();
+        return !TRAILS.isEmpty() || trailsInAfterLevel || !SLASH_WAVES.isEmpty() || !ZONES.isEmpty()
                 || !BURSTS.isEmpty() || !FLAME_JETS.isEmpty() || GeoAfterimageManager.hasAfterimages();
     }
 
@@ -316,8 +327,31 @@ public final class JicangguiWorldVfx {
         // 6. 多层冲击波环 / 冲天火柱 / 十字预警星芒
         renderBursts(cam, now);
 
-        // 6. 火弹 / 迫击陨炎世界空间连续发光尾迹丝带（Catmull-Rom 3 倍细分）
-        renderProjectileTrails(cam, now);
+        // 7. 火弹 / 迫击陨炎世界空间连续发光尾迹丝带（非光影走 AFTER_LEVEL 加色混合；光影态由 AFTER_PARTICLES 走 beaconbeam 发光通道）
+        if (!IrisCompat.isShadersActive()) {
+            renderProjectileTrails(cam, now, false);
+        }
+
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+    }
+
+    /** 光影模式专用：在 AFTER_PARTICLES 阶段以 {@code rendertype_beacon_beam} 绘制火弹尾迹，使其进入 Iris HDR Bloom / 自发光层。 */
+    public static void renderProjectileTrailsEmissive(Vec3 cam) {
+        if (PROJ_TRAILS.isEmpty()) return;
+
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, WHITE_TEX);
+        RenderSystem.setShader(GameRenderer::getRendertypeBeaconBeamShader);
+
+        renderProjectileTrails(cam, System.nanoTime(), true);
 
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
@@ -904,11 +938,15 @@ public final class JicangguiWorldVfx {
     // ------------------------------------------------------------------
     //  5. 火弹 / 迫击陨炎 Catmull-Rom 发光尾迹丝带（相机朝向双层丝带）
     // ------------------------------------------------------------------
-    private static void renderProjectileTrails(Vec3 cam, long now) {
+    private static void renderProjectileTrails(Vec3 cam, long now, boolean emissiveBeacon) {
         if (PROJ_TRAILS.isEmpty()) return;
 
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        if (!emissiveBeacon) {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        }
+        BufferBuilder buf = emissiveBeacon
+                ? Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.BLOCK)
+                : Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         Matrix4f id = new Matrix4f();
         boolean any = false;
 
@@ -987,40 +1025,93 @@ public final class JicangguiWorldVfx {
 
             double outerBaseW = trail.mortar ? 0.44D : 0.26D;
             double innerBaseW = trail.mortar ? 0.18D : 0.11D;
-            for (int i = 0; i < total - 1; i++) {
-                float f0 = i / (float) (total - 1);
-                float f1 = (i + 1) / (float) (total - 1);
-                float lf0 = splineLife.get(i);
-                float lf1 = splineLife.get(i + 1);
-                // 触地消失后对最前端略做柔和尖缩，消除无火球遮挡时的平头方角
-                float tip0 = trail.finished ? Math.min(1.0F, (1.0F - f0) * 7.5F + 0.18F) : 1.0F;
-                float tip1 = trail.finished ? Math.min(1.0F, (1.0F - f1) * 7.5F + 0.18F) : 1.0F;
-                float env0 = (float) Math.pow(f0, 0.72D) * lf0 * finishFade * tip0;
-                float env1 = (float) Math.pow(f1, 0.72D) * lf1 * finishFade * tip1;
+            if (emissiveBeacon) {
+                float[] envs = new float[total];
+                for (int i = 0; i < total; i++) {
+                    float f = i / (float) (total - 1);
+                    float lf = splineLife.get(i);
+                    float tip = trail.finished ? Math.min(1.0F, (1.0F - f) * 7.5F + 0.18F) : 1.0F;
+                    envs[i] = (float) Math.pow(f, 0.72D) * lf * finishFade * tip;
+                }
+                // 先绘制全部外层橙红烈焰带，再绘制全部内层灼白炽核流带，防止相邻外层覆压炽核
+                for (int i = 0; i < total - 1; i++) {
+                    float env0 = envs[i];
+                    float env1 = envs[i + 1];
+                    if (Math.max(env0, env1) < 0.03F) continue;
+                    float f0 = i / (float) (total - 1);
+                    float f1 = (i + 1) / (float) (total - 1);
+                    Vec3 c0 = splinePos.get(i);
+                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 s0 = sides[i];
+                    Vec3 s1 = sides[i + 1];
 
-                Vec3 c0 = splinePos.get(i);
-                Vec3 c1 = splinePos.get(i + 1);
-                Vec3 s0 = sides[i];
-                Vec3 s1 = sides[i + 1];
+                    double ow0 = outerBaseW * env0;
+                    double ow1 = outerBaseW * env1;
+                    float or0 = 0.88F + 0.12F * f0, og0 = 0.24F + 0.36F * f0, ob0 = 0.04F + 0.12F * f0 * f0;
+                    float or1 = 0.88F + 0.12F * f1, og1 = 0.24F + 0.36F * f1, ob1 = 0.04F + 0.12F * f1 * f1;
+                    float oa0 = 0.52F + 0.24F * env0;
+                    float oa1 = 0.52F + 0.24F * env1;
+                    emitRibbonQuadBlock(buf, id, cam, c0, s0, ow0, c1, s1, ow1, f0, f1,
+                            or0, og0, ob0, oa0, or1, og1, ob1, oa1);
+                    any = true;
+                }
+                for (int i = 0; i < total - 1; i++) {
+                    float env0 = envs[i];
+                    float env1 = envs[i + 1];
+                    if (Math.max(env0, env1) < 0.03F) continue;
+                    float f0 = i / (float) (total - 1);
+                    float f1 = (i + 1) / (float) (total - 1);
+                    Vec3 c0 = splinePos.get(i);
+                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 s0 = sides[i];
+                    Vec3 s1 = sides[i + 1];
 
-                // 外层：深绯红尾端 → 熔岩炽橙中段 → 金橙前端
-                double ow0 = outerBaseW * (0.08D + 0.92D * env0);
-                double ow1 = outerBaseW * (0.08D + 0.92D * env1);
-                float or0 = 0.82F + 0.18F * f0, og0 = 0.10F + 0.60F * f0 * f0, ob0 = 0.02F + 0.16F * f0 * f0;
-                float or1 = 0.82F + 0.18F * f1, og1 = 0.10F + 0.60F * f1 * f1, ob1 = 0.02F + 0.16F * f1 * f1;
-                float oa0 = 0.84F * env0;
-                float oa1 = 0.84F * env1;
-                emitRibbonQuad(buf, id, cam, c0, s0, ow0, c1, s1, ow1, or0, og0, ob0, oa0, or1, og1, ob1, oa1);
+                    double iw0 = innerBaseW * env0 * env0;
+                    double iw1 = innerBaseW * env1 * env1;
+                    float ir0 = 1.00F, ig0 = 0.64F + 0.32F * f0, ib0 = 0.18F + 0.60F * f0 * f0;
+                    float ir1 = 1.00F, ig1 = 0.64F + 0.32F * f1, ib1 = 0.18F + 0.60F * f1 * f1;
+                    float ia0 = 0.58F + 0.38F * env0;
+                    float ia1 = 0.58F + 0.38F * env1;
+                    emitRibbonQuadBlock(buf, id, cam, c0, s0, iw0, c1, s1, iw1, f0, f1,
+                            ir0, ig0, ib0, ia0, ir1, ig1, ib1, ia1);
+                    any = true;
+                }
+            } else {
+                for (int i = 0; i < total - 1; i++) {
+                    float f0 = i / (float) (total - 1);
+                    float f1 = (i + 1) / (float) (total - 1);
+                    float lf0 = splineLife.get(i);
+                    float lf1 = splineLife.get(i + 1);
+                    // 触地消失后对最前端略做柔和尖缩，消除无火球遮挡时的平头方角
+                    float tip0 = trail.finished ? Math.min(1.0F, (1.0F - f0) * 7.5F + 0.18F) : 1.0F;
+                    float tip1 = trail.finished ? Math.min(1.0F, (1.0F - f1) * 7.5F + 0.18F) : 1.0F;
+                    float env0 = (float) Math.pow(f0, 0.72D) * lf0 * finishFade * tip0;
+                    float env1 = (float) Math.pow(f1, 0.72D) * lf1 * finishFade * tip1;
 
-                // 内层：灼白金黄炽核流带
-                double iw0 = innerBaseW * (0.05D + 0.95D * env0);
-                double iw1 = innerBaseW * (0.05D + 0.95D * env1);
-                float ir0 = 1.00F, ig0 = 0.58F + 0.40F * f0, ib0 = 0.14F + 0.72F * f0 * f0;
-                float ir1 = 1.00F, ig1 = 0.58F + 0.40F * f1, ib1 = 0.14F + 0.72F * f1 * f1;
-                float ia0 = 0.92F * env0 * env0;
-                float ia1 = 0.92F * env1 * env1;
-                emitRibbonQuad(buf, id, cam, c0, s0, iw0, c1, s1, iw1, ir0, ig0, ib0, ia0, ir1, ig1, ib1, ia1);
-                any = true;
+                    Vec3 c0 = splinePos.get(i);
+                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 s0 = sides[i];
+                    Vec3 s1 = sides[i + 1];
+
+                    // 外层：深绯红尾端 → 熔岩炽橙中段 → 金橙前端
+                    double ow0 = outerBaseW * (0.08D + 0.92D * env0);
+                    double ow1 = outerBaseW * (0.08D + 0.92D * env1);
+                    float or0 = 0.82F + 0.18F * f0, og0 = 0.10F + 0.60F * f0 * f0, ob0 = 0.02F + 0.16F * f0 * f0;
+                    float or1 = 0.82F + 0.18F * f1, og1 = 0.10F + 0.60F * f1 * f1, ob1 = 0.02F + 0.16F * f1 * f1;
+                    float oa0 = 0.84F * env0;
+                    float oa1 = 0.84F * env1;
+                    emitRibbonQuad(buf, id, cam, c0, s0, ow0, c1, s1, ow1, or0, og0, ob0, oa0, or1, og1, ob1, oa1);
+
+                    // 内层：灼白金黄炽核流带
+                    double iw0 = innerBaseW * (0.05D + 0.95D * env0);
+                    double iw1 = innerBaseW * (0.05D + 0.95D * env1);
+                    float ir0 = 1.00F, ig0 = 0.58F + 0.40F * f0, ib0 = 0.14F + 0.72F * f0 * f0;
+                    float ir1 = 1.00F, ig1 = 0.58F + 0.40F * f1, ib1 = 0.14F + 0.72F * f1 * f1;
+                    float ia0 = 0.92F * env0 * env0;
+                    float ia1 = 0.92F * env1 * env1;
+                    emitRibbonQuad(buf, id, cam, c0, s0, iw0, c1, s1, iw1, ir0, ig0, ib0, ia0, ir1, ig1, ib1, ia1);
+                    any = true;
+                }
             }
         }
 
@@ -1028,6 +1119,33 @@ public final class JicangguiWorldVfx {
             MeshData mesh = buf.build();
             if (mesh != null) BufferUploader.drawWithShader(mesh);
         }
+    }
+
+    private static void emitRibbonQuadBlock(BufferBuilder buf, Matrix4f m, Vec3 cam,
+                                            Vec3 c0, Vec3 s0, double w0,
+                                            Vec3 c1, Vec3 s1, double w1,
+                                            float u0, float u1,
+                                            float r0, float g0, float b0, float a0,
+                                            float r1, float g1, float b1, float a1) {
+        double p0lx = c0.x - s0.x * w0, p0ly = c0.y - s0.y * w0, p0lz = c0.z - s0.z * w0;
+        double p0rx = c0.x + s0.x * w0, p0ry = c0.y + s0.y * w0, p0rz = c0.z + s0.z * w0;
+        double p1lx = c1.x - s1.x * w1, p1ly = c1.y - s1.y * w1, p1lz = c1.z - s1.z * w1;
+        double p1rx = c1.x + s1.x * w1, p1ry = c1.y + s1.y * w1, p1rz = c1.z + s1.z * w1;
+        vBlock(buf, m, cam, p0lx, p0ly, p0lz, u0, 0.0F, r0, g0, b0, a0);
+        vBlock(buf, m, cam, p0rx, p0ry, p0rz, u0, 1.0F, r0, g0, b0, a0);
+        vBlock(buf, m, cam, p1rx, p1ry, p1rz, u1, 1.0F, r1, g1, b1, a1);
+        vBlock(buf, m, cam, p0lx, p0ly, p0lz, u0, 0.0F, r0, g0, b0, a0);
+        vBlock(buf, m, cam, p1rx, p1ry, p1rz, u1, 1.0F, r1, g1, b1, a1);
+        vBlock(buf, m, cam, p1lx, p1ly, p1lz, u1, 0.0F, r1, g1, b1, a1);
+    }
+
+    private static void vBlock(BufferBuilder buf, Matrix4f m, Vec3 cam, double x, double y, double z,
+                               float u, float v, float r, float g, float b, float a) {
+        buf.addVertex(m, (float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z))
+                .setColor(r, g, b, a)
+                .setUv(u, v)
+                .setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(0, 1, 0);
     }
 
     private static void emitRibbonQuad(BufferBuilder buf, Matrix4f m, Vec3 cam,

@@ -70,6 +70,27 @@ public final class JicangguiAuxRenderers {
                         .setOverlayState(OVERLAY)
                         .createCompositeState(false)
         );
+
+        /**
+         * 火球专用 HDR 自发光 RenderType：
+         * 走 {@code RENDERTYPE_BEACON_BEAM_SHADER}（{@link DefaultVertexFormat#BLOCK}）映射到 Iris {@code gbuffers_beaconbeam}，
+         * 在 Complementary/Bliss 等光影中稳定写入高动态发光通道并保留深度写遮挡体积云。
+         */
+        static final RenderType FIRE_PROJECTILE_EMISSIVE = create(
+                "lensouls_fire_projectile_emissive",
+                DefaultVertexFormat.BLOCK,
+                VertexFormat.Mode.QUADS,
+                1536,
+                false,
+                false,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_BEACON_BEAM_SHADER)
+                        .setTextureState(new TextureStateShard(WHITE_TEX, false, false))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(CULL)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .createCompositeState(false)
+        );
     }
 
     // ------------------------------------------------------------------
@@ -234,22 +255,29 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotation(yawRad));
             poseStack.mulPose(Axis.XP.rotation(pitchRad));
 
-            // 复用带 COLOR_DEPTH_WRITE + CULL 的单通道发光管线，写入深度缓冲彻底阻挡 Iris/光影体积云穿云；
-            // 先绘内层灼白炽核，再绘外层半透烈焰流星壳，最后绘双面旋转星环，避免深度剔除遮挡炽核
-            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
+            // 使用信标光束发光管线（Iris 映射 gbuffers_beaconbeam，全色彩 HDR 泛光 + 深度写入挡体积云）；
+            // 先绘内层灼白炽核，再绘外层半透烈焰流星壳，最后绘双面旋转星环，避免深度剔除遮挡炽核；
+            // 所有 alpha 维持 >= 0.54F，避开 Complementary < 0.5 的 Bayer 抖动镂空分支
+            boolean shaders = IrisCompat.isShadersActive();
+            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.FIRE_PROJECTILE_EMISSIVE);
 
             // 1. 内层灼白金黄炽核（先写入核心深度）
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(-rollDeg * 0.65F));
-            drawCometSpindle(poseStack.last().pose(), vc, s * 0.52F, s * 0.82F, s * (mortar ? 1.65F : 1.50F),
-                    1.00F, 0.97F, 0.74F, 0.98F);
+            drawCometSpindle(poseStack.last().pose(), vc, s * 0.54F, s * 0.85F, s * (mortar ? 1.68F : 1.52F),
+                    1.00F, 0.96F, 0.78F, 0.98F);
             poseStack.popPose();
 
             // 2. 外层螺旋烈焰流星壳（前圆后尖，包覆内层炽核并写入外轮廓深度挡云）
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(rollDeg));
-            drawCometSpindle(poseStack.last().pose(), vc, s * 0.96F, s * 1.10F, s * (mortar ? 2.55F : 2.35F),
-                    1.00F, 0.38F, 0.05F, 0.80F);
+            if (shaders) {
+                drawCometSpindle(poseStack.last().pose(), vc, s * 0.96F, s * 1.10F, s * (mortar ? 2.55F : 2.35F),
+                        1.00F, 0.56F, 0.14F, 0.66F);
+            } else {
+                drawCometSpindle(poseStack.last().pose(), vc, s * 0.96F, s * 1.10F, s * (mortar ? 2.55F : 2.35F),
+                        1.00F, 0.40F, 0.06F, 0.78F);
+            }
             poseStack.popPose();
 
             // 3. 迫击陨炎专属：双交叉高速旋转炽焰星环（双面绕序兼容 CULL，上下视角皆可见且不穿云）
@@ -257,13 +285,21 @@ public final class JicangguiAuxRenderers {
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.XP.rotationDegrees(38.0F));
                 poseStack.mulPose(Axis.YP.rotationDegrees(rollDeg * 1.4F));
-                drawFlameRing(poseStack.last().pose(), vc, s * 1.05F, s * 1.38F, 1.00F, 0.62F, 0.14F, 0.78F);
+                if (shaders) {
+                    drawFlameRing(poseStack.last().pose(), vc, s * 1.05F, s * 1.38F, 1.00F, 0.68F, 0.20F, 0.74F);
+                } else {
+                    drawFlameRing(poseStack.last().pose(), vc, s * 1.05F, s * 1.38F, 1.00F, 0.62F, 0.14F, 0.78F);
+                }
                 poseStack.popPose();
 
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.XP.rotationDegrees(-38.0F));
                 poseStack.mulPose(Axis.YP.rotationDegrees(-rollDeg * 1.1F));
-                drawFlameRing(poseStack.last().pose(), vc, s * 0.88F, s * 1.18F, 1.00F, 0.88F, 0.45F, 0.72F);
+                if (shaders) {
+                    drawFlameRing(poseStack.last().pose(), vc, s * 0.88F, s * 1.18F, 1.00F, 0.92F, 0.54F, 0.68F);
+                } else {
+                    drawFlameRing(poseStack.last().pose(), vc, s * 0.88F, s * 1.18F, 1.00F, 0.88F, 0.45F, 0.72F);
+                }
                 poseStack.popPose();
             }
 
@@ -286,13 +322,13 @@ public final class JicangguiAuxRenderers {
                         0.0F, 0.0F, frontLen,
                         0.0F, 0.0F, frontLen,
                         Math.min(1.0F, cr * shade + 0.08F), Math.min(1.0F, cg * shade + 0.12F), cb, ca);
-                // 后端修长火梭尾椎（朝向 -Z 拖尾方向）
+                // 后端修长火梭尾椎（朝向 -Z 拖尾方向，保持足够暖色亮度与 >=0.54F Alpha）
                 quadEmissive(vc, m,
                         x1, y1, 0.0F,
                         x0, y0, 0.0F,
                         0.0F, 0.0F, -tailLen,
                         0.0F, 0.0F, -tailLen,
-                        cr * 0.85F, cg * 0.55F, cb * 0.5F, ca * 0.72F);
+                        cr * 0.90F, cg * 0.62F, cb * 0.55F, Math.max(0.54F, ca * 0.80F));
             }
         }
 
@@ -377,12 +413,12 @@ public final class JicangguiAuxRenderers {
                                      float x3, float y3, float z3,
                                      float r, float g, float b, float a) {
         vc.addVertex(m, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
         vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a).setUv(1, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
         vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
         vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a).setUv(0, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 }

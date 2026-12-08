@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.jicanggui.client.hud.JicangguiBossBarOverlay;
 import com.plumejade.lensouls.jicanggui.client.renderer.JicangguiAuxRenderers;
 import com.plumejade.lensouls.jicanggui.client.renderer.JicangguiRenderer;
@@ -108,10 +109,36 @@ public final class JicangguiClientEvents {
         JicangguiBossBarOverlay.onBossEventProgress(event);
     }
 
-    /** AFTER_LEVEL 绘制全部 GLSL 刀光、月牙波、几何预警阵与骨骼残影（Iris 光影完全兼容）。 */
+    /**
+     * 光影模式下于 {@code AFTER_PARTICLES} 阶段提前将火球尾迹绘入 Iris {@code gbuffers_beaconbeam} 发光层，
+     * 其余世界 GLSL 刀光、月牙波、几何预警阵与骨骼残影于 {@code AFTER_LEVEL} 绘制。
+     */
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        RenderLevelStageEvent.Stage stage = event.getStage();
+        if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            if (!IrisCompat.isShadersActive() || !JicangguiWorldVfx.wantsProjectileTrailRender()) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
+            if (io.github.mortuusars.exposure.client.capture.task.BackgroundScreenshotCaptureTask.isCapturing()) return;
+
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(
+                    new Matrix4f(event.getProjectionMatrix()),
+                    com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+            var mv = RenderSystem.getModelViewStack();
+            mv.pushMatrix();
+            mv.set(event.getModelViewMatrix());
+            RenderSystem.applyModelViewMatrix();
+
+            JicangguiWorldVfx.renderProjectileTrailsEmissive(event.getCamera().getPosition());
+
+            mv.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.restoreProjectionMatrix();
+            return;
+        }
+        if (stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (!JicangguiWorldVfx.wantsRender()) return;

@@ -27,6 +27,7 @@ import org.joml.Vector3f;
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * 季沧癸火手弹幕 / 精准高抛陨炎迫击弹（绝对无损地形，落地生成无损灼烧火域 + Photon 2 烈焰爆裂）。
@@ -43,6 +44,10 @@ public class FireProjectileEntity extends Entity {
     public static final int MODE_LINEAR = 0;
     public static final int MODE_CURVED_BEZIER = 1;
     public static final int MODE_BALLISTIC = 2;
+
+    /** 客户端注入：火球触地/移除时收尾世界拖尾（保持实体类零 client 依赖）。 */
+    @Nullable
+    public static volatile BiConsumer<Integer, Vec3> clientTrailFinishHandler;
 
     private static final EntityDataAccessor<Boolean> DATA_MORTAR =
             SynchedEntityData.defineId(FireProjectileEntity.class, EntityDataSerializers.BOOLEAN);
@@ -290,7 +295,28 @@ public class FireProjectileEntity extends Entity {
     @Override
     public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
-        if (!level().isClientSide && !telegraphResolved && telegraphZoneId > 0) {
+        if (level().isClientSide) {
+            BiConsumer<Integer, Vec3> handler = clientTrailFinishHandler;
+            if (handler != null) {
+                Vec3 start = position().add(0.0D, 0.26D, 0.0D);
+                Vec3 vel = getRenderVelocity();
+                Vec3 impactPos = start;
+                double speed = vel.length();
+                if (speed > 1.0E-4D) {
+                    // 沿末速度向前补做短距方块射线，将悬空 1~2 格的最后采样无缝延伸钉入地面落点
+                    double probeLen = Math.max(2.0D, speed * 2.6D);
+                    Vec3 end = start.add(vel.scale(probeLen / speed));
+                    BlockHitResult hit = level().clip(new ClipContext(
+                            start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                    impactPos = hit.getType() != HitResult.Type.MISS
+                            ? hit.getLocation()
+                            : start.add(vel.scale(0.55D));
+                }
+                handler.accept(getId(), impactPos);
+            }
+            return;
+        }
+        if (!telegraphResolved && telegraphZoneId > 0) {
             notifyTelegraphResolved(resolveOwner(), false);
         }
     }

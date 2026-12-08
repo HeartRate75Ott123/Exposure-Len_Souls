@@ -43,11 +43,16 @@ public final class BossActionManager {
     private int comboDepth;
     private int ticksSinceLastBlink = 100;
     private int ticksSinceLastQuickstep = 100;
+    private int consecutiveNavSteps;
+    /** 一阶段消后摇全局节流冷却（避免连续每招都取消后摇接小闪/连段导致玩家无反击窗）。 */
+    private int p1CancelCooldownTicks;
 
     public BossActionManager(JicangguiEntity boss) {
         this.boss = boss;
         Phase1Actions.registerAll(this);
         Phase2Actions.registerAll(this);
+        register("p1_nav_step", () -> new NavStepAction(false));
+        register("p2_nav_step", () -> new NavStepAction(true));
         register("phase_trans_1_to_2", PhaseTransitionAction::new);
     }
 
@@ -77,10 +82,17 @@ public final class BossActionManager {
         comboDepth = 0;
         ticksSinceLastBlink = 100;
         ticksSinceLastQuickstep = 100;
+        consecutiveNavSteps = 0;
+        p1CancelCooldownTicks = 0;
     }
 
     public int getComboDepth() {
         return comboDepth;
+    }
+
+    /** 一阶段是否允许触发早取消/消后摇（二阶段不受此节流限制）。 */
+    public boolean isP1CancelReady() {
+        return boss.getPhase() != 1 || p1CancelCooldownTicks <= 0;
     }
 
     /** 检查某招式当前是否可由常规选招或派生分支启动（遵守个人 CD、类别共享 CD 与禁立即复读）。 */
@@ -116,6 +128,9 @@ public final class BossActionManager {
     public void tick(@Nullable LivingEntity target) {
         ticksSinceLastBlink = Math.min(1000, ticksSinceLastBlink + 1);
         ticksSinceLastQuickstep = Math.min(1000, ticksSinceLastQuickstep + 1);
+        if (p1CancelCooldownTicks > 0) {
+            p1CancelCooldownTicks--;
+        }
 
         // 衰减个人冷却
         if (!cooldowns.isEmpty()) {
@@ -139,18 +154,40 @@ public final class BossActionManager {
         if (current != null) {
             int t = current.getTick();
             boss.setActionTick(t);
+            // 四向寻路小闪期间同步消耗非出招间隔，使小闪落脚瞬间即可无缝衔接下一记进攻招
+            if (current.getCategory() == BossAction.ActionCategory.NAV_STEP && recoveryTicks > 0) {
+                recoveryTicks--;
+            }
             current.step(boss, target);
 
-            // 检查派生连招分支（严格尊重冷却与类别共享冷却，杜绝通过瞬身无限刷同一招）
+            // 检查派生连招分支（严格尊重冷却、类别共享冷却与一阶段消后摇节流，杜绝无限取消循环）
             String branch = current.tryBranchNextAction(boss, target, t);
             if (branch != null && !branch.equals(current.getId()) && isActionReady(branch) && !boss.isTransitioning()) {
-                recordFinishedAction(current);
-                current.stop(boss, false);
-                current = registry.get(branch).get();
-                current.start(boss, target);
-                onActionStarted(current);
-                boss.setActiveAction(current.getActiveAnimName(), 0);
-                return;
+                BossAction.ActionCategory fromCat = current.getCategory();
+                BossAction nextTpl = templates.get(branch);
+                BossAction.ActionCategory toCat = nextTpl != null ? nextTpl.getCategory() : BossAction.ActionCategory.MELEE;
+                boolean isP1RecoveryCancel = boss.getPhase() == 1
+                        && fromCat != BossAction.ActionCategory.QUICKSTEP
+                        && fromCat != BossAction.ActionCategory.NAV_STEP
+                        && fromCat != BossAction.ActionCategory.MOBILITY;
+                boolean cancelingToQuickstep = toCat == BossAction.ActionCategory.QUICKSTEP;
+                // 一阶段仅节流“连续小闪消后摇”，不拦截远距大闪追击，防止玩家拉远时 Boss 原地发呆
+                if (isP1RecoveryCancel && cancelingToQuickstep && p1CancelCooldownTicks > 0) {
+                    branch = null;
+                }
+                if (branch != null) {
+                    if (isP1RecoveryCancel) {
+                        // 触发小闪消后摇：挂 28t（1.4s）防止连环每招秒消；触发攻击派生：挂 16t 防止派生收尾立即接小闪
+                        p1CancelCooldownTicks = Math.max(p1CancelCooldownTicks, cancelingToQuickstep ? 28 : 16);
+                    }
+                    recordFinishedAction(current);
+                    current.stop(boss, false);
+                    current = registry.get(branch).get();
+                    current.start(boss, target);
+                    onActionStarted(current);
+                    boss.setActiveAction(current.getActiveAnimName(), 0);
+                    return;
+                }
             }
 
             if (current.isFinished()) {
@@ -159,18 +196,45 @@ public final class BossActionManager {
                 finished.stop(boss, false);
                 current = null;
                 boss.clearActiveAction();
-                recoveryTicks = finished.getRecoveryTicks(boss);
-                if (recoveryTicks >= 3) {
-                    comboDepth = 0;
+                if (finished.getCategory() != BossAction.ActionCategory.NAV_STEP) {
+                    recoveryTicks = finished.getRecoveryTicks(boss);
+                    if (recoveryTicks >= 3) {
+                        comboDepth = 0;
+                    }
                 }
             }
             return;
         }
 
         if (boss.isTransitioning() || target == null || !target.isAlive()) return;
+        boolean hasLos = boss.getSensing().hasLineOfSight(target);
+        double distToTarget = boss.distanceTo(target);
+
+        // 非出招喘息期 / 障碍遮挡寻路期：用四向寻路小闪直接填充，替代原版步行，绝不原地站桩发呆
         if (recoveryTicks > 0) {
+            if (recoveryTicks >= 4 || !hasLos || distToTarget > 5.0D) {
+                startNavStep(target);
+                return;
+            }
             recoveryTicks--;
             return;
+        }
+
+        // 目标被柱子/墙体遮挡：先用 A* 四向小闪绕障寻路，避免对着墙空挥招式；
+        // 若连续 3 步仍无法绕出高墙/掩体，则切大闪瞬移或放行选招防卡死
+        if (!hasLos) {
+            if ((distToTarget > 12.0D || consecutiveNavSteps >= 3) && ticksSinceLastBlink >= 16) {
+                String blinkId = boss.getPhase() == 2 ? "p2_blink_rush" : "p1_blink_step";
+                Supplier<BossAction> bf = registry.get(blinkId);
+                if (bf != null) {
+                    startAction(bf.get(), target);
+                    return;
+                }
+            }
+            if (consecutiveNavSteps < 4) {
+                startNavStep(target);
+                return;
+            }
         }
 
         BossAction.CombatContext ctx = BossAction.CombatContext.capture(boss, target, comboDepth);
@@ -179,7 +243,7 @@ public final class BossActionManager {
             // 兜底放宽类别冷却与最近 1 招禁令，防止极端情况下发呆卡死
             chosen = pickAction(target, ctx, false);
         }
-        if (chosen == null && ctx.dist() > 7.8D && ticksSinceLastBlink >= 10) {
+        if (chosen == null && ctx.dist() > 8.5D && ticksSinceLastBlink >= 12) {
             // 远距兜底：玩家拉远且常规远程全在冷却，直接大闪追进绝不站桩
             String blinkId = boss.getPhase() == 2 ? "p2_blink_rush" : "p1_blink_step";
             Supplier<BossAction> blinkFactory = registry.get(blinkId);
@@ -187,27 +251,24 @@ public final class BossActionManager {
                 chosen = blinkFactory.get();
             }
         }
-        if (chosen == null && ctx.dist() > 3.2D && ticksSinceLastQuickstep >= 5) {
-            // 中距兜底：彻底消灭 3.2~7.8 格死区发呆，直接方向垫步切入斩程
-            String qsId = boss.getPhase() == 2 ? "p2_quick_step" : "p1_quick_step";
-            Supplier<BossAction> qsFactory = registry.get(qsId);
-            if (qsFactory != null) {
-                chosen = qsFactory.get();
-            }
-        }
         if (chosen == null) {
-            // 贴脸极端全冷却兜底：强行起手基础快招或小闪，杜绝原地罚站
-            String fallbackId = boss.getPhase() == 2
-                    ? (ctx.dist() <= 9.0D ? "p2_colossal_crescent" : "p2_quick_step")
-                    : (ctx.dist() <= 6.2D ? "p1_heavy_cleave" : "p1_quick_step");
-            Supplier<BossAction> fb = registry.get(fallbackId);
-            if (fb != null) {
-                chosen = fb.get();
-            }
+            // 任意无立即可用进攻招的空窗（含中距死区/全冷却）：统一以四向寻路小闪衔接，零发呆
+            startNavStep(target);
+            return;
         }
-        if (chosen == null) return;
 
-        current = chosen;
+        startAction(chosen, target);
+    }
+
+    private void startNavStep(LivingEntity target) {
+        String navId = boss.getPhase() == 2 ? "p2_nav_step" : "p1_nav_step";
+        Supplier<BossAction> factory = registry.get(navId);
+        if (factory == null) return;
+        startAction(factory.get(), target);
+    }
+
+    private void startAction(BossAction action, @Nullable LivingEntity target) {
+        current = action;
         current.start(boss, target);
         onActionStarted(current);
         boss.setActiveAction(current.getActiveAnimName(), 0);
@@ -215,13 +276,22 @@ public final class BossActionManager {
 
     private void onActionStarted(BossAction action) {
         BossAction.ActionCategory cat = action.getCategory();
+        if (cat == BossAction.ActionCategory.NAV_STEP) {
+            consecutiveNavSteps = Math.min(8, consecutiveNavSteps + 1);
+            return;
+        }
+        consecutiveNavSteps = 0;
         if (cat == BossAction.ActionCategory.MOBILITY) {
             ticksSinceLastBlink = 0;
             comboDepth = 0;
         } else if (cat == BossAction.ActionCategory.QUICKSTEP) {
             ticksSinceLastQuickstep = 0;
-            comboDepth = 0;
-        } else if (cat != BossAction.ActionCategory.TRANSITION) {
+            // 一阶段小闪不再清零连段深度，避免靠“攻击→小闪→攻击”无限规避节奏减速
+            if (boss.getPhase() == 2) {
+                comboDepth = 0;
+            }
+        } else if (cat != BossAction.ActionCategory.TRANSITION
+                && cat != BossAction.ActionCategory.NAV_STEP) {
             comboDepth = Math.min(6, comboDepth + 1);
         }
     }
@@ -296,7 +366,8 @@ public final class BossActionManager {
         // 杜绝“重劈 → 小闪 → 重劈”绕过防复读惩罚
         if (action.getWeight() > 0
                 && action.getCategory() != BossAction.ActionCategory.TRANSITION
-                && action.getCategory() != BossAction.ActionCategory.QUICKSTEP) {
+                && action.getCategory() != BossAction.ActionCategory.QUICKSTEP
+                && action.getCategory() != BossAction.ActionCategory.NAV_STEP) {
             recentHistory.addFirst(action.getId());
             while (recentHistory.size() > HISTORY_LIMIT) {
                 recentHistory.removeLast();
@@ -307,7 +378,8 @@ public final class BossActionManager {
     private static int getCategoryCooldown(BossAction.ActionCategory category, int phase) {
         boolean p2 = phase == 2;
         return switch (category) {
-            case QUICKSTEP -> p2 ? 6 : 8;
+            case QUICKSTEP -> p2 ? 6 : 18;
+            case NAV_STEP -> 0;
             case GRAB -> p2 ? 95 : 110;
             case MOBILITY -> p2 ? 26 : 32;
             case RANGED_ZONE -> p2 ? 30 : 36;

@@ -61,7 +61,7 @@ public final class Phase1Actions {
         private double speedMult = 1.0D;
 
         QuickStepAction() {
-            super("p1_quick_step", "p1_step_fwd", 8, 8, 0.0D, 9.5D, 24, 1, ActionCategory.QUICKSTEP);
+            super("p1_quick_step", "p1_step_fwd", 8, 18, 0.0D, 9.5D, 22, 1, ActionCategory.QUICKSTEP);
         }
 
         @Override
@@ -71,11 +71,11 @@ public final class Phase1Actions {
 
         @Override
         public int computeDynamicWeight(JicangguiEntity boss, LivingEntity target, CombatContext ctx) {
-            if (ctx.dist() > 4.4D || (ctx.dist() > 3.2D && ctx.targetRadialSpeed() > 0.06D)) {
-                return 46; // 消除中距死区 & 拦截后撤风筝，高频前窜贴脸
+            if (ctx.dist() > 4.4D || (ctx.dist() > 3.3D && ctx.targetRadialSpeed() > 0.06D)) {
+                return 42; // 消除中距死区 & 拦截后撤风筝，不原地发呆
             }
-            int w = ctx.comboDepth() >= 2 ? 44 : (ctx.comboDepth() == 1 ? 32 : 24);
-            if (ctx.targetBlocking()) w += 12;
+            int w = ctx.comboDepth() >= 2 ? 32 : (ctx.comboDepth() == 1 ? 24 : 20);
+            if (ctx.targetBlocking()) w += 10;
             if (ctx.recentMeleeHits() >= 2) w += 10;
             if (ctx.absAngleDeg() > 60.0D) w += 10;
             if (Math.abs(ctx.targetLateralSpeed()) > 0.07D) w += 8;
@@ -361,39 +361,39 @@ public final class Phase1Actions {
             double d = boss.distanceTo(target);
             var mgr = boss.getActionManager();
 
-            // 挥空时提前撤步/绕背取消长后摇，防止在原地僵直挨打
+            // 挥空时较高概率取消追击（远距直接追，中距受节流约束不乱连消）
             if (t == 20 && !hitTarget && d > 5.0D) {
-                if (d <= 16.5D && mgr.isActionReady("p1_blink_backslash")) return "p1_blink_backslash";
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
                 if (d > 8.5D && mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
+                if (boss.getRandom().nextInt(100) < 60) {
+                    if (d <= 16.5D && mgr.isActionReady("p1_blink_backslash")) return "p1_blink_backslash";
+                    if (d <= 9.0D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
+                }
             }
 
             if (t == 22) {
                 int roll = boss.getRandom().nextInt(100);
                 // 玩家龟缩举盾且仍在近身，高概率直接变招断首处决
                 boolean blocking = target instanceof net.minecraft.world.entity.player.Player p && p.isBlocking();
-                if (blocking && d <= 3.9D && roll < 62 && mgr.isActionReady("p1_grab_behead")) {
+                if (blocking && d <= 3.9D && roll < 60 && mgr.isActionReady("p1_grab_behead")) {
                     return "p1_grab_behead";
                 }
-                // 近距强压三择：快刀挑空 / 慢刀抓滚 / 侧步垫步绕角
+                // 近距保留流畅派生（快撩 / 慢砸 / 偶发侧滑），其余自然收招后立刻接下一招不发呆
                 if (d <= 5.2D) {
-                    if (roll < 36 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
-                    if (roll < 64 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
-                    if (roll < 86 && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
-                    if (mgr.isActionReady("p1_gale_combo")) return "p1_gale_combo";
-                } else if (d <= 7.5D && (hitTarget || roll < 60)) {
+                    if (roll < 30 && mgr.isActionReady("p1_drag_upcut")) return "p1_drag_upcut";
+                    if (roll < 52 && mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
+                    if (roll < 64 && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
+                } else if (d <= 7.5D && (hitTarget || roll < 50)) {
                     if (mgr.isActionReady("p1_delayed_slam")) return "p1_delayed_slam";
-                } else if (d > 6.5D && d <= 16.5D && roll < 55 && mgr.isActionReady("p1_blink_backslash")) {
-                    // 玩家后撤逃离后高概率顺势绕背居合追击
+                } else if (d > 6.5D && d <= 16.5D && roll < 50 && mgr.isActionReady("p1_blink_backslash")) {
                     return "p1_blink_backslash";
                 }
             }
-            // 未派生连招时，早取消尾摇接小闪垫步或远距大闪，彻底消灭收招站桩
+            // 未派生连招时，在节流允许下中等概率接小闪（远距高概率大闪追击杜绝发呆）
             if (t == 24) {
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 88) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 45) {
                     return "p1_quick_step";
                 }
-                if (d > 8.5D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 85) {
                     return "p1_blink_step";
                 }
             }
@@ -440,13 +440,10 @@ public final class Phase1Actions {
             if (t == 18 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (hitTarget && d >= 1.5D && d <= 6.0D && mgr.isActionReady("p1_grab_kick") && boss.getRandom().nextInt(100) < 42) {
+                if (hitTarget && d >= 1.5D && d <= 5.8D && mgr.isActionReady("p1_grab_kick") && boss.getRandom().nextInt(100) < 32) {
                     return "p1_grab_kick";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 80) {
-                    return "p1_quick_step";
-                }
-                if (d > 7.5D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 7.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 80) {
                     return "p1_blink_step";
                 }
             }
@@ -508,15 +505,15 @@ public final class Phase1Actions {
             if (target == null) return null;
             double d = boss.distanceTo(target);
             var mgr = boss.getActionManager();
-            if (t == 32 && !hitTarget && d > 6.5D) {
+            if (t == 32 && !hitTarget && d > 6.5D && boss.getRandom().nextInt(100) < 60) {
                 if (d <= 16.5D && mgr.isActionReady("p1_blink_backslash")) return "p1_blink_backslash";
                 if (mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
             }
             if (t == 34) {
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 82) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 35) {
                     return "p1_quick_step";
                 }
-                if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 8.0D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 80) {
                     return "p1_blink_step";
                 }
             }
@@ -589,20 +586,17 @@ public final class Phase1Actions {
             if (t == 39 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                // 贴脸贪刀顺势弹反
                 if (d <= 4.4D && boss.getRecentMeleeHitsCount() >= 2
                         && mgr.isActionReady("p1_guard_counter")
-                        && boss.getRandom().nextInt(100) < 45) {
+                        && boss.getRandom().nextInt(100) < 42) {
                     return "p1_guard_counter";
                 }
-                // 中近距早取消尾摇接小闪垫步调身位
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step")
-                        && boss.getRandom().nextInt(100) < 82) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step")
+                        && boss.getRandom().nextInt(100) < 42) {
                     return "p1_quick_step";
                 }
-                // 玩家拉远后直接大闪贴脸续压
                 if (d > 7.8D && mgr.isActionReady("p1_blink_step")
-                        && boss.getRandom().nextInt(100) < 70) {
+                        && boss.getRandom().nextInt(100) < 80) {
                     return "p1_blink_step";
                 }
             }
@@ -663,13 +657,17 @@ public final class Phase1Actions {
             if (t == 27 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 5.8D) {
+                if (d <= 5.8D && boss.getRandom().nextInt(100) < 55) {
                     String[] pool = {"p1_drag_upcut", "p1_heavy_cleave", "p1_quick_step"};
-                    int[] w = {32, 28, 40};
+                    int[] w = {38, 32, mgr.isP1CancelReady() ? 30 : 0};
                     return pickReadyP1Branch(boss, pool, w);
                 }
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step")) return "p1_quick_step";
-                if (d > 8.0D && mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
+                if (d <= 9.0D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 42) {
+                    return "p1_quick_step";
+                }
+                if (d > 8.0D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 80) {
+                    return "p1_blink_step";
+                }
             }
             return null;
         }
@@ -807,10 +805,10 @@ public final class Phase1Actions {
                 if (mgr.isActionReady("p1_blink_step")) return "p1_blink_step";
             }
             if (!meleeParried && t == 27) {
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 82) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 42) {
                     return "p1_quick_step";
                 }
-                if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 8.0D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 80) {
                     return "p1_blink_step";
                 }
             }
@@ -1012,13 +1010,13 @@ public final class Phase1Actions {
             if (t == 28 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 6.2D && mgr.isActionReady("p1_gale_combo") && boss.getRandom().nextInt(100) < 42) {
+                if (d <= 6.2D && mgr.isActionReady("p1_gale_combo") && boss.getRandom().nextInt(100) < 38) {
                     return "p1_gale_combo";
                 }
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 78) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 42) {
                     return "p1_quick_step";
                 }
-                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 62) {
+                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 75) {
                     return "p1_blink_step";
                 }
             }
@@ -1128,13 +1126,13 @@ public final class Phase1Actions {
             if (t == 40 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 6.0D && mgr.isActionReady("p1_heavy_cleave") && boss.getRandom().nextInt(100) < 35) {
+                if (d <= 6.0D && mgr.isActionReady("p1_heavy_cleave") && boss.getRandom().nextInt(100) < 32) {
                     return "p1_heavy_cleave";
                 }
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 62) {
+                if (d <= 9.0D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 38) {
                     return "p1_quick_step";
                 }
-                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 65) {
+                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 75) {
                     return "p1_blink_step";
                 }
             }
@@ -1207,11 +1205,11 @@ public final class Phase1Actions {
 
             if (grabbed) {
                 boss.setDeltaMovement(0.0D, boss.getDeltaMovement().y, 0.0D);
-                // T=20..44：贴脸高频九头蛇喷火！
+                // T=20..38：贴脸高频喷火（提前在 T=38 收火并缩短末段喷焰时长，为 T=41..46 的蓄力松手右甩清出干净第一人称视野）
                 if (t == 20) {
                     boss.playBossSound(JicangguiSounds.FLAME_JET.get(), 1.45F, 1.0F);
                 }
-                if (t >= 20 && t <= 44) {
+                if (t >= 20 && t <= 38) {
                     Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
                     Vec3 right = HitboxHelper.horizontalRight(fwd);
                     // 从 Boss 火焰右手掌心（对齐掐脖位置）直接贯穿玩家胸面部喷射，并包裹全身火涡
@@ -1220,7 +1218,7 @@ public final class Phase1Actions {
                     float jetYaw = boss.yBodyRot;
                     float jetPitch = -4.0F;
                     if (v != null) {
-                        Vec3 aim = v.position().add(0.0D, v.getBbHeight() * 0.65D, 0.0D).subtract(jetOrigin);
+                        Vec3 aim = v.position().add(0.0D, v.getBbHeight() * 0.56D, 0.0D).subtract(jetOrigin);
                         double horiz = Math.hypot(aim.x, aim.z);
                         if (horiz > 0.05D) {
                             jetYaw = (float) (Math.toDegrees(Math.atan2(aim.z, aim.x)) - 90.0D);
@@ -1228,27 +1226,33 @@ public final class Phase1Actions {
                         }
                     }
                     if (t % 2 == 0) {
-                        boss.broadcastVfx(VfxKind.IGNI_FLAME_JET, jetOrigin, jetYaw, jetPitch, 1.25F, FLAME_COLOR, 10);
+                        int jetDur = t >= 36 ? 5 : 9;
+                        boss.broadcastVfx(VfxKind.IGNI_FLAME_JET, jetOrigin, jetYaw, jetPitch, 1.18F, FLAME_COLOR, jetDur);
                     }
                     if (t % 5 == 0 && v != null) {
-                        HitboxHelper.applyHit(boss, v, 3.2F, 0.0D, 0.0D, HitboxHelper.ElementTag.FIRE, true);
-                        boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, v.getBbHeight() * 0.55D, 0.0D),
-                                boss.yBodyRot, 0.0F, 1.15F, FLAME_COLOR, 10);
-                        boss.broadcastVfx(VfxKind.CAMERA_SHAKE, jetOrigin, 0.0F, 0.0F, 0.48F, 0, 6);
+                        int burstDur = t >= 35 ? 5 : 9;
+                        HitboxHelper.applyHit(boss, v, 4.0F, 0.0D, 0.0D, HitboxHelper.ElementTag.FIRE, true);
+                        boss.broadcastVfx(VfxKind.FIRE_MORTAR_BURST, v.position().add(0.0D, v.getBbHeight() * 0.48D, 0.0D),
+                                boss.yBodyRot, 0.0F, 1.05F, FLAME_COLOR, burstDur);
+                        boss.broadcastVfx(VfxKind.CAMERA_SHAKE, jetOrigin, 0.0F, 0.0F, 0.45F, 0, 5);
                     }
                 }
-                // T=46：狠狠甩飞并在落点预判追击延迟火柱！
+                // T=46：随右臂挥甩轨迹向右前方狠狠松手甩飞，并在真实右前落点追击延迟火柱！
                 if (t == 46) {
                     LivingEntity v = boss.getGrabController().getGrabbedTarget();
                     boss.getGrabController().releaseGrab();
                     if (v != null) {
                         Vec3 fwd = HitboxHelper.horizontalForward(boss.yBodyRot);
-                        HitboxHelper.applyHit(boss, v, 6.0F, 1.65D, 0.45D, HitboxHelper.ElementTag.FIRE, true);
-                        Vec3 land = boss.position().add(fwd.scale(7.2D));
+                        Vec3 right = HitboxHelper.horizontalRight(fwd);
+                        Vec3 flingDir = fwd.scale(0.72D).add(right.scale(0.69D)).normalize();
+                        HitboxHelper.applyHit(boss, v, 6.0F, 0.0D, 0.0D, HitboxHelper.ElementTag.FIRE, true);
+                        v.setDeltaMovement(flingDir.x * 1.75D, Math.max(v.getDeltaMovement().y, 0.44D), flingDir.z * 1.75D);
+                        v.hurtMarked = true;
+                        Vec3 land = boss.position().add(flingDir.scale(7.2D));
                         throwLandSpot = new Vec3(land.x, boss.findSurfaceY(land.x, boss.getY(), land.z), land.z);
                         boss.broadcastTelegraph(TelegraphZonePayload.Shape.CIRCLE, throwLandSpot, 0.0F, 3.4F, 1.2F, 16, CRIMSON_WARN);
                         boss.level().addFreshEntity(DelayedHazardEntity.createFlamePillar(boss.level(), boss, throwLandSpot, 16, 3.4F, 11.0F));
-                        boss.playBossSound(JicangguiSounds.ARM_SWING.get(), 1.3F, 0.85F);
+                        boss.playBossSound(JicangguiSounds.ARM_SWING.get(), 1.35F, 0.85F);
                         boss.broadcastVfx(VfxKind.CAMERA_SHAKE, boss.position(), 0.0F, 0.0F, 0.8F, 0, 10);
                     }
                 }
@@ -1258,13 +1262,11 @@ public final class Phase1Actions {
         @Nullable
         @Override
         public String tryBranchNextAction(JicangguiEntity boss, @Nullable LivingEntity target, int t) {
-            if (grabbed && t == 51 && target != null) {
+            // 保留 T=46..53 完整松手右甩收势，仅末尾 T=54 且目标已被甩极远时顺势大闪追进防发呆
+            if (grabbed && t == 54 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 55) {
-                    return "p1_quick_step";
-                }
-                if (d > 7.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 60) {
+                if (d > 9.0D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 70) {
                     return "p1_blink_step";
                 }
             }
@@ -1492,10 +1494,10 @@ public final class Phase1Actions {
             if (grabbed && t == 42 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 9.5D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 78) {
+                if (d <= 9.5D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 35) {
                     return "p1_quick_step";
                 }
-                if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 75) {
                     return "p1_blink_step";
                 }
             }
@@ -1596,10 +1598,10 @@ public final class Phase1Actions {
             if (grabbed && t == 48 && target != null) {
                 double d = boss.distanceTo(target);
                 var mgr = boss.getActionManager();
-                if (d <= 9.0D && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 55) {
+                if (d <= 9.0D && mgr.isP1CancelReady() && mgr.isActionReady("p1_quick_step") && boss.getRandom().nextInt(100) < 30) {
                     return "p1_quick_step";
                 }
-                if (d > 8.0D && mgr.isActionReady("p1_blink_step")) {
+                if (d > 8.5D && mgr.isActionReady("p1_blink_step") && boss.getRandom().nextInt(100) < 75) {
                     return "p1_blink_step";
                 }
             }

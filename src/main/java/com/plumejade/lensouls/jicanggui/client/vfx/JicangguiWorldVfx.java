@@ -140,6 +140,8 @@ public final class JicangguiWorldVfx {
     private static final class ProjTrail {
         final boolean mortar;
         final List<ProjTrailSample> samples = new ArrayList<>(26);
+        boolean finished;
+        long finishNanos;
 
         ProjTrail(boolean mortar) {
             this.mortar = mortar;
@@ -181,15 +183,19 @@ public final class JicangguiWorldVfx {
 
     public static void submitProjectileSample(int entityId, Vec3 pos, boolean mortar) {
         long now = System.nanoTime();
-        long maxAge = mortar ? 540_000_000L : 340_000_000L;
+        long maxAge = mortar ? 400_000_000L : 340_000_000L;
         if (PROJ_TRAILS.size() > 72 && !PROJ_TRAILS.containsKey(entityId)) {
             PROJ_TRAILS.entrySet().removeIf(e -> {
-                long ageLimit = e.getValue().mortar ? 540_000_000L : 340_000_000L;
+                long ageLimit = e.getValue().mortar ? 400_000_000L : 340_000_000L;
                 e.getValue().samples.removeIf(s -> (now - s.bornNanos) > ageLimit);
                 return e.getValue().samples.isEmpty();
             });
         }
-        ProjTrail trail = PROJ_TRAILS.computeIfAbsent(entityId, k -> new ProjTrail(mortar));
+        ProjTrail trail = PROJ_TRAILS.get(entityId);
+        if (trail == null || trail.finished) {
+            trail = new ProjTrail(mortar);
+            PROJ_TRAILS.put(entityId, trail);
+        }
         List<ProjTrailSample> list = trail.samples;
         list.removeIf(s -> (now - s.bornNanos) > maxAge);
         if (list.isEmpty()) {
@@ -206,6 +212,25 @@ public final class JicangguiWorldVfx {
             list.add(new ProjTrailSample(pos, now));
             while (list.size() > 26) list.remove(0);
         }
+    }
+
+    /** 火球触地/命中移除时，把尾迹末端无缝延伸钉入落点并启动平滑收束淡出，杜绝拖尾悬空截断。 */
+    public static void finishProjectileTrail(int entityId, Vec3 impactPos) {
+        ProjTrail trail = PROJ_TRAILS.get(entityId);
+        if (trail == null || trail.finished || trail.samples.isEmpty()) return;
+        long now = System.nanoTime();
+        List<ProjTrailSample> list = trail.samples;
+        ProjTrailSample last = list.get(list.size() - 1);
+        double distSq = last.pos.distanceToSqr(impactPos);
+        if (distSq > 0.004D && distSq < 25.0D) {
+            if (distSq > 0.45D) {
+                list.add(new ProjTrailSample(last.pos.lerp(impactPos, 0.5D), now));
+            }
+            list.add(new ProjTrailSample(impactPos, now));
+            while (list.size() > 28) list.remove(0);
+        }
+        trail.finished = true;
+        trail.finishNanos = now;
     }
 
     public static void addSlashWave(Vec3 pos, float yaw, float tilt, float scale, float phaseMode, float arcSpanDeg, int durTicks) {
@@ -230,8 +255,8 @@ public final class JicangguiWorldVfx {
     }
 
     public static void addBurst(VfxKind kind, Vec3 pos, float yaw, float pitch, float scale, int color, int durTicks) {
-        if (kind == VfxKind.IGNI_FLAME_JET) {
-            if (FLAME_JETS.size() > 24) FLAME_JETS.remove(0);
+        if (kind == VfxKind.IGNI_FLAME_JET || kind == VfxKind.PIERCE_FLAME_SPEAR) {
+            if (FLAME_JETS.size() > 28) FLAME_JETS.remove(0);
             FLAME_JETS.add(new WorldBurst(kind, pos, yaw, pitch, scale, color, durTicks));
             return;
         }
@@ -662,7 +687,7 @@ public final class JicangguiWorldVfx {
     }
 
     // ------------------------------------------------------------------
-    //  5. 掐脖赤炎焚面专用体积火焰喷射 + 包裹玩家全身的螺旋炎涡 (jicanggui_flame.fsh)
+    //  5. 程序火焰着色器管线：赤炎焚面喷射 / 贯胸穿背炽焰束 (jicanggui_flame.fsh)
     // ------------------------------------------------------------------
     private static void renderFlameJets(Vec3 cam, long now, float timeSec) {
         if (FLAME_JETS.isEmpty()) return;
@@ -678,63 +703,95 @@ public final class JicangguiWorldVfx {
                 continue;
             }
             float env = Math.min(1.0F, prog * 6.0F) * (1.0F - prog * prog);
-            double yRad = Math.toRadians(fx.yaw);
-            double pRad = Math.toRadians(fx.pitch);
-            double cosP = Math.cos(pRad);
-            Vec3 fwd = new Vec3(-Math.sin(yRad) * cosP, -Math.sin(pRad), Math.cos(yRad) * cosP).normalize();
-            Vec3 worldUp = Math.abs(fwd.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
-            Vec3 right = fwd.cross(worldUp).normalize();
-            Vec3 up = right.cross(fwd).normalize();
-
             float s = fx.scale;
-            double reach = (2.35D * s) * Math.min(1.0D, 0.48D + Math.pow(prog, 0.40D) * 0.72D);
             float swirlPhase = timeSec * 14.0F + prog * 10.0F;
-            // 被掐住玩家的躯干/面部中心就在掌心前方约 0.42 格处
-            Vec3 victimCenter = fx.pos.add(fwd.scale(0.42D * s)).add(0.0D, -0.30D, 0.0D);
 
             BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+            float shaderProg = prog * 0.85F;
+            float shaderIntensity = 1.55F;
 
-            // 层 1：包裹玩家全身的竖直螺旋烈焰火涡（从膝盖一路烧过头顶，彻底消除“打空”错觉！）
-            Vec3 vortexBase = victimCenter.add(0.0D, -0.78D, 0.0D);
-            Vec3 vUp = new Vec3(0.0D, 1.0D, 0.0D);
-            Vec3 vRight = new Vec3(1.0D, 0.0D, 0.0D);
-            Vec3 vFwd = new Vec3(0.0D, 0.0D, 1.0D);
-            drawFlameTube(buf, id, cam, vortexBase, vUp, vRight, vFwd,
-                    1.85D * Math.min(1.25F, s), 0.72F * s, 0.95F * s, 18, 5, swirlPhase, 1.25F,
-                    1.00F, 0.52F, 0.16F, env * 0.82F);
-            drawFlameTube(buf, id, cam, vortexBase.add(0.0D, 0.10D, 0.0D), vUp, vRight, vFwd,
-                    1.55D * Math.min(1.25F, s), 0.46F * s, 0.58F * s, 14, 4, -swirlPhase * 1.35F, -1.6F,
-                    1.00F, 0.92F, 0.58F, env * 0.88F);
+            if (fx.kind == VfxKind.PIERCE_FLAME_SPEAR) {
+                // 穿背定向炽焰贯刺束：沿熔岩巨剑刺击方向高速射出细长锐利火焰枪芒 + 双股紧缠余烬丝带
+                double yRad = Math.toRadians(fx.yaw);
+                double pRad = Math.toRadians(fx.pitch);
+                double cosP = Math.cos(pRad);
+                Vec3 fwd = new Vec3(-Math.sin(yRad) * cosP, -Math.sin(pRad), Math.cos(yRad) * cosP).normalize();
+                Vec3 worldUp = Math.abs(fwd.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                Vec3 right = fwd.cross(worldUp).normalize();
+                Vec3 up = right.cross(fwd).normalize();
 
-            // 层 2：从掌心爆发并直接吞没玩家头胸的高压喷焰主柱（起始半径宽大，不再是针尖甜筒！）
-            drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.10D)), fwd, right, up,
-                    reach, 0.30F * s, 1.05F * s, 20, 6, swirlPhase * 0.9F, 0.95F,
-                    1.00F, 0.46F, 0.14F, env * 0.85F);
-            // 层 3：炽白金黄等离子内焰喷芯
-            drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.06D)), fwd, right, up,
-                    reach * 0.78D, 0.18F * s, 0.50F * s, 14, 5, -swirlPhase * 1.4F, -1.2F,
-                    1.00F, 0.98F, 0.86F, env * 0.96F);
+                double extend = Math.min(1.0D, 0.35D + Math.pow(prog, 0.35D) * 0.85D);
+                double spearLen = 3.15D * s * extend;
+                // 锐利熔岩外焰尾流（前宽后尖收束成利枪形态）
+                drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.12D)), fwd, right, up,
+                        spearLen * 0.90D, 0.30F * s, 0.08F * s, 16, 5, swirlPhase * 1.1F, 0.85F,
+                        1.00F, 0.42F, 0.10F, env * 0.90F);
+                // 炽白金黄高能贯刺枪芯
+                drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.06D)), fwd, right, up,
+                        spearLen, 0.15F * s, 0.025F * s, 14, 5, -swirlPhase * 1.5F, -1.2F,
+                        1.00F, 0.97F, 0.82F, env * 0.98F);
+                // 2 条紧贴穿刺轴高速甩出的螺旋炽焰丝带
+                for (int rIdx = 0; rIdx < 2; rIdx++) {
+                    double baseAng = (Math.PI * rIdx) + swirlPhase * 0.65D;
+                    drawHelicalFlameRibbon(buf, id, cam, fx.pos, fwd, right, up,
+                            spearLen * 0.95D, 0.24F * s, 0.06F * s, 0.14F * s, baseAng, 1.4D, 12,
+                            1.00F, 0.78F, 0.28F, env * 0.88F);
+                }
+                shaderProg = prog * 0.95F;
+                shaderIntensity = 1.65F;
+            } else {
+                // IGNI_FLAME_JET：掐脖赤炎焚面体积喷火 + 包裹火涡
+                double yRad = Math.toRadians(fx.yaw);
+                double pRad = Math.toRadians(fx.pitch);
+                double cosP = Math.cos(pRad);
+                Vec3 fwd = new Vec3(-Math.sin(yRad) * cosP, -Math.sin(pRad), Math.cos(yRad) * cosP).normalize();
+                Vec3 worldUp = Math.abs(fwd.y) > 0.95D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                Vec3 right = fwd.cross(worldUp).normalize();
+                Vec3 up = right.cross(fwd).normalize();
 
-            // 层 4：3 条高速缠绕喷流与玩家身体的扭转烈焰飘带（动漫感动态张力！）
-            for (int rIdx = 0; rIdx < 3; rIdx++) {
-                double baseAng = (Math.PI * 2.0D * rIdx / 3.0D) + swirlPhase * 0.55D;
-                drawHelicalFlameRibbon(buf, id, cam, fx.pos.subtract(fwd.scale(0.05D)), fwd, right, up,
-                        reach * 0.96D, 0.28F * s, 0.86F * s, 0.32F * s, baseAng, 1.9D, 14,
-                        1.00F, 0.78F, 0.30F, env * 0.92F);
+                double reach = (2.35D * s) * Math.min(1.0D, 0.48D + Math.pow(prog, 0.40D) * 0.72D);
+                Vec3 victimCenter = fx.pos.add(fwd.scale(0.42D * s)).add(0.0D, -0.30D, 0.0D);
+                boolean fpClose = cam.distanceToSqr(victimCenter.add(0.0D, 0.30D, 0.0D)) < 2.25D;
+                float fpEyeAtten = fpClose ? 0.45F : 1.0F;
+                double fpVortexDrop = fpClose ? -0.34D : 0.0D;
+
+                Vec3 vortexBase = victimCenter.add(0.0D, -0.78D + fpVortexDrop, 0.0D);
+                Vec3 vUp = new Vec3(0.0D, 1.0D, 0.0D);
+                Vec3 vRight = new Vec3(1.0D, 0.0D, 0.0D);
+                Vec3 vFwd = new Vec3(0.0D, 0.0D, 1.0D);
+                drawFlameTube(buf, id, cam, vortexBase, vUp, vRight, vFwd,
+                        1.85D * Math.min(1.25F, s), 0.72F * s, 0.95F * s, 18, 5, swirlPhase, 1.25F,
+                        1.00F, 0.52F, 0.16F, env * 0.82F * fpEyeAtten);
+                drawFlameTube(buf, id, cam, vortexBase.add(0.0D, 0.10D, 0.0D), vUp, vRight, vFwd,
+                        1.55D * Math.min(1.25F, s), 0.46F * s, 0.58F * s, 14, 4, -swirlPhase * 1.35F, -1.6F,
+                        1.00F, 0.92F, 0.58F, env * 0.88F * fpEyeAtten);
+
+                drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.10D)), fwd, right, up,
+                        reach, 0.30F * s, 1.05F * s, 20, 6, swirlPhase * 0.9F, 0.95F,
+                        1.00F, 0.46F, 0.14F, env * 0.85F * (fpClose ? 0.55F : 1.0F));
+                drawFlameTube(buf, id, cam, fx.pos.subtract(fwd.scale(0.06D)), fwd, right, up,
+                        reach * 0.78D, 0.18F * s, 0.50F * s, 14, 5, -swirlPhase * 1.4F, -1.2F,
+                        1.00F, 0.98F, 0.86F, env * 0.96F * fpEyeAtten);
+
+                for (int rIdx = 0; rIdx < 3; rIdx++) {
+                    double baseAng = (Math.PI * 2.0D * rIdx / 3.0D) + swirlPhase * 0.55D;
+                    drawHelicalFlameRibbon(buf, id, cam, fx.pos.subtract(fwd.scale(0.05D)), fwd, right, up,
+                            reach * 0.96D, 0.28F * s, 0.86F * s, 0.32F * s, baseAng, 1.9D, 14,
+                            1.00F, 0.78F, 0.30F, env * 0.92F * (fpClose ? 0.65F : 1.0F));
+                }
+
+                double ringR0 = 0.25D * s + prog * 0.45D * s;
+                double ringR1 = ringR0 + 0.65D * s;
+                drawRadialFlameFlare(buf, id, cam, victimCenter.add(0.0D, 0.28D + fpVortexDrop, 0.0D), right, up, fwd,
+                        ringR0, ringR1, 18, swirlPhase * 0.4F, 1.00F, 0.72F, 0.24F, env * 0.78F * fpEyeAtten);
             }
-
-            // 层 5：玩家胸前炸开的径向火焰爆冲花瓣（强化近距离灼烧打击感）
-            double ringR0 = 0.25D * s + prog * 0.45D * s;
-            double ringR1 = ringR0 + 0.65D * s;
-            drawRadialFlameFlare(buf, id, cam, victimCenter.add(0.0D, 0.28D, 0.0D), right, up, fwd,
-                    ringR0, ringR1, 18, swirlPhase * 0.4F, 1.00F, 0.72F, 0.24F, env * 0.78F);
 
             MeshData mesh = buf.build();
             if (mesh != null) {
                 if (shader != null) {
                     setUniform(shader, "Time", timeSec);
-                    setUniform(shader, "Progress", prog * 0.85F);
-                    setUniform(shader, "Intensity", 1.55F);
+                    setUniform(shader, "Progress", shaderProg);
+                    setUniform(shader, "Intensity", shaderIntensity);
                     RenderSystem.setShader(() -> shader);
                 } else {
                     RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -858,7 +915,17 @@ public final class JicangguiWorldVfx {
         Iterator<Map.Entry<Integer, ProjTrail>> it = PROJ_TRAILS.entrySet().iterator();
         while (it.hasNext()) {
             ProjTrail trail = it.next().getValue();
-            long maxAge = trail.mortar ? 540_000_000L : 340_000_000L;
+            long maxAge = trail.mortar ? 400_000_000L : 340_000_000L;
+            // 火球落地/命中消失后：整体拖尾在 0.24 秒内平滑收束消融至落点，避免粗平断头长时间滞空
+            float finishFade = 1.0F;
+            if (trail.finished) {
+                float p = (now - trail.finishNanos) / 240_000_000.0F;
+                if (p >= 1.0F) {
+                    it.remove();
+                    continue;
+                }
+                finishFade = (1.0F - p) * (1.0F - p);
+            }
             List<ProjTrailSample> pts = trail.samples;
             pts.removeIf(s -> (now - s.bornNanos) > maxAge);
             if (pts.size() < 2) {
@@ -925,8 +992,11 @@ public final class JicangguiWorldVfx {
                 float f1 = (i + 1) / (float) (total - 1);
                 float lf0 = splineLife.get(i);
                 float lf1 = splineLife.get(i + 1);
-                float env0 = (float) Math.pow(f0, 0.72D) * lf0;
-                float env1 = (float) Math.pow(f1, 0.72D) * lf1;
+                // 触地消失后对最前端略做柔和尖缩，消除无火球遮挡时的平头方角
+                float tip0 = trail.finished ? Math.min(1.0F, (1.0F - f0) * 7.5F + 0.18F) : 1.0F;
+                float tip1 = trail.finished ? Math.min(1.0F, (1.0F - f1) * 7.5F + 0.18F) : 1.0F;
+                float env0 = (float) Math.pow(f0, 0.72D) * lf0 * finishFade * tip0;
+                float env1 = (float) Math.pow(f1, 0.72D) * lf1 * finishFade * tip1;
 
                 Vec3 c0 = splinePos.get(i);
                 Vec3 c1 = splinePos.get(i + 1);

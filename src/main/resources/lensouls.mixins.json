@@ -29,7 +29,8 @@
     "ServerBossEventMixin",
     "ElementActivityAdjustMixin",
     "BlockFortuneDropMixin",
-    "EnchantmentHelperLootingMixin"
+    "EnchantmentHelperLootingMixin",
+    "ForcedFreezePenetrationMixin"
   ],
   "client": [
     "client.ItemRendererMixin",

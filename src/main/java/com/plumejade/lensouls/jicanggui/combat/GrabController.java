@@ -139,15 +139,33 @@ public final class GrabController {
         }
         return switch (pose) {
             case IGNI_BURN -> {
-                // 随 p1_grab_igni 动画举臂（T=14..21），6 tick 平滑提拉至高举掐脖位（掌心高 ≈ 2.44 格）
+                // 段 1（抬臂掐脖喷火，T<41）：略拉远至 fwd=1.32 使第一人称能完整看清 Boss 上半身与右臂轮廓
+                // 段 2（T=41..42 短蓄内收）：轻微向 Boss 左侧回拉，制造“先蓄再甩”反差
+                // 段 3（T=43..45 松手右甩前冲弧）：沿右臂 FK 甩动方向大幅向 Boss 右前方扫出，让第一人称清晰看到有力右甩
                 double lift = Mth.clamp(elapsedTicks / 6.0D, 0.0D, 1.0D);
                 double ease = 1.0D - (1.0D - lift) * (1.0D - lift);
-                double fwdDist = Mth.lerp(ease, 1.22D, 1.02D);
-                double handY = Mth.lerp(ease, 1.92D, 2.44D);
+                double fwdDist = Mth.lerp(ease, 1.36D, 1.32D);
+                double rightOff = 0.16D;
+                double handY = Mth.lerp(ease, 1.92D, 2.38D);
+
+                int actTick = boss.getActionTick();
+                if (actTick >= 41 && actTick <= 42) {
+                    double coil = Mth.clamp((actTick - 40) / 2.0D, 0.0D, 1.0D);
+                    fwdDist = Mth.lerp(coil, 1.32D, 1.24D);
+                    rightOff = Mth.lerp(coil, 0.16D, -0.06D);
+                    handY = Mth.lerp(coil, 2.38D, 2.44D);
+                } else if (actTick >= 43) {
+                    double fling = Mth.clamp((actTick - 42) / 3.0D, 0.0D, 1.0D);
+                    double flingEase = fling * fling * (3.0D - 2.0D * fling);
+                    fwdDist = Mth.lerp(flingEase, 1.24D, 1.68D);
+                    rightOff = Mth.lerp(flingEase, -0.06D, 1.05D);
+                    handY = Mth.lerp(flingEase, 2.44D, 1.98D);
+                }
+
                 double feetY = Math.max(0.05D, handY - neckOffset);
                 yield boss.position()
                         .add(forward.scale(fwdDist))
-                        .add(right.scale(0.16D))
+                        .add(right.scale(rightOff))
                         .add(0.0D, feetY, 0.0D);
             }
             case CHOKE_KICK -> {

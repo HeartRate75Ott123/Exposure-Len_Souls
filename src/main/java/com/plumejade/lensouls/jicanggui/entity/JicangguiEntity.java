@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -66,6 +67,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public static final double MAX_HEALTH = 750.0D;
     public static final float PHASE_2_THRESHOLD = 0.50F;
+    /** 季沧癸二阶段极冰锁喉穿透防冻免疫的 PersistentData 截止时间戳键名（供 ForcedFreezePenetrationMixin 读取）。 */
+    public static final String FORCE_FREEZE_UNTIL_TAG = "lensouls:jcg_force_freeze_until";
     /** 尸体化灰渐隐起始 tick（对应 death 动画 2.0s 落地瞬间） */
     public static final int DEATH_FADE_START_TICKS = 40;
     /** 2.2s 自定义倒地死亡动画 (44t) + 1.0s 余烬化灰渐隐过渡，彻底避免突然消失 */
@@ -87,6 +90,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_GRABBED_ID =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_TRANSITIONING =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_GRAB_INVULNERABLE =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.BOOLEAN);
     /** 服务端权威战斗身体朝向（度）；NaN 表示脱战，恢复原版自然朝向。彻底解决客户端原地卡死 75° 与侧滑拧身问题。 */
     private static final EntityDataAccessor<Float> DATA_COMBAT_YAW =
@@ -114,6 +119,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     }
 
     private boolean transitionedToP2;
+    private boolean allowInternalSetHealth;
     private float guardReduction;
     private boolean hurtThisTick;
     private int hurtRecentTicks;
@@ -166,6 +172,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         builder.define(DATA_TRAIL_ACTIVE, false);
         builder.define(DATA_GRABBED_ID, -1);
         builder.define(DATA_TRANSITIONING, false);
+        builder.define(DATA_GRAB_INVULNERABLE, false);
         builder.define(DATA_COMBAT_YAW, Float.NaN);
         builder.define(DATA_BOSS_BAR_ID, Optional.empty());
     }
@@ -258,6 +265,27 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public boolean isTransitioning() { return entityData.get(DATA_TRANSITIONING); }
     public void setTransitioning(boolean transitioning) { entityData.set(DATA_TRANSITIONING, transitioning); }
+
+    /** 投技起手至招式结束全程无敌（涵盖所有一/二阶段 GRAB 招式前摇、抓中演出与收尾）。 */
+    public boolean isGrabInvulnerable() {
+        if (level().isClientSide) {
+            return entityData.get(DATA_GRAB_INVULNERABLE);
+        }
+        if (grabController != null && grabController.isGrabbing()) {
+            return true;
+        }
+        BossAction cur = actionManager != null ? actionManager.getCurrent() : null;
+        return cur != null && cur.getCategory() == BossAction.ActionCategory.GRAB;
+    }
+
+    private void syncGrabInvulnerableFlag() {
+        if (!level().isClientSide) {
+            boolean inv = isGrabInvulnerable();
+            if (entityData.get(DATA_GRAB_INVULNERABLE) != inv) {
+                entityData.set(DATA_GRAB_INVULNERABLE, inv);
+            }
+        }
+    }
 
     public float getCombatYaw() { return entityData.get(DATA_COMBAT_YAW); }
 
@@ -476,6 +504,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         // 招式引擎驱动
         actionManager.tick(target);
+        syncGrabInvulnerableFlag();
 
         // 非出招、非转阶段期间：完全禁止步行/跑步滑行，所有位移交由专属方向垫步、大闪与招式突进完成
         getNavigation().stop();
@@ -509,7 +538,12 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         if (hasEnteredPhase2() || isTransitioning()) return;
         transitionedToP2 = true;
         setTransitioning(true);
-        setHealth(getMaxHealth() * PHASE_2_THRESHOLD);
+        allowInternalSetHealth = true;
+        try {
+            super.setHealth(getMaxHealth() * PHASE_2_THRESHOLD);
+        } finally {
+            allowInternalSetHealth = false;
+        }
         grabController.releaseGrab();
         actionManager.resetCooldowns();
         actionManager.forceStartAction("phase_trans_1_to_2", getTarget());
@@ -532,9 +566,42 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     // ------------------------------------------------------------------
 
     @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        if (isTransitioning()) {
+            return true; // 转阶段演出绝对无敌（含 /kill）
+        }
+        if (isGrabInvulnerable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return true;
+        }
+        return super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public void setHealth(float health) {
+        if (!level().isClientSide && !allowInternalSetHealth) {
+            // 转阶段或投技无敌期间拦截外部直接削减血量（允许回血及内部显式流程）
+            if ((isTransitioning() || isGrabInvulnerable()) && health < this.getHealth()) {
+                return;
+            }
+            // 一阶段尚未转阶段前，任何扣血途径（含 /kill 或增伤倍率）均不得越过 50% 锁血线直接致死
+            if (!hasEnteredPhase2()) {
+                float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;
+                if (health < floorHp) {
+                    health = floorHp;
+                }
+            }
+        }
+        super.setHealth(health);
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isTransitioning()) {
-            return false; // 转阶段无敌演出
+            return false; // 转阶段无敌演出（含 /kill 亦不可穿透）
+        }
+        boolean bypassInvuln = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (isGrabInvulnerable() && !bypassInvuln) {
+            return false; // 投技起手至结束全程无敌
         }
         if (amount <= 0.0F) return false;
 
@@ -555,14 +622,33 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         // 剑脊格挡减伤
         float actual = amount * (1.0F - guardReduction);
 
-        // 首次 50% HP 锁血防一击跳过二阶段演出（已进入二阶段后不再锁血或重复转阶段）
+        // 首次 50% HP 锁血防一击跳过二阶段演出（含第一次 /kill：锁血至 50% 进入转阶段无敌，二阶段第二次 /kill 才击杀）
         float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;
         if (!hasEnteredPhase2() && getHealth() - actual <= floorHp) {
             actual = Math.max(0.0F, getHealth() - floorHp);
-            boolean res = actual > 0.0F ? super.hurt(source, actual) : true;
-            setHealth(floorHp);
+            boolean res;
+            if (actual > 0.0F) {
+                // 允许普通受击结算（setHealth 已兜底不低于 floorHp，防止增伤词条把第一次 /kill 抬成致死）
+                res = super.hurt(source, actual);
+            } else {
+                res = true;
+            }
+            allowInternalSetHealth = true;
+            try {
+                super.setHealth(floorHp);
+            } finally {
+                allowInternalSetHealth = false;
+            }
             beginPhaseTransition();
             return res;
+        }
+        if (bypassInvuln) {
+            allowInternalSetHealth = true;
+            try {
+                return super.hurt(source, actual);
+            } finally {
+                allowInternalSetHealth = false;
+            }
         }
         return super.hurt(source, actual);
     }
@@ -656,6 +742,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         actionManager.interruptCurrent();
         setSwordTrailActive(false);
         setTransitioning(false);
+        if (!level().isClientSide) {
+            entityData.set(DATA_GRAB_INVULNERABLE, false);
+        }
         setActiveAction("death", 0);
         // 保持 bossEvent.isVisible() 在 super.die 期间有效，确保 CopySoulDropHandler 正常识别 Boss 掉落
         super.die(damageSource);

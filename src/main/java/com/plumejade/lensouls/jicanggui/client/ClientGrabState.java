@@ -23,6 +23,7 @@ public final class ClientGrabState {
     private static boolean locked;
     private static int bossId = -1;
     private static boolean forceLookAtBoss;
+    private static int poseOrdinal;
     private static int localTimeout;
     private static boolean prevStruggleKey;
 
@@ -31,10 +32,21 @@ public final class ClientGrabState {
 
     public static void handleSync(GrabSyncPayload p) {
         if (p.locked()) {
+            boolean newlyLocked = !locked || poseOrdinal != p.poseOrdinal();
             locked = true;
             bossId = p.bossId();
             forceLookAtBoss = p.forceLookAtBoss();
+            poseOrdinal = p.poseOrdinal();
             localTimeout = 70;
+            // 二阶段极冰锁喉抓中首帧：客户端同步清火并立刻拉满 ticksFrozen，零延迟显示原版冻伤覆盖层
+            // （后续 t=28 熔岩巨剑贯穿点燃后由服务端同步自然融冰，保留“先冻再燃”效果）
+            if (newlyLocked && poseOrdinal == 3) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    mc.player.clearFire();
+                    mc.player.setTicksFrozen(Math.max(mc.player.getTicksFrozen(), 300));
+                }
+            }
         } else {
             reset();
         }
@@ -75,7 +87,9 @@ public final class ClientGrabState {
         if (boss == null) return;
 
         Vec3 eye = mc.player.getEyePosition((float) event.getPartialTick());
-        Vec3 target = boss.position().add(0.0D, 2.25D, 0.0D);
+        // P1 喷火投技注视点略微下移至上胸/右肩高度，便于第一人称看清整条右臂的松手右甩动作
+        double lookY = poseOrdinal == 0 ? 2.02D : 2.25D;
+        Vec3 target = boss.position().add(0.0D, lookY, 0.0D);
         Vec3 d = target.subtract(eye);
         double horiz = Math.hypot(d.x, d.z);
         if (horiz < 1.0E-4D) return;
@@ -95,6 +109,7 @@ public final class ClientGrabState {
         locked = false;
         bossId = -1;
         forceLookAtBoss = false;
+        poseOrdinal = 0;
         localTimeout = 0;
         prevStruggleKey = false;
     }

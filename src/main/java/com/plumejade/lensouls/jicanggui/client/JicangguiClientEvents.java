@@ -14,6 +14,7 @@ import com.plumejade.lensouls.jicanggui.client.shader.JicangguiShaders;
 import com.plumejade.lensouls.jicanggui.client.sound.JicangguiBgmHandler;
 import com.plumejade.lensouls.jicanggui.client.vfx.ClientVfxDispatcher;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
+import com.plumejade.lensouls.jicanggui.entity.FireProjectileEntity;
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import com.plumejade.lensouls.jicanggui.network.BossVfxPayload;
 import com.plumejade.lensouls.jicanggui.network.GrabSyncPayload;
@@ -52,6 +53,7 @@ public final class JicangguiClientEvents {
         BossVfxPayload.clientHandler = ClientVfxDispatcher::handleVfx;
         TelegraphZonePayload.clientHandler = ClientVfxDispatcher::handleTelegraph;
         GrabSyncPayload.clientHandler = ClientGrabState::handleSync;
+        FireProjectileEntity.clientTrailFinishHandler = JicangguiWorldVfx::finishProjectileTrail;
 
         modEventBus.addListener(JicangguiClientEvents::registerRenderers);
         modEventBus.addListener(JicangguiClientEvents::registerShaders);

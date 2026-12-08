@@ -18,6 +18,8 @@ public enum VfxKind {
     FLAME_PILLAR,
     /** 《赤炎焚面》贴脸高压喷火光束 */
     IGNI_FLAME_JET,
+    /** 《极冰锁喉·熔刃贯穿》穿背定向炽焰贯刺束 */
+    PIERCE_FLAME_SPEAR,
     /** 折线瞬身起终点空间扭曲爆发 */
     DASH_BLINK,
     /** 弹刀招架高饱和十字闪光 */

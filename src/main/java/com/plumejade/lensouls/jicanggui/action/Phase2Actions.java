@@ -11,11 +11,9 @@ import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.jicanggui.network.VfxKind;
 import com.plumejade.lensouls.jicanggui.registry.JicangguiSounds;
-import com.plumejade.lensouls.mixin.ForcedFreezePenetrationMixin;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -736,10 +734,10 @@ public final class Phase2Actions {
             //    第一人称清晰可见“被寒冰晶牢锁住”，同时正中央留出完整无遮挡走廊直视季沧癸与熔岩巨剑；
             // ② 后侧左右各 1 根在第三人称下补全环抱冰牢形态，第一人称位于相机背后零干扰。
             double[][] offsets = {
-                    {-0.56D, -0.48D, 0.84D, 11.0D}, // 前左框景晶柱（第一人称右侧边缘）
-                    {-0.56D,  0.48D, 0.84D, 11.0D}, // 前右框景晶柱（第一人称左侧边缘）
-                    { 0.46D, -0.56D, 0.76D, 10.0D}, // 后左包夹晶柱
-                    { 0.46D,  0.56D, 0.76D, 10.0D}  // 后右包夹晶柱
+                    {-0.58D, -0.54D, 0.84D, 6.0D},  // 前左框景晶柱（第一人称右侧 ~42° 边缘，不触近裁面且不挡 Boss）
+                    {-0.58D,  0.54D, 0.84D, 6.0D},  // 前右框景晶柱（第一人称左侧 ~42° 边缘，与右侧对称框景）
+                    { 0.46D, -0.58D, 0.78D, 8.0D},  // 后左包夹晶柱
+                    { 0.46D,  0.58D, 0.78D, 8.0D}   // 后右包夹晶柱
             };
             for (double[] spec : offsets) {
                 Vec3 offset = fwd.scale(spec[0]).add(right.scale(spec[1]));
@@ -803,13 +801,11 @@ public final class Phase2Actions {
                     // 先灭火并挂载极寒穿透标记，确保原版燃烧与皮革防冻不会清零 ticksFrozen，立刻拉满原版冰冻状态与冻伤覆盖层
                     victim.clearFire();
                     victim.getPersistentData().putLong(
-                            ForcedFreezePenetrationMixin.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 40L);
+                            JicangguiEntity.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 40L);
                     victim.setTicksFrozen(300);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 2));
-                    boss.playBossSound(JicangguiSounds.GRAB_HIT.get(), 1.4F, 1.05F);
-                    // 0.75s 紧凑极冰冻结接棒锁喉，按距 T=28 剩余帧数自适应微调语速，确保碎冰前已彻底放完不串音
-                    float freezePitch = Mth.clamp(15.5F / Math.max(10, 28 - t), 1.00F, 1.30F);
-                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.65F, freezePitch);
+                    // 完整播放原速原响度冻结音效（1.93s 自然走完，后续火焰喷射与寒冰破碎自然压过尾段）
+                    boss.playBossSound(JicangguiSounds.ICE_FREEZE.get(), 1.45F, 1.0F);
                     spawnIceCage(boss, victim);
                     // 抓中瞬间仅在脚底地面铺开 1 道干净的贴地寒霜环（去掉重复叠环的 ICE_SPIKE_ERUPT）
                     double groundY = boss.findSurfaceY(victim.getX(), boss.getY(), victim.getZ());
@@ -832,7 +828,7 @@ public final class Phase2Actions {
             if (t >= 11 && t <= 27 && v != null) {
                 v.clearFire();
                 v.getPersistentData().putLong(
-                        ForcedFreezePenetrationMixin.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 30L);
+                        JicangguiEntity.FORCE_FREEZE_UNTIL_TAG, boss.level().getGameTime() + 30L);
                 v.setTicksFrozen(300);
                 if (t >= 15 && t <= 25 && t % 2 == 0 && boss.level() instanceof ServerLevel sl) {
                     Vec3 vc = v.position().add(0.0D, v.getBbHeight() * 0.45D, 0.0D);
@@ -845,19 +841,21 @@ public final class Phase2Actions {
                 }
             }
 
-            // 蓄力预兆（T=25）：左手后拉 1.4x 熔岩巨剑开启刀光（极轻刀光呼吸引子，确保不污染 T=28 碎冰纯净度）
-            if (t == 25) {
-                boss.setSwordTrailActive(true);
-                boss.playLayeredSound(JicangguiSounds.SWING_FLAME.get(), 0.20F, 0.92F);
+            // 火焰喷射完整有效响度段（T=22，提前于 T=28 寒冰破碎 0.30s 起播，先柔和起火涌升，再于 T=34 轰飞时达峰）
+            if (t == 22) {
+                boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.85F, 1.0F);
             }
 
-            // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！清脆碎冰 + 穿背定向炽焰贯刺束（先冻再燃）
+            // 蓄力刀光预兆（T=25）：左手后拉 1.4x 熔岩巨剑开启刀光
+            if (t == 25) {
+                boss.setSwordTrailActive(true);
+            }
+
+            // 段 2（T=28）：1.5x 熔岩巨剑直刺贯穿冰雕胸口！纯净响亮的寒冰破碎主干
             if (t == 28 && !pierced) {
                 pierced = true;
                 shatterIceCage(boss, v);
-                // 寒冰破碎独占绝对主干（此前 ICE_FREEZE 已收尾放完）；THRUST 退为极轻低频贯胸实感
-                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.75F, 1.0F);
-                boss.playLayeredSound(JicangguiSounds.THRUST.get(), 0.22F, 0.85F);
+                boss.playBossSound(JicangguiSounds.ICE_SHATTER.get(), 1.65F, 1.0F);
                 if (v != null) {
                     float mult = boss.getGrabController().getStruggleDamageMultiplier();
                     v.invulnerableTime = 0;
@@ -888,9 +886,6 @@ public final class Phase2Actions {
                 boss.getGrabController().releaseGrab();
                 if (v != null) {
                     v.invulnerableTime = 0;
-                    // 终结爆炎适度收束，保留轰飞收尾冲击同时给 T=28 的 ICE_SHATTER 冰屑余韵留出清晰空间
-                    boss.playLayeredSound(JicangguiSounds.FLAME_JET.get(), 0.52F, 0.95F);
-                    boss.playLayeredSound(JicangguiSounds.SLAM.get(), 0.48F, 0.88F);
                     HitboxHelper.applyHit(boss, v, 14.0F * mult, 1.85D, 0.48D, HitboxHelper.ElementTag.FIRE, true);
                     double groundY = boss.findSurfaceY(v.getX(), boss.getY(), v.getZ());
                     Vec3 groundPos = new Vec3(v.getX(), groundY, v.getZ());

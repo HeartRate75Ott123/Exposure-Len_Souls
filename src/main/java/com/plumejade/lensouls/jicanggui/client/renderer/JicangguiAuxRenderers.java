@@ -111,28 +111,38 @@ public final class JicangguiAuxRenderers {
             float s = entity.getSpikeScale();
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
+            float tilt = entity.getTiltDeg();
+            if (Math.abs(tilt) > 0.01F) {
+                poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
+            }
             poseStack.scale(s, s * prog, s);
 
             // 单通道统一提交：全部冰刺共享一个缓冲区无中途 flush 断批；先绘晶核再包覆外晶与副刺
             // 光影激活时仅对最终 RGB 乘柔化系数，保持管线、深度写入与合批完全一致
             float brightness = IrisCompat.isShadersActive() ? SHADER_BRIGHTNESS_SCALE : 1.0F;
             VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
-            drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F, brightness);
-            drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F, brightness);
+            if (entity.isCageCrystal()) {
+                // 投技冰牢专用修长冰晶尖枪：仅收窄形态与去掉厚重侧副刺，颜色与不透明度与常态冰刺完全一致，确保光影下辉光强度一致
+                drawCrystalSpike(poseStack, vc, 0.14F, 2.35F, 0.95F, 1.00F, 1.00F, 0.95F, brightness);
+                drawCrystalSpike(poseStack, vc, 0.28F, 2.80F, 0.28F, 0.90F, 1.00F, 0.78F, brightness);
+            } else {
+                drawCrystalSpike(poseStack, vc, 0.22F, 2.25F, 0.95F, 1.00F, 1.00F, 0.95F, brightness);
+                drawCrystalSpike(poseStack, vc, 0.44F, 2.75F, 0.28F, 0.90F, 1.00F, 0.78F, brightness);
 
-            // 斜生冰簇副刺 1 & 2
-            poseStack.pushPose();
-            poseStack.translate(0.28F, 0.0F, 0.14F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
-            drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F, brightness);
-            poseStack.popPose();
+                // 斜生冰簇副刺 1 & 2
+                poseStack.pushPose();
+                poseStack.translate(0.28F, 0.0F, 0.14F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-22.0F));
+                drawCrystalSpike(poseStack, vc, 0.24F, 1.45F, 0.35F, 0.95F, 1.00F, 0.75F, brightness);
+                poseStack.popPose();
 
-            poseStack.pushPose();
-            poseStack.translate(-0.24F, 0.0F, -0.18F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
-            drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F, brightness);
-            poseStack.popPose();
+                poseStack.pushPose();
+                poseStack.translate(-0.24F, 0.0F, -0.18F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(18.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-16.0F));
+                drawCrystalSpike(poseStack, vc, 0.22F, 1.25F, 0.18F, 0.72F, 1.00F, 0.75F, brightness);
+                poseStack.popPose();
+            }
 
             poseStack.popPose();
         }
@@ -224,23 +234,25 @@ public final class JicangguiAuxRenderers {
             poseStack.mulPose(Axis.YP.rotation(yawRad));
             poseStack.mulPose(Axis.XP.rotation(pitchRad));
 
-            VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
+            // 复用带 COLOR_DEPTH_WRITE + CULL 的单通道发光管线，写入深度缓冲彻底阻挡 Iris/光影体积云穿云；
+            // 先绘内层灼白炽核，再绘外层半透烈焰流星壳，最后绘双面旋转星环，避免深度剔除遮挡炽核
+            VertexConsumer vc = buffer.getBuffer(IceRenderTypes.ICE_SPIKE_EMISSIVE);
 
-            // 外层螺旋烈焰流星壳（前圆后尖）
-            poseStack.pushPose();
-            poseStack.mulPose(Axis.ZP.rotationDegrees(rollDeg));
-            drawCometSpindle(poseStack.last().pose(), vc, s * 0.96F, s * 1.10F, s * (mortar ? 2.55F : 2.35F),
-                    1.00F, 0.38F, 0.05F, 0.80F);
-            poseStack.popPose();
-
-            // 内层灼白金黄炽核
+            // 1. 内层灼白金黄炽核（先写入核心深度）
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(-rollDeg * 0.65F));
             drawCometSpindle(poseStack.last().pose(), vc, s * 0.52F, s * 0.82F, s * (mortar ? 1.65F : 1.50F),
                     1.00F, 0.97F, 0.74F, 0.98F);
             poseStack.popPose();
 
-            // 迫击陨炎专属：双交叉高速旋转炽焰星环，高空识别度拉满
+            // 2. 外层螺旋烈焰流星壳（前圆后尖，包覆内层炽核并写入外轮廓深度挡云）
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.ZP.rotationDegrees(rollDeg));
+            drawCometSpindle(poseStack.last().pose(), vc, s * 0.96F, s * 1.10F, s * (mortar ? 2.55F : 2.35F),
+                    1.00F, 0.38F, 0.05F, 0.80F);
+            poseStack.popPose();
+
+            // 3. 迫击陨炎专属：双交叉高速旋转炽焰星环（双面绕序兼容 CULL，上下视角皆可见且不穿云）
             if (mortar) {
                 poseStack.pushPose();
                 poseStack.mulPose(Axis.XP.rotationDegrees(38.0F));
@@ -292,11 +304,18 @@ public final class JicangguiAuxRenderers {
                 double a1 = Math.PI * 2.0D * (i + 1) / segs;
                 float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
                 float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+                // 顶面与底面双面绕序，配合 CULL + COLOR_DEPTH_WRITE 确保上下视角均可见且不穿云
                 quadEmissive(vc, m,
                         c0 * innerR, 0.0F, s0 * innerR,
                         c0 * outerR, 0.0F, s0 * outerR,
                         c1 * outerR, 0.0F, s1 * outerR,
                         c1 * innerR, 0.0F, s1 * innerR,
+                        cr, cg, cb, ca);
+                quadEmissive(vc, m,
+                        c0 * innerR, 0.0F, s0 * innerR,
+                        c1 * innerR, 0.0F, s1 * innerR,
+                        c1 * outerR, 0.0F, s1 * outerR,
+                        c0 * outerR, 0.0F, s0 * outerR,
                         cr, cg, cb, ca);
             }
         }

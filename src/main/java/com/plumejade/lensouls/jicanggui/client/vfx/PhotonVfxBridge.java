@@ -69,8 +69,8 @@ public final class PhotonVfxBridge {
                     (float) (pos.y - (anchor.getY() + 0.5D)),
                     (float) (pos.z - (anchor.getZ() + 0.5D))
             ));
-            // 喷火类定向特效：将 Cone 默认 +Y 发射轴旋转对齐到真实 (yaw, pitch) 喷射方向
-            if (kind == VfxKind.IGNI_FLAME_JET) {
+            // 喷火/穿刺类定向特效：将 Cone 默认 +Y 发射轴旋转对齐到真实 (yaw, pitch) 喷射方向
+            if (kind == VfxKind.IGNI_FLAME_JET || kind == VfxKind.PIERCE_FLAME_SPEAR) {
                 executor.setRotation(aimUpToDirection(yaw, pitch));
             }
             executor.setAllowMulti(true);
@@ -132,6 +132,10 @@ public final class PhotonVfxBridge {
                 // 4. 外周高速飞溅火星余烬
                 list.add(flameJetSparks(s));
             }
+            case PIERCE_FLAME_SPEAR -> {
+                // 贯胸穿背定向锐利火星束（收束锥角、不生烟雾，精准配合 jicanggui_flame.fsh 穿刺枪芒）
+                list.add(pierceSpearSparks(s));
+            }
             case DASH_BLINK -> {
                 Box box = new Box();
                 box.setEmitFrom(Box.Type.Shell);
@@ -172,6 +176,26 @@ public final class PhotonVfxBridge {
     // ------------------------------------------------------------------
     //  掐脖喷火三层定向火焰喷射（Cone 沿 +Y 发射，由 executor.setRotation 对准目标）
     // ------------------------------------------------------------------
+
+    /** 贯胸穿背定向细长火星束（收束 11° 锥角，干净利落不遮视野） */
+    private static ParticleEmitter pierceSpearSparks(float scale) {
+        ParticleConfig cfg = base(9, 0xFFFFFF, 0.96F, 24);
+        Cone cone = new Cone();
+        cone.setRadius(0.10F * scale);
+        cone.setAngle(11.0F);
+        cfg.shape.setShape(cone);
+        cfg.setStartSpeed(new RandomConstant(5.8F, 9.6F));
+        float sz = 0.115F * Math.min(1.4F, scale);
+        cfg.setStartSize(new NumberFunction3(sz, sz, sz));
+        cfg.renderer.setRenderMode(ParticleRendererSetting.Mode.StretchedBillboard);
+        cfg.renderer.setLengthScale(2.1F);
+        cfg.renderer.setVelocityScale(3.6F);
+        addBurst(cfg, 0, 14);
+        applyColorRamp(cfg, 0xFFFCE4, 0xFF9620, 0xD82A08, 0.95F);
+        applySizeCurve(cfg, 0.65F, 1.15F, 0.08F);
+        applyDrag(cfg, 0.90F, 0.02F);
+        return new ConfiguredEmitter(cfg);
+    }
 
     /** 1. 炽白-金黄高压喷火核心束 */
     private static ParticleEmitter flameJetCore(float scale) {

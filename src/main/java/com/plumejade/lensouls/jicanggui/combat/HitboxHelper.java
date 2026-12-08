@@ -185,7 +185,7 @@ public final class HitboxHelper {
         if (element == ElementTag.FIRE) {
             target.igniteForSeconds(4.0F);
         } else if (element == ElementTag.FROST) {
-            target.setTicksFrozen(Math.min(260, target.getTicksFrozen() + 130));
+            target.setTicksFrozen(Math.max(target.getTicksFrozen(), Math.min(260, target.getTicksFrozen() + 130)));
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1));
         }
         target.hurt(src, damage);

@@ -17,6 +17,7 @@ public abstract class BossAction {
     public enum ActionCategory {
         MELEE,
         QUICKSTEP,
+        NAV_STEP,
         MOBILITY,
         GRAB,
         RANGED_ZONE,
@@ -126,17 +127,17 @@ public abstract class BossAction {
         return weight;
     }
 
-    /** 招式收招后的极短衔接间隔（真实反击窗留在招式动画后摇内，绝不靠僵直站桩凑间隔）。 */
+    /** 招式收招后的非出招间隙（>=4t 时会自动由四向寻路小闪无缝填充步法游走/寻路，绝不原地发呆）。 */
     public int getRecoveryTicks(JicangguiEntity boss) {
         boolean p2 = boss.getPhase() == 2;
         var rand = boss.getRandom();
         return switch (category) {
-            case QUICKSTEP, MOBILITY -> 0;
-            case MELEE -> p2 ? 0 : rand.nextInt(2);
-            case COUNTER -> p2 ? 1 : 1 + rand.nextInt(2);
-            case RANGED_ZONE -> p2 ? 1 : 1 + rand.nextInt(2);
-            case GRAB -> p2 ? 2 : 2 + rand.nextInt(2);
-            case ULTIMATE -> 4 + rand.nextInt(3);
+            case QUICKSTEP, NAV_STEP, MOBILITY -> 0;
+            case MELEE -> p2 ? 0 : rand.nextInt(3);
+            case COUNTER -> p2 ? 1 : 4 + rand.nextInt(3);
+            case RANGED_ZONE -> p2 ? 1 : 4 + rand.nextInt(3);
+            case GRAB -> p2 ? 2 : 6 + rand.nextInt(3);
+            case ULTIMATE -> 5 + rand.nextInt(3);
             case TRANSITION -> 1;
         };
     }

@@ -31,6 +31,10 @@ public class IceSpikeEntity extends Entity {
             SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_HOLD_TICKS =
             SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_CAGE_CRYSTAL =
+            SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_TILT_DEG =
+            SynchedEntityData.defineId(IceSpikeEntity.class, EntityDataSerializers.FLOAT);
 
     @Nullable
     private UUID ownerUuid;
@@ -63,7 +67,7 @@ public class IceSpikeEntity extends Entity {
     }
 
     /** 纯视觉冰晶柱（无伤害、无击退，用于《极冰锁喉·熔刃贯穿》投技冻结冰牢演出，可由服务端在贯穿瞬间提前碎裂销毁）。 */
-    public static IceSpikeEntity createVisualCrystal(Level level, Vec3 pos, float yawDeg,
+    public static IceSpikeEntity createVisualCrystal(Level level, Vec3 pos, float yawDeg, float tiltDeg,
                                                      int warmupTicks, int holdTicks, float scale) {
         IceSpikeEntity spike = new IceSpikeEntity(JicangguiEntities.ICE_SPIKE.get(), level);
         spike.setPos(pos);
@@ -74,6 +78,8 @@ public class IceSpikeEntity extends Entity {
         spike.entityData.set(DATA_WARMUP, w);
         spike.entityData.set(DATA_SCALE, scale);
         spike.entityData.set(DATA_HOLD_TICKS, h);
+        spike.entityData.set(DATA_CAGE_CRYSTAL, true);
+        spike.entityData.set(DATA_TILT_DEG, tiltDeg);
         spike.totalLife = w + h + 10;
         return spike;
     }
@@ -81,6 +87,8 @@ public class IceSpikeEntity extends Entity {
     public int getWarmup() { return entityData.get(DATA_WARMUP); }
     public int getAgeTicks() { return level().isClientSide ? entityData.get(DATA_AGE) : serverAge; }
     public float getSpikeScale() { return entityData.get(DATA_SCALE); }
+    public boolean isCageCrystal() { return entityData.get(DATA_CAGE_CRYSTAL); }
+    public float getTiltDeg() { return entityData.get(DATA_TILT_DEG); }
 
     /** 客户端渲染破土伸展比例（0 = 埋藏，1 = 完全破土，尾部平滑回缩）。 */
     public float getEruptProgress(float partialTick) {
@@ -126,6 +134,8 @@ public class IceSpikeEntity extends Entity {
         builder.define(DATA_AGE, 0);
         builder.define(DATA_SCALE, 1.0F);
         builder.define(DATA_HOLD_TICKS, 24);
+        builder.define(DATA_CAGE_CRYSTAL, false);
+        builder.define(DATA_TILT_DEG, 0.0F);
     }
 
     @Override

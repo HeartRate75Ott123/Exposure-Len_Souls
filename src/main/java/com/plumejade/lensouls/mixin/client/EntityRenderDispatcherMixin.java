@@ -9,8 +9,6 @@ import com.plumejade.lensouls.ability.client.StatusGlintBufferSource;
 import com.plumejade.lensouls.client.phantom.ClientPhantomHandler;
 import com.plumejade.lensouls.client.phantom.PhantomBufferSource;
 import com.plumejade.lensouls.client.phantom.SwarmPhantomClient;
-import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
-import com.plumejade.lensouls.jicanggui.client.arena.ArenaPlayerFade;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -87,16 +85,6 @@ public abstract class EntityRenderDispatcherMixin {
         if (ItemRenderTracker.isRenderingItem()) {
             renderer.render(entity, rotationYaw, partialTicks, poseStack, buffer, packedLight);
             return;
-        }
-        // 五指悬庭演出收尾：主角模型按淡出进度压 alpha（复用虚灵半透明管线，覆盖身体/盔甲/持物），
-        // 让镜头落进眼位之前模型先化干净，替代旧实现在 1.35 格处的硬切。
-        if (ArenaCutsceneClient.isCutsceneActor(root)) {
-            float fade = ArenaPlayerFade.opacity();
-            if (fade < 0.999F) {
-                renderer.render(entity, rotationYaw, partialTicks, poseStack,
-                        new PhantomBufferSource(buffer, fade), packedLight);
-                return;
-            }
         }
         // 幻术师照片召唤的幻影幻翼：alpha 由 S2C 时效包（服务端只在开始追踪时发一次余命）
         // 本地按时间推算，不再读原版 Phantom 的同步数据槽。

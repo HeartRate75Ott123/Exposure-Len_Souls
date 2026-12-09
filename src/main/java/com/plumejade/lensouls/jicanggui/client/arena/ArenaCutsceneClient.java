@@ -109,7 +109,6 @@ public final class ArenaCutsceneClient {
                 }
                 renderCutsceneTick = serverCutsceneTick;
                 lastFrameNanos = System.nanoTime();
-                ArenaPlayerFade.reset();
                 smoothBarrierProgress = targetBarrierProgress;
                 resetIntroTransientFlags();
                 if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
@@ -122,7 +121,6 @@ public final class ArenaCutsceneClient {
             renderCutsceneTick = 0.0F;
             lastFrameNanos = 0L;
             resetIntroTransientFlags();
-            ArenaPlayerFade.reset();
             restoreSavedCameraType();
             // 开战演出结束瞬间，将触发玩家本地视角精准对齐正北广场中心（yaw=180, pitch=-4）
             if (oldType == ArenaEncounterManager.CUTSCENE_INTRO) {
@@ -197,8 +195,7 @@ public final class ArenaCutsceneClient {
         }
 
         if (cutsceneType != ArenaEncounterManager.CUTSCENE_NONE) {
-            // 演出主体期锁第三人称背面以展示主角完整动作；
-            // 第一人称尾声要等主角模型淡出干净（isInFirstPersonHandoff）才放开，避免模型整块消失
+            // 演出主体期锁第三人称背面以展示主角完整动作；第一人称尾声临近眼位交接时放开，避免头内穿模
             boolean inFirstPersonHandoff = isInFirstPersonHandoff();
             if (mc.options != null) {
                 CameraType desired = inFirstPersonHandoff ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
@@ -216,7 +213,6 @@ public final class ArenaCutsceneClient {
                 lastFrameNanos = 0L;
                 outroFocusPos = null;
                 resetIntroTransientFlags();
-                ArenaPlayerFade.reset();
                 restoreSavedCameraType();
             }
         } else if (dawnRestored && !mc.isPaused()) {
@@ -432,64 +428,46 @@ public final class ArenaCutsceneClient {
         float t = advanceMonotonicRenderTick();
         if (cutsceneType == ArenaEncounterManager.CUTSCENE_INTRO) {
             syncIntroVisualEntitiesAndVfx(mc, t);
-            CameraFrame frame = computeIntroCamera(t);
-            advanceActorFade(frame);
-            return frame;
+            return computeIntroCamera(t);
         }
         if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
             syncOutroVisualCore(mc, t);
-            CameraFrame frame = computeOutroCamera(t);
-            advanceActorFade(frame);
-            return frame;
+            return computeOutroCamera(t);
         }
         return null;
     }
 
     /**
-     * 相机是否保持第三人称分离（渲染本地玩家模型）。
-     * <p>
-     * 不再用"镜头距眼 1.35 格"这种硬阈值——那样模型会在 6 格开外整块消失。
-     * 现在只要模型还没淡出干净就保持分离态，让它继续渲染并一路淡到 0，
-     * 淡干净之后才交还原版第一人称，于是没有"模型瞬间消失"的那一帧。
+     * 相机是否保持第三人称分离（渲染本地玩家模型）：
+     * 当原始视角为第一人称且尾声镜头拉近到玩家头周 1.35 格以内时提前切回非分离态，
+     * 彻底杜绝镜头穿过玩家头骨内部出现穿模帧。
      */
     public static boolean shouldDetachCamera(CameraFrame frame) {
-        return ArenaPlayerFade.isVisible();
-    }
-
-    /**
-     * 是否已进入第一人称交接（可以放开视角模式）。
-     * <p>
-     * 判据从固定 tick 改成"模型是否已经淡到看不见"：淡出没走完就一直留在第三人称，
-     * 保证释放的那一刻画面上本来就没有模型。
-     */
-    private static boolean isInFirstPersonHandoff() {
-        if (savedCameraType != CameraType.FIRST_PERSON) return false;
-        return !ArenaPlayerFade.isVisible();
-    }
-
-    /** 每渲染帧按相机到眼的距离刷新主角模型不透明度。 */
-    private static void advanceActorFade(CameraFrame frame) {
-        ArenaPlayerFade.set(computeActorFadeTarget(frame));
-    }
-
-    /**
-     * 计算这一帧的模型不透明度。
-     * <p>
-     * 只有"演出前是第一人称"这条路径需要淡化——镜头最终会落进玩家头骨眼位；
-     * 原本就是第三人称背面/正面时终点在身后或面前 3.85 格，模型全程完整可见，不做处理。
-     * <p>
-     * 淡化只看相机到眼位的距离（14 格起、0.8 格内全透明）：镜头曲线不变，
-     * 距离随曲线自然收缩，于是模型在镜头落进头骨之前一定已经化干净。
-     */
-    private static float computeActorFadeTarget(CameraFrame frame) {
         if (savedCameraType != CameraType.FIRST_PERSON) {
-            return 1.0F;
+            return true;
+        }
+        if (isInFirstPersonHandoff()) {
+            return false;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.player.getId() != actorPlayerId) {
-            return 1.0F;
+        if (mc.player != null && mc.player.getId() == actorPlayerId) {
+            Vec3 eye = mc.player.getEyePosition(1.0F);
+            if (frame.pos().distanceToSqr(eye) < 1.35D * 1.35D) {
+                return false;
+            }
         }
-        return ArenaPlayerFade.distanceRamp(frame.pos().distanceTo(mc.player.getEyePosition(1.0F)));
+        return true;
+    }
+
+    private static boolean isInFirstPersonHandoff() {
+        if (savedCameraType != CameraType.FIRST_PERSON) return false;
+        if (cutsceneType == ArenaEncounterManager.CUTSCENE_INTRO) {
+            return renderCutsceneTick >= 163.5F;
+        }
+        if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
+            return renderCutsceneTick >= 154.0F;
+        }
+        return false;
     }
 
     /** 第二段演出 120+ FPS 连续同步朝之核飞升坐标，消除服务端 20 TPS 发包导致的飞天抽搐。 */
@@ -643,8 +621,7 @@ public final class ArenaCutsceneClient {
             pos = c.add(Math.sin(ang) * rad, camY, Math.cos(ang) * rad);
             look = c.add(0.0D, Mth.lerp(u, 3.6D, 13.8D), 0.0D);
         } else {
-            // 镜 5（152..168t）：丝滑落回玩家原始视角位（第三人称落到背后肩后；第一人称照旧落到眼位，
-            // 靠主角模型先淡出干净来避免"模型整块消失"与镜头穿头）
+            // 镜 5（152..168t）：丝滑落回玩家原始视角位（第三人称直接落到背后肩后，第一人称临近眼位自动隐藏模型防穿头）
             float u = smoothstep(Mth.clamp((t - 152.0F) / 16.0F, 0.0F, 1.0F));
             Vec3 startPos = c.add(Math.sin(0.68D) * 31.2D, 21.0D, Math.cos(0.68D) * 31.2D);
             Vec3 eyePos = new Vec3(arenaCenter.getX() + 0.5D, arenaCenter.getY() + 2.62D,
@@ -782,7 +759,6 @@ public final class ArenaCutsceneClient {
 
     public static void reset() {
         restoreSavedCameraType();
-        ArenaPlayerFade.reset();
         resetIntroTransientFlags();
         bossHandAnchorPos = null;
         bossHandAnchorNanos = 0L;

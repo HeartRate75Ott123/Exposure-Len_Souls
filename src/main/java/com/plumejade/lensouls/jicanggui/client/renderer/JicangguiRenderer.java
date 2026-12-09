@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.jicanggui.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -106,6 +107,14 @@ public class JicangguiRenderer extends GeoEntityRenderer<JicangguiEntity> {
             if (base.lengthSqr() > 1.0E-4D && tip.lengthSqr() > 1.0E-4D && base.distanceToSqr(tip) < 180.0D) {
                 JicangguiWorldVfx.submitSwordSample(entity.getId(), base, tip,
                         entity.getPhase(), entity.isSwordTrailActive());
+            }
+        }
+        var handOpt = getGeoModel().getBone("hand_r_anchor");
+        if (handOpt.isPresent()) {
+            var hv = handOpt.get().getWorldPosition();
+            Vec3 handPos = new Vec3(hv.x, hv.y, hv.z);
+            if (handPos.lengthSqr() > 1.0E-4D) {
+                ArenaCutsceneClient.updateBossHandAnchor(entity.getId(), handPos);
             }
         }
     }

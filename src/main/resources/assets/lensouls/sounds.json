@@ -359,76 +359,79 @@
       }
     ]
   },
+  "wen_jing.pistol_burst": {
+    "sounds": [{ "name": "lensouls:wenjing/pistol_burst", "stream": false }]
+  },
   "wen_jing.pistol_shot": {
-    "sounds": [{ "name": "minecraft:item.crossbow.shoot", "type": "event", "pitch": 1.55 }]
+    "sounds": [{ "name": "lensouls:wenjing/pistol_single", "stream": false, "pitch": 1.05, "volume": 0.85 }]
   },
   "wen_jing.charged_execution": {
-    "sounds": [{ "name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 1.35, "volume": 0.9 }]
+    "sounds": [{ "name": "lensouls:wenjing/charged_execution", "stream": false }]
   },
   "wen_jing.grapple_fire": {
-    "sounds": [{ "name": "minecraft:block.piston.extend", "type": "event", "pitch": 1.75 }]
+    "sounds": [{ "name": "lensouls:wenjing/grapple_fire", "stream": false }]
   },
   "wen_jing.grapple_hit": {
-    "sounds": [{ "name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.85, "volume": 0.6 }]
+    "sounds": [{ "name": "lensouls:wenjing/grapple_hit", "stream": false }]
   },
   "wen_jing.thruster_sonic": {
-    "sounds": [{ "name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 1.45 }]
+    "sounds": [{ "name": "lensouls:wenjing/thruster_sonic", "stream": false }]
   },
   "wen_jing.holo_construct": {
-    "sounds": [{ "name": "minecraft:block.beacon.activate", "type": "event", "pitch": 1.6 }]
+    "sounds": [{ "name": "lensouls:wenjing/holo_construct", "stream": false }]
   },
   "wen_jing.railgun_charge": {
-    "sounds": [{ "name": "minecraft:entity.warden.sonic_charge", "type": "event", "pitch": 1.4 }]
+    "sounds": [{ "name": "lensouls:wenjing/railgun_charge", "stream": false }]
   },
   "wen_jing.railgun_fire": {
-    "sounds": [{ "name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 1.15 }]
+    "sounds": [{ "name": "lensouls:wenjing/railgun_fire", "stream": false }]
   },
   "wen_jing.construct_assemble": {
-    "sounds": [{ "name": "minecraft:block.beacon.power_select", "type": "event", "pitch": 0.85 }]
+    "sounds": [{ "name": "lensouls:wenjing/construct_assemble", "stream": false }]
   },
   "wen_jing.matrix_cannon_sweep": {
-    "sounds": [{ "name": "minecraft:entity.ender_dragon.shoot", "type": "event", "pitch": 0.75 }]
+    "sounds": [{ "name": "lensouls:wenjing/matrix_cannon_sweep", "stream": false }]
   },
   "wen_jing.overload_break": {
-    "sounds": [{ "name": "minecraft:block.glass.break", "type": "event", "pitch": 0.85 }]
+    "sounds": [{ "name": "lensouls:wenjing/overload_break", "stream": false }]
   },
   "wen_jing.book_flip": {
-    "sounds": [{ "name": "minecraft:item.book.page_turn", "type": "event", "pitch": 1.3 }]
+    "sounds": [{ "name": "lensouls:wenjing/book_flip", "stream": false }]
   },
   "wen_jing.petal_barrage_cast": {
-    "sounds": [{ "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.25 }]
+    "sounds": [{ "name": "lensouls:jicanggui/ice_freeze", "stream": false, "pitch": 1.25, "volume": 0.95 }]
   },
   "wen_jing.lance_charge": {
-    "sounds": [{ "name": "minecraft:block.amethyst_cluster.hit", "type": "event", "pitch": 1.45 }]
+    "sounds": [{ "name": "lensouls:wenjing/lance_charge", "stream": false }]
   },
   "wen_jing.lance_redirect": {
-    "sounds": [{ "name": "minecraft:block.amethyst_block.break", "type": "event", "pitch": 1.65 }]
+    "sounds": [{ "name": "lensouls:wenjing/arc_zizzle", "stream": false, "pitch": 1.1, "volume": 0.9 }]
   },
   "wen_jing.wolf_summon": {
-    "sounds": [{ "name": "minecraft:entity.wolf.howl", "type": "event", "pitch": 1.35 }]
+    "sounds": [{ "name": "lensouls:wenjing/wolf_summon", "stream": false }]
   },
   "wen_jing.wolf_lunge": {
-    "sounds": [{ "name": "minecraft:entity.wolf.growl", "type": "event", "pitch": 1.5 }]
+    "sounds": [{ "name": "lensouls:wenjing/wolf_lunge", "stream": false }]
   },
   "wen_jing.rune_telegraph": {
-    "sounds": [{ "name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 1.35 }]
+    "sounds": [{ "name": "lensouls:jicanggui/zone_telegraph", "stream": false, "pitch": 1.2, "volume": 0.95 }]
   },
   "wen_jing.rune_erupt": {
-    "sounds": [{ "name": "minecraft:entity.generic.explode", "type": "event", "pitch": 1.5, "volume": 0.75 }]
+    "sounds": [{ "name": "lensouls:jicanggui/ice_spike_wave", "stream": false, "pitch": 1.25, "volume": 0.95 }]
   },
   "wen_jing.danger_lock_ding": {
-    "sounds": [{ "name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1.95, "volume": 1.3 }]
+    "sounds": [{ "name": "lensouls:jicanggui/grab_warn", "stream": false, "pitch": 1.15, "volume": 1.15 }]
   },
   "wen_jing.blink_step": {
-    "sounds": [{ "name": "minecraft:entity.enderman.teleport", "type": "event", "pitch": 1.6 }]
+    "sounds": [{ "name": "lensouls:jicanggui/dash", "stream": false, "pitch": 1.18, "volume": 0.95 }]
   },
   "wen_jing.meteor_dive": {
-    "sounds": [{ "name": "minecraft:item.trident.riptide_3", "type": "event", "pitch": 1.3 }]
+    "sounds": [{ "name": "lensouls:jicanggui/flame_jet", "stream": false, "pitch": 1.35, "volume": 1.0 }]
   },
   "wen_jing.meteor_impact": {
-    "sounds": [{ "name": "minecraft:entity.generic.explode", "type": "event", "pitch": 0.75 }]
+    "sounds": [{ "name": "lensouls:jicanggui/slam", "stream": false, "pitch": 0.95, "volume": 1.15 }]
   },
   "wen_jing.phase_shift": {
-    "sounds": [{ "name": "minecraft:entity.wither.spawn", "type": "event", "pitch": 1.45, "volume": 0.7 }]
+    "sounds": [{ "name": "lensouls:jicanggui/ice_shatter", "stream": false, "pitch": 0.9, "volume": 1.1 }]
   }
 }

@@ -888,5 +888,9 @@
   "entity.lensouls.wen_jing_bolt": "机誓光弹",
   "entity.lensouls.wen_jing_phantom_wolf": "幽灵流光狼",
   "entity.lensouls.wen_jing_drone": "全息构筑体",
-  "entity.lensouls.wen_jing_hazard": "秘仪机誓力场"
+  "entity.lensouls.wen_jing_hazard": "秘仪机誓力场",
+  "entity.lensouls.dawn_core": "朝之核",
+  "message.lensouls.dawn_core.interact_hint": "§e右键以交互",
+  "message.lensouls.twilight_dawn.restored": "§6暮色散尽，晨曦重临——这片森林的太阳再次升起了。",
+  "message.lensouls.arena.reset": "§7挑战者全数陨落，五指悬庭的结界已消散，朝之核重新归位。"
 }

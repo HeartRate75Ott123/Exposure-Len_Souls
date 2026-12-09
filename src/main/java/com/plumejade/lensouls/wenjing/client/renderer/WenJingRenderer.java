@@ -66,11 +66,7 @@ public class WenJingRenderer extends GeoEntityRenderer<WenJingEntity> {
     @Override
     public RenderType getRenderType(WenJingEntity animatable, ResourceLocation texture,
                                     @Nullable MultiBufferSource bufferSource, float partialTick) {
-        if ((!animatable.isAlive() || animatable.deathTime > 0)
-                && animatable.deathTime >= WenJingEntity.DEATH_FADE_START_TICKS) {
-            return RenderType.entityTranslucent(texture);
-        }
-        return super.getRenderType(animatable, texture, bufferSource, partialTick);
+        return RenderType.entityTranslucent(texture);
     }
 
     @Override

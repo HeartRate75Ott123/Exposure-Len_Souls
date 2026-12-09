@@ -20,6 +20,7 @@ public final class WenJingSounds {
             DeferredRegister.create(Registries.SOUND_EVENT, LenSouls.MODID);
 
     // ---- 机誓重工轨（枪械 / 钩锁 / 构筑 / 轨道炮 / 推进器）----
+    public static final DeferredHolder<SoundEvent, SoundEvent> PISTOL_BURST = reg("wen_jing.pistol_burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> PISTOL_SHOT = reg("wen_jing.pistol_shot");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHARGED_EXECUTION = reg("wen_jing.charged_execution");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRAPPLE_FIRE = reg("wen_jing.grapple_fire");

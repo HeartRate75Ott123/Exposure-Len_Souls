@@ -8,15 +8,26 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.plumejade.lensouls.integration.IrisCompat;
+import com.plumejade.lensouls.jicanggui.arena.TwilightDawnSavedData;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaBarrierRenderer;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
+import com.plumejade.lensouls.jicanggui.client.arena.DawnCoreAuraRenderer;
+import com.plumejade.lensouls.jicanggui.client.arena.DawnCoreInteractHint;
+import com.plumejade.lensouls.jicanggui.client.arena.FiveFingerArenaAtmosphere;
+import com.plumejade.lensouls.jicanggui.client.arena.FiveFingerArenaSky;
 import com.plumejade.lensouls.jicanggui.client.hud.JicangguiBossBarOverlay;
+import com.plumejade.lensouls.jicanggui.client.renderer.DawnCoreRenderer;
 import com.plumejade.lensouls.jicanggui.client.renderer.JicangguiAuxRenderers;
 import com.plumejade.lensouls.jicanggui.client.renderer.JicangguiRenderer;
 import com.plumejade.lensouls.jicanggui.client.shader.JicangguiShaders;
 import com.plumejade.lensouls.jicanggui.client.sound.JicangguiBgmHandler;
 import com.plumejade.lensouls.jicanggui.client.vfx.ClientVfxDispatcher;
 import com.plumejade.lensouls.jicanggui.client.vfx.JicangguiWorldVfx;
+import com.plumejade.lensouls.jicanggui.entity.DawnCoreEntity;
 import com.plumejade.lensouls.jicanggui.entity.FireProjectileEntity;
 import com.plumejade.lensouls.jicanggui.entity.JicangguiEntity;
+import com.plumejade.lensouls.jicanggui.network.ArenaAnchorSyncPayload;
+import com.plumejade.lensouls.jicanggui.network.ArenaEncounterSyncPayload;
 import com.plumejade.lensouls.jicanggui.network.BossVfxPayload;
 import com.plumejade.lensouls.jicanggui.network.GrabSyncPayload;
 import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
@@ -54,6 +65,11 @@ public final class JicangguiClientEvents {
         BossVfxPayload.clientHandler = ClientVfxDispatcher::handleVfx;
         TelegraphZonePayload.clientHandler = ClientVfxDispatcher::handleTelegraph;
         GrabSyncPayload.clientHandler = ClientGrabState::handleSync;
+        ArenaAnchorSyncPayload.clientHandler = FiveFingerArenaAtmosphere::handleAnchorSync;
+        ArenaEncounterSyncPayload.clientHandler = ArenaCutsceneClient::handleSync;
+        DawnCoreEntity.clientAuraTickHandler = DawnCoreAuraRenderer::onCoreClientTick;
+        TwilightDawnSavedData.clientDynamicActiveSupplier = ArenaCutsceneClient::shouldUseDynamicTwilightTime;
+        TwilightDawnSavedData.clientTimeOfDaySupplier = ArenaCutsceneClient::getClientDynamicTimeOfDay;
         FireProjectileEntity.clientTrailFinishHandler = JicangguiWorldVfx::finishProjectileTrail;
 
         modEventBus.addListener(JicangguiClientEvents::registerRenderers);
@@ -67,6 +83,7 @@ public final class JicangguiClientEvents {
         event.registerEntityRenderer(JicangguiEntities.FIRE_PROJECTILE.get(), JicangguiAuxRenderers.FireProjectileRenderer::new);
         event.registerEntityRenderer(JicangguiEntities.FAKE_DEBRIS.get(), JicangguiAuxRenderers.DebrisRenderer::new);
         event.registerEntityRenderer(JicangguiEntities.DELAYED_HAZARD.get(), JicangguiAuxRenderers.NoopRenderer::new);
+        event.registerEntityRenderer(JicangguiEntities.DAWN_CORE.get(), DawnCoreRenderer::new);
     }
 
     private static void registerShaders(RegisterShadersEvent event) {
@@ -76,7 +93,10 @@ public final class JicangguiClientEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         ClientGrabState.onClientTick();
+        ArenaCutsceneClient.onClientTick();
         JicangguiBgmHandler.tick();
+        FiveFingerArenaAtmosphere.onClientTick();
+        DawnCoreInteractHint.tick();
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.level.getGameTime() % 20L == 0L) {
@@ -91,6 +111,7 @@ public final class JicangguiClientEvents {
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
         ClientGrabState.onMovementInput(event);
+        ArenaCutsceneClient.onMovementInput(event);
     }
 
     @SubscribeEvent
@@ -115,6 +136,12 @@ public final class JicangguiClientEvents {
      */
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        // 五指悬庭靠近淡入动态天空（AFTER_LEVEL / Fabulous AFTER_SKY，Iris/Sodium/原版全兼容）
+        FiveFingerArenaSky.onRenderLevelStage(event);
+        // 五指悬庭单向极高渐隐结界 + 朝之核着色器流光环绕（AFTER_LEVEL，Iris/Sodium/原版全兼容）
+        ArenaBarrierRenderer.onRenderLevelStage(event);
+        DawnCoreAuraRenderer.onRenderLevelStage(event);
+
         RenderLevelStageEvent.Stage stage = event.getStage();
         if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             if (!IrisCompat.isShadersActive() || !JicangguiWorldVfx.wantsProjectileTrailRender()) return;
@@ -214,6 +241,9 @@ public final class JicangguiClientEvents {
         ClientVfxDispatcher.reset();
         ClientGrabState.reset();
         JicangguiBgmHandler.stop();
+        FiveFingerArenaAtmosphere.reset();
+        ArenaCutsceneClient.reset();
+        DawnCoreInteractHint.reset();
         JicangguiBossBarOverlay.reset();
     }
 }

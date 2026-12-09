@@ -64,9 +64,10 @@ public class LenSouls {
         // 照片图鉴（解锁表 / 收藏 / 点击规则，玩家附件，copyOnDeath）
         com.plumejade.lensouls.photogallery.PhotoGalleryAttachments.register(modEventBus);
         ModEntities.register(modEventBus);
-        // ---- 季沧癸·海洋族冒险家·扭曲：实体与音效 ----
+        // ---- 季沧癸·海洋族冒险家·扭曲：实体、音效与终焉五指悬庭结构 ----
         com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
         com.plumejade.lensouls.jicanggui.registry.JicangguiSounds.register(modEventBus);
+        com.plumejade.lensouls.jicanggui.arena.FiveFingerArenaStructures.register(modEventBus);
         // ---- 文镜·机誓·秘法·a面的残响：实体与音效 ----
         com.plumejade.lensouls.wenjing.registry.WenJingEntities.register(modEventBus);
         com.plumejade.lensouls.wenjing.registry.WenJingSounds.register(modEventBus);
@@ -110,6 +111,10 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.fx.FxScheduler.class);
         NeoForge.EVENT_BUS.register(FreezeCleanupHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.command.LensoulsCommand.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.jicanggui.arena.ArenaAnchorTracker.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager.class);
+        com.plumejade.lensouls.jicanggui.entity.DawnCoreEntity.serverInteractHandler =
+                com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager::onDawnCoreInteract;
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.handler.VitalStrikeHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.handler.SoulSeverHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.handler.CameraLoginHandler.class);

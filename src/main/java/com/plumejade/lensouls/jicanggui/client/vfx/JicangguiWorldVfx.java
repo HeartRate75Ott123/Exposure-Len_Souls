@@ -640,6 +640,15 @@ public final class JicangguiWorldVfx {
                     drawRing(buf, cam, fx.pos, rad, 0.28F, r, g, b, alpha * 0.9F);
                     drawRing(buf, cam, fx.pos.add(0, 0.14D, 0), rad * 0.86D, 0.14F, 1.0F, 1.0F, 1.0F, alpha * 0.75F);
                 }
+                case DAWN_CORE_CORRUPT_BURST -> {
+                    // 恶魔猩红双层震荡环 + 炽白余烬碎裂星芒（朝之核魔化终末爆裂）
+                    double rad = fx.scale * (0.22D + Math.pow(t, 0.48D) * 2.15D);
+                    drawRing(buf, cam, fx.pos, rad, 0.32F, 0.88F, 0.08F, 0.09F, alpha * 0.94F);
+                    drawRing(buf, cam, fx.pos.add(0, 0.18D, 0), rad * 0.72D, 0.20F, 1.00F, 0.42F, 0.12F, alpha * 0.88F);
+                    drawRing(buf, cam, fx.pos.add(0, -0.18D, 0), rad * 0.52D, 0.16F, 1.00F, 0.90F, 0.72F, alpha * 0.76F);
+                    float starLen = fx.scale * (0.75F + (float) Math.pow(t, 0.42D) * 2.40F);
+                    drawCrossStar(buf, cam, fx.pos, starLen, 1.00F, 0.22F, 0.12F, alpha * 0.96F);
+                }
                 case FLAME_PILLAR -> {
                     float rad = fx.scale * (0.45F + (1.0F - t) * 0.45F);
                     float h = (4.8F + fx.scale * 1.4F) * Math.min(1.0F, t * 4.5F);

@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.mixin.client;
 
 import com.plumejade.lensouls.handler.curse.AttackDiag;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
 import com.plumejade.lensouls.network.PhotoSwingPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -9,17 +10,22 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 捕获玩家每次左键攻击意图（含空手/对空气），发送挥击信号到服务端，
- * 触发 Boss 照片弹幕判定（覆盖原版空手连续左键）。
+ * 触发 Boss 照片弹幕判定（覆盖原版空手连续左键）；同时在五指悬庭 CG 演出期屏蔽左右键交互与挥手。
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftSwingMixin {
 
-    @Inject(method = "startAttack", at = @At("HEAD"))
+    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void lensouls$onStartAttack(CallbackInfoReturnable<Boolean> cir) {
+        if (ArenaCutsceneClient.isCutsceneActive()) {
+            cir.setReturnValue(false);
+            return;
+        }
         PacketDistributor.sendToServer(new PhotoSwingPacket());
         // 「空挥」诊断：客户端这一次左键**到底指到了什么**。
         // 只有这里指向了实体，服务端才会收到攻击包；指向空气 ⇒ 服务端连受伤事件都不会有。
@@ -43,6 +49,13 @@ public abstract class MinecraftSwingMixin {
                             mc.player.getMainHandItem().getItem());
                 }
             }
+        }
+    }
+
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void lensouls$blockUseItemDuringCutscene(CallbackInfo ci) {
+        if (ArenaCutsceneClient.isCutsceneActive()) {
+            ci.cancel();
         }
     }
 }

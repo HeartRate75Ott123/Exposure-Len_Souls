@@ -120,6 +120,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     private boolean transitionedToP2;
     private boolean allowInternalSetHealth;
+    private boolean cutsceneLocked;
+    @Nullable
+    private BlockPos arenaCenter;
     private float guardReduction;
     private boolean hurtThisTick;
     private int hurtRecentTicks;
@@ -265,6 +268,31 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     public boolean isTransitioning() { return entityData.get(DATA_TRANSITIONING); }
     public void setTransitioning(boolean transitioning) { entityData.set(DATA_TRANSITIONING, transitioning); }
+
+    /** 开战电影演出期间锁定 Boss AI、无敌并暂缓挂载血条。 */
+    public boolean isCutsceneLocked() { return cutsceneLocked; }
+
+    /** 五指悬庭遭遇绑定的广场中心坐标（写入 NBT，大退重进后可自动重绑结界与战后朝之核）。 */
+    @Nullable
+    public BlockPos getArenaCenter() { return arenaCenter; }
+
+    public void setArenaCenter(@Nullable BlockPos center) {
+        this.arenaCenter = center == null ? null : center.immutable();
+    }
+
+    public void setCutsceneLocked(boolean locked) {
+        this.cutsceneLocked = locked;
+        if (!level().isClientSide) {
+            if (locked) {
+                this.setTarget(null);
+                this.getNavigation().stop();
+                this.bossEvent.removeAllPlayers();
+            } else {
+                syncBossBarStatus();
+                syncBossBarPlayers();
+            }
+        }
+    }
 
     /** 投技起手至招式结束全程无敌（涵盖所有一/二阶段 GRAB 招式前摇、抓中演出与收尾）。 */
     public boolean isGrabInvulnerable() {
@@ -429,6 +457,16 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             return;
         }
 
+        if (cutsceneLocked) {
+            getNavigation().stop();
+            setZza(0.0F);
+            setXxa(0.0F);
+            setTarget(null);
+            setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+            setCombatYaw(this.yBodyRot);
+            return;
+        }
+
         // 同步 Boss 血条名称、进度与可见距离（距离过远自动移除，避免超视距挂载原版血条）
         syncBossBarStatus();
         if ((this.tickCount & 3) == 0) {
@@ -567,8 +605,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        if (isTransitioning()) {
-            return true; // 转阶段演出绝对无敌（含 /kill）
+        if (isTransitioning() || cutsceneLocked) {
+            return true; // 转阶段或开战电影演出期间绝对无敌
         }
         if (isGrabInvulnerable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return true;
@@ -579,8 +617,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     @Override
     public void setHealth(float health) {
         if (!level().isClientSide && !allowInternalSetHealth) {
-            // 转阶段或投技无敌期间拦截外部直接削减血量（允许回血及内部显式流程）
-            if ((isTransitioning() || isGrabInvulnerable()) && health < this.getHealth()) {
+            // 转阶段、演出锁定或投技无敌期间拦截外部直接削减血量（允许回血及内部显式流程）
+            if ((isTransitioning() || cutsceneLocked || isGrabInvulnerable()) && health < this.getHealth()) {
                 return;
             }
             // 一阶段尚未转阶段前，任何扣血途径（含 /kill 或增伤倍率）均不得越过 50% 锁血线直接致死
@@ -596,8 +634,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isTransitioning()) {
-            return false; // 转阶段无敌演出（含 /kill 亦不可穿透）
+        if (isTransitioning() || cutsceneLocked) {
+            return false; // 转阶段或电影演出期间绝对无敌
         }
         boolean bypassInvuln = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         if (isGrabInvulnerable() && !bypassInvuln) {
@@ -786,7 +824,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         trackingPlayers.add(player);
-        if (isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
+        if (!cutsceneLocked && isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
             // 在发送 ADD 包前先同步真实血量与名称，避免区块重载/传送回来时先发满血 1.0 再跌落到当前血量
             syncBossBarStatus();
             bossEvent.addPlayer(player);
@@ -950,11 +988,22 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         boolean enteredP2 = hasEnteredPhase2();
         tag.putInt("JcgPhase", enteredP2 ? 2 : getPhase());
         tag.putBoolean("JcgTransP2", enteredP2);
+        if (arenaCenter != null) {
+            tag.putBoolean("JcgHasArena", true);
+            tag.putInt("JcgArenaX", arenaCenter.getX());
+            tag.putInt("JcgArenaY", arenaCenter.getY());
+            tag.putInt("JcgArenaZ", arenaCenter.getZ());
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.getBoolean("JcgHasArena")) {
+            arenaCenter = new BlockPos(tag.getInt("JcgArenaX"), tag.getInt("JcgArenaY"), tag.getInt("JcgArenaZ"));
+        } else {
+            arenaCenter = null;
+        }
         int savedPhase = tag.contains("JcgPhase") ? Mth.clamp(tag.getInt("JcgPhase"), 1, 2) : 1;
         boolean savedTrans = tag.getBoolean("JcgTransP2");
         // 只要存档中曾触发或进入过二阶段，读档后即永久锁定在二阶段，杜绝读档/回血后二次转阶段

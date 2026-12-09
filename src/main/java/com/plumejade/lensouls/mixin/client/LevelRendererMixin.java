@@ -64,7 +64,8 @@ public abstract class LevelRendererMixin {
                                      Matrix4f projection, float partialTick,
                                      double camX, double camY, double camZ,
                                      CallbackInfo ci) {
-        if (TimeFreezeSky.isSkyActive()) {
+        if (TimeFreezeSky.isSkyActive()
+                || com.plumejade.lensouls.jicanggui.client.arena.FiveFingerArenaSky.shouldSuppressVanillaClouds()) {
             ci.cancel();
         }
     }

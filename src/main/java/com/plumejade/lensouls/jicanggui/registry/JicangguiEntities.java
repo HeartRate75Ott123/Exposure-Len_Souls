@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.jicanggui.registry;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.jicanggui.entity.DawnCoreEntity;
 import com.plumejade.lensouls.jicanggui.entity.DelayedHazardEntity;
 import com.plumejade.lensouls.jicanggui.entity.FakeDebrisEntity;
 import com.plumejade.lensouls.jicanggui.entity.FireProjectileEntity;
@@ -72,6 +73,16 @@ public final class JicangguiEntities {
                     .updateInterval(2)
                     .noSave()
                     .build("jicanggui_fake_debris"));
+
+    /** 朝之核（Core of Dawn）— 五指悬庭广场中央交互与演出核心（随区块持久化存档） */
+    public static final DeferredHolder<EntityType<?>, EntityType<DawnCoreEntity>> DAWN_CORE =
+            ENTITIES.register("dawn_core", () -> EntityType.Builder
+                    .<DawnCoreEntity>of(DawnCoreEntity::new, MobCategory.MISC)
+                    .sized(1.6F, 1.6F)
+                    .clientTrackingRange(96)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("dawn_core"));
 
     private JicangguiEntities() {
     }

@@ -30,7 +30,9 @@
     "ElementActivityAdjustMixin",
     "BlockFortuneDropMixin",
     "EnchantmentHelperLootingMixin",
-    "ForcedFreezePenetrationMixin"
+    "ForcedFreezePenetrationMixin",
+    "compat.FinalCastleStructureMixin",
+    "TwilightDawnLevelMixin"
   ],
   "client": [
     "client.ItemRendererMixin",
@@ -53,9 +55,13 @@
     "client.BossHealthOverlayMixin",
     "client.PhantomRemnantScaleMixin",
     "client.AnnihilationExplosionClockMixin",
-    "client.ActionBarHintMixin"
+    "client.ActionBarHintMixin",
+    "client.ArenaCutsceneCameraMixin",
+    "client.ArenaCutscenePoseMixin",
+    "compat.TFSkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "plugin": "com.plumejade.lensouls.mixin.LensoulsMixinPlugin"
 }

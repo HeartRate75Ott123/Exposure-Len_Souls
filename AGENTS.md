@@ -56,6 +56,7 @@
 | `特效重构方案-空间扭曲-回溯-夺魂-引力.md` | 特效底座（`client/fx/*`）与四项能力的特效口径（§0 的 API 已演进，CHANGELOG 停在 1.8.63）|
 | `元素伤害系统.md` | 元素伤害：活性来源、公式、×0.1 匹配惩罚、数据包约定（2026-11 按代码重写）|
 | `shader.md` / `渲染体系.md` | RenderType / CoreShader / FBO 参考（外部资料为主；后者是本地文件，不进仓库）|
+| `GLSL不可用名索引.md` | GLSL 150 内置函数、保留字、保留前缀与 MC CoreShader 系统名速查（写着色器防编译冲突）|
 | `phantom-system.md` | 幻灵表演系统与新增 BOSS 镜魂步骤（现行 13 只、30 秒、固定穿透 20/36/42/70/74）|
 | `curseforge_modrinth.md` / `.en.md` | 发布页文案（中/英）——2026-07 版，8 能力/诅咒/图鉴/强化都还没写进去，**重写前别直接发** |
 | `待处理-bossrise破刹卡阶段.md` | 待查线索：BossRise 三 BOSS 破刹卡阶段 |
@@ -105,3 +106,4 @@
 16. **自定义音效别在服务端 `player.playSound()`**（实测无声），在客户端分支播。
 17. **同一注入点多个 `@Inject` 不一定都跑**：`setReturnValue` 内部会 cancel，后面的回调被跳过。
 18. **客户端开着时构建报 `AccessDeniedException ... locked`**：merged jar 被锁，不是代码问题（dev 客户端本身编译源码）。
+19. **GLSL 150 着色器不能用内置函数名与保留字当自定义名**：我在 `dawn_core.fsh` 写了 `float noise2(vec2)`，与 GLSL 内置 `vec2 noise2(vec2)` 重名冲突，导致资源加载抛 `ShaderCompileException` 卡死进不去游戏。写 `.fsh/.vsh` 前先核对 `docs/GLSL不可用名索引.md`，噪声函数一律加前缀（`vnoise2 / fbm3 / hash21`）。

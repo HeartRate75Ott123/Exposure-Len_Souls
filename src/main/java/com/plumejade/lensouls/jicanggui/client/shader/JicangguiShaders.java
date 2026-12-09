@@ -17,6 +17,9 @@ public final class JicangguiShaders {
     public static ShaderInstance telegraphShader;
     public static ShaderInstance bossBarShader;
     public static ShaderInstance flameShader;
+    public static ShaderInstance arenaSkyShader;
+    public static ShaderInstance dawnCoreShader;
+    public static ShaderInstance arenaBarrierShader;
 
     private JicangguiShaders() {
     }
@@ -43,6 +46,21 @@ public final class JicangguiShaders {
                             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "jicanggui_flame"),
                             DefaultVertexFormat.POSITION_TEX_COLOR),
                     s -> flameShader = s);
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "five_finger_sky"),
+                            DefaultVertexFormat.POSITION),
+                    s -> arenaSkyShader = s);
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "dawn_core"),
+                            DefaultVertexFormat.POSITION_TEX_COLOR),
+                    s -> dawnCoreShader = s);
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "arena_barrier"),
+                            DefaultVertexFormat.POSITION_TEX_COLOR),
+                    s -> arenaBarrierShader = s);
         } catch (IOException e) {
             throw new RuntimeException("Failed to load Jicanggui custom shaders", e);
         }

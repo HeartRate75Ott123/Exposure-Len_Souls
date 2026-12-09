@@ -80,6 +80,102 @@ public final class PhotonVfxBridge {
         }
     }
 
+    /**
+     * 朝之核专属 Photon 2 轻量流光微粒（支持连续魔化度 {@code corruption ∈ [0, 1]} 平滑过渡）。
+     */
+    public static void playDawnCoreMote(Level level, Vec3 center, float corruption, boolean postDeath) {
+        if (level == null) return;
+        try {
+            float c = Math.max(0.0F, Math.min(1.0F, corruption));
+            FX fx = new FX();
+            if (c > 0.04F) {
+                // 魔化过渡态：金光碎屑被排斥飞散 + 猩红暗金魔能粒子向核心躁动汇聚
+                int crimsonRgb = lerpRgb(0xFF9C28, 0xFF1E14, c);
+                int darkRgb = lerpRgb(0xFF6618, 0x7A0810, c);
+                Sphere outer = new Sphere();
+                outer.setRadius(1.25F - c * 0.35F);
+                outer.setRadiusThickness(0.24F);
+                // 暗红魔气微粒（速度随魔化加深加快）
+                fx.getFxData().objects().add(burst(outer, 0.90F, darkRgb, 16, 4 + (int) (c * 5), 1.4F + c * 1.4F, 0.092F, 0.86F));
+                fx.getFxData().objects().add(sparks(0.58F, crimsonRgb, 14, 3 + (int) (c * 4), 1.5F + c * 1.6F, 0.058F, 0.92F));
+                // 在 0.05..0.78 阶段逐渐崩解逸散的残余圣金光屑（呈现金被红吞噬的过渡过程）
+                if (c < 0.82F) {
+                    float goldFrac = 1.0F - c / 0.82F;
+                    fx.getFxData().objects().add(sparks(0.55F, 0xFFEE8A, 13, Math.max(1, (int) (4 * goldFrac)), 2.2F, 0.052F, 0.88F * goldFrac));
+                }
+            } else {
+                int rgb = postDeath ? 0xFFF5BE : 0xFFCC38;
+                int coreRgb = 0xFFFDF0;
+                Sphere shell = new Sphere();
+                shell.setRadius(0.78F);
+                shell.setRadiusThickness(0.28F);
+                fx.getFxData().objects().add(burst(shell, 0.78F, rgb, 18, 3, 0.9F, 0.068F, 0.86F));
+                fx.getFxData().objects().add(sparks(0.45F, coreRgb, 14, 2, 0.7F, 0.048F, 0.90F));
+            }
+
+            BlockPos anchor = BlockPos.containing(center.x, center.y, center.z);
+            BlockEffectExecutor executor = new BlockEffectExecutor(fx, level, anchor);
+            executor.setOffset(new Vector3f(
+                    (float) (center.x - (anchor.getX() + 0.5D)),
+                    (float) (center.y - (anchor.getY() + 0.5D)),
+                    (float) (center.z - (anchor.getZ() + 0.5D))
+            ));
+            executor.setAllowMulti(true);
+            executor.start();
+        } catch (Throwable ignored) {
+            // 未安装 Photon 2 或版本差异时静默降级（由 GLSL 着色器光弧独立承担主视觉）
+        }
+    }
+
+    /** 玩家闪身躲开瞬间的轻盈风尘星芒（起跳与落地滑步缓冲）。 */
+    public static void playPlayerDodgeWhoosh(Level level, Vec3 pos, boolean landing) {
+        if (level == null) return;
+        try {
+            FX fx = new FX();
+            fx.getFxData().objects().add(ring(landing ? 0.35F : 0.25F, 1.45F, 0xC4ECFF, 11, landing ? 12 : 10, landing ? 2.1F : 2.8F, 0.088F, 0.76F));
+            fx.getFxData().objects().add(sparks(0.32F, 0xF0FAFF, 10, landing ? 8 : 10, 3.2F, 0.055F, 0.82F));
+            BlockPos anchor = BlockPos.containing(pos.x, pos.y, pos.z);
+            BlockEffectExecutor executor = new BlockEffectExecutor(fx, level, anchor);
+            executor.setOffset(new Vector3f(
+                    (float) (pos.x - (anchor.getX() + 0.5D)),
+                    (float) (pos.y - (anchor.getY() + 0.5D)),
+                    (float) (pos.z - (anchor.getZ() + 0.5D))
+            ));
+            executor.setAllowMulti(true);
+            executor.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 结界外缘被血浪点燃瞬间升腾的恶魔红血焰微粒束。 */
+    public static void playBarrierPerimeterIgnition(Level level, Vec3 pos) {
+        if (level == null) return;
+        try {
+            FX fx = new FX();
+            fx.getFxData().objects().add(pillar(new Cylinder(), 0.75F, 5.2F, 0xCC1618, 22, 1.6F, 12, 5.2F, 0.165F, 0.84F));
+            fx.getFxData().objects().add(sparks(0.65F, 0xFF6E24, 16, 10, 4.6F, 0.085F, 0.88F));
+            BlockPos anchor = BlockPos.containing(pos.x, pos.y, pos.z);
+            BlockEffectExecutor executor = new BlockEffectExecutor(fx, level, anchor);
+            executor.setOffset(new Vector3f(
+                    (float) (pos.x - (anchor.getX() + 0.5D)),
+                    (float) (pos.y - (anchor.getY() + 0.5D)),
+                    (float) (pos.z - (anchor.getZ() + 0.5D))
+            ));
+            executor.setAllowMulti(true);
+            executor.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static int lerpRgb(int c0, int c1, float t) {
+        int r = Math.round(((c0 >> 16) & 0xFF) * (1.0F - t) + ((c1 >> 16) & 0xFF) * t);
+        int g = Math.round(((c0 >> 8) & 0xFF) * (1.0F - t) + ((c1 >> 8) & 0xFF) * t);
+        int b = Math.round((c0 & 0xFF) * (1.0F - t) + (c1 & 0xFF) * t);
+        return (Math.max(0, Math.min(255, r)) << 16)
+                | (Math.max(0, Math.min(255, g)) << 8)
+                | Math.max(0, Math.min(255, b));
+    }
+
     /** 将局部 +Y 轴旋转到 Minecraft (yawDeg, pitchDeg) 指向的 3D 单位向量。 */
     private static Quaternionf aimUpToDirection(float yawDeg, float pitchDeg) {
         double yRad = Math.toRadians(yawDeg);
@@ -154,6 +250,13 @@ public final class PhotonVfxBridge {
                 list.add(ring(Math.max(0.75F, s * 0.35F), 1.85F, 0xFF5208, 22, 30, 3.4F, 0.165F, 0.88F));
                 list.add(ring(Math.max(0.60F, s * 0.28F), 1.70F, 0x5CF4FF, 20, 26, 3.0F, 0.150F, 0.85F));
                 list.add(sparks(Math.min(1.2F, s * 0.36F), 0xFFF08A, 20, 28, 5.4F, 0.115F, 0.92F));
+            }
+            case DAWN_CORE_CORRUPT_BURST -> {
+                // 纯恶魔猩红 + 暗渊黑红 + 灼热余烬金爆裂（彻底剔除二阶段冰蓝色）
+                list.add(ring(Math.max(0.75F, s * 0.42F), 2.05F, 0xD8141C, 24, 34, 4.4F, 0.175F, 0.92F));
+                list.add(ring(Math.max(0.55F, s * 0.30F), 1.75F, 0x62060C, 22, 26, 3.2F, 0.160F, 0.86F));
+                list.add(sparks(Math.min(1.35F, s * 0.45F), 0xFF6820, 22, 32, 6.2F, 0.120F, 0.94F));
+                list.add(sparks(Math.min(0.95F, s * 0.32F), 0xFFF2B0, 14, 16, 7.0F, 0.088F, 0.92F));
             }
             case ICE_SPIKE_ERUPT -> {
                 Cone cone = new Cone();

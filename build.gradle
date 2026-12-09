@@ -194,6 +194,8 @@ dependencies {
     compileOnly files("run/mods/[光子] photon-neoforge-1.21.1-2.2.8-all.jar")
     // ---- GeckoLib 兼容（compileOnly，运行时由 block_factorys_bosses 等 GeckoLib mod 提供） ----
     compileOnly files("run/mods/geckolib-neoforge-1.21.1-4.9.2.jar")
+    // ---- 暮色森林兼容（compileOnly，运行时可选；用于替换终焉堡垒为五指悬庭） ----
+    compileOnly files("run/mods/[暮色森林] twilightforest-1.21.1-4.8.3345-universal.jar")
 
     // NeoForge moddev 自动配置 Mixin 注解处理器和 refmap
 }

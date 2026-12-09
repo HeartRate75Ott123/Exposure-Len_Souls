@@ -888,5 +888,9 @@
   "entity.lensouls.wen_jing_bolt": "Mechano-Oath Bolt",
   "entity.lensouls.wen_jing_phantom_wolf": "Phantom Streamlight Wolf",
   "entity.lensouls.wen_jing_drone": "Holographic Construct",
-  "entity.lensouls.wen_jing_hazard": "Mechano-Arcane Field"
+  "entity.lensouls.wen_jing_hazard": "Mechano-Arcane Field",
+  "entity.lensouls.dawn_core": "Core of Dawn",
+  "message.lensouls.dawn_core.interact_hint": "§eRight-click to interact",
+  "message.lensouls.twilight_dawn.restored": "§6The twilight fades as dawn returns — the sun rises over this forest once more.",
+  "message.lensouls.arena.reset": "§7All challengers have fallen. The barrier fades and the Core of Dawn returns."
 }

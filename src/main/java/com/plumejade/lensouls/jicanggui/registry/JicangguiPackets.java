@@ -1,5 +1,7 @@
 package com.plumejade.lensouls.jicanggui.registry;
 
+import com.plumejade.lensouls.jicanggui.network.ArenaAnchorSyncPayload;
+import com.plumejade.lensouls.jicanggui.network.ArenaEncounterSyncPayload;
 import com.plumejade.lensouls.jicanggui.network.BossVfxPayload;
 import com.plumejade.lensouls.jicanggui.network.GrabStrugglePayload;
 import com.plumejade.lensouls.jicanggui.network.GrabSyncPayload;
@@ -18,6 +20,8 @@ public final class JicangguiPackets {
         registrar.playToClient(BossVfxPayload.TYPE, BossVfxPayload.STREAM_CODEC, BossVfxPayload::handle);
         registrar.playToClient(TelegraphZonePayload.TYPE, TelegraphZonePayload.STREAM_CODEC, TelegraphZonePayload::handle);
         registrar.playToClient(GrabSyncPayload.TYPE, GrabSyncPayload.STREAM_CODEC, GrabSyncPayload::handle);
+        registrar.playToClient(ArenaAnchorSyncPayload.TYPE, ArenaAnchorSyncPayload.STREAM_CODEC, ArenaAnchorSyncPayload::handle);
+        registrar.playToClient(ArenaEncounterSyncPayload.TYPE, ArenaEncounterSyncPayload.STREAM_CODEC, ArenaEncounterSyncPayload::handle);
         registrar.playToServer(GrabStrugglePayload.TYPE, GrabStrugglePayload.STREAM_CODEC, GrabStrugglePayload::handle);
     }
 }

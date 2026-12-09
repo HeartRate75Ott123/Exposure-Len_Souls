@@ -132,6 +132,11 @@ public final class JicangguiBgmHandler {
         return active == inst;
     }
 
+    /** Boss 战斗曲是否正在播放（供结构靠近曲在开战时平滑退让，避免双曲叠放）。 */
+    public static boolean isBossBgmActive() {
+        return active != null && !active.isStopped() && active.targetVolume > 0.02F;
+    }
+
     public static void stop() {
         Minecraft mc = Minecraft.getInstance();
         SoundManager sm = mc.getSoundManager();

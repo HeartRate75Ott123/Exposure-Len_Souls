@@ -102,7 +102,9 @@ public final class WenJingActions {
                             WenJingBoltEntity.KIND_PISTOL, 5.5F, 0x00F0FF, false, 0.22F);
                     WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(dir.scale(9.0)),
                             0.85F, 0x00F0FF, 5, 0);
-                    WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_SHOT.getId().getPath());
+                    if (t == 2) {
+                        WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_BURST.getId().getPath());
+                    }
                 }
                 if (t >= 1 && t <= 8) {
                     Vec3 away = boss.position().subtract(target.position());
@@ -287,7 +289,9 @@ public final class WenJingActions {
                 WenJingBoltEntity.spawn(sl, boss, muzzle, dir.scale(1.80D),
                         WenJingBoltEntity.KIND_PISTOL, 6.0F, 0x00F0FF, false, 0.18F);
                 WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(dir.scale(11.0)), 0.8F, 0x00F0FF, 5, 0);
-                WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_SHOT.getId().getPath());
+                if (t == 3) {
+                    WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_BURST.getId().getPath());
+                }
             }
         }
     }

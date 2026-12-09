@@ -1,0 +1,17 @@
+{
+    "vertex": "lensouls:arena_barrier",
+    "fragment": "lensouls:arena_barrier",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "BarrierTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarrierProgress", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "BarrierMode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarrierShaders", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarrierPlayerRel", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "BarrierPass", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarrierWave", "type": "float", "count": 1, "values": [ 2.0 ] }
+    ]
+}

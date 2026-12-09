@@ -44,6 +44,8 @@ public enum VfxKind {
     DEBRIS_CONE,
     /** 瞬身真实 GeoModel 骨骼姿态残影 */
     GEO_AFTERIMAGE,
+    /** 朝之核魔化终末爆裂（纯恶魔猩红 + 暗金裂星，无冰蓝干扰） */
+    DAWN_CORE_CORRUPT_BURST,
     /** 定向屏幕震动（scale = 振幅强度） */
     CAMERA_SHAKE;
 

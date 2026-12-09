@@ -93,6 +93,11 @@ public final class JicangguiAuxRenderers {
         );
     }
 
+    /** 供「朝之核」复用的火球同款 HDR 自发光管线（Iris {@code gbuffers_beaconbeam} + 真实 Bloom + 深度挡云）。 */
+    public static RenderType dawnCoreEmissive() {
+        return IceRenderTypes.FIRE_PROJECTILE_EMISSIVE;
+    }
+
     // ------------------------------------------------------------------
     //  3D 破土极光冰刺渲染器（主刺 + 2 根斜生副晶，单通道合批 + 预计算六棱查找表零三角函数开销）
     // ------------------------------------------------------------------

@@ -82,6 +82,93 @@ public class LensoulsCommand {
                 // 玩家功能：无门槛
                 .then(Commands.literal("photos").executes(ctx -> openPhotoGallery(ctx)))
 
+                // 五指悬庭调试/超平坦测试命令：/lensouls arena <place|anchor|clear|core|dawn|reset>
+                .then(Commands.literal("arena").requires(OP)
+                        .then(Commands.literal("place").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            var level = sp.serverLevel();
+                            int minY = level.getMinBuildHeight();
+                            int maxY = level.getMaxBuildHeight();
+                            int py = Math.max(sp.blockPosition().getY(),
+                                    minY - com.plumejade.lensouls.jicanggui.arena.FiveFingerArenaLayout.REL_MIN_Y + 4);
+                            py = Math.min(py,
+                                    maxY - com.plumejade.lensouls.jicanggui.arena.FiveFingerArenaLayout.REL_MAX_Y - 4);
+                            var center = new net.minecraft.core.BlockPos(sp.blockPosition().getX(), py, sp.blockPosition().getZ());
+                            int placed = com.plumejade.lensouls.jicanggui.arena.FiveFingerArenaLayout.placeInWorld(level, center);
+                            com.plumejade.lensouls.jicanggui.arena.ArenaAnchorSavedData.get(level).addAnchor(center);
+                            com.plumejade.lensouls.jicanggui.arena.ArenaAnchorTracker.forceSyncDimension(level);
+                            sp.teleportTo(level, center.getX() + 0.5D, center.getY() + 1.0D, center.getZ() + 14.0D,
+                                    java.util.Set.of(), 180.0F, -5.0F);
+                            sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                            sp.fallDistance = 0.0F;
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    "§6[五指悬庭] §f已生成 " + placed + " 个切片，广场中心: §e"
+                                            + center.getX() + " " + center.getY() + " " + center.getZ()
+                                            + " §7（已自动绑定天空与结构音乐锚点）"), false);
+                            return placed;
+                        }))
+                        .then(Commands.literal("anchor").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            var level = sp.serverLevel();
+                            var center = sp.blockPosition().immutable();
+                            com.plumejade.lensouls.jicanggui.arena.ArenaAnchorSavedData.get(level).addAnchor(center);
+                            com.plumejade.lensouls.jicanggui.arena.ArenaAnchorTracker.forceSyncDimension(level);
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    "§6[五指悬庭] §f已将 §e" + center.getX() + " " + center.getY() + " " + center.getZ()
+                                            + " §f设为天空与结构音乐锚点"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("clear").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            var level = sp.serverLevel();
+                            int removed = com.plumejade.lensouls.jicanggui.arena.ArenaAnchorSavedData.get(level).clearAnchors();
+                            com.plumejade.lensouls.jicanggui.arena.ArenaAnchorTracker.forceSyncDimension(level);
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    "§6[五指悬庭] §f已清除当前维度 " + removed + " 个测试锚点"), false);
+                            return removed;
+                        }))
+                        .then(Commands.literal("core").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            var level = sp.serverLevel();
+                            var basePos = sp.blockPosition().immutable();
+                            var core = com.plumejade.lensouls.jicanggui.arena.FiveFingerArenaLayout
+                                    .spawnCenterDawnCore(level, basePos);
+                            if (core == null) {
+                                ctx.getSource().sendFailure(Component.literal("§c[五指悬庭] 朝之核生成失败"));
+                                return 0;
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    "§6[五指悬庭] §f已在 §e"
+                                            + String.format("%.1f %.1f %.1f", core.getX(), core.getY(), core.getZ())
+                                            + " §f放置测试用「朝之核」"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("dawn")
+                                .then(Commands.argument("restored", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                                            boolean restored = com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "restored");
+                                            var level = sp.serverLevel();
+                                            com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager
+                                                    .setDawnRestored(level, restored);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "§6[五指悬庭] §f已将当前维度暮色黎明状态设为: "
+                                                            + (restored ? "§a已重燃（正常昼夜）" : "§7未重燃（暮色固定时间）")), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            var level = sp.serverLevel();
+                            boolean hadActive = com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager
+                                    .resetDimension(level, sp.blockPosition().immutable());
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                    hadActive
+                                            ? "§6[五指悬庭] §f已强制撤除当前维度结界/演出，并重新归位「朝之核」"
+                                            : "§6[五指悬庭] §f当前无活跃演出，已清空残留状态并补位「朝之核」"), false);
+                            return 1;
+                        }))
+                )
+
         // 测试用：开启/关闭诅咒反转（/lensouls curse reverse <款|all> [true|false]）
         // 省略布尔参数 = true（照旧）；false = 清掉反转位并把该款各条进度归零，方便反复测同一条件。
         .then(Commands.literal("curse").requires(OP)

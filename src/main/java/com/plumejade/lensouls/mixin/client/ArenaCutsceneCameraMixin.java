@@ -2,6 +2,7 @@ package com.plumejade.lensouls.mixin.client;
 
 import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
 import net.minecraft.client.Camera;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.neoforged.api.distmarker.Dist;
@@ -25,6 +26,12 @@ public abstract class ArenaCutsceneCameraMixin {
     private boolean detached;
 
     @Shadow
+    private float eyeHeight;
+
+    @Shadow
+    private float eyeHeightOld;
+
+    @Shadow
     protected abstract void setPosition(double x, double y, double z);
 
     @Shadow
@@ -35,10 +42,12 @@ public abstract class ArenaCutsceneCameraMixin {
                                                    boolean detached, boolean thirdPersonReverse,
                                                    float partialTick, CallbackInfo ci) {
         if (!ArenaCutsceneClient.isCutsceneActive()) return;
-        ArenaCutsceneClient.CameraFrame frame = ArenaCutsceneClient.computeCameraFrame(partialTick);
+        float eyeHeightInterp = Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight);
+        ArenaCutsceneClient.CameraFrame frame = ArenaCutsceneClient.computeCameraFrame(
+                partialTick, (Camera) (Object) this, level, entity, eyeHeightInterp);
         if (frame == null) return;
 
-        this.detached = ArenaCutsceneClient.shouldDetachCamera(frame);
+        this.detached = ArenaCutsceneClient.shouldDetachCamera(frame, entity, partialTick, eyeHeightInterp);
         this.setPosition(frame.pos().x, frame.pos().y, frame.pos().z);
         this.setRotation(frame.yaw(), frame.pitch());
     }

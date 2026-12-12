@@ -21,6 +21,7 @@ public class GameRendererFrameEndMixin {
 
     @Inject(method = "render", at = @At("RETURN"), require = 1)
     private void lensouls$compositeAtFrameEnd(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.ensureTransientHideGuiRestored();
         Minecraft minecraft = Minecraft.getInstance();
         var mainTarget = minecraft.getMainRenderTarget();
         if (mainTarget == null) return;
@@ -42,6 +43,9 @@ public class GameRendererFrameEndMixin {
                     shift = At.Shift.AFTER),
             require = 1)
     private void lensouls$hudTopOverlay(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        if (com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()) {
+            return;
+        }
         // 能力取景框色晕：同一注入点里最先画 —— 压住 Exposure 取景框，但不压后面的提示文字/禁止符
         com.plumejade.lensouls.client.fx.AbilityViewfinderFx.render();
         com.plumejade.lensouls.client.hud.ViewfinderOverlay.render();

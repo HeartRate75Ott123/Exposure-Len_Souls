@@ -123,6 +123,7 @@ public final class JicangguiBgmHandler {
         return b.isAlive()
                 && !b.isRemoved()
                 && !b.isDeadOrDying()
+                && !b.isRetreatFading()
                 && b.deathTime <= 0
                 && !b.isSilent()
                 && !"death".equals(b.getActionAnim());

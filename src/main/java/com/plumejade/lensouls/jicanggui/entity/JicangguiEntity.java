@@ -73,6 +73,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public static final int DEATH_FADE_START_TICKS = 40;
     /** 2.2s 自定义倒地死亡动画 (44t) + 1.0s 余烬化灰渐隐过渡，彻底避免突然消失 */
     public static final int DEATH_DURATION_TICKS = 64;
+    /** 挑战者全数陨落时季沧癸自然淡出退场总时长（与结界烟雾消散 52t 同步）。 */
+    public static final int RETREAT_FADE_DURATION_TICKS = 52;
     /** 服务端血条可见距离（带 6 格滞回防边界闪烁，避免超远距离触发原版血条或跨场残留） */
     private static final double BOSS_BAR_ENTER_RANGE_SQ = 60.0D * 60.0D;
     private static final double BOSS_BAR_EXIT_RANGE_SQ = 66.0D * 66.0D;
@@ -99,6 +101,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     /** 同步给客户端的专属 BossBar UUID，用于多季沧癸同屏时精确 1 对 1 绑定阶段与受击残影状态。 */
     private static final EntityDataAccessor<Optional<UUID>> DATA_BOSS_BAR_ID =
             SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    /** 挑战者陨落撤场自然淡出计数（0 = 正常；1..52 = 站姿渐隐消散中）。 */
+    private static final EntityDataAccessor<Integer> DATA_RETREAT_FADE_TICKS =
+            SynchedEntityData.defineId(JicangguiEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
     private final BossActionManager actionManager = new BossActionManager(this);
@@ -178,6 +183,7 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         builder.define(DATA_GRAB_INVULNERABLE, false);
         builder.define(DATA_COMBAT_YAW, Float.NaN);
         builder.define(DATA_BOSS_BAR_ID, Optional.empty());
+        builder.define(DATA_RETREAT_FADE_TICKS, 0);
     }
 
     @Override
@@ -271,6 +277,51 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
     /** 开战电影演出期间锁定 Boss AI、无敌并暂缓挂载血条。 */
     public boolean isCutsceneLocked() { return cutsceneLocked; }
+
+    /** 是否正在挑战者陨落后的自然淡出撤场中。 */
+    public boolean isRetreatFading() { return entityData.get(DATA_RETREAT_FADE_TICKS) > 0; }
+
+    public int getRetreatFadeTicks() { return entityData.get(DATA_RETREAT_FADE_TICKS); }
+
+    /** 触发挑战者全灭后的站姿自然淡出退场（停止攻击、无敌、隐藏血条、不播死亡动画、不掉战利品）。 */
+    public void beginRetreatFade() {
+        if (isRetreatFading() || !isAlive() || isRemoved()) return;
+        grabController.releaseGrab();
+        actionManager.interruptCurrent();
+        clearActiveAction();
+        setSwordTrailActive(false);
+        setTransitioning(false);
+        setTarget(null);
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        if (!level().isClientSide) {
+            entityData.set(DATA_GRAB_INVULNERABLE, false);
+            entityData.set(DATA_RETREAT_FADE_TICKS, 1);
+            bossEvent.removeAllPlayers();
+            trackingPlayers.clear();
+            playLayeredSound(SoundEvents.SOUL_ESCAPE.value(), 1.15F, 0.90F);
+        }
+    }
+
+    /** 撤场自然淡出期间不透明度（1.0 -> 0.0 平滑缓动）。 */
+    public float getRetreatFadeAlpha(float partialTick) {
+        int ticks = getRetreatFadeTicks();
+        if (ticks <= 0) return 1.0F;
+        float span = Math.max(1.0F, RETREAT_FADE_DURATION_TICKS - 1.0F);
+        float u = Mth.clamp((ticks - 1.0F + partialTick) / span, 0.0F, 1.0F);
+        return 1.0F - u * u * (3.0F - 2.0F * u);
+    }
+
+    /** 统一渲染不透明度（兼容撤场淡出与尸体化灰淡出）。 */
+    public float getVisualFadeAlpha(float partialTick) {
+        if (isRetreatFading()) {
+            return getRetreatFadeAlpha(partialTick);
+        }
+        if (!isAlive() || this.deathTime > 0) {
+            return getDeathCorpseAlpha(partialTick);
+        }
+        return 1.0F;
+    }
 
     /** 五指悬庭遭遇绑定的广场中心坐标（写入 NBT，大退重进后可自动重绑结界与战后朝之核）。 */
     @Nullable
@@ -423,6 +474,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         float prevHeadRot = this.yHeadRot;
         super.tick();
         if (level().isClientSide) {
+            if (isRetreatFading()) {
+                spawnClientRetreatParticles();
+                return;
+            }
             float combatYaw = getCombatYaw();
             if (!Float.isNaN(combatYaw)) {
                 float delta = Mth.wrapDegrees(combatYaw - prevBodyRot);
@@ -454,6 +509,31 @@ public class JicangguiEntity extends Monster implements GeoEntity {
                 bossEvent.removeAllPlayers();
             }
             trackingPlayers.clear();
+            return;
+        }
+
+        if (isRetreatFading()) {
+            grabController.releaseGrab();
+            if (!bossEvent.getPlayers().isEmpty()) {
+                bossEvent.removeAllPlayers();
+            }
+            trackingPlayers.clear();
+            getNavigation().stop();
+            setZza(0.0F);
+            setXxa(0.0F);
+            setTarget(null);
+            setDeltaMovement(0.0D, Math.min(0.0D, getDeltaMovement().y), 0.0D);
+            setCombatYaw(this.yBodyRot);
+            int nextTick = getRetreatFadeTicks() + 1;
+            entityData.set(DATA_RETREAT_FADE_TICKS, nextTick);
+            if (nextTick >= RETREAT_FADE_DURATION_TICKS && !isRemoved()) {
+                if (level() instanceof ServerLevel sl) {
+                    Vec3 c = position().add(0.0D, 1.15D, 0.0D);
+                    sl.sendParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 12, 0.55D, 0.70D, 0.55D, 0.04D);
+                    sl.sendParticles(ParticleTypes.WHITE_ASH, c.x, c.y, c.z, 22, 0.65D, 0.85D, 0.65D, 0.025D);
+                }
+                this.discard();
+            }
             return;
         }
 
@@ -608,17 +688,22 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         if (isTransitioning() || cutsceneLocked) {
             return true; // 转阶段或开战电影演出期间绝对无敌
         }
-        if (isGrabInvulnerable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if ((isGrabInvulnerable() || isRetreatFading()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return true;
         }
         return super.isInvulnerableTo(source);
     }
 
     @Override
+    public boolean isPushable() {
+        return !isRetreatFading() && super.isPushable();
+    }
+
+    @Override
     public void setHealth(float health) {
         if (!level().isClientSide && !allowInternalSetHealth) {
-            // 转阶段、演出锁定或投技无敌期间拦截外部直接削减血量（允许回血及内部显式流程）
-            if ((isTransitioning() || cutsceneLocked || isGrabInvulnerable()) && health < this.getHealth()) {
+            // 转阶段、演出锁定、撤场淡出或投技无敌期间拦截外部直接削减血量（允许回血及内部显式流程）
+            if ((isTransitioning() || cutsceneLocked || isRetreatFading() || isGrabInvulnerable()) && health < this.getHealth()) {
                 return;
             }
             // 一阶段尚未转阶段前，任何扣血途径（含 /kill 或增伤倍率）均不得越过 50% 锁血线直接致死
@@ -638,8 +723,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             return false; // 转阶段或电影演出期间绝对无敌
         }
         boolean bypassInvuln = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if (isGrabInvulnerable() && !bypassInvuln) {
-            return false; // 投技起手至结束全程无敌
+        if ((isGrabInvulnerable() || isRetreatFading()) && !bypassInvuln) {
+            return false; // 投技无敌或挑战者陨落撤场期间免疫伤害
         }
         if (amount <= 0.0F) return false;
 
@@ -741,6 +826,32 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
     }
 
+    private void spawnClientRetreatParticles() {
+        var rand = this.level().random;
+        int ticks = getRetreatFadeTicks();
+        if (ticks <= 0 || ticks >= RETREAT_FADE_DURATION_TICKS) return;
+        float progress = Mth.clamp(ticks / (float) RETREAT_FADE_DURATION_TICKS, 0.0F, 1.0F);
+        int count = 2 + (int) Math.round(Math.sin(progress * Math.PI) * 4.0D);
+        boolean p2 = getPhase() >= 2;
+        for (int i = 0; i < count; i++) {
+            double ox = (rand.nextDouble() - 0.5D) * 0.95D;
+            double oy = 0.20D + rand.nextDouble() * 1.95D;
+            double oz = (rand.nextDouble() - 0.5D) * 0.95D;
+            double vx = (rand.nextDouble() - 0.5D) * 0.02D;
+            double vy = 0.035D + rand.nextDouble() * 0.06D;
+            double vz = (rand.nextDouble() - 0.5D) * 0.02D;
+            int roll = rand.nextInt(10);
+            if (roll < 5) {
+                this.level().addParticle(ParticleTypes.WHITE_ASH, getX() + ox, getY() + oy, getZ() + oz, vx, vy * 0.75D, vz);
+            } else if (roll < 8) {
+                this.level().addParticle(ParticleTypes.SOUL, getX() + ox, getY() + oy, getZ() + oz, vx, vy, vz);
+            } else {
+                this.level().addParticle(p2 ? ParticleTypes.SNOWFLAKE : ParticleTypes.SOUL_FIRE_FLAME,
+                        getX() + ox, getY() + oy, getZ() + oz, vx, vy * 0.9D, vz);
+            }
+        }
+    }
+
     private void spawnClientDissolveParticles() {
         var rand = this.level().random;
         Vec3 fwd = HitboxHelper.horizontalForward(this.yBodyRot);
@@ -824,7 +935,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         trackingPlayers.add(player);
-        if (!cutsceneLocked && isAlive() && !isDeadOrDying() && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
+        if (!cutsceneLocked && !isRetreatFading() && isAlive() && !isDeadOrDying()
+                && this.distanceToSqr(player) <= BOSS_BAR_ENTER_RANGE_SQ) {
             // 在发送 ADD 包前先同步真实血量与名称，避免区块重载/传送回来时先发满血 1.0 再跌落到当前血量
             syncBossBarStatus();
             bossEvent.addPlayer(player);
@@ -994,6 +1106,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             tag.putInt("JcgArenaY", arenaCenter.getY());
             tag.putInt("JcgArenaZ", arenaCenter.getZ());
         }
+        int retreatTicks = getRetreatFadeTicks();
+        if (retreatTicks > 0) {
+            tag.putInt("JcgRetreatFadeTicks", retreatTicks);
+        }
     }
 
     @Override
@@ -1003,6 +1119,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             arenaCenter = new BlockPos(tag.getInt("JcgArenaX"), tag.getInt("JcgArenaY"), tag.getInt("JcgArenaZ"));
         } else {
             arenaCenter = null;
+        }
+        int savedRetreat = tag.getInt("JcgRetreatFadeTicks");
+        if (savedRetreat > 0) {
+            entityData.set(DATA_RETREAT_FADE_TICKS, savedRetreat);
         }
         int savedPhase = tag.contains("JcgPhase") ? Mth.clamp(tag.getInt("JcgPhase"), 1, 2) : 1;
         boolean savedTrans = tag.getBoolean("JcgTransP2");

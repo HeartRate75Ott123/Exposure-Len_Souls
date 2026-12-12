@@ -83,23 +83,23 @@ public final class WenJingPhotonBridge {
                 list.add(burstVoxel(sp, 0.25F, 0xFF1E42, 0xFFFFFF, 9, 22, 5.2F, 0.11F));
             }
             case EXECUTION_BEAM_RIPPLE, RAILGUN_BEAM -> {
-                list.add(ringVoxel(Math.max(0.55F, s * 0.42F), 0x00F0FF, 11, 20, 3.6F, 0.12F));
-                list.add(burstVoxel(new Sphere(), 0.25F, 0xF0FFFF, 0x00F0FF, 10, 14, 5.0F, 0.09F));
+                list.add(ringVoxel(Math.max(0.60F, s * 0.45F), 0x00F0FF, 12, 26, 4.2F, 0.13F));
+                list.add(burstVoxel(new Sphere(), 0.30F, 0xF0FFFF, kind == WenJingVfxKind.EXECUTION_BEAM_RIPPLE ? 0xFF1E42 : 0x00F0FF, 11, 20, 5.8F, 0.10F));
             }
             case RUNE_PILLAR_ERUPT -> {
                 Cylinder cyl = new Cylinder();
-                cyl.setRadius(Math.max(0.45F, s * 0.38F));
-                list.add(pillarVoxel(cyl, 0x00F0FF, 0xF0FFFF, 14, 24, 5.5F, 0.135F));
-                list.add(ringVoxel(Math.max(0.65F, s * 0.55F), 0xFFD426, 12, 18, 2.8F, 0.11F));
+                cyl.setRadius(Math.max(0.50F, s * 0.42F));
+                list.add(pillarVoxel(cyl, 0x00F0FF, 0xF0FFFF, 16, 30, 6.2F, 0.145F));
+                list.add(ringVoxel(Math.max(0.70F, s * 0.58F), 0xFFD426, 14, 24, 3.4F, 0.115F));
             }
             case METEOR_SHOCKWAVE, PHASE_BURST -> {
-                list.add(ringVoxel(Math.max(0.85F, s * 0.40F), 0x00F0FF, 18, 34, 4.8F, 0.16F));
-                list.add(ringVoxel(Math.max(0.65F, s * 0.32F), 0xFFD426, 16, 26, 3.8F, 0.14F));
-                list.add(burstVoxel(new Sphere(), 0.45F, 0xF0FFFF, rgb, 16, 28, 6.0F, 0.12F));
+                list.add(ringVoxel(Math.max(0.95F, s * 0.44F), 0x00F0FF, 20, 44, 5.6F, 0.17F));
+                list.add(ringVoxel(Math.max(0.70F, s * 0.34F), 0xFFD426, 18, 34, 4.4F, 0.145F));
+                list.add(burstVoxel(new Sphere(), 0.50F, 0xF0FFFF, rgb, 18, 34, 6.8F, 0.125F));
             }
             case OVERLOAD_SPARKS -> {
-                list.add(burstVoxel(new Sphere(), 0.35F, 0xFFD426, 0x00F0FF, 13, 24, 5.2F, 0.11F));
-                list.add(burstVoxel(new Sphere(), 0.22F, 0xF0FFFF, 0xFF1E42, 10, 14, 4.5F, 0.09F));
+                list.add(burstVoxel(new Sphere(), 0.38F, 0xFFD426, 0x00F0FF, 14, 30, 5.8F, 0.115F));
+                list.add(burstVoxel(new Sphere(), 0.25F, 0xF0FFFF, 0xFF1E42, 11, 18, 5.0F, 0.095F));
             }
             case HOLO_WIREFRAME_BUILD -> {
                 Box box = new Box();

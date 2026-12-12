@@ -69,7 +69,7 @@ public final class ArenaBarrierRenderer {
         float timeSec = (float) ((System.nanoTime() % 3_600_000_000_000L) / 1.0E9);
         float progress = ArenaCutsceneClient.getBarrierProgress();
         float waveStage = ArenaCutsceneClient.getBarrierGroundWaveStage();
-        float mode = ArenaCutsceneClient.isOutroBarrierDissolving() ? 1.0F : 0.0F;
+        float mode = ArenaCutsceneClient.isBarrierDissolving() ? 1.0F : 0.0F;
         boolean shadersActive = IrisCompat.isShadersActive();
 
         RenderSystem.backupProjectionMatrix();

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.jicanggui.arena.TwilightDawnSavedData;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaActorStencilFade;
 import com.plumejade.lensouls.jicanggui.client.arena.ArenaBarrierRenderer;
 import com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient;
 import com.plumejade.lensouls.jicanggui.client.arena.DawnCoreAuraRenderer;
@@ -35,16 +36,20 @@ import com.plumejade.lensouls.jicanggui.registry.JicangguiEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -57,6 +62,10 @@ import java.util.Set;
  */
 public final class JicangguiClientEvents {
 
+    /** 仅在单帧 {@code RenderGuiEvent.Post} 派发瞬间临时隐藏第三方后置 HUD（如 Jade），绝不持久修改玩家 F1 配置。 */
+    private static boolean transientPostHideGuiActive = false;
+    private static boolean savedHideGuiBeforePost = false;
+
     private JicangguiClientEvents() {
     }
 
@@ -68,13 +77,19 @@ public final class JicangguiClientEvents {
         ArenaAnchorSyncPayload.clientHandler = FiveFingerArenaAtmosphere::handleAnchorSync;
         ArenaEncounterSyncPayload.clientHandler = ArenaCutsceneClient::handleSync;
         DawnCoreEntity.clientAuraTickHandler = DawnCoreAuraRenderer::onCoreClientTick;
-        TwilightDawnSavedData.clientDynamicActiveSupplier = ArenaCutsceneClient::shouldUseDynamicTwilightTime;
-        TwilightDawnSavedData.clientTimeOfDaySupplier = ArenaCutsceneClient::getClientDynamicTimeOfDay;
+        TwilightDawnSavedData.clientDawnRestoredSupplier = ArenaCutsceneClient::isDawnRestored;
+        TwilightDawnSavedData.clientCutsceneSunriseActiveSupplier = ArenaCutsceneClient::isCutsceneSunriseActive;
+        TwilightDawnSavedData.clientCutsceneSunriseTimeOfDaySupplier = ArenaCutsceneClient::getClientCutsceneSunriseTimeOfDay;
         FireProjectileEntity.clientTrailFinishHandler = JicangguiWorldVfx::finishProjectileTrail;
 
+        modEventBus.addListener(JicangguiClientEvents::onClientSetup);
         modEventBus.addListener(JicangguiClientEvents::registerRenderers);
         modEventBus.addListener(JicangguiClientEvents::registerShaders);
         NeoForge.EVENT_BUS.register(JicangguiClientEvents.class);
+    }
+
+    private static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(ArenaActorStencilFade::enableMainStencil);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -136,6 +151,8 @@ public final class JicangguiClientEvents {
      */
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        // 五指悬庭演出收尾主角模板点阵准备（AFTER_SKY 写入 / AFTER_LEVEL 清理，仅淡出期生效）
+        ArenaActorStencilFade.onRenderLevelStage(event);
         // 五指悬庭靠近淡入动态天空（AFTER_LEVEL / Fabulous AFTER_SKY，Iris/Sodium/原版全兼容）
         FiveFingerArenaSky.onRenderLevelStage(event);
         // 五指悬庭单向极高渐隐结界 + 朝之核着色器流光环绕（AFTER_LEVEL，Iris/Sodium/原版全兼容）
@@ -188,9 +205,53 @@ public final class JicangguiClientEvents {
         RenderSystem.restoreProjectionMatrix();
     }
 
+    /**
+     * 五指悬庭演出期间分层隐藏 HUD（白名单仅放行左下角聊天框）：
+     * 取消除 {@link VanillaGuiLayers#CHAT} 外的所有原版与第三方 {@code GuiLayer}，
+     * 避免血条、快捷栏、准星、小地图、状态图标、Boss 血条与动作栏遮挡电影画面，且不改动玩家真实 F1 配置。
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
+        if (!ArenaCutsceneClient.isCutsceneActive()) return;
+        if (!VanillaGuiLayers.CHAT.equals(event.getName())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * 演出期间在 {@code RenderGuiEvent.Post} 派发首尾瞬间临时置位 {@code options.hideGui}，
+     * 统一屏蔽监听 {@code RenderGuiEvent.Post} 且不走 {@code GuiLayer} 的第三方 HUD（如 Jade 等），
+     * 同帧末立即复原（并在帧结束 Mixin 兜底复原），绝不污染玩家真实的 F1 隐藏设置。
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderGuiPostBegin(RenderGuiEvent.Post event) {
+        if (!ArenaCutsceneClient.isCutsceneActive()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options == null || transientPostHideGuiActive) return;
+        savedHideGuiBeforePost = mc.options.hideGui;
+        mc.options.hideGui = true;
+        transientPostHideGuiActive = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderGuiPostEnd(RenderGuiEvent.Post event) {
+        ensureTransientHideGuiRestored();
+    }
+
+    /** 兜底复位：确保单帧临时置位的 {@code hideGui} 在任何异常或退出路径下都立即归还。 */
+    public static void ensureTransientHideGuiRestored() {
+        if (!transientPostHideGuiActive) return;
+        transientPostHideGuiActive = false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options != null) {
+            mc.options.hideGui = savedHideGuiBeforePost;
+        }
+    }
+
     /** 《断首处决》/《终极奥义》倾斜白红高能斩击闪线（已移除黑屏压暗）。 */
     @SubscribeEvent
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
+        if (ArenaCutsceneClient.isCutsceneActive()) return;
         float p = ClientVfxDispatcher.getScreenCutProgress();
         if (p < 0.0F) return;
 
@@ -238,6 +299,7 @@ public final class JicangguiClientEvents {
     }
 
     public static void reset() {
+        ensureTransientHideGuiRestored();
         ClientVfxDispatcher.reset();
         ClientGrabState.reset();
         JicangguiBgmHandler.stop();

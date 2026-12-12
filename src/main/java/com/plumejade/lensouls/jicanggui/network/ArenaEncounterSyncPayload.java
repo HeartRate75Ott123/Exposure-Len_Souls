@@ -21,6 +21,7 @@ public record ArenaEncounterSyncPayload(
         int centerY,
         int centerZ,
         boolean barrierActive,
+        boolean barrierDissolving,
         float barrierProgress,
         boolean dawnRestored,
         long twilightDayTime
@@ -41,13 +42,14 @@ public record ArenaEncounterSyncPayload(
                     int centerY = buf.readInt();
                     int centerZ = buf.readInt();
                     boolean barrierActive = buf.readBoolean();
+                    boolean barrierDissolving = buf.readBoolean();
                     float barrierProgress = buf.readFloat();
                     boolean dawnRestored = buf.readBoolean();
                     long twilightDayTime = buf.readLong();
                     return new ArenaEncounterSyncPayload(
                             cutsceneType, cutsceneTick, actorPlayerId, bossEntityId,
                             centerX, centerY, centerZ,
-                            barrierActive, barrierProgress,
+                            barrierActive, barrierDissolving, barrierProgress,
                             dawnRestored, twilightDayTime
                     );
                 }
@@ -62,6 +64,7 @@ public record ArenaEncounterSyncPayload(
                     buf.writeInt(msg.centerY());
                     buf.writeInt(msg.centerZ());
                     buf.writeBoolean(msg.barrierActive());
+                    buf.writeBoolean(msg.barrierDissolving());
                     buf.writeFloat(msg.barrierProgress());
                     buf.writeBoolean(msg.dawnRestored());
                     buf.writeLong(msg.twilightDayTime());

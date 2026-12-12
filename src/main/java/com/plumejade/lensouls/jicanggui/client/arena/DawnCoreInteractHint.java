@@ -31,7 +31,7 @@ public final class DawnCoreInteractHint {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.level == null || mc.screen != null) {
+        if (player == null || mc.level == null || mc.screen != null || ArenaCutsceneClient.isCutsceneActive()) {
             refreshCooldown = 0;
             return;
         }

@@ -104,7 +104,7 @@ public class WenJingRenderer extends GeoEntityRenderer<WenJingEntity> {
 
         if (capturingAfterimage) {
             capturingAfterimage = false;
-            int quadCount = capturedQuadFloats.size() / 12;
+            int quadCount = capturedQuadFloats.size() / WenJingAfterimageManager.STRIDE;
             if (quadCount > 0 && req != null) {
                 float[] arr = new float[capturedQuadFloats.size()];
                 for (int i = 0; i < arr.length; i++) arr[i] = capturedQuadFloats.get(i);
@@ -144,11 +144,22 @@ public class WenJingRenderer extends GeoEntityRenderer<WenJingEntity> {
             Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             Matrix4f worldMat = new Matrix4f().translate((float) cam.x, (float) cam.y, (float) cam.z).mul(poseMat);
 
-            for (GeoCube cube : bone.getCubes()) {
+            String bName = bone.getName();
+            // 跳过悬浮控制台平面，避免在残影中形成怪异实心方板
+            if ("holo_console".equals(bName)) return;
+            // 人形基础部位含内层躯干 + 外层衣物膨胀层双立方体：残影仅抓取内层核心轮廓，彻底杜绝双层叠加发白过曝！
+            boolean coreOnly = "Head".equals(bName) || "Body".equals(bName)
+                    || "Right Arm".equals(bName) || "Left Arm".equals(bName)
+                    || "Right Leg".equals(bName) || "Left Leg".equals(bName);
+
+            var cubes = bone.getCubes();
+            int limit = coreOnly ? Math.min(1, cubes.size()) : cubes.size();
+            for (int cIdx = 0; cIdx < limit; cIdx++) {
+                GeoCube cube = cubes.get(cIdx);
                 for (GeoQuad quad : cube.quads()) {
                     if (quad == null || quad.vertices().length < 4) continue;
                     var vs = quad.vertices();
-                    WenJingAfterimageManager.appendQuad(capturedQuadFloats, worldMat,
+                    WenJingAfterimageManager.appendQuad(capturedQuadFloats, worldMat, (float) captureEntityOrigin.y,
                             new Vector3f(vs[0].position()),
                             new Vector3f(vs[1].position()),
                             new Vector3f(vs[2].position()),

@@ -198,15 +198,7 @@ public class WenJingHazardEntity extends Entity {
                         WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RAILGUN_BEAM, beamStart, beamEnd, 1.65F, 0x00F0FF, 5, 1);
                         damageBeamLine(sl, owner, beamStart, dir, length, 1.55F, 2.8D, damage);
                     }
-                    // 每隔 5 ticks 在地面留下 3 秒灼烧符文预警圈
-                    if (elapsed % 5 == 0) {
-                        for (double d = 5.0D; d <= length; d += 5.5D) {
-                            Vec3 gPos = beamStart.add(dir.scale(d));
-                            Vec3 floorPos = new Vec3(gPos.x, position().y + 0.06, gPos.z);
-                            sendTelegraph(sl, TelegraphZonePayload.of(TelegraphZonePayload.Shape.CIRCLE,
-                                    floorPos, 0.0F, 1.6F, 1.0F, 60, 0x00F0FF));
-                        }
-                    }
+                    // 地面灼烧符文线改由客户端 WenJingWorldVfx 随横扫光束平滑绘制连续能量焦痕，不再高频刷一堆碎裂小圆圈！
                 } else if (elapsed % 10 == 0) {
                     // 残留 3 秒地面灼烧符文线持续判定（仅地面 y 贴近处）
                     float midRad = (yawDeg + sweepSpanDeg * 0.5F) * Mth.DEG_TO_RAD;

@@ -2,8 +2,11 @@ package com.plumejade.lensouls.wenjing.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.wenjing.client.hud.WenJingBossBarOverlay;
+import com.plumejade.lensouls.wenjing.client.renderer.WenJingDroneRenderer;
 import com.plumejade.lensouls.wenjing.client.renderer.WenJingRenderer;
 import com.plumejade.lensouls.wenjing.client.renderer.WenJingSubRenderers;
+import com.plumejade.lensouls.wenjing.client.shader.WenJingShaders;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingAfterimageManager;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingPhotonBridge;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingWorldVfx;
@@ -19,14 +22,16 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 
 /**
- * 文镜客户端总入口：渲染器注册、S2C 特效/音效回调、Iris 兼容 AFTER_LEVEL 世界体素绘制与相机震动。
+ * 文镜客户端总入口：6 套 3A GLSL 着色器注册、188×32 定制 Boss 血条、渲染器注册、S2C 特效/音效回调与 Iris 兼容 AFTER_LEVEL 世界渲染。
  */
 public final class WenJingClientEvents {
 
@@ -36,18 +41,24 @@ public final class WenJingClientEvents {
     public static void init(IEventBus modEventBus) {
         WenJingVfxPayload.clientHandler = WenJingClientEvents::handleVfx;
         modEventBus.addListener(WenJingClientEvents::registerRenderers);
+        modEventBus.addListener(WenJingClientEvents::registerShaders);
         NeoForge.EVENT_BUS.register(WenJingClientEvents.class);
     }
 
     public static void reset() {
         WenJingWorldVfx.clear();
+        WenJingBossBarOverlay.reset();
+    }
+
+    private static void registerShaders(RegisterShadersEvent event) {
+        WenJingShaders.register(event);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(WenJingEntities.WEN_JING.get(), WenJingRenderer::new);
         event.registerEntityRenderer(WenJingEntities.PHANTOM_WOLF.get(), WenJingSubRenderers.PhantomWolfRenderer::new);
-        event.registerEntityRenderer(WenJingEntities.DRONE.get(), WenJingSubRenderers.WenJingDroneRenderer::new);
-        event.registerEntityRenderer(WenJingEntities.BOLT.get(), WenJingSubRenderers.WenJingBoltRenderer::new);
+        event.registerEntityRenderer(WenJingEntities.DRONE.get(), WenJingDroneRenderer::new);
+        event.registerEntityRenderer(WenJingEntities.BOLT.get(), WenJingSubRenderers.NoopRenderer::new);
         event.registerEntityRenderer(WenJingEntities.BARRAGE.get(), WenJingSubRenderers.NoopRenderer::new);
         event.registerEntityRenderer(WenJingEntities.HAZARD.get(), WenJingSubRenderers.NoopRenderer::new);
     }
@@ -73,6 +84,11 @@ public final class WenJingClientEvents {
         }
         WenJingWorldVfx.addTransient(payload);
         WenJingPhotonBridge.play(level, payload.pos(), kind, payload.scale(), payload.color());
+    }
+
+    @SubscribeEvent
+    public static void onBossBarRender(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        WenJingBossBarOverlay.onBossEventProgress(event);
     }
 
     @SubscribeEvent

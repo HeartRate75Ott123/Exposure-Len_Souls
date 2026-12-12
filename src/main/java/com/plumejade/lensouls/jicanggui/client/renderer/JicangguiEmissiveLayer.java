@@ -33,7 +33,11 @@ public class JicangguiEmissiveLayer extends GeoRenderLayer<JicangguiEntity> {
                        RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                        float partialTick, int packedLight, int packedOverlay) {
         float fade = 1.0F;
-        if (!entity.isAlive() || entity.deathTime > 0) {
+        if (entity.isRetreatFading()) {
+            float a = entity.getRetreatFadeAlpha(partialTick);
+            fade = a * a;
+            if (fade <= 0.005F) return;
+        } else if (!entity.isAlive() || entity.deathTime > 0) {
             // 死亡倒地期间（T=8..38t）随 partialTick 丝滑黯淡双目与手部自发光（同步衰减 RGB 与 Alpha，兼容加色混合与 Iris 光影）
             float dt = entity.deathTime + partialTick;
             float u = Mth.clamp((dt - 8.0F) / 30.0F, 0.0F, 1.0F);

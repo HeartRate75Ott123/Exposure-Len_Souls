@@ -87,7 +87,7 @@ public final class ArenaAnchorTracker {
 
     private static void syncPlayer(ServerPlayer player, boolean force) {
         ServerLevel level = player.serverLevel();
-        BlockPos nearest = findNearestAnchor(level, player.blockPosition());
+        BlockPos nearest = findNearestAtmosphereAnchor(level, player.blockPosition());
         BlockPos marker = nearest != null ? nearest : NONE_SENTINEL;
         BlockPos prev = LAST_SENT.get(player.getUUID());
         if (!force && marker.equals(prev)) {
@@ -102,13 +102,24 @@ public final class ArenaAnchorTracker {
         }
     }
 
+    /** 查找距玩家最近的任意五指悬庭锚点（含已净化结构，供孤立 Boss 重绑与命令就近定位使用）。 */
     public static BlockPos findNearestAnchor(ServerLevel level, BlockPos playerPos) {
+        return findNearestAnchorInternal(level, playerPos, false);
+    }
+
+    /** 查找距玩家最近的「尚未净化」五指悬庭锚点（仅用于驱动天空着色器与结构 BGM，已净化结构永久退场）。 */
+    public static BlockPos findNearestAtmosphereAnchor(ServerLevel level, BlockPos playerPos) {
+        return findNearestAnchorInternal(level, playerPos, true);
+    }
+
+    private static BlockPos findNearestAnchorInternal(ServerLevel level, BlockPos playerPos, boolean skipCleansed) {
         BlockPos best = null;
         double bestSq = MAX_SYNC_DIST_SQ;
 
         // 1. 先查维度内手动/测试锚点（/lensouls arena place / anchor）
         ArenaAnchorSavedData data = ArenaAnchorSavedData.get(level);
         for (BlockPos anchor : data.getAnchors()) {
+            if (skipCleansed && data.isCleansed(anchor)) continue;
             double dSq = horizDistSq(playerPos, anchor);
             if (dSq < bestSq) {
                 bestSq = dSq;
@@ -131,6 +142,7 @@ public final class ArenaAnchorTracker {
                     StructureStart start = chunk.getStartForStructure(finalCastle);
                     if (start != null && start.isValid()) {
                         BlockPos center = extractPlazaCenter(start);
+                        if (skipCleansed && data.isCleansed(center)) continue;
                         double dSq = horizDistSq(playerPos, center);
                         if (dSq < bestSq) {
                             bestSq = dSq;

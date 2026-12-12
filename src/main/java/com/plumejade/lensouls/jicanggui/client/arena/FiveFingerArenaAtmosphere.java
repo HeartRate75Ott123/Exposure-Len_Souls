@@ -99,7 +99,7 @@ public final class FiveFingerArenaAtmosphere {
             startGraceTicks--;
         }
 
-        if (anchorPos == null || ArenaCutsceneClient.shouldSuppressArenaAtmosphere()) {
+        if (anchorPos == null || ArenaCutsceneClient.shouldSuppressArenaAtmosphere(anchorPos)) {
             targetIntensity = 0.0F;
         } else {
             Vec3 p = mc.player.position();

@@ -227,14 +227,14 @@ public final class WenJingActions {
     // ------------------------------------------------------------------
     private static final class ZStepBlinkAction extends WenJingAction {
         ZStepBlinkAction() {
-            super("z_step_blink", "blink_z", 14, 70, 0.0D, 32.0D, 24, 1, 3, Category.BLINK);
+            super("z_step_blink", "blink_z", 24, 70, 0.0D, 32.0D, 24, 1, 3, Category.BLINK);
         }
 
         @Override
         protected void onTick(WenJingEntity boss, @Nullable LivingEntity target, int t) {
             if (!(boss.level() instanceof ServerLevel sl) || target == null) return;
-            // 0.6 秒内（ticks 2, 6, 10）连续三次短距离折线瞬移
-            if (t == 2 || t == 6 || t == 10) {
+            // 节奏清晰的 Z 字三连折线瞬移（ticks 3, 9, 15；第 16t 落地稳身补射）
+            if (t == 3 || t == 9 || t == 15) {
                 Vec3 oldPos = boss.position();
                 Vec3 aim = aimDir(boss, target);
                 // 原地烘焙真实骨骼残影并安排 0.8 秒（16t）后延迟补射一发低伤害光弹
@@ -242,7 +242,7 @@ public final class WenJingActions {
                 boss.scheduleAfterimageShot(oldPos.add(0, 1.55, 0), aim, 16, 4.5F);
 
                 // Z 字折线落点
-                double sign = (t == 6) ? -1.0D : 1.0D;
+                double sign = (t == 9) ? -1.0D : 1.0D;
                 Vec3 toT = target.position().subtract(oldPos);
                 Vec3 fwd = toT.horizontalDistanceSqr() > 1e-4 ? new Vec3(toT.x, 0, toT.z).normalize() : new Vec3(1, 0, 0);
                 Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
@@ -255,18 +255,19 @@ public final class WenJingActions {
                 boss.teleportTo(safe.x, safe.y, safe.z);
                 boss.faceEntity(target, 180.0F);
 
-                if (t == 2) {
+                if (t == 3) {
                     boss.syncBlinkPhantomWolves(target);
                 }
-                if (t == 10) {
-                    // 末段落地本体同步补一发压制弹
-                    Vec3 muzzle = boss.position().add(0, 1.55, 0);
-                    Vec3 d = aimDir(boss, target);
-                    WenJingBoltEntity.spawn(sl, boss, muzzle, d.scale(1.75D),
-                            WenJingBoltEntity.KIND_PISTOL, 6.0F, 0x00F0FF, false, 0.20F);
-                    WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(d.scale(10.0)), 0.85F, 0x00F0FF, 5, 0);
-                    WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_SHOT.getId().getPath());
-                }
+            }
+            if (t == 16) {
+                // 末段落地本体同步补一发压制弹（与 blink_z 0.80s 枪口后坐力精准对齐）
+                boss.faceEntity(target, 180.0F);
+                Vec3 muzzle = boss.position().add(0, 1.55, 0);
+                Vec3 d = aimDir(boss, target);
+                WenJingBoltEntity.spawn(sl, boss, muzzle, d.scale(1.75D),
+                        WenJingBoltEntity.KIND_PISTOL, 6.0F, 0x00F0FF, false, 0.20F);
+                WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(d.scale(10.0)), 0.85F, 0x00F0FF, 5, 0);
+                WenJingEntity.broadcastSound(sl, muzzle, WenJingSounds.PISTOL_SHOT.getId().getPath());
             }
         }
     }
@@ -312,15 +313,22 @@ public final class WenJingActions {
                 WenJingEntity.broadcastSound(sl, boss.position(), WenJingSounds.BOOK_FLIP.getId().getPath());
             }
             if (t == 16) {
-                int existingDrones = sl.getEntitiesOfClass(WenJingDroneEntity.class, boss.getBoundingBox().inflate(32.0D),
-                        d -> d.isAlive() && (d.getVariant() == WenJingDroneEntity.VARIANT_PRISM || d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD)).size();
-                if (existingDrones < 3) {
+                List<WenJingDroneEntity> existing = sl.getEntitiesOfClass(WenJingDroneEntity.class, boss.getBoundingBox().inflate(32.0D),
+                        d -> d.isAlive() && (d.getVariant() == WenJingDroneEntity.VARIANT_PRISM || d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD));
+                if (existing.size() < 3) {
                     boolean spawnShield = boss.getRandom().nextFloat() < 0.35F;
                     int variant = spawnShield ? WenJingDroneEntity.VARIANT_SHIELD : WenJingDroneEntity.VARIANT_PRISM;
                     double ang = boss.getRandom().nextDouble() * Math.PI * 2.0D;
                     Vec3 pos = boss.position().add(Math.cos(ang) * 2.8D, 2.6D, Math.sin(ang) * 2.8D);
                     WenJingDroneEntity.spawn(sl, boss, variant, pos, ang, 320);
                     WenJingEntity.broadcastSound(sl, pos, WenJingSounds.HOLO_CONSTRUCT.getId().getPath());
+                } else {
+                    // 场上已有 3 台时，让其中一台在空中丝滑变形切换形态（棱镜炮台 ↔ 护盾发生器），展现机械构筑质感！
+                    WenJingDroneEntity targetDrone = existing.get(boss.getRandom().nextInt(existing.size()));
+                    int nextVar = targetDrone.getVariant() == WenJingDroneEntity.VARIANT_PRISM
+                            ? WenJingDroneEntity.VARIANT_SHIELD
+                            : WenJingDroneEntity.VARIANT_PRISM;
+                    targetDrone.morphToVariant(nextVar);
                 }
             }
         }
@@ -506,6 +514,12 @@ public final class WenJingActions {
         }
 
         @Override
+        protected void onStart(WenJingEntity boss, @Nullable LivingEntity target) {
+            boss.setTransitioning(true);
+            boss.getNavigation().stop();
+        }
+
+        @Override
         protected void onTick(WenJingEntity boss, @Nullable LivingEntity target, int t) {
             if (!(boss.level() instanceof ServerLevel sl)) return;
             boss.setDeltaMovement(Vec3.ZERO);
@@ -523,6 +537,11 @@ public final class WenJingActions {
                 }
             }
         }
+
+        @Override
+        protected void onStop(WenJingEntity boss, boolean interrupted) {
+            boss.setTransitioning(false);
+        }
     }
 
     private static final class Phase3TransitionAction extends WenJingAction {
@@ -532,7 +551,9 @@ public final class WenJingActions {
 
         @Override
         protected void onStart(WenJingEntity boss, @Nullable LivingEntity target) {
+            boss.setTransitioning(true);
             boss.setConstructState(WenJingEntity.CONSTRUCT_ASSEMBLING);
+            boss.getNavigation().stop();
         }
 
         @Override
@@ -552,6 +573,7 @@ public final class WenJingActions {
         @Override
         protected void onStop(WenJingEntity boss, boolean interrupted) {
             boss.setConstructState(WenJingEntity.CONSTRUCT_ACTIVE);
+            boss.setTransitioning(false);
         }
     }
 

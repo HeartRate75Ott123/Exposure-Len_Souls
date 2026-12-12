@@ -6,6 +6,7 @@ import com.plumejade.lensouls.wenjing.network.WenJingVfxKind;
 import com.plumejade.lensouls.wenjing.network.WenJingVfxPayload;
 import com.plumejade.lensouls.wenjing.registry.WenJingSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,6 +47,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -65,6 +68,8 @@ public class WenJingEntity extends Monster implements GeoEntity {
 
     public static final int DEATH_FADE_START_TICKS = 36;
     public static final int DEATH_TOTAL_TICKS = 56;
+    public static final float PHASE_2_THRESHOLD = 0.70F;
+    public static final float PHASE_3_THRESHOLD = 0.35F;
 
     private static final EntityDataAccessor<Integer> DATA_PHASE =
             SynchedEntityData.defineId(WenJingEntity.class, EntityDataSerializers.INT);
@@ -82,6 +87,10 @@ public class WenJingEntity extends Monster implements GeoEntity {
             SynchedEntityData.defineId(WenJingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_VAULTING =
             SynchedEntityData.defineId(WenJingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_TRANSITIONING =
+            SynchedEntityData.defineId(WenJingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<UUID>> DATA_BOSS_BAR_ID =
+            SynchedEntityData.defineId(WenJingEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossEvent;
@@ -90,6 +99,8 @@ public class WenJingEntity extends Monster implements GeoEntity {
     private int actionNonceCounter = 0;
     private int lastClientAnimNonce = -1;
     private String lastClientAnimName = "";
+    private int lastClientConstructNonce = -1;
+    private String lastClientConstructAnim = "";
 
     // 残影延迟模仿补射队列（0.8s = 16 ticks 后向原方向补射低伤青蓝光弹）
     private record DelayedAfterimageShot(Vec3 origin, Vec3 dir, long fireGameTime, float damage) {}
@@ -109,6 +120,11 @@ public class WenJingEntity extends Monster implements GeoEntity {
     private int targetCloseTicks = 0;
     private int phaseTransitionLockTicks = 0;
 
+    // 季沧癸同规格严格单调转阶段防护 & 抗 /kill 锁血标志（永不回退、不重置早期阶段）
+    private boolean enteredPhase2 = false;
+    private boolean enteredPhase3 = false;
+    private boolean allowInternalSetHealth = false;
+
     public WenJingEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 180;
@@ -116,6 +132,7 @@ public class WenJingEntity extends Monster implements GeoEntity {
                 Component.translatable("entity.lensouls.wen_jing"),
                 BossEvent.BossBarColor.BLUE,
                 BossEvent.BossBarOverlay.NOTCHED_10);
+        this.entityData.set(DATA_BOSS_BAR_ID, Optional.of(this.bossEvent.getId()));
         this.actionManager = new WenJingActionManager(this);
     }
 
@@ -148,6 +165,8 @@ public class WenJingEntity extends Monster implements GeoEntity {
         builder.define(DATA_SHIELD_ACTIVE, false);
         builder.define(DATA_GRAPPLE_TARGET_ID, -1);
         builder.define(DATA_VAULTING, false);
+        builder.define(DATA_TRANSITIONING, false);
+        builder.define(DATA_BOSS_BAR_ID, Optional.empty());
     }
 
     // ------------------------------------------------------------------
@@ -155,7 +174,59 @@ public class WenJingEntity extends Monster implements GeoEntity {
     // ------------------------------------------------------------------
 
     public int getPhase() { return entityData.get(DATA_PHASE); }
-    public void setPhase(int phase) { entityData.set(DATA_PHASE, Mth.clamp(phase, 1, 3)); }
+    /** 严格单调阶段推进：永不回退或重置早期阶段。 */
+    public void setPhase(int phase) {
+        int target = Mth.clamp(phase, 1, 3);
+        if (target <= getPhase()) return;
+        entityData.set(DATA_PHASE, target);
+        if (target >= 2) enteredPhase2 = true;
+        if (target >= 3) enteredPhase3 = true;
+    }
+
+    public boolean isTransitioning() { return entityData.get(DATA_TRANSITIONING); }
+    public void setTransitioning(boolean transitioning) { entityData.set(DATA_TRANSITIONING, transitioning); }
+
+    private void setHealthInternal(float hp) {
+        this.allowInternalSetHealth = true;
+        try {
+            super.setHealth(hp);
+        } finally {
+            this.allowInternalSetHealth = false;
+        }
+    }
+
+    private float getPhase2FloorHp() {
+        return Math.max(1.0F, getMaxHealth() * PHASE_2_THRESHOLD);
+    }
+
+    private float getPhase3FloorHp() {
+        return Math.max(1.0F, getMaxHealth() * PHASE_3_THRESHOLD);
+    }
+
+    private void beginPhase2Transition() {
+        if (enteredPhase2) return;
+        enteredPhase2 = true;
+        setPhase(2);
+        setTransitioning(true);
+        phaseTransitionLockTicks = 40;
+        entityData.set(DATA_OVERLOAD_TICKS, 0);
+        clearChannelBarrage();
+        setHealthInternal(Math.max(getHealth(), getPhase2FloorHp()));
+        actionManager.forceStartAction("phase_2_transition", getTarget());
+    }
+
+    private void beginPhase3Transition() {
+        if (enteredPhase3) return;
+        enteredPhase2 = true;
+        enteredPhase3 = true;
+        setPhase(3);
+        setTransitioning(true);
+        phaseTransitionLockTicks = 60;
+        entityData.set(DATA_OVERLOAD_TICKS, 0);
+        clearChannelBarrage();
+        setHealthInternal(Math.max(getHealth(), getPhase3FloorHp()));
+        actionManager.forceStartAction("phase_3_transition", getTarget());
+    }
 
     public int getConstructState() { return entityData.get(DATA_CONSTRUCT_STATE); }
     public void setConstructState(int state) { entityData.set(DATA_CONSTRUCT_STATE, state); }
@@ -168,6 +239,8 @@ public class WenJingEntity extends Monster implements GeoEntity {
     public void setGrappleTargetId(int id) { entityData.set(DATA_GRAPPLE_TARGET_ID, id); }
     public boolean isVaulting() { return entityData.get(DATA_VAULTING); }
     public void setVaulting(boolean v) { entityData.set(DATA_VAULTING, v); }
+    @Nullable
+    public UUID getBossBarId() { return entityData.get(DATA_BOSS_BAR_ID).orElse(null); }
 
     public String getActiveActionAnim() { return entityData.get(DATA_ACTION_ANIM); }
     public int getActiveActionNonce() { return entityData.get(DATA_ACTION_NONCE); }
@@ -220,7 +293,7 @@ public class WenJingEntity extends Monster implements GeoEntity {
     }
 
     public void triggerOverloadStun(int ticks) {
-        if (!(level() instanceof ServerLevel sl)) return;
+        if (!(level() instanceof ServerLevel sl) || isTransitioning()) return;
         // 打断当前长弹幕实体
         if (activeChannelBarrageUuid != null) {
             Entity e = sl.getEntity(activeChannelBarrageUuid);
@@ -289,9 +362,13 @@ public class WenJingEntity extends Monster implements GeoEntity {
                 d -> d.isAlive() && d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD).isEmpty();
         entityData.set(DATA_SHIELD_ACTIVE, hasShieldDrone || barrageShieldReduction);
 
-        // 3. 过载瘫痪倒计时 & LenSouls 韧性破防兼容
+        // 3. 过载瘫痪倒计时 & LenSouls 韧性破防兼容（转阶段无敌期间不可被打断）
+        if (phaseTransitionLockTicks > 0) phaseTransitionLockTicks--;
+        if (isTransitioning() && !actionManager.isBusy() && phaseTransitionLockTicks <= 0) {
+            setTransitioning(false);
+        }
         int ov = getOverloadTicks();
-        if (ov > 0) {
+        if (ov > 0 && !isTransitioning()) {
             entityData.set(DATA_OVERLOAD_TICKS, ov - 1);
             setDeltaMovement(0, getDeltaMovement().y * 0.5, 0);
             if (ov % 8 == 0) {
@@ -302,24 +379,19 @@ public class WenJingEntity extends Monster implements GeoEntity {
             }
             return;
         }
-        if (StunPauseHelper.isStunPaused(this)) {
+        if (!isTransitioning() && StunPauseHelper.isStunPaused(this)) {
             actionManager.interruptCurrent();
             return;
         }
 
-        // 4. 阶段自动检查（70% 入二阶段，35% 入三阶段）
-        if (phaseTransitionLockTicks > 0) phaseTransitionLockTicks--;
+        // 4. 阶段自动检查（70% 入二阶段，35% 入三阶段；严格单调且带无敌转场防护）
         float hpRatio = getHealth() / Math.max(1.0F, getMaxHealth());
-        if (getPhase() == 1 && hpRatio <= 0.70F && phaseTransitionLockTicks <= 0) {
-            setPhase(2);
-            phaseTransitionLockTicks = 40;
-            actionManager.forceStartAction("phase_2_transition", getTarget());
+        if (!enteredPhase2 && hpRatio <= PHASE_2_THRESHOLD + 0.001F) {
+            beginPhase2Transition();
             return;
         }
-        if (getPhase() == 2 && hpRatio <= 0.35F && phaseTransitionLockTicks <= 0) {
-            setPhase(3);
-            phaseTransitionLockTicks = 60;
-            actionManager.forceStartAction("phase_3_transition", getTarget());
+        if (enteredPhase2 && !enteredPhase3 && !isTransitioning() && hpRatio <= PHASE_3_THRESHOLD + 0.001F) {
+            beginPhase3Transition();
             return;
         }
 
@@ -389,9 +461,64 @@ public class WenJingEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        // 转阶段过场期间绝对无敌（对齐季沧癸规格：免疫一切伤害，含 /kill 与穿透伤害！）
+        if (isTransitioning()) {
+            return true;
+        }
+        return super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public void setHealth(float health) {
+        if (level() != null && !level().isClientSide && !allowInternalSetHealth) {
+            // 转阶段无敌期间禁止外部扣血
+            if (isTransitioning() && health < getHealth()) {
+                return;
+            }
+            float maxHp = getMaxHealth();
+            if (maxHp > 0.0F) {
+                if (!enteredPhase2) {
+                    float floor2 = getPhase2FloorHp();
+                    if (health < floor2) {
+                        setHealthInternal(floor2);
+                        beginPhase2Transition();
+                        return;
+                    }
+                } else if (!enteredPhase3) {
+                    float floor3 = getPhase3FloorHp();
+                    if (health < floor3) {
+                        setHealthInternal(floor3);
+                        beginPhase3Transition();
+                        return;
+                    }
+                }
+            }
+        }
+        super.setHealth(health);
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof PhantomWolfEntity || source.getEntity() instanceof WenJingDroneEntity) {
             return false;
+        }
+        // 转阶段无敌防护（免疫一切伤害，包括 /kill！）
+        if (isTransitioning()) {
+            return false;
+        }
+        // 抗 /kill 与超高爆发秒杀防跳阶段：一阶段最多扣至 70% 并立刻触发二阶段无敌转场；二阶段最多扣至 35% 并触发三阶段无敌转场！
+        if (!level().isClientSide && source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (!enteredPhase2) {
+                setHealthInternal(getPhase2FloorHp());
+                beginPhase2Transition();
+                return true;
+            }
+            if (!enteredPhase3) {
+                setHealthInternal(getPhase3FloorHp());
+                beginPhase3Transition();
+                return true;
+            }
         }
         // 过载瘫痪窗口：承受 1.35x 额外爆发伤害！
         if (isOverloaded()) {
@@ -402,6 +529,43 @@ public class WenJingEntity extends Monster implements GeoEntity {
             amount *= 0.70F; // 护盾发生器 30% 减伤
         }
         return super.hurt(source, amount);
+    }
+
+    @Override
+    public void die(DamageSource cause) {
+        setTransitioning(false);
+        super.die(cause);
+        if (!level().isClientSide) {
+            bossEvent.setProgress(0.0F);
+            bossEvent.removeAllPlayers();
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("WenJingPhase", getPhase());
+        tag.putBoolean("WenJingEnteredP2", enteredPhase2);
+        tag.putBoolean("WenJingEnteredP3", enteredPhase3);
+        tag.putBoolean("WenJingP3OpenerDone", p3OpenerDone);
+        tag.putBoolean("WenJingMeteorUsed", meteorUnlockedUsed);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        int savedPhase = Mth.clamp(tag.getInt("WenJingPhase"), 1, 3);
+        this.enteredPhase2 = tag.getBoolean("WenJingEnteredP2") || savedPhase >= 2;
+        this.enteredPhase3 = tag.getBoolean("WenJingEnteredP3") || savedPhase >= 3;
+        this.p3OpenerDone = tag.getBoolean("WenJingP3OpenerDone");
+        this.meteorUnlockedUsed = tag.getBoolean("WenJingMeteorUsed");
+        int effectivePhase = enteredPhase3 ? 3 : (enteredPhase2 ? 2 : savedPhase);
+        entityData.set(DATA_PHASE, effectivePhase);
+        setTransitioning(false);
+        if (effectivePhase >= 3) {
+            setConstructState(CONSTRUCT_ACTIVE);
+        }
+        bossEvent.setProgress(getHealth() / Math.max(1.0F, getMaxHealth()));
     }
 
     @Override
@@ -451,18 +615,13 @@ public class WenJingEntity extends Monster implements GeoEntity {
     private void updateBossBar() {
         bossEvent.setProgress(getHealth() / Math.max(1.0F, getMaxHealth()));
         int p = getPhase();
-        String suffix = switch (p) {
-            case 2 -> " §b[相位猎群]";
-            case 3 -> " §6[超频构筑]";
-            default -> " §3[秘仪校律]";
-        };
         if (isOverloaded()) {
-            suffix = " §c[能源过载!]";
             bossEvent.setColor(BossEvent.BossBarColor.RED);
         } else {
             bossEvent.setColor(p == 3 ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.BLUE);
         }
-        bossEvent.setName(Component.translatable("entity.lensouls.wen_jing").append(Component.literal(suffix)));
+        // 纯净生物名，不拼接青色 [] 阶段后缀（对齐季沧癸规格，由专属 GLSL 血条呈现阶段与过载态）
+        bossEvent.setName(Component.translatable("entity.lensouls.wen_jing"));
     }
 
     @Override
@@ -483,23 +642,35 @@ public class WenJingEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        // 1. 主人形动画轨（统一处理移动/待机/体术覆写/过载/死亡，使用 thenPlayAndHold 防回弹）
+        // 1. 主人形动画轨（统一处理移动/待机/体术覆写/过载/死亡，自动区分 P1/P2 与 P3 构造体驾驶态，0穿模无骨骼冲突）
         controllers.add(new AnimationController<>(this, "main_controller", 2, state -> {
             if (!isAlive() || deathTime > 0) {
                 return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
             }
             String act = getActiveActionAnim();
             int nonce = getActiveActionNonce();
+            boolean inConstruct = getPhase() >= 3 && getConstructState() != CONSTRUCT_HIDDEN;
             if (!act.isEmpty()) {
-                boolean looping = "overload_stun".equals(act) || "cast_barrage".equals(act);
-                if (nonce != lastClientAnimNonce || !act.equals(lastClientAnimName)) {
+                String resolved = act;
+                if (inConstruct) {
+                    resolved = switch (act) {
+                        case "summon_cast" -> "p3_summon_cast";
+                        case "cast_barrage" -> "p3_cast_barrage";
+                        case "blink_z" -> "p3_blink_z";
+                        case "overload_stun" -> "p3_overload_stun";
+                        default -> act;
+                    };
+                }
+                boolean looping = "overload_stun".equals(resolved) || "p3_overload_stun".equals(resolved)
+                        || "cast_barrage".equals(resolved) || "p3_cast_barrage".equals(resolved);
+                if (nonce != lastClientAnimNonce || !resolved.equals(lastClientAnimName)) {
                     lastClientAnimNonce = nonce;
-                    lastClientAnimName = act;
+                    lastClientAnimName = resolved;
                     state.getController().forceAnimationReset();
                 }
                 return state.setAndContinue(looping
-                        ? RawAnimation.begin().thenLoop(act)
-                        : RawAnimation.begin().thenPlayAndHold(act));
+                        ? RawAnimation.begin().thenLoop(resolved)
+                        : RawAnimation.begin().thenPlayAndHold(resolved));
             }
             lastClientAnimName = "";
             if (getPhase() >= 3) {
@@ -511,15 +682,44 @@ public class WenJingEntity extends Monster implements GeoEntity {
             return state.setAndContinue(RawAnimation.begin().thenLoop("idle_p1"));
         }));
 
-        // 2. 三阶段重装构造体独立轨（仅操作 construct_root 子树，永不与人形骨骼冲突）
+        // 2. 三阶段重装构造体独立轨（仅操作 construct_root 子树，与主轨动作实时联动：斩舰炮横扫/星盘施法/过载垂落/六翼部署）
         controllers.add(new AnimationController<>(this, "construct_controller", 2, state -> {
             int cs = getConstructState();
-            return switch (cs) {
-                case CONSTRUCT_ASSEMBLING -> state.setAndContinue(RawAnimation.begin().thenPlayAndHold("construct_assemble"));
-                case CONSTRUCT_ACTIVE -> state.setAndContinue(RawAnimation.begin().thenLoop("construct_active"));
-                case CONSTRUCT_WINGS_DEPLOYED -> state.setAndContinue(RawAnimation.begin().thenLoop("construct_wings_deployed"));
-                default -> state.setAndContinue(RawAnimation.begin().thenLoop("construct_hidden"));
-            };
+            String act = getActiveActionAnim();
+            int nonce = getActiveActionNonce();
+            String clip;
+            boolean looping = true;
+            if (cs == CONSTRUCT_HIDDEN) {
+                clip = "construct_hidden";
+            } else if (cs == CONSTRUCT_ASSEMBLING) {
+                clip = "construct_assemble";
+                looping = false;
+            } else if (cs == CONSTRUCT_WINGS_DEPLOYED) {
+                clip = "construct_wings_deployed";
+            } else {
+                // CONSTRUCT_ACTIVE: 同步响应三阶段专属招式与过载硬直！
+                if (isOverloaded() || "overload_stun".equals(act)) {
+                    clip = "construct_overload";
+                } else if ("p3_sweeping_cannon".equals(act)) {
+                    clip = "construct_sweeping_cannon";
+                    looping = false;
+                } else if ("summon_cast".equals(act)) {
+                    clip = "construct_cast";
+                    looping = false;
+                } else {
+                    clip = "construct_active";
+                }
+            }
+            if (!looping && (nonce != lastClientConstructNonce || !clip.equals(lastClientConstructAnim))) {
+                lastClientConstructNonce = nonce;
+                lastClientConstructAnim = clip;
+                state.getController().forceAnimationReset();
+            } else if (looping) {
+                lastClientConstructAnim = clip;
+            }
+            return state.setAndContinue(looping
+                    ? RawAnimation.begin().thenLoop(clip)
+                    : RawAnimation.begin().thenPlayAndHold(clip));
         }));
     }
 

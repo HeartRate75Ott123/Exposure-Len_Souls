@@ -49,8 +49,9 @@ public final class ArenaEncounterManager {
     public static final int CUTSCENE_INTRO = 1;
     public static final int CUTSCENE_OUTRO = 2;
 
-    public static final int INTRO_DURATION_TICKS = 168;
+    public static final int INTRO_DURATION_TICKS = 180;
     public static final int OUTRO_DURATION_TICKS = 160;
+    public static final int WIPE_DISSOLVE_TICKS = JicangguiEntity.RETREAT_FADE_DURATION_TICKS;
 
     public static final double BARRIER_RADIUS = 38.2D;
     private static final double ENTER_TRAP_RADIUS = 37.6D;
@@ -62,10 +63,12 @@ public final class ArenaEncounterManager {
     private static final double BARRIER_MAX_Y_OFFSET = 180.0D;
     private static final double BARRIER_CLAMP_Y_TRIGGER = 165.0D;
     private static final double BARRIER_CLAMP_Y_TARGET = 162.0D;
+    private static final double BARRIER_SYNC_RANGE_SQ = 260.0D * 260.0D;
 
     public enum Phase {
         INTRO_CUTSCENE,
         FIGHTING,
+        WIPE_DISSOLVING,
         POST_DEATH_SEALED,
         OUTRO_CUTSCENE
     }
@@ -74,17 +77,23 @@ public final class ArenaEncounterManager {
         Phase phase;
         BlockPos arenaCenter;
         int cutsceneTick;
+        int wipeDissolveTicks;
         @Nullable UUID actorPlayerUuid;
         int actorPlayerId = -1;
         @Nullable UUID bossUuid;
         int bossEntityId = -1;
         @Nullable UUID coreUuid;
         boolean barrierActive;
+        boolean barrierDissolving;
         float barrierProgress;
+        boolean hadSurvivalChallenger;
         final Set<UUID> trappedPlayers = new HashSet<>();
         int emptyArenaTicks;
         int bossMissingTicks;
         boolean pendingReloadCleanup;
+        boolean pendingIntroBossReset;
+        @Nullable UUID pendingIntroActorReposition;
+        boolean sunriseCompleted;
         Vec3 outroCoreOrigin = Vec3.ZERO;
         Vec3 outroActorPos = Vec3.ZERO;
         long cutsceneTwilightTime = TwilightDawnSavedData.DEFAULT_TWILIGHT_TIME;
@@ -96,13 +105,56 @@ public final class ArenaEncounterManager {
         }
     }
 
-    private static final Map<ResourceKey<Level>, EncounterState> ACTIVE_ENCOUNTERS = new HashMap<>();
+    /** 同维度内按广场中心坐标独立维护的多结构战斗/演出状态机（自然生成与指令生成互不干扰）。 */
+    private static final Map<ResourceKey<Level>, Map<BlockPos, EncounterState>> ACTIVE_ENCOUNTERS = new HashMap<>();
     /** 记录已完成读档还原的维度，避免重复读取 SavedData。 */
     private static final Set<ResourceKey<Level>> RESTORED_DIMS = new HashSet<>();
-    /** 战后演出中途大退且黎明尚未重燃时，待区块加载后恢复战后朝之核的延迟中心队列。 */
-    private static final Map<ResourceKey<Level>, BlockPos> PENDING_OUTRO_RECOVERY = new HashMap<>();
+    /** 战后演出中途大退且该结构尚未净化时，待区块加载后恢复战后朝之核的延迟中心集合。 */
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> PENDING_OUTRO_RECOVERY = new HashMap<>();
+    /** 开战演出前 1.35s 中断重进时，待区块加载后将待机朝之核位置/脉动/魔化彻底复位。 */
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> PENDING_INTRO_CORE_RESET = new HashMap<>();
+    /** 挑战者陨落撤场收尾时若场地已卸载，待区块重新加载后补清 Boss 并归位待机朝之核。 */
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> PENDING_WIPE_CORE_RESTORE = new HashMap<>();
 
     private ArenaEncounterManager() {
+    }
+
+    private static Map<BlockPos, EncounterState> getDimEncounters(ResourceKey<Level> dim) {
+        return ACTIVE_ENCOUNTERS.computeIfAbsent(dim, k -> new HashMap<>());
+    }
+
+    private static boolean isSameArenaCenter(BlockPos a, BlockPos b) {
+        return Math.abs(a.getX() - b.getX()) <= 4
+                && Math.abs(a.getY() - b.getY()) <= 4
+                && Math.abs(a.getZ() - b.getZ()) <= 4;
+    }
+
+    @Nullable
+    private static EncounterState findEncounterForCenter(ServerLevel level, BlockPos center) {
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map == null || map.isEmpty()) return null;
+        EncounterState exact = map.get(center);
+        if (exact != null) return exact;
+        for (EncounterState state : map.values()) {
+            if (isSameArenaCenter(state.arenaCenter, center)) {
+                return state;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPlayerWatchingAnyCutscene(ServerLevel level, ServerPlayer player) {
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map == null || map.isEmpty()) return false;
+        for (EncounterState state : map.values()) {
+            if (state.phase == Phase.INTRO_CUTSCENE || state.phase == Phase.OUTRO_CUTSCENE) {
+                if (player.getUUID().equals(state.actorPlayerUuid)
+                        || isInsideArenaHoriz(player, state.arenaCenter, 64.0D)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -112,21 +164,22 @@ public final class ArenaEncounterManager {
     public static void onDawnCoreInteract(DawnCoreEntity core, ServerPlayer player) {
         if (!(core.level() instanceof ServerLevel level)) return;
         ensureRestored(level);
-        ResourceKey<Level> dim = level.dimension();
-        EncounterState existing = ACTIVE_ENCOUNTERS.get(dim);
+        if (isPlayerWatchingAnyCutscene(level, player)) {
+            return;
+        }
+        BlockPos center = resolveArenaCenter(core);
+        EncounterState existing = findEncounterForCenter(level, center);
         int mode = core.getMode();
         if (existing != null) {
-            // 季沧癸死后处于 POST_DEATH_SEALED（结界维持封印态），允许再次交互战后朝之核开启第二段演出并同步解除结界
+            // 季沧癸死后处于 POST_DEATH_SEALED（结界维持封印态），允许再次交互本座结构的战后朝之核开启第二段演出
             if (existing.phase == Phase.POST_DEATH_SEALED && mode == DawnCoreEntity.MODE_POST_DEATH) {
-                BlockPos center = existing.arenaCenter;
-                startOutroCutscene(level, core, player, center);
+                startOutroCutscene(level, core, player, existing.arenaCenter, existing.trappedPlayers);
             }
             return;
         }
 
-        BlockPos center = resolveArenaCenter(core);
         if (mode == DawnCoreEntity.MODE_IDLE_CENTER) {
-            // 防护：若场内已有存活季沧癸（例如老存档残留），直接重绑战斗与结界并移除多余待机核，绝不叠刷第二个 Boss
+            // 防护：若本座广场已有存活季沧癸（例如老存档残留），直接重绑战斗与结界并移除多余待机核，绝不叠刷第二个 Boss
             JicangguiEntity aliveBoss = findArenaBoss(level, center);
             if (aliveBoss != null) {
                 rebindFightingEncounter(level, center, aliveBoss);
@@ -134,7 +187,7 @@ public final class ArenaEncounterManager {
             }
             startIntroCutscene(level, core, player, center);
         } else if (mode == DawnCoreEntity.MODE_POST_DEATH) {
-            startOutroCutscene(level, core, player, center);
+            startOutroCutscene(level, core, player, center, null);
         }
     }
 
@@ -161,6 +214,7 @@ public final class ArenaEncounterManager {
         state.actorPlayerId = actor.getId();
         state.coreUuid = core.getUUID();
         state.barrierActive = false;
+        state.barrierDissolving = false;
         state.barrierProgress = 0.0F;
 
         // 锁定触发玩家至广场中心正南 z + 2.8 面向正北（朝向朝之核）
@@ -174,25 +228,29 @@ public final class ArenaEncounterManager {
 
         // 记录所有在 r <= INITIAL_TRAP_RADIUS 内的非创造/非旁观玩家
         for (ServerPlayer sp : level.players()) {
-            if (isTrappable(sp) && isInsideArenaHoriz(sp, center, INITIAL_TRAP_RADIUS) && isInsideBarrierHeight(sp, center)) {
+            if (sp.isAlive() && isTrappable(sp)
+                    && isInsideArenaHoriz(sp, center, INITIAL_TRAP_RADIUS)
+                    && isInsideBarrierHeight(sp, center)) {
                 state.trappedPlayers.add(sp.getUUID());
             }
         }
-        if (isTrappable(actor)) {
+        if (actor.isAlive() && isTrappable(actor)) {
             state.trappedPlayers.add(actor.getUUID());
         }
+        state.hadSurvivalChallenger = !state.trappedPlayers.isEmpty();
 
         core.setArenaCenter(center);
         core.setPos(center.getX() + 0.5D, center.getY() + FiveFingerArenaLayout.DAWN_CORE_Y_OFFSET, center.getZ() + 0.5D);
         core.setPulse(1.4F);
         core.setCorruption(0.0F);
 
-        ACTIVE_ENCOUNTERS.put(level.dimension(), state);
+        getDimEncounters(level.dimension()).put(state.arenaCenter, state);
         persistState(level, state);
-        broadcastState(level, state);
+        syncDimensionPlayers(level);
     }
 
-    private static void startOutroCutscene(ServerLevel level, DawnCoreEntity core, ServerPlayer actor, BlockPos center) {
+    private static void startOutroCutscene(ServerLevel level, DawnCoreEntity core, ServerPlayer actor,
+                                           BlockPos center, @Nullable Set<UUID> previousTrapped) {
         EncounterState state = new EncounterState(Phase.OUTRO_CUTSCENE, center);
         state.cutsceneTick = 0;
         state.actorPlayerUuid = actor.getUUID();
@@ -200,7 +258,18 @@ public final class ArenaEncounterManager {
         state.coreUuid = core.getUUID();
         // 交互战后朝之核后，结界在第二段演出中随朝之核破空飞升同步消融解除（0..40t 维持满态，40..92t 烟雾消散）
         state.barrierActive = false;
+        state.barrierDissolving = false;
         state.barrierProgress = 1.0F;
+        if (previousTrapped != null) {
+            state.trappedPlayers.addAll(previousTrapped);
+        }
+        for (ServerPlayer sp : level.players()) {
+            if (sp.isAlive() && isTrappable(sp)
+                    && isInsideArenaHoriz(sp, center, BARRIER_RADIUS)
+                    && isInsideBarrierHeight(sp, center)) {
+                state.trappedPlayers.add(sp.getUUID());
+            }
+        }
 
         // 战后朝之核与主角统一对齐广场正中心标准机位，彻底避免边缘偏差与穿模
         double coreX = center.getX() + 0.5D;
@@ -219,9 +288,9 @@ public final class ArenaEncounterManager {
 
         core.setPulse(1.3F);
 
-        ACTIVE_ENCOUNTERS.put(level.dimension(), state);
+        getDimEncounters(level.dimension()).put(state.arenaCenter, state);
         persistState(level, state);
-        broadcastState(level, state);
+        syncDimensionPlayers(level);
     }
 
     // ------------------------------------------------------------------
@@ -231,58 +300,101 @@ public final class ArenaEncounterManager {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        int tickCount = server.getTickCount();
 
-        // 0. 延迟处理战后演出中途大退的朝之核防软锁恢复 + 孤立/老存档季沧癸自动重绑结界
+        // 0. 延迟处理中断演出/撤场恢复 + 孤立/老存档季沧癸自动重绑结界
         for (ServerLevel level : server.getAllLevels()) {
             ensureRestored(level);
             ResourceKey<Level> dim = level.dimension();
-            BlockPos outroRecoverCenter = PENDING_OUTRO_RECOVERY.get(dim);
-            if (outroRecoverCenter != null && level.isLoaded(outroRecoverCenter)) {
-                PENDING_OUTRO_RECOVERY.remove(dim);
-                recoverInterruptedOutro(level, outroRecoverCenter);
+
+            Set<BlockPos> outroRecovers = PENDING_OUTRO_RECOVERY.get(dim);
+            if (outroRecovers != null && !outroRecovers.isEmpty()) {
+                var it = outroRecovers.iterator();
+                while (it.hasNext()) {
+                    BlockPos pos = it.next();
+                    if (level.isLoaded(pos)) {
+                        it.remove();
+                        recoverInterruptedOutro(level, pos);
+                    }
+                }
             }
-            if (server.getTickCount() % 20 == 0
-                    && !ACTIVE_ENCOUNTERS.containsKey(dim)
-                    && !level.players().isEmpty()) {
+
+            Set<BlockPos> introResets = PENDING_INTRO_CORE_RESET.get(dim);
+            if (introResets != null && !introResets.isEmpty()) {
+                var it = introResets.iterator();
+                while (it.hasNext()) {
+                    BlockPos pos = it.next();
+                    if (level.isLoaded(pos)) {
+                        it.remove();
+                        resetInterruptedIntroCore(level, pos);
+                    }
+                }
+            }
+
+            Set<BlockPos> wipeRestores = PENDING_WIPE_CORE_RESTORE.get(dim);
+            if (wipeRestores != null && !wipeRestores.isEmpty()) {
+                var it = wipeRestores.iterator();
+                while (it.hasNext()) {
+                    BlockPos pos = it.next();
+                    if (level.isLoaded(pos)) {
+                        it.remove();
+                        finalizeLoadedArenaReset(level, pos);
+                    }
+                }
+            }
+
+            if (tickCount % 20 == 0 && !level.players().isEmpty()) {
                 tryAutoRebindOrphanArenaBoss(level);
             }
         }
 
-        // 1. 驱动所有维度活跃的五指悬庭遭遇/演出
+        // 1. 驱动所有维度内全部活跃的五指悬庭遭遇/演出（各结构独立并发）
         if (!ACTIVE_ENCOUNTERS.isEmpty()) {
             List<ResourceKey<Level>> dims = new ArrayList<>(ACTIVE_ENCOUNTERS.keySet());
             for (ResourceKey<Level> dim : dims) {
                 ServerLevel level = server.getLevel(dim);
-                EncounterState state = ACTIVE_ENCOUNTERS.get(dim);
-                if (level == null || state == null) {
+                Map<BlockPos, EncounterState> dimMap = ACTIVE_ENCOUNTERS.get(dim);
+                if (level == null || dimMap == null || dimMap.isEmpty()) {
                     ACTIVE_ENCOUNTERS.remove(dim);
                     continue;
                 }
-                switch (state.phase) {
-                    case INTRO_CUTSCENE -> tickIntroCutscene(level, state);
-                    case FIGHTING -> tickFighting(level, state);
-                    case POST_DEATH_SEALED -> tickPostDeathSealed(level, state);
-                    case OUTRO_CUTSCENE -> tickOutroCutscene(level, state);
+                List<BlockPos> centers = new ArrayList<>(dimMap.keySet());
+                boolean anyPerTickSync = false;
+                for (BlockPos center : centers) {
+                    EncounterState state = dimMap.get(center);
+                    if (state == null) continue;
+                    switch (state.phase) {
+                        case INTRO_CUTSCENE -> {
+                            tickIntroCutscene(level, state);
+                            anyPerTickSync = true;
+                        }
+                        case FIGHTING -> tickFighting(level, state);
+                        case WIPE_DISSOLVING -> {
+                            tickWipeDissolving(level, state);
+                            anyPerTickSync = true;
+                        }
+                        case POST_DEATH_SEALED -> tickPostDeathSealed(level, state);
+                        case OUTRO_CUTSCENE -> {
+                            tickOutroCutscene(level, state);
+                            anyPerTickSync = true;
+                        }
+                    }
+                }
+                if (dimMap.isEmpty()) {
+                    ACTIVE_ENCOUNTERS.remove(dim);
+                }
+                if (anyPerTickSync || tickCount % 10 == 0) {
+                    syncDimensionPlayers(level);
                 }
             }
         }
 
-        // 2. 驱动暮色森林黎明重燃后的正常昼夜推进（每 tick +1，每 40 tick 同步给同维客户端）
-        for (ServerLevel level : server.getAllLevels()) {
-            if (!TwilightDawnSavedData.isTwilightForest(level)) continue;
-            EncounterState active = ACTIVE_ENCOUNTERS.get(level.dimension());
-            if (active != null && active.cutsceneSunriseActive) {
-                continue; // OUTRO 日出演出期间由演出状态机权威推进
-            }
-            TwilightDawnSavedData data = TwilightDawnSavedData.get(level);
-            if (data.isDawnRestored()) {
-                if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-                    data.advanceOneTick(level);
-                } else {
-                    TwilightDawnSavedData.syncCacheFrom(level);
-                }
-                if (server.getTickCount() % 40 == 0 && !level.players().isEmpty()) {
-                    broadcastState(level, active);
+        // 2. 低频同步存档级黎明解锁标记（暮色森林时间已直接与主世界共享，无需独立自增）
+        if (tickCount % 40 == 0) {
+            TwilightDawnSavedData.syncCacheFrom(server.overworld());
+            for (ServerLevel level : server.getAllLevels()) {
+                if (!level.players().isEmpty() && !ACTIVE_ENCOUNTERS.containsKey(level.dimension())) {
+                    syncDimensionPlayers(level);
                 }
             }
         }
@@ -545,7 +657,7 @@ public final class ArenaEncounterManager {
         }
 
         if (tick >= INTRO_DURATION_TICKS) {
-            // 168t：退出演出，正式开战！
+            // 180t：退出演出，正式开战！
             if (actor != null) {
                 teleportSmooth(actor, level, cx, cy, c.getZ() + INTRO_PLAYER_LAND_Z, 180.0F, -4.0F);
                 actor.setDeltaMovement(Vec3.ZERO);
@@ -563,15 +675,14 @@ public final class ArenaEncounterManager {
             state.phase = Phase.FIGHTING;
             state.cutsceneTick = 0;
             state.barrierActive = true;
+            state.barrierDissolving = false;
             state.barrierProgress = 1.0F;
             state.emptyArenaTicks = 0;
             state.bossMissingTicks = 0;
             persistState(level, state);
-            broadcastState(level, state);
             return;
         }
 
-        broadcastState(level, state);
         state.cutsceneTick++;
     }
 
@@ -580,7 +691,7 @@ public final class ArenaEncounterManager {
         double cx = c.getX() + 0.5D;
         double cz = c.getZ() + 0.5D;
 
-        // 0. 读档还原后的首次区块加载收尾：清理任何残留待机/举起态光核，并确保季沧癸已解除演出锁定
+        // 0. 读档还原后的首次区块加载收尾：清理残留光核、解除演出锁定；若系开战演出中断晋升，一并复位 Boss 位置与清空半截动作/刀光
         if (state.pendingReloadCleanup && level.isLoaded(c)) {
             discardNonPostDeathDawnCores(level, c);
             JicangguiEntity loadedBoss = findBoss(level, state.bossUuid);
@@ -596,8 +707,26 @@ public final class ArenaEncounterManager {
             if (loadedBoss != null) {
                 loadedBoss.setCutsceneLocked(false);
                 loadedBoss.setArenaCenter(c);
+                if (state.pendingIntroBossReset) {
+                    loadedBoss.getActionManager().interruptCurrent();
+                    loadedBoss.clearActiveAction();
+                    loadedBoss.setSwordTrailActive(false);
+                    loadedBoss.moveTo(cx, c.getY() + 1.0D, cz, 0.0F, 0.0F);
+                    loadedBoss.setCombatYaw(0.0F);
+                    loadedBoss.setDeltaMovement(Vec3.ZERO);
+                    state.pendingIntroBossReset = false;
+                    persistState(level, state);
+                }
                 state.bossEntityId = loadedBoss.getId();
                 state.pendingReloadCleanup = false;
+            }
+        }
+
+        // 0b. 开战演出 1.35s 后中断重进：将触发玩家一次性归位到南侧标准迎战位（避免贴脸在中心光核旁直接挨刀）
+        if (state.pendingIntroActorReposition != null) {
+            ServerPlayer actor = findPlayer(level, state.pendingIntroActorReposition);
+            if (actor != null) {
+                repositionInterruptedIntroActor(level, state, actor);
             }
         }
 
@@ -614,6 +743,7 @@ public final class ArenaEncounterManager {
                 if (!state.trappedPlayers.contains(sp.getUUID())) {
                     if (horizDist <= ENTER_TRAP_RADIUS && inHeight) {
                         state.trappedPlayers.add(sp.getUUID());
+                        state.hadSurvivalChallenger = true;
                         persistState(level, state);
                     }
                 } else {
@@ -644,7 +774,7 @@ public final class ArenaEncounterManager {
             }
         }
 
-        // 2. 每 20 tick 检查 Boss 存续与全员团灭自动重置（严格区分「区块未加载/大退离线」与「真正死亡团灭」）
+        // 2. 每 20 tick 检查 Boss 存续与全员团灭兜底（正常生存阵亡已在 LivingDeathEvent 瞬间触发）
         if (level.getServer().getTickCount() % 20 == 0) {
             // 区块尚未加载时绝不误判 Boss 消失或销毁结界
             if (!level.isLoaded(c)) {
@@ -667,77 +797,139 @@ public final class ArenaEncounterManager {
                 // 连续 3 秒在已加载区块中均找不到 Boss（如被 /kill）才兜底撤除结界
                 state.bossMissingTicks += 20;
                 if (state.bossMissingTicks >= 60) {
-                    state.barrierActive = false;
-                    state.barrierProgress = 0.0F;
-                    ACTIVE_ENCOUNTERS.remove(level.dimension());
-                    clearPersistedState(level);
-                    broadcastState(level, null);
+                    removeEncounter(level, c);
+                    syncDimensionPlayers(level);
                 }
                 return;
             }
             state.bossMissingTicks = 0;
 
-            boolean anyAliveChallenger = false;
-            boolean anyTrackedPlayerOnline = false;
-            for (UUID uid : state.trappedPlayers) {
-                ServerPlayer sp = level.getServer().getPlayerList().getPlayer(uid);
-                if (sp != null) {
-                    anyTrackedPlayerOnline = true;
-                    if (sp.level() == level && sp.isAlive() && !sp.isSpectator()) {
-                        anyAliveChallenger = true;
-                        break;
-                    }
-                }
-            }
-            if (!anyAliveChallenger) {
-                for (ServerPlayer sp : level.players()) {
-                    if (sp.isAlive() && !sp.isSpectator()
-                            && isInsideArenaHoriz(sp, c, BARRIER_RADIUS)
-                            && isInsideBarrierHeight(sp, c)) {
-                        anyAliveChallenger = true;
-                        break;
-                    }
-                }
+            // 若整场仅由创造模式玩家开启且无任何生存挑战者参与，不自动触发陨落撤场
+            if (!state.hadSurvivalChallenger) {
+                state.emptyArenaTicks = 0;
+                return;
             }
 
-            if (anyAliveChallenger) {
-                state.emptyArenaTicks = 0;
-            } else if (!anyTrackedPlayerOnline && level.players().isEmpty()) {
-                // 全员离线（大退/无人在线）：暂停团灭计时，完整保留季沧癸与结界待重连恢复！
-                state.emptyArenaTicks = 0;
-            } else if (!anyTrackedPlayerOnline) {
-                // 仅在记录的受困玩家已离线但同维有其他玩家在场外时也不误重置
+            boolean anyAliveChallenger = hasAliveSurvivalChallenger(level, state, null);
+            boolean anyTrackedOffline = hasOfflineTrackedPlayer(level, state);
+
+            if (anyAliveChallenger || anyTrackedOffline) {
                 state.emptyArenaTicks = 0;
             } else {
-                // 受困玩家仍在线但全部已死亡/复活出场外：3 秒后干净团灭重置（先清 Boss 再刷朝之核）
+                // 兜底：若生存挑战者通过切维度等方式全部离场，短延时后自然撤场
                 state.emptyArenaTicks += 20;
-                if (state.emptyArenaTicks >= 60) {
-                    performWipeReset(level, state, boss);
+                if (state.emptyArenaTicks >= 40) {
+                    beginWipeDissolve(level, state, boss, null);
                 }
             }
         }
     }
 
-    private static void performWipeReset(ServerLevel level, EncounterState state, @Nullable JicangguiEntity boss) {
-        BlockPos center = state.arenaCenter;
-        if (boss != null && !boss.isRemoved()) {
-            boss.discard();
+    private static boolean hasAliveSurvivalChallenger(ServerLevel level, EncounterState state, @Nullable UUID excludeUuid) {
+        for (UUID uid : state.trappedPlayers) {
+            if (uid.equals(excludeUuid)) continue;
+            ServerPlayer sp = level.getServer().getPlayerList().getPlayer(uid);
+            if (sp != null && sp.level() == level && sp.isAlive() && isTrappable(sp)) {
+                return true;
+            }
         }
-        // 兜底清除场内全部归属本广场的季沧癸，确保光核重置时绝不残留活体季沧癸
+        for (ServerPlayer sp : level.players()) {
+            if (sp.getUUID().equals(excludeUuid)) continue;
+            if (sp.isAlive() && isTrappable(sp)
+                    && isInsideArenaHoriz(sp, state.arenaCenter, BARRIER_RADIUS)
+                    && isInsideBarrierHeight(sp, state.arenaCenter)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasOfflineTrackedPlayer(ServerLevel level, EncounterState state) {
+        for (UUID uid : state.trappedPlayers) {
+            if (level.getServer().getPlayerList().getPlayer(uid) == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 挑战者全数陨落：立刻进入 52t（2.6s）自然撤场——
+     * 解除结界阻挡并播演出 2 同款烟雾淡出，季沧癸停止攻击原地平滑淡出消失（不掉战利品/不刷战后核），
+     * 撤场结束时归位待机态「朝之核」。
+     */
+    private static void beginWipeDissolve(ServerLevel level, EncounterState state,
+                                          @Nullable JicangguiEntity boss, @Nullable ServerPlayer fallenPlayer) {
+        if (state.phase == Phase.WIPE_DISSOLVING) return;
+        BlockPos center = state.arenaCenter;
+        state.phase = Phase.WIPE_DISSOLVING;
+        state.wipeDissolveTicks = 0;
+        state.barrierActive = false;
+        state.barrierDissolving = true;
+        state.barrierProgress = 1.0F;
+        state.trappedPlayers.clear();
+
+        if (level.isLoaded(center)) {
+            if (boss != null && !boss.isRemoved() && boss.isAlive()) {
+                boss.beginRetreatFade();
+            }
+            for (JicangguiEntity extra : findAllArenaBosses(level, center)) {
+                if (!extra.isRemoved() && extra.isAlive()) {
+                    extra.beginRetreatFade();
+                }
+            }
+        }
+
+        persistState(level, state);
+        syncDimensionPlayers(level);
+
+        Component msg = Component.translatable("message.lensouls.arena.reset");
+        Set<UUID> notified = new HashSet<>();
+        if (fallenPlayer != null) {
+            fallenPlayer.sendSystemMessage(msg);
+            notified.add(fallenPlayer.getUUID());
+        }
+        for (ServerPlayer sp : level.players()) {
+            if (!notified.contains(sp.getUUID()) && isInsideArenaHoriz(sp, center, 160.0D)) {
+                sp.sendSystemMessage(msg);
+            }
+        }
+    }
+
+    private static void tickWipeDissolving(ServerLevel level, EncounterState state) {
+        BlockPos center = state.arenaCenter;
+        if (level.isLoaded(center)) {
+            JicangguiEntity boss = findBoss(level, state.bossUuid);
+            if (boss != null && !boss.isRemoved() && boss.isAlive() && !boss.isRetreatFading()) {
+                boss.beginRetreatFade();
+            }
+            for (JicangguiEntity extra : findAllArenaBosses(level, center)) {
+                if (!extra.isRemoved() && extra.isAlive() && !extra.isRetreatFading()) {
+                    extra.beginRetreatFade();
+                }
+            }
+        }
+
+        state.wipeDissolveTicks++;
+        state.barrierProgress = Mth.clamp(1.0F - state.wipeDissolveTicks / (float) WIPE_DISSOLVE_TICKS, 0.0F, 1.0F);
+
+        if (state.wipeDissolveTicks >= WIPE_DISSOLVE_TICKS) {
+            if (level.isLoaded(center)) {
+                finalizeLoadedArenaReset(level, center);
+            } else {
+                PENDING_WIPE_CORE_RESTORE.computeIfAbsent(level.dimension(), k -> new HashSet<>()).add(center);
+            }
+            removeEncounter(level, center);
+        }
+    }
+
+    private static void finalizeLoadedArenaReset(ServerLevel level, BlockPos center) {
         for (JicangguiEntity extra : findAllArenaBosses(level, center)) {
             if (!extra.isRemoved()) {
                 extra.discard();
             }
         }
-        ACTIVE_ENCOUNTERS.remove(level.dimension());
-        clearPersistedState(level);
         FiveFingerArenaLayout.spawnCenterDawnCore(level, center);
-        broadcastState(level, null);
-
-        Component msg = Component.translatable("message.lensouls.arena.reset");
-        for (ServerPlayer sp : level.players()) {
-            sp.sendSystemMessage(msg);
-        }
     }
 
     /** 第二段演出 40..96t 朝之核向东方高空 (+18, +52, 0) 破空飞升的统一连续轨迹（服务端与客户端 120fps 共用，零抽搐）。 */
@@ -851,6 +1043,8 @@ public final class ArenaEncounterManager {
         } else if (tick == 40) {
             // 40t：破空启程，释放温润金白光环、开启东方日出推进并触发恶魔红结界烟雾消散！
             state.cutsceneSunriseActive = true;
+            state.barrierActive = false;
+            state.barrierDissolving = true;
             state.barrierProgress = 1.0F;
             if (core != null) {
                 core.setMode(DawnCoreEntity.MODE_ASCENDING);
@@ -880,10 +1074,11 @@ public final class ArenaEncounterManager {
             TwilightDawnSavedData.setCutsceneSunrise(level, true, sunTime);
         } else if (tick >= 96) {
             state.barrierProgress = 0.0F;
+            state.barrierDissolving = false;
         }
 
         if (tick == 96) {
-            // 镜 3 起点（96t）：苍穹金光爆散，永久持久化黎明重燃，随后太阳继续从地平线升向正东黄金仰角！
+            // 镜 3 起点（96t）：苍穹金光爆散，仅净化本座结构天空/BGM；永久解锁存档级黎明并将主世界/暮色同步推至黎明！
             Vec3 skyBurst = new Vec3(state.outroCoreOrigin.x + 18.0D, state.outroCoreOrigin.y + 52.0D, state.outroCoreOrigin.z);
             broadcastCutsceneVfx(level, -1, VfxKind.SHOCKWAVE_RING, skyBurst, 0.0F, 0.0F, 20.0F, 0xFFFFF0A0, 32);
             broadcastCutsceneVfx(level, -1, VfxKind.PHASE_TRANS_IGNITE, skyBurst, 0.0F, 0.0F, 3.2F, 0xFFFFE28A, 28);
@@ -896,13 +1091,22 @@ public final class ArenaEncounterManager {
                         SoundEvents.TOTEM_USE, SoundSource.AMBIENT, 0.9F, 1.05F);
             }
 
+            // 1. 单结构净化：仅关闭这座五指悬庭的天空着色器与结构 BGM
+            ArenaAnchorSavedData.get(level).markCleansed(state.arenaCenter);
+            ArenaAnchorTracker.forceSyncDimension(level);
+
+            // 2. 存档级昼夜解锁 + 全维度时间严格向前推进至日出起点（23650）
+            MinecraftServer server = level.getServer();
             TwilightDawnSavedData data = TwilightDawnSavedData.get(level);
-            data.setTwilightDayTime(level, 23650L);
-            data.setDawnRestored(level, true);
+            boolean firstUnlock = !data.isDawnRestored();
+            data.setDawnRestored(server, true);
+            TwilightDawnSavedData.advanceWorldTimeForwardTo(server, 23650L);
+            persistState(level, state);
+            syncAllDimensions(server);
 
             Component restoredMsg = Component.translatable("message.lensouls.twilight_dawn.restored");
-            if (TwilightDawnSavedData.isTwilightForest(level)) {
-                for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            if (firstUnlock || TwilightDawnSavedData.isTwilightForest(level)) {
+                for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                     sp.sendSystemMessage(restoredMsg);
                 }
             } else {
@@ -918,40 +1122,56 @@ public final class ArenaEncounterManager {
             long sunTime = Math.floorMod(23650L + Math.round(p * 1000.0D), 24000L);
             state.cutsceneTwilightTime = sunTime;
             TwilightDawnSavedData.setCutsceneSunrise(level, true, sunTime);
-            TwilightDawnSavedData.get(level).setTwilightDayTime(level, sunTime);
         } else if (tick == 133) {
             state.cutsceneSunriseActive = false;
+            state.sunriseCompleted = true;
             state.cutsceneTwilightTime = 650L;
-            TwilightDawnSavedData.setCutsceneSunrise(level, false, 650L);
-            TwilightDawnSavedData.get(level).setTwilightDayTime(level, 650L);
+            refreshDimensionCutsceneSunrise(level);
+            // 将主世界与暮色共同推进至清晨 650（严格向前，不倒拨总 dayTime）
+            TwilightDawnSavedData.advanceWorldTimeForwardTo(level.getServer(), 650L);
+            persistState(level, state);
         }
 
         if (tick >= OUTRO_DURATION_TICKS) {
-            ACTIVE_ENCOUNTERS.remove(level.dimension());
-            clearPersistedState(level);
-            broadcastState(level, null);
+            if (actor != null) {
+                float actorYaw = (state.outroActorPos.z > state.outroCoreOrigin.z) ? 180.0F : 0.0F;
+                teleportSmooth(actor, level, state.outroActorPos.x, state.outroActorPos.y, state.outroActorPos.z, actorYaw, -4.0F);
+                actor.setDeltaMovement(Vec3.ZERO);
+                actor.hurtMarked = true;
+                actor.fallDistance = 0.0F;
+            }
+            state.cutsceneSunriseActive = false;
+            removeEncounter(level, state.arenaCenter);
+            refreshDimensionCutsceneSunrise(level);
             return;
         }
 
-        broadcastState(level, state);
         state.cutsceneTick++;
     }
 
+    private static void refreshDimensionCutsceneSunrise(ServerLevel level) {
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map != null) {
+            for (EncounterState s : map.values()) {
+                if (s.phase == Phase.OUTRO_CUTSCENE && s.cutsceneSunriseActive) {
+                    TwilightDawnSavedData.setCutsceneSunrise(level, true, s.cutsceneTwilightTime);
+                    return;
+                }
+            }
+        }
+        TwilightDawnSavedData.setCutsceneSunrise(level, false, 650L);
+    }
+
     // ------------------------------------------------------------------
-    //  事件拦截（演出无敌 / 结界防传送逃离 / Boss 死亡刷战后核 / 同步）
+    //  事件拦截（演出无敌 / 结界防传送逃离 / 生存陨落与 Boss 死亡 / 同步）
     // ------------------------------------------------------------------
 
     @SubscribeEvent
     public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ServerLevel level = player.serverLevel();
-        EncounterState state = ACTIVE_ENCOUNTERS.get(level.dimension());
-        if (state == null) return;
-        if (state.phase == Phase.INTRO_CUTSCENE || state.phase == Phase.OUTRO_CUTSCENE) {
-            if (player.getUUID().equals(state.actorPlayerUuid)
-                    || isInsideArenaHoriz(player, state.arenaCenter, 64.0D)) {
-                event.setCanceled(true);
-            }
+        if (isPlayerWatchingAnyCutscene(level, player)) {
+            event.setCanceled(true);
         }
     }
 
@@ -960,34 +1180,82 @@ public final class ArenaEncounterManager {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!isTrappable(player)) return;
         ServerLevel level = player.serverLevel();
-        EncounterState state = ACTIVE_ENCOUNTERS.get(level.dimension());
-        if (state == null || (state.phase != Phase.FIGHTING && state.phase != Phase.POST_DEATH_SEALED) || !state.barrierActive) return;
-        if (!state.trappedPlayers.contains(player.getUUID())) return;
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map == null || map.isEmpty()) return;
 
-        BlockPos c = state.arenaCenter;
-        double dx = event.getTargetX() - (c.getX() + 0.5D);
-        double dz = event.getTargetZ() - (c.getZ() + 0.5D);
-        double targetHoriz = Math.hypot(dx, dz);
-        if (targetHoriz > BARRIER_KEEP_RADIUS || event.getTargetY() > c.getY() + BARRIER_CLAMP_Y_TRIGGER) {
-            event.setCanceled(true);
+        for (EncounterState state : map.values()) {
+            if ((state.phase != Phase.FIGHTING && state.phase != Phase.POST_DEATH_SEALED) || !state.barrierActive) {
+                continue;
+            }
+            if (!state.trappedPlayers.contains(player.getUUID())) {
+                continue;
+            }
+            BlockPos c = state.arenaCenter;
+            double dx = event.getTargetX() - (c.getX() + 0.5D);
+            double dz = event.getTargetZ() - (c.getZ() + 0.5D);
+            double targetHoriz = Math.hypot(dx, dz);
+            if (targetHoriz > BARRIER_KEEP_RADIUS || event.getTargetY() > c.getY() + BARRIER_CLAMP_Y_TRIGGER) {
+                event.setCanceled(true);
+                return;
+            }
         }
     }
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
+        // 1. 生存/冒险玩家在场地内死亡：移出结界受困名单（绝不干扰原版重生点），若本场地已无存活挑战者则立刻开始撤场淡出！
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ServerLevel level = player.serverLevel();
+            ensureRestored(level);
+            Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+            if (map == null || map.isEmpty()) return;
+
+            UUID uid = player.getUUID();
+            for (EncounterState state : new ArrayList<>(map.values())) {
+                boolean wasTrapped = state.trappedPlayers.remove(uid);
+                boolean insideArena = isInsideArenaHoriz(player, state.arenaCenter, BARRIER_RADIUS)
+                        && isInsideBarrierHeight(player, state.arenaCenter);
+                if (wasTrapped) {
+                    persistState(level, state);
+                }
+                if (state.phase == Phase.FIGHTING && (wasTrapped || insideArena) && isTrappable(player)) {
+                    state.hadSurvivalChallenger = true;
+                    if (!hasAliveSurvivalChallenger(level, state, uid) && !hasOfflineTrackedPlayer(level, state)) {
+                        JicangguiEntity boss = findBoss(level, state.bossUuid);
+                        if (boss == null && level.isLoaded(state.arenaCenter)) {
+                            boss = findArenaBoss(level, state.arenaCenter);
+                        }
+                        beginWipeDissolve(level, state, boss, player);
+                    }
+                }
+            }
+            return;
+        }
+
+        // 2. 季沧癸被正常击杀（撤场自然淡出不会走 die）：原地重现战后朝之核并维持结界封印态
         if (!(event.getEntity() instanceof JicangguiEntity boss)) return;
+        if (boss.isRetreatFading()) return;
         if (!(boss.level() instanceof ServerLevel level)) return;
         ensureRestored(level);
 
-        EncounterState state = ACTIVE_ENCOUNTERS.get(level.dimension());
-        BlockPos center = null;
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        EncounterState matched = null;
+        if (map != null) {
+            for (EncounterState s : map.values()) {
+                if (boss.getUUID().equals(s.bossUuid)
+                        || (boss.getArenaCenter() != null && isSameArenaCenter(boss.getArenaCenter(), s.arenaCenter))) {
+                    matched = s;
+                    break;
+                }
+            }
+        }
+        BlockPos center;
         Set<UUID> keepTrapped = new HashSet<>();
-        if (state != null && (boss.getUUID().equals(state.bossUuid)
-                || (boss.getArenaCenter() != null && boss.getArenaCenter().equals(state.arenaCenter)))) {
-            center = state.arenaCenter;
-            keepTrapped.addAll(state.trappedPlayers);
+        if (matched != null) {
+            center = matched.arenaCenter;
+            keepTrapped.addAll(matched.trappedPlayers);
         } else if (boss.getArenaCenter() != null) {
-            center = boss.getArenaCenter();
+            center = boss.getArenaCenter().immutable();
         } else {
             return;
         }
@@ -1000,6 +1268,7 @@ public final class ArenaEncounterManager {
 
         EncounterState sealed = new EncounterState(Phase.POST_DEATH_SEALED, center);
         sealed.barrierActive = true;
+        sealed.barrierDissolving = false;
         sealed.barrierProgress = 1.0F;
         sealed.trappedPlayers.addAll(keepTrapped);
 
@@ -1015,9 +1284,25 @@ public final class ArenaEncounterManager {
                     new Vec3(spawnX, center.getY() + 1.2D, spawnZ), 0.0F, 0.0F, 6.0F, 0xFFFFEE9C, 22);
         }
 
-        ACTIVE_ENCOUNTERS.put(level.dimension(), sealed);
+        getDimEncounters(level.dimension()).put(center, sealed);
         persistState(level, sealed);
-        broadcastState(level, sealed);
+        syncDimensionPlayers(level);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        UUID uid = player.getUUID();
+        // 兜底移出全服所有结界的受困名单，确保复活严格按原版重生点落地，绝不被拽回场地
+        for (Map.Entry<ResourceKey<Level>, Map<BlockPos, EncounterState>> entry : ACTIVE_ENCOUNTERS.entrySet()) {
+            ServerLevel lvl = player.getServer().getLevel(entry.getKey());
+            for (EncounterState state : entry.getValue().values()) {
+                if (state.trappedPlayers.remove(uid) && lvl != null) {
+                    persistState(lvl, state);
+                }
+            }
+        }
+        syncToPlayer(player);
     }
 
     @SubscribeEvent
@@ -1043,9 +1328,7 @@ public final class ArenaEncounterManager {
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            if (TwilightDawnSavedData.isTwilightForest(level)) {
-                TwilightDawnSavedData.syncCacheFrom(level);
-            }
+            TwilightDawnSavedData.syncCacheFrom(level);
             ensureRestored(level);
         }
     }
@@ -1055,6 +1338,8 @@ public final class ArenaEncounterManager {
         ACTIVE_ENCOUNTERS.clear();
         RESTORED_DIMS.clear();
         PENDING_OUTRO_RECOVERY.clear();
+        PENDING_INTRO_CORE_RESET.clear();
+        PENDING_WIPE_CORE_RESTORE.clear();
         TwilightDawnSavedData.clearServerCache();
     }
 
@@ -1062,55 +1347,136 @@ public final class ArenaEncounterManager {
     //  调试命令辅助入口
     // ------------------------------------------------------------------
 
-    /** `/lensouls arena dawn <true|false>`：手动切换当前维度（若在主世界则顺带同步暮色维度）黎明重燃状态。 */
+    /** `/lensouls arena dawn <true|false>`：手动切换存档级暮色黎明解锁状态并同步所有维度。 */
     public static void setDawnRestored(ServerLevel level, boolean restored) {
+        MinecraftServer server = level.getServer();
         TwilightDawnSavedData data = TwilightDawnSavedData.get(level);
+        data.setDawnRestored(server, restored);
+        TwilightDawnSavedData.setCutsceneSunrise(level, false, 650L);
         if (restored) {
-            data.setTwilightDayTime(level, 600L);
-        } else {
-            data.setTwilightDayTime(level, TwilightDawnSavedData.DEFAULT_TWILIGHT_TIME);
+            TwilightDawnSavedData.advanceWorldTimeForwardTo(server, 600L);
         }
-        data.setDawnRestored(level, restored);
-        TwilightDawnSavedData.setCutsceneSunrise(level, false, data.getTwilightDayTime());
-        broadcastState(level, ACTIVE_ENCOUNTERS.get(level.dimension()));
+        syncAllDimensions(server);
     }
 
-    /** `/lensouls arena reset`：强制重置当前维度活跃结界与演出，并归位朝之核。 */
-    public static boolean resetDimension(ServerLevel level, BlockPos fallbackCenter) {
+    /** `/lensouls arena reset`：就近重置玩家所在/最近的一座五指悬庭（撤除结界、清 Boss、恢复天空/BGM 并归位朝之核）。 */
+    public static boolean resetNearestArena(ServerLevel level, BlockPos playerPos) {
         ensureRestored(level);
-        EncounterState state = ACTIVE_ENCOUNTERS.remove(level.dimension());
-        PENDING_OUTRO_RECOVERY.remove(level.dimension());
-        clearPersistedState(level);
-        TwilightDawnSavedData.setCutsceneSunrise(level, false, TwilightDawnSavedData.DEFAULT_TWILIGHT_TIME);
+        Map<BlockPos, EncounterState> dimMap = ACTIVE_ENCOUNTERS.get(level.dimension());
+
+        BlockPos targetCenter = null;
+        double bestDistSq = Double.MAX_VALUE;
+        if (dimMap != null) {
+            for (BlockPos c : dimMap.keySet()) {
+                double dSq = horizDistSq(playerPos, c);
+                if (dSq < bestDistSq) {
+                    bestDistSq = dSq;
+                    targetCenter = c;
+                }
+            }
+        }
+        BlockPos nearestAnchor = ArenaAnchorTracker.findNearestAnchor(level, playerPos);
+        if (nearestAnchor != null && (targetCenter == null || horizDistSq(playerPos, nearestAnchor) < bestDistSq)) {
+            targetCenter = nearestAnchor;
+        }
+        if (targetCenter == null) {
+            targetCenter = playerPos.immutable();
+        }
+
+        EncounterState state = findEncounterForCenter(level, targetCenter);
+        BlockPos resetCenter = state != null ? state.arenaCenter : targetCenter;
+        boolean hadActive = state != null;
         if (state != null) {
             JicangguiEntity boss = findBoss(level, state.bossUuid);
             if (boss != null && !boss.isRemoved()) {
                 boss.discard();
             }
-            for (JicangguiEntity extra : findAllArenaBosses(level, state.arenaCenter)) {
-                if (!extra.isRemoved()) {
-                    extra.discard();
-                }
-            }
             DawnCoreEntity core = findCore(level, state.coreUuid);
             if (core != null && !core.isRemoved()) {
                 core.discard();
             }
-            FiveFingerArenaLayout.spawnCenterDawnCore(level, state.arenaCenter);
-            broadcastState(level, null);
-            return true;
+            removeEncounter(level, state.arenaCenter);
         }
-        // 若没有活跃遭遇，尝试在最近锚点或玩家当前位置归位朝之核并清空客户端残留状态
-        ArenaAnchorSavedData anchors = ArenaAnchorSavedData.get(level);
-        BlockPos center = anchors.getAnchors().isEmpty() ? fallbackCenter : anchors.getAnchors().get(0);
-        for (JicangguiEntity extra : findAllArenaBosses(level, center)) {
+
+        Set<BlockPos> outroSet = PENDING_OUTRO_RECOVERY.get(level.dimension());
+        if (outroSet != null) {
+            outroSet.removeIf(p -> isSameArenaCenter(p, resetCenter));
+        }
+        Set<BlockPos> introSet = PENDING_INTRO_CORE_RESET.get(level.dimension());
+        if (introSet != null) {
+            introSet.removeIf(p -> isSameArenaCenter(p, resetCenter));
+        }
+        Set<BlockPos> wipeSet = PENDING_WIPE_CORE_RESTORE.get(level.dimension());
+        if (wipeSet != null) {
+            wipeSet.removeIf(p -> isSameArenaCenter(p, resetCenter));
+        }
+
+        ArenaAnchorSavedData.get(level).unmarkCleansed(resetCenter);
+        ArenaAnchorTracker.forceSyncDimension(level);
+        refreshDimensionCutsceneSunrise(level);
+
+        for (JicangguiEntity extra : findAllArenaBosses(level, resetCenter)) {
             if (!extra.isRemoved()) {
                 extra.discard();
             }
         }
-        FiveFingerArenaLayout.spawnCenterDawnCore(level, center);
-        broadcastState(level, null);
-        return false;
+        discardAllArenaDawnCores(level, resetCenter);
+        FiveFingerArenaLayout.spawnCenterDawnCore(level, resetCenter);
+        syncDimensionPlayers(level);
+        return hadActive;
+    }
+
+    /** `/lensouls arena reset all`：强制重置当前维度所有活跃结界、净化标记并归位朝之核。 */
+    public static int resetAllInDimension(ServerLevel level, BlockPos fallbackCenter) {
+        ensureRestored(level);
+        Set<BlockPos> centers = new HashSet<>();
+        Map<BlockPos, EncounterState> dimMap = ACTIVE_ENCOUNTERS.remove(level.dimension());
+        int activeCount = 0;
+        if (dimMap != null) {
+            activeCount = dimMap.size();
+            for (EncounterState state : dimMap.values()) {
+                centers.add(state.arenaCenter);
+                JicangguiEntity boss = findBoss(level, state.bossUuid);
+                if (boss != null && !boss.isRemoved()) {
+                    boss.discard();
+                }
+                DawnCoreEntity core = findCore(level, state.coreUuid);
+                if (core != null && !core.isRemoved()) {
+                    core.discard();
+                }
+            }
+        }
+        PENDING_OUTRO_RECOVERY.remove(level.dimension());
+        PENDING_INTRO_CORE_RESET.remove(level.dimension());
+        PENDING_WIPE_CORE_RESTORE.remove(level.dimension());
+        ArenaEncounterSavedData.get(level).clearAll();
+
+        ArenaAnchorSavedData anchorData = ArenaAnchorSavedData.get(level);
+        centers.addAll(anchorData.getAnchors());
+        anchorData.clearCleansed();
+        BlockPos nearest = ArenaAnchorTracker.findNearestAnchor(level, fallbackCenter);
+        if (nearest != null) {
+            centers.add(nearest);
+        }
+        if (centers.isEmpty()) {
+            centers.add(fallbackCenter.immutable());
+        }
+
+        for (BlockPos center : centers) {
+            if (level.isLoaded(center)) {
+                for (JicangguiEntity extra : findAllArenaBosses(level, center)) {
+                    if (!extra.isRemoved()) {
+                        extra.discard();
+                    }
+                }
+                discardAllArenaDawnCores(level, center);
+                FiveFingerArenaLayout.spawnCenterDawnCore(level, center);
+            }
+        }
+        TwilightDawnSavedData.setCutsceneSunrise(level, false, 650L);
+        ArenaAnchorTracker.forceSyncDimension(level);
+        syncDimensionPlayers(level);
+        return activeCount;
     }
 
     // ------------------------------------------------------------------
@@ -1118,110 +1484,220 @@ public final class ArenaEncounterManager {
     // ------------------------------------------------------------------
 
     private static void persistState(ServerLevel level, EncounterState state) {
-        ArenaEncounterSavedData.get(level).saveFrom(state);
+        ArenaEncounterSavedData.get(level).saveEncounter(state);
     }
 
-    private static void clearPersistedState(ServerLevel level) {
-        ArenaEncounterSavedData.get(level).clear();
+    private static void removeEncounter(ServerLevel level, BlockPos center) {
+        Map<BlockPos, EncounterState> dimMap = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (dimMap != null) {
+            dimMap.remove(center);
+            if (dimMap.isEmpty()) {
+                ACTIVE_ENCOUNTERS.remove(level.dimension());
+            }
+        }
+        ArenaEncounterSavedData.get(level).removeEncounter(center);
     }
 
-    /** 维度加载或首次交互/登录时从磁盘恢复进行中的战斗、结界或未完成演出。 */
+    /** 维度加载或首次交互/登录时从磁盘恢复该维度内全部进行中的战斗、结界或未完成演出。 */
     private static void ensureRestored(ServerLevel level) {
         ResourceKey<Level> dim = level.dimension();
         if (!RESTORED_DIMS.add(dim)) return;
 
         ArenaEncounterSavedData data = ArenaEncounterSavedData.get(level);
-        if (!data.isActive()) return;
+        if (data.getAll().isEmpty()) return;
 
-        BlockPos center = data.getArenaCenter();
-        Phase savedPhase = data.getPhase();
-        if (savedPhase == Phase.FIGHTING) {
-            EncounterState restored = new EncounterState(Phase.FIGHTING, center);
-            restored.bossUuid = data.getBossUuid();
-            restored.barrierActive = true;
-            restored.barrierProgress = 1.0F;
-            restored.trappedPlayers.addAll(data.getTrappedPlayers());
-            restored.pendingReloadCleanup = true;
-            ACTIVE_ENCOUNTERS.put(dim, restored);
-        } else if (savedPhase == Phase.POST_DEATH_SEALED) {
-            EncounterState sealed = new EncounterState(Phase.POST_DEATH_SEALED, center);
-            sealed.coreUuid = data.getCoreUuid();
-            sealed.barrierActive = true;
-            sealed.barrierProgress = 1.0F;
-            sealed.trappedPlayers.addAll(data.getTrappedPlayers());
-            ACTIVE_ENCOUNTERS.put(dim, sealed);
-        } else if (savedPhase == Phase.INTRO_CUTSCENE) {
-            if (data.getBossUuid() != null) {
-                // 开战演出中段大退且季沧癸已刷出：无缝转为战斗态并立起结界、清理残留光核
-                EncounterState promoted = new EncounterState(Phase.FIGHTING, center);
-                promoted.bossUuid = data.getBossUuid();
-                promoted.barrierActive = true;
-                promoted.barrierProgress = 1.0F;
-                promoted.trappedPlayers.addAll(data.getTrappedPlayers());
-                promoted.pendingReloadCleanup = true;
-                ACTIVE_ENCOUNTERS.put(dim, promoted);
-                data.saveFrom(promoted);
-            } else {
-                // 0..26t 季沧癸尚未刷出即大退：直接取消演出，保留干净待交互态朝之核
-                data.clear();
+        List<ArenaEncounterSavedData.SavedEncounter> snapshot = new ArrayList<>(data.getAll());
+        for (ArenaEncounterSavedData.SavedEncounter saved : snapshot) {
+            BlockPos center = saved.arenaCenter;
+            Phase savedPhase = saved.phase;
+            if (savedPhase == Phase.FIGHTING) {
+                EncounterState restored = new EncounterState(Phase.FIGHTING, center);
+                restored.bossUuid = saved.bossUuid;
+                restored.barrierActive = true;
+                restored.barrierDissolving = false;
+                restored.barrierProgress = 1.0F;
+                restored.hadSurvivalChallenger = saved.hadSurvivalChallenger;
+                restored.trappedPlayers.addAll(saved.trappedPlayers);
+                restored.pendingReloadCleanup = true;
+                restored.pendingIntroBossReset = saved.promotedFromIntro;
+                restored.pendingIntroActorReposition = saved.actorPlayerUuid;
+                getDimEncounters(dim).put(center, restored);
+            } else if (savedPhase == Phase.POST_DEATH_SEALED) {
+                EncounterState sealed = new EncounterState(Phase.POST_DEATH_SEALED, center);
+                sealed.coreUuid = saved.coreUuid;
+                sealed.barrierActive = true;
+                sealed.barrierDissolving = false;
+                sealed.barrierProgress = 1.0F;
+                sealed.trappedPlayers.addAll(saved.trappedPlayers);
+                getDimEncounters(dim).put(center, sealed);
+            } else if (savedPhase == Phase.WIPE_DISSOLVING) {
+                // 撤场淡出中途大退：读档加载该场地后直接完成清 Boss + 归位待机朝之核
+                PENDING_WIPE_CORE_RESTORE.computeIfAbsent(dim, k -> new HashSet<>()).add(center);
+                data.removeEncounter(center);
+            } else if (savedPhase == Phase.INTRO_CUTSCENE) {
+                if (saved.bossUuid != null) {
+                    // 开战演出 1.35s 后中断重进：晋升为标准战斗态（立起结界、复位 Boss 至中心清空动作、触发者归位南侧迎战位）
+                    EncounterState promoted = new EncounterState(Phase.FIGHTING, center);
+                    promoted.bossUuid = saved.bossUuid;
+                    promoted.barrierActive = true;
+                    promoted.barrierDissolving = false;
+                    promoted.barrierProgress = 1.0F;
+                    promoted.hadSurvivalChallenger = saved.hadSurvivalChallenger;
+                    promoted.trappedPlayers.addAll(saved.trappedPlayers);
+                    promoted.pendingReloadCleanup = true;
+                    promoted.pendingIntroBossReset = true;
+                    promoted.pendingIntroActorReposition = saved.actorPlayerUuid;
+                    getDimEncounters(dim).put(center, promoted);
+                    data.saveEncounter(promoted);
+                } else {
+                    // 开战演出前 1.35s（季沧癸尚未刷出）中断重进：取消演出并彻底复位待机朝之核
+                    PENDING_INTRO_CORE_RESET.computeIfAbsent(dim, k -> new HashSet<>()).add(center);
+                    data.removeEncounter(center);
+                }
+            } else if (savedPhase == Phase.OUTRO_CUTSCENE) {
+                if (!ArenaAnchorSavedData.get(level).isCleansed(center)) {
+                    // 战后演出前 4.8s（未爆散）中断重进：恢复至标准战后封印态（保持结界完整 + 补回中心战后朝之核）
+                    EncounterState sealed = new EncounterState(Phase.POST_DEATH_SEALED, center);
+                    sealed.barrierActive = true;
+                    sealed.barrierDissolving = false;
+                    sealed.barrierProgress = 1.0F;
+                    sealed.trappedPlayers.addAll(saved.trappedPlayers);
+                    getDimEncounters(dim).put(center, sealed);
+                    data.saveEncounter(sealed);
+                    PENDING_OUTRO_RECOVERY.computeIfAbsent(dim, k -> new HashSet<>()).add(center);
+                } else {
+                    // 战后演出 4.8s 后（已净化）中断重进：若尚未走到清晨 650 刻则补推至清晨白天，与完整看完一致
+                    if (!saved.sunriseCompleted) {
+                        TwilightDawnSavedData.advanceWorldTimeForwardTo(level.getServer(), 650L);
+                    }
+                    data.removeEncounter(center);
+                }
             }
-        } else if (savedPhase == Phase.OUTRO_CUTSCENE) {
-            if (!TwilightDawnSavedData.get(level).isDawnRestored()) {
-                PENDING_OUTRO_RECOVERY.put(dim, center);
-            }
-            data.clear();
         }
     }
 
+    private static void resetInterruptedIntroCore(ServerLevel level, BlockPos center) {
+        double cx = center.getX() + 0.5D;
+        double cy = center.getY() + FiveFingerArenaLayout.DAWN_CORE_Y_OFFSET;
+        double cz = center.getZ() + 0.5D;
+        AABB box = new AABB(cx - 12.0D, cy - 8.0D, cz - 12.0D, cx + 12.0D, cy + 16.0D, cz + 12.0D);
+        DawnCoreEntity foundIdle = null;
+        for (DawnCoreEntity core : level.getEntitiesOfClass(DawnCoreEntity.class, box)) {
+            int mode = core.getMode();
+            if (mode == DawnCoreEntity.MODE_IDLE_CENTER || mode == DawnCoreEntity.MODE_HELD_BY_BOSS) {
+                if (foundIdle == null) {
+                    foundIdle = core;
+                } else {
+                    core.discard();
+                }
+            }
+        }
+        if (foundIdle != null) {
+            foundIdle.setMode(DawnCoreEntity.MODE_IDLE_CENTER);
+            foundIdle.setArenaCenter(center);
+            foundIdle.moveTo(cx, cy, cz, 0.0F, 0.0F);
+            foundIdle.setPulse(1.0F);
+            foundIdle.setCorruption(0.0F);
+        } else {
+            FiveFingerArenaLayout.spawnCenterDawnCore(level, center);
+        }
+    }
+
+    private static void repositionInterruptedIntroActor(ServerLevel level, EncounterState state, ServerPlayer actor) {
+        BlockPos c = state.arenaCenter;
+        double cx = c.getX() + 0.5D;
+        double cy = c.getY() + 1.0D;
+        if (actor.isAlive()
+                && isInsideArenaHoriz(actor, c, BARRIER_RADIUS + 4.0D)
+                && isInsideBarrierHeight(actor, c)) {
+            teleportSmooth(actor, level, cx, cy, c.getZ() + INTRO_PLAYER_LAND_Z, 180.0F, -4.0F);
+            actor.setDeltaMovement(Vec3.ZERO);
+            actor.hurtMarked = true;
+            actor.fallDistance = 0.0F;
+            JicangguiEntity boss = findBoss(level, state.bossUuid);
+            if (boss != null && boss.isAlive() && !actor.isCreative() && !actor.isSpectator()) {
+                boss.setTarget(actor);
+            }
+        }
+        state.pendingIntroActorReposition = null;
+        persistState(level, state);
+    }
+
     private static void recoverInterruptedOutro(ServerLevel level, BlockPos center) {
-        // 清理升空半途卡住的朝之核并补发战后朝之核，避免玩家永远无法重燃黎明
+        // 清理升空半途卡住的朝之核并复位/补发标准战后朝之核，绑定回 POST_DEATH_SEALED 封印态
+        double cx = center.getX() + 0.5D;
+        double cy = center.getY() + FiveFingerArenaLayout.DAWN_CORE_Y_OFFSET;
+        double cz = center.getZ() + 0.5D;
         AABB box = new AABB(
                 center.getX() - 32.0D, center.getY() - 8.0D, center.getZ() - 32.0D,
                 center.getX() + 32.0D, center.getY() + 80.0D, center.getZ() + 32.0D);
-        boolean hasPostDeath = false;
+        DawnCoreEntity keptPostCore = null;
         for (DawnCoreEntity core : level.getEntitiesOfClass(DawnCoreEntity.class, box)) {
             if (core.getMode() == DawnCoreEntity.MODE_POST_DEATH) {
-                hasPostDeath = true;
+                if (keptPostCore == null) {
+                    keptPostCore = core;
+                } else {
+                    core.discard();
+                }
             } else if (core.getMode() == DawnCoreEntity.MODE_ASCENDING) {
                 core.discard();
             }
         }
-        if (!hasPostDeath && !TwilightDawnSavedData.get(level).isDawnRestored()) {
-            DawnCoreEntity postCore = JicangguiEntities.DAWN_CORE.get().create(level);
-            if (postCore != null) {
-                postCore.moveTo(center.getX() + 0.5D,
-                        center.getY() + FiveFingerArenaLayout.DAWN_CORE_Y_OFFSET,
-                        center.getZ() + 0.5D, 0.0F, 0.0F);
-                postCore.setMode(DawnCoreEntity.MODE_POST_DEATH);
-                postCore.setArenaCenter(center);
-                postCore.setPulse(1.2F);
-                level.addFreshEntity(postCore);
+        if (!ArenaAnchorSavedData.get(level).isCleansed(center)) {
+            if (keptPostCore != null) {
+                keptPostCore.moveTo(cx, cy, cz, 0.0F, 0.0F);
+                keptPostCore.setArenaCenter(center);
+                keptPostCore.setPulse(1.2F);
+            } else {
+                DawnCoreEntity postCore = JicangguiEntities.DAWN_CORE.get().create(level);
+                if (postCore != null) {
+                    postCore.moveTo(cx, cy, cz, 0.0F, 0.0F);
+                    postCore.setMode(DawnCoreEntity.MODE_POST_DEATH);
+                    postCore.setArenaCenter(center);
+                    postCore.setPulse(1.2F);
+                    level.addFreshEntity(postCore);
+                    keptPostCore = postCore;
+                }
+            }
+            EncounterState sealed = findEncounterForCenter(level, center);
+            if (sealed != null && sealed.phase == Phase.POST_DEATH_SEALED && keptPostCore != null) {
+                sealed.coreUuid = keptPostCore.getUUID();
+                persistState(level, sealed);
             }
         }
     }
 
     private static void attachRejoiningPlayerIfInsideArena(ServerLevel level, ServerPlayer player) {
-        EncounterState state = ACTIVE_ENCOUNTERS.get(level.dimension());
-        if (state == null || (state.phase != Phase.FIGHTING && state.phase != Phase.POST_DEATH_SEALED)) return;
-        if (isTrappable(player)
-                && isInsideArenaHoriz(player, state.arenaCenter, BARRIER_RADIUS)
-                && isInsideBarrierHeight(player, state.arenaCenter)) {
-            if (state.trappedPlayers.add(player.getUUID())) {
-                persistState(level, state);
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map == null || map.isEmpty()) return;
+        for (EncounterState state : map.values()) {
+            if (state.phase == Phase.FIGHTING && player.getUUID().equals(state.pendingIntroActorReposition)) {
+                repositionInterruptedIntroActor(level, state, player);
             }
-            state.emptyArenaTicks = 0;
+            if (state.phase != Phase.FIGHTING && state.phase != Phase.POST_DEATH_SEALED) continue;
+            if (player.isAlive() && isTrappable(player)
+                    && isInsideArenaHoriz(player, state.arenaCenter, BARRIER_RADIUS)
+                    && isInsideBarrierHeight(player, state.arenaCenter)) {
+                if (state.trappedPlayers.add(player.getUUID())) {
+                    if (state.phase == Phase.FIGHTING) {
+                        state.hadSurvivalChallenger = true;
+                    }
+                    persistState(level, state);
+                }
+                state.emptyArenaTicks = 0;
+            }
         }
     }
 
     /**
-     * 自愈兜底：若读档后场内存在存活的五指悬庭季沧癸（兼容旧存档尚未写入 SavedData / Boss ArenaCenter 的情况），
-     * 自动恢复单向结界并移除场中错误重置的待机/举起态朝之核。
+     * 自愈兜底：若读档后某座五指悬庭内存在存活且非撤场淡出中的季沧癸，自动为其独立恢复单向结界。
      */
     private static void tryAutoRebindOrphanArenaBoss(ServerLevel level) {
         for (ServerPlayer sp : level.players()) {
             AABB near = sp.getBoundingBox().inflate(BARRIER_RADIUS + 28.0D, 48.0D, BARRIER_RADIUS + 28.0D);
             List<JicangguiEntity> bosses = level.getEntitiesOfClass(
-                    JicangguiEntity.class, near, e -> e.isAlive() && !e.isRemoved());
+                    JicangguiEntity.class, near,
+                    e -> e.isAlive() && !e.isRemoved() && !e.isRetreatFading());
             for (JicangguiEntity boss : bosses) {
                 BlockPos center = boss.getArenaCenter();
                 if (center == null) {
@@ -1230,9 +1706,8 @@ public final class ArenaEncounterManager {
                         center = anchor;
                     }
                 }
-                if (center != null) {
+                if (center != null && findEncounterForCenter(level, center) == null) {
                     rebindFightingEncounter(level, center, boss);
-                    return;
                 }
             }
         }
@@ -1247,15 +1722,29 @@ public final class ArenaEncounterManager {
         state.bossUuid = boss.getUUID();
         state.bossEntityId = boss.getId();
         state.barrierActive = true;
+        state.barrierDissolving = false;
         state.barrierProgress = 1.0F;
         for (ServerPlayer sp : level.players()) {
-            if (isTrappable(sp) && isInsideArenaHoriz(sp, center, BARRIER_RADIUS) && isInsideBarrierHeight(sp, center)) {
+            if (sp.isAlive() && isTrappable(sp)
+                    && isInsideArenaHoriz(sp, center, BARRIER_RADIUS)
+                    && isInsideBarrierHeight(sp, center)) {
                 state.trappedPlayers.add(sp.getUUID());
             }
         }
-        ACTIVE_ENCOUNTERS.put(level.dimension(), state);
+        state.hadSurvivalChallenger = !state.trappedPlayers.isEmpty();
+        getDimEncounters(level.dimension()).put(state.arenaCenter, state);
         persistState(level, state);
-        broadcastState(level, state);
+        syncDimensionPlayers(level);
+    }
+
+    private static void discardAllArenaDawnCores(ServerLevel level, BlockPos center) {
+        double cx = center.getX() + 0.5D;
+        double cy = center.getY() + FiveFingerArenaLayout.DAWN_CORE_Y_OFFSET;
+        double cz = center.getZ() + 0.5D;
+        AABB box = new AABB(cx - 12.0D, cy - 8.0D, cz - 12.0D, cx + 12.0D, cy + 16.0D, cz + 12.0D);
+        for (DawnCoreEntity core : level.getEntitiesOfClass(DawnCoreEntity.class, box)) {
+            core.discard();
+        }
     }
 
     private static void discardNonPostDeathDawnCores(ServerLevel level, BlockPos center) {
@@ -1288,7 +1777,13 @@ public final class ArenaEncounterManager {
                 center.getX() - r, center.getY() + BARRIER_MIN_Y_OFFSET, center.getZ() - r,
                 center.getX() + r, center.getY() + BARRIER_MAX_Y_OFFSET, center.getZ() + r);
         return level.getEntitiesOfClass(JicangguiEntity.class, box,
-                b -> !b.isRemoved() && (b.getArenaCenter() == null || center.equals(b.getArenaCenter())));
+                b -> !b.isRemoved() && (b.getArenaCenter() == null || isSameArenaCenter(b.getArenaCenter(), center)));
+    }
+
+    private static double horizDistSq(BlockPos a, BlockPos b) {
+        double dx = a.getX() - b.getX();
+        double dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
     }
 
     private static boolean isInsideArenaHoriz(Entity entity, BlockPos center, double radius) {
@@ -1298,33 +1793,94 @@ public final class ArenaEncounterManager {
     }
 
     // ------------------------------------------------------------------
-    //  内部工具方法
+    //  内部工具方法（按玩家就近独立同步多场地状态）
     // ------------------------------------------------------------------
 
     private static void syncToPlayer(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        EncounterState state = ACTIVE_ENCOUNTERS.get(level.dimension());
-        PacketDistributor.sendToPlayer(player, buildPayload(level, state));
+        EncounterState selected = selectEncounterForPlayer(level, player);
+        PacketDistributor.sendToPlayer(player, buildPayload(level, selected));
     }
 
-    private static void broadcastState(ServerLevel level, @Nullable EncounterState state) {
+    private static void syncDimensionPlayers(ServerLevel level) {
         if (level.players().isEmpty()) return;
-        ArenaEncounterSyncPayload payload = buildPayload(level, state);
         for (ServerPlayer sp : level.players()) {
-            PacketDistributor.sendToPlayer(sp, payload);
+            EncounterState selected = selectEncounterForPlayer(level, sp);
+            PacketDistributor.sendToPlayer(sp, buildPayload(level, selected));
         }
+    }
+
+    private static void syncAllDimensions(MinecraftServer server) {
+        for (ServerLevel lvl : server.getAllLevels()) {
+            syncDimensionPlayers(lvl);
+        }
+    }
+
+    @Nullable
+    private static EncounterState selectEncounterForPlayer(ServerLevel level, ServerPlayer player) {
+        Map<BlockPos, EncounterState> map = ACTIVE_ENCOUNTERS.get(level.dimension());
+        if (map == null || map.isEmpty()) return null;
+
+        UUID uid = player.getUUID();
+        // 1. 玩家本人作为触发者参与的演出最高优先
+        for (EncounterState s : map.values()) {
+            if ((s.phase == Phase.INTRO_CUTSCENE || s.phase == Phase.OUTRO_CUTSCENE)
+                    && uid.equals(s.actorPlayerUuid)) {
+                return s;
+            }
+        }
+        // 2. 同场观战（距演出广场 64 格内）
+        EncounterState nearbyCutscene = null;
+        double bestCutsceneSq = 64.0D * 64.0D;
+        for (EncounterState s : map.values()) {
+            if (s.phase == Phase.INTRO_CUTSCENE || s.phase == Phase.OUTRO_CUTSCENE) {
+                double dSq = playerHorizDistSq(player, s.arenaCenter);
+                if (dSq <= bestCutsceneSq) {
+                    bestCutsceneSq = dSq;
+                    nearbyCutscene = s;
+                }
+            }
+        }
+        if (nearbyCutscene != null) return nearbyCutscene;
+
+        // 3. 玩家身处受困名单的战斗/封印结界
+        for (EncounterState s : map.values()) {
+            if (s.trappedPlayers.contains(uid)) {
+                return s;
+            }
+        }
+
+        // 4. 附近 260 格内最近的活跃/消散中结界
+        EncounterState nearestBarrier = null;
+        double bestBarrierSq = BARRIER_SYNC_RANGE_SQ;
+        for (EncounterState s : map.values()) {
+            if (s.barrierActive || s.barrierDissolving) {
+                double dSq = playerHorizDistSq(player, s.arenaCenter);
+                if (dSq <= bestBarrierSq) {
+                    bestBarrierSq = dSq;
+                    nearestBarrier = s;
+                }
+            }
+        }
+        return nearestBarrier;
+    }
+
+    private static double playerHorizDistSq(ServerPlayer player, BlockPos center) {
+        double dx = player.getX() - (center.getX() + 0.5D);
+        double dz = player.getZ() - (center.getZ() + 0.5D);
+        return dx * dx + dz * dz;
     }
 
     private static ArenaEncounterSyncPayload buildPayload(ServerLevel level, @Nullable EncounterState state) {
         TwilightDawnSavedData dawnData = TwilightDawnSavedData.get(level);
         boolean dawnRestored = dawnData.isDawnRestored();
-        long dayTime = dawnData.getTwilightDayTime();
+        long dayTime = Math.floorMod(level.getServer().overworld().getDayTime(), 24000L);
 
         if (state == null) {
             return new ArenaEncounterSyncPayload(
                     CUTSCENE_NONE, 0, -1, -1,
                     0, 0, 0,
-                    false, 0.0F,
+                    false, false, 0.0F,
                     dawnRestored, dayTime
             );
         }
@@ -1332,7 +1888,7 @@ public final class ArenaEncounterManager {
         int cutsceneType = switch (state.phase) {
             case INTRO_CUTSCENE -> CUTSCENE_INTRO;
             case OUTRO_CUTSCENE -> CUTSCENE_OUTRO;
-            case FIGHTING, POST_DEATH_SEALED -> CUTSCENE_NONE;
+            case FIGHTING, WIPE_DISSOLVING, POST_DEATH_SEALED -> CUTSCENE_NONE;
         };
         if (state.cutsceneSunriseActive) {
             dayTime = state.cutsceneTwilightTime;
@@ -1347,6 +1903,7 @@ public final class ArenaEncounterManager {
                 state.arenaCenter.getY(),
                 state.arenaCenter.getZ(),
                 state.barrierActive,
+                state.barrierDissolving,
                 state.barrierProgress,
                 dawnRestored,
                 dayTime

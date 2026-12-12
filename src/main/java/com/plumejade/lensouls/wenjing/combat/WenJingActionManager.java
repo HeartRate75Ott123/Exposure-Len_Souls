@@ -52,10 +52,12 @@ public final class WenJingActionManager {
         if (current != null) {
             current.stop(boss, true);
         }
-        current = factory.get();
-        current.start(boss, target);
-        if (!current.getAnimName().isEmpty()) {
-            boss.setActiveAction(current.getAnimName());
+        WenJingAction next = factory.get();
+        current = next;
+        next.start(boss, target);
+        if (current != next) return;
+        if (!next.getAnimName().isEmpty()) {
+            boss.setActiveAction(next.getAnimName());
         }
     }
 
@@ -83,13 +85,16 @@ public final class WenJingActionManager {
         });
 
         if (current != null) {
-            current.tickAction(boss, target);
-            if (current.isFinished()) {
-                WenJingAction done = current;
+            WenJingAction action = current;
+            action.tickAction(boss, target);
+            if (current != action) {
+                return;
+            }
+            if (action.isFinished()) {
                 current = null;
-                done.stop(boss, false);
+                action.stop(boss, false);
                 boss.clearActiveAction();
-                applyCooldown(done);
+                applyCooldown(action);
                 recoveryTicks = boss.getPhase() >= 3 ? 14 : (boss.getPhase() == 2 ? 16 : 20);
             }
             return;

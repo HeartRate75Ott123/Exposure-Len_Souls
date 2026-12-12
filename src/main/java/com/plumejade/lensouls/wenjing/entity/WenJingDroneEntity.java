@@ -17,6 +17,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -30,7 +36,7 @@ import java.util.UUID;
  *   <li>{@link #VARIANT_SIX_WING}：三阶段【六翼天网】飞离的 6 台浮游翼（击毁任意 3 台即中断天网并触发 4s 瘫痪）</li>
  * </ul>
  */
-public class WenJingDroneEntity extends Mob {
+public class WenJingDroneEntity extends Mob implements GeoEntity {
 
     public static final int VARIANT_PRISM = 0;
     public static final int VARIANT_SHIELD = 1;
@@ -42,6 +48,8 @@ public class WenJingDroneEntity extends Mob {
     private static final EntityDataAccessor<Integer> DATA_OWNER_ID =
             SynchedEntityData.defineId(WenJingDroneEntity.class, EntityDataSerializers.INT);
 
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
     @Nullable
     private UUID ownerUuid;
     private Vec3 anchorPos = Vec3.ZERO;
@@ -52,6 +60,11 @@ public class WenJingDroneEntity extends Mob {
     private int maxLifeTicks = 260;
     private int fireTimer = 25;
     private boolean countedAsDestroyed = false;
+
+    // 客户端形态切换丝滑过渡状态追踪（无需额外同步槽）
+    private int lastClientVariant = -1;
+    private int clientMorphNonce = 0;
+    private int lastPlayedMorphNonce = -1;
 
     public WenJingDroneEntity(EntityType<? extends WenJingDroneEntity> type, Level level) {
         super(type, level);
@@ -105,11 +118,39 @@ public class WenJingDroneEntity extends Mob {
         return entityData.get(DATA_OWNER_ID);
     }
 
+    /** 服务端动态丝滑切换无人机形态（触发客户端 0.55s 收拢/展开机械变形过渡与 3D 线框重塑特效）。 */
+    public void morphToVariant(int newVariant) {
+        if (level().isClientSide || getVariant() == newVariant) return;
+        float hpFrac = getHealth() / Math.max(1.0F, getMaxHealth());
+        entityData.set(DATA_VARIANT, newVariant);
+        double newMaxHp = switch (newVariant) {
+            case VARIANT_SHIELD -> 30.0D;
+            case VARIANT_ENERGY_NODE -> 20.0D;
+            case VARIANT_SIX_WING -> 18.0D;
+            default -> 24.0D;
+        };
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(newMaxHp);
+        setHealth(Math.max(1.0F, (float) (newMaxHp * hpFrac)));
+        this.lifeTicks = Math.min(this.lifeTicks, this.maxLifeTicks / 3);
+        if (level() instanceof ServerLevel sl) {
+            WenJingEntity.broadcastVfx(sl, WenJingVfxKind.HOLO_WIREFRAME_BUILD, position().add(0, 0.55, 0),
+                    Vec3.ZERO, 0.95F, 0xFFD426, 14, newVariant);
+            WenJingEntity.broadcastSound(sl, position(), WenJingSounds.HOLO_CONSTRUCT.getId().getPath());
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
         this.setDeltaMovement(Vec3.ZERO);
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            int curVar = getVariant();
+            if (curVar != lastClientVariant) {
+                lastClientVariant = curVar;
+                clientMorphNonce++;
+            }
+            return;
+        }
 
         lifeTicks++;
         WenJingEntity owner = resolveOwner();
@@ -119,6 +160,16 @@ public class WenJingDroneEntity extends Mob {
         }
 
         int v = getVariant();
+        LivingEntity aimTarget = owner.getTarget();
+        if (aimTarget != null && aimTarget.isAlive()) {
+            double dx = aimTarget.getX() - getX();
+            double dz = aimTarget.getZ() - getZ();
+            float desiredYaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+            float nextYaw = Mth.approachDegrees(getYRot(), desiredYaw, 18.0F);
+            setYRot(nextYaw);
+            yBodyRot = nextYaw;
+            yHeadRot = nextYaw;
+        }
         if (v == VARIANT_SIX_WING) {
             // 悬停在场地六顶点，轻微上下律动
             double bob = Math.sin(lifeTicks * 0.14D + orbitAngle) * 0.35D;
@@ -208,5 +259,30 @@ public class WenJingDroneEntity extends Mob {
     @Override
     public boolean isAlliedTo(Entity entity) {
         return entity instanceof WenJingEntity || entity instanceof PhantomWolfEntity || entity instanceof WenJingDroneEntity;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        // 8 tick (0.40s) 平滑骨骼插值 + 专属 morph_to_* 展开变形前导，保证出场与跨形态切换全程丝滑流畅！
+        controllers.add(new AnimationController<>(this, "drone_controller", 8, state -> {
+            String suffix = switch (getVariant()) {
+                case VARIANT_SHIELD -> "shield";
+                case VARIANT_ENERGY_NODE -> "node";
+                case VARIANT_SIX_WING -> "wing";
+                default -> "prism";
+            };
+            if (clientMorphNonce != lastPlayedMorphNonce) {
+                lastPlayedMorphNonce = clientMorphNonce;
+                state.getController().forceAnimationReset();
+            }
+            return state.setAndContinue(RawAnimation.begin()
+                    .thenPlay("morph_to_" + suffix)
+                    .thenLoop("idle_" + suffix));
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 }

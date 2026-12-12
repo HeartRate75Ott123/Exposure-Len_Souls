@@ -7,15 +7,23 @@ import com.plumejade.lensouls.jicanggui.client.vfx.GeoAfterimageManager;
 import com.plumejade.lensouls.jicanggui.client.vfx.PhotonVfxBridge;
 import com.plumejade.lensouls.jicanggui.entity.DawnCoreEntity;
 import com.plumejade.lensouls.jicanggui.network.ArenaEncounterSyncPayload;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 
@@ -31,6 +39,28 @@ public final class ArenaCutsceneClient {
     public record CameraFrame(Vec3 pos, float yaw, float pitch) {
     }
 
+    /** 两段演出交还玩家视角时的统一俯仰角（与服务端结束锁定值一致，消除切回抬头跳变）。 */
+    private static final float END_PITCH = -4.0F;
+    private static final float INTRO_SHOT4_START_TICK = 104.0F;
+    private static final float INTRO_RETURN_START_TICK = 152.0F;
+    private static final float INTRO_SHOT4_DURATION = INTRO_RETURN_START_TICK - INTRO_SHOT4_START_TICK;
+    private static final float INTRO_RETURN_DURATION = ArenaEncounterManager.INTRO_DURATION_TICKS - INTRO_RETURN_START_TICK;
+    private static final float OUTRO_RETURN_START_TICK = 132.0F;
+    /** 演出 1 镜 4 宏大弧线拉远抬升并在末段自然收弧的三次贝塞尔控制点（相对广场中心 c）。 */
+    private static final Vec3 INTRO_SHOT4_Q0 = new Vec3(1.56D, 4.20D, 11.09D);
+    private static final Vec3 INTRO_SHOT4_Q1 = new Vec3(11.60D, 11.40D, 14.50D);
+    private static final Vec3 INTRO_SHOT4_Q2 = new Vec3(22.60D, 24.40D, 21.80D);
+    private static final Vec3 INTRO_SHOT4_Q3 = new Vec3(13.80D, 17.80D, 27.00D);
+    /** 镜 4 末段与镜 5 起点的 C¹ 速度衔接参数：u4'(1) = 1.05，u5'(0) = 1.40。 */
+    private static final double INTRO_SHOT4_END_SLOPE = 1.05D;
+    private static final double INTRO_SHOT5_START_SLOPE = 1.40D;
+    /** 收尾镜头进入此距离起开始模板点阵溶解；到达 FADE_NEAR_DIST 前完全溶解完毕防穿头骨。 */
+    private static final double INTRO_FADE_FAR_DIST = 4.00D;
+    private static final double OUTRO_FADE_FAR_DIST = 3.50D;
+    private static final double FADE_NEAR_DIST = 0.65D;
+    /** 极端驱动不支持模板缓冲时的安全硬隐藏兜底距离。 */
+    private static final double FALLBACK_HARD_HIDE_DIST = 1.35D;
+
     private static int cutsceneType = ArenaEncounterManager.CUTSCENE_NONE;
     private static int serverCutsceneTick = 0;
     /** 客户端单调推进的连续演出帧（仅在演出切换时重置，偏差 > 6t 时温和追赶，绝不倒退抽搐）。 */
@@ -41,6 +71,7 @@ public final class ArenaCutsceneClient {
     private static int bossEntityId = -1;
     private static BlockPos arenaCenter = BlockPos.ZERO;
     private static boolean barrierActive = false;
+    private static boolean barrierDissolving = false;
     private static float targetBarrierProgress = 0.0F;
     private static float smoothBarrierProgress = 0.0F;
     private static boolean dawnRestored = false;
@@ -73,18 +104,25 @@ public final class ArenaCutsceneClient {
 
     public static void handleSync(ArenaEncounterSyncPayload p) {
         int oldType = cutsceneType;
+        int oldActorId = actorPlayerId;
+        Vec3 oldOutroFocus = outroFocusPos;
+        BlockPos oldCenter = arenaCenter;
         boolean wasBarrierActive = barrierActive;
+        boolean wasBarrierDissolving = barrierDissolving;
         cutsceneType = p.cutsceneType();
         serverCutsceneTick = p.cutsceneTick();
         actorPlayerId = p.actorPlayerId();
         bossEntityId = p.bossEntityId();
         arenaCenter = new BlockPos(p.centerX(), p.centerY(), p.centerZ());
         barrierActive = p.barrierActive();
+        barrierDissolving = p.barrierDissolving();
         targetBarrierProgress = Mth.clamp(p.barrierProgress(), 0.0F, 1.0F);
-        if (!barrierActive && cutsceneType == ArenaEncounterManager.CUTSCENE_NONE) {
+        boolean centerChanged = !oldCenter.equals(arenaCenter);
+        if (!barrierActive && !barrierDissolving && cutsceneType == ArenaEncounterManager.CUTSCENE_NONE) {
             smoothBarrierProgress = 0.0F;
-        } else if (barrierActive && !wasBarrierActive && cutsceneType == ArenaEncounterManager.CUTSCENE_NONE) {
-            // 重连/切维进入进行中的战斗时，结界直接以满高度就位，不再从地面重播升起动画
+        } else if ((centerChanged || (!wasBarrierActive && !wasBarrierDissolving))
+                && cutsceneType == ArenaEncounterManager.CUTSCENE_NONE) {
+            // 重连/切维/走近新场地或开始陨落烟雾消散时，结界进度直接与服务端对齐，不从 0 误播升起
             smoothBarrierProgress = targetBarrierProgress;
         }
         dawnRestored = p.dawnRestored();
@@ -110,6 +148,7 @@ public final class ArenaCutsceneClient {
                 renderCutsceneTick = serverCutsceneTick;
                 lastFrameNanos = System.nanoTime();
                 smoothBarrierProgress = targetBarrierProgress;
+                ArenaActorStencilFade.reset();
                 resetIntroTransientFlags();
                 if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
                     captureOutroFocus();
@@ -120,13 +159,20 @@ public final class ArenaCutsceneClient {
             outroFocusPos = null;
             renderCutsceneTick = 0.0F;
             lastFrameNanos = 0L;
+            ArenaActorStencilFade.reset();
             resetIntroTransientFlags();
             restoreSavedCameraType();
-            // 开战演出结束瞬间，将触发玩家本地视角精准对齐正北广场中心（yaw=180, pitch=-4）
+            // 演出结束瞬间，将触发玩家本地朝向与收尾镜头终点精确对齐（口径 A），消除交还帧抬头跳变
             if (oldType == ArenaEncounterManager.CUTSCENE_INTRO) {
                 Minecraft mc = Minecraft.getInstance();
-                if (mc.player != null && mc.player.getId() == actorPlayerId) {
-                    lockLocalPlayerLook(mc, 180.0F, -4.0F);
+                if (mc.player != null && mc.player.getId() == oldActorId) {
+                    lockLocalPlayerLook(mc, 180.0F, END_PITCH);
+                }
+            } else if (oldType == ArenaEncounterManager.CUTSCENE_OUTRO) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null && mc.player.getId() == oldActorId) {
+                    float endYaw = (oldOutroFocus != null && mc.player.getZ() < oldOutroFocus.z) ? 0.0F : 180.0F;
+                    lockLocalPlayerLook(mc, endYaw, END_PITCH);
                 }
             }
         }
@@ -195,7 +241,7 @@ public final class ArenaCutsceneClient {
         }
 
         if (cutsceneType != ArenaEncounterManager.CUTSCENE_NONE) {
-            // 演出主体期锁第三人称背面以展示主角完整动作；第一人称尾声临近眼位交接时放开，避免头内穿模
+            // 演出主体期锁第三人称背面以展示主角完整动作；第一人称收尾等模板溶解干净后再切回第一人称
             boolean inFirstPersonHandoff = isInFirstPersonHandoff();
             if (mc.options != null) {
                 CameraType desired = inFirstPersonHandoff ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
@@ -204,7 +250,7 @@ public final class ArenaCutsceneClient {
                 }
             }
             if (mc.player.getId() == actorPlayerId) {
-                lockLocalPlayerLook(mc, resolveActorYaw(mc.player), -6.0F);
+                lockLocalPlayerLook(mc, resolveActorYaw(mc.player), END_PITCH);
             }
             if (--cutsceneWatchdogTicks <= 0) {
                 cutsceneType = ArenaEncounterManager.CUTSCENE_NONE;
@@ -212,6 +258,7 @@ public final class ArenaCutsceneClient {
                 renderCutsceneTick = 0.0F;
                 lastFrameNanos = 0L;
                 outroFocusPos = null;
+                ArenaActorStencilFade.reset();
                 resetIntroTransientFlags();
                 restoreSavedCameraType();
             }
@@ -344,11 +391,19 @@ public final class ArenaCutsceneClient {
         return 1.0F + Mth.clamp((t - 114.0F) / 30.0F, 0.0F, 1.0F);
     }
 
-    /** 第二段演出 40t 起朝之核破空飞升，结界进入烟雾消散模式（0..40t 保持完整结界外观）。 */
-    public static boolean isOutroBarrierDissolving() {
+    /** 结界是否处于烟雾消散模式（第二段演出 40t 起或挑战者陨落撤场 52t 期间共用同一套烟雾退散效果）。 */
+    public static boolean isBarrierDissolving() {
+        if (barrierDissolving) {
+            return true;
+        }
         return cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO
                 && !barrierActive
                 && renderCutsceneTick >= 40.0F;
+    }
+
+    /** 兼容旧调用名。 */
+    public static boolean isOutroBarrierDissolving() {
+        return isBarrierDissolving();
     }
 
     /** 高帧率平滑结界展开/消散进度，彻底消除 20 TPS 阶梯跳变。 */
@@ -372,7 +427,9 @@ public final class ArenaCutsceneClient {
     }
 
     public static boolean shouldRenderBarrier() {
-        return (barrierActive || (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO && getBarrierProgress() > 0.005F))
+        return (barrierActive
+                || ((barrierDissolving || cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO)
+                && getBarrierProgress() > 0.005F))
                 && !arenaCenter.equals(BlockPos.ZERO);
     }
 
@@ -388,86 +445,127 @@ public final class ArenaCutsceneClient {
         return twilightDayTime;
     }
 
+    /** 演出 2 日出推进期（38..133t，主世界与暮色皆播放平滑日出）。 */
+    public static boolean isCutsceneSunriseActive() {
+        return cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO
+                && renderCutsceneTick >= 38.0F
+                && renderCutsceneTick <= 133.0F;
+    }
+
     public static boolean shouldUseDynamicTwilightTime() {
-        return dawnRestored
-                || (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO && renderCutsceneTick >= 38.0F);
+        return dawnRestored || isCutsceneSunriseActive();
     }
 
-    public static boolean shouldSuppressArenaAtmosphere() {
-        return dawnRestored
-                || (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO && renderCutsceneTick >= 32.0F);
+    /**
+     * 仅在当前正播放 OUTRO 演出且指向同一座五指悬庭时提前淡出天空着色器与结构 BGM；
+     * 净化完成后由服务端 {@code ArenaAnchorTracker} 永久移除该结构锚点，其它未净化结构不受影响。
+     */
+    public static boolean shouldSuppressArenaAtmosphere(@Nullable BlockPos anchor) {
+        if (cutsceneType != ArenaEncounterManager.CUTSCENE_OUTRO || renderCutsceneTick < 32.0F) {
+            return false;
+        }
+        if (anchor == null || arenaCenter.equals(BlockPos.ZERO)) {
+            return true;
+        }
+        return Math.abs(anchor.getX() - arenaCenter.getX()) <= 6
+                && Math.abs(anchor.getY() - arenaCenter.getY()) <= 6
+                && Math.abs(anchor.getZ() - arenaCenter.getZ()) <= 6;
     }
 
-    public static float getClientDynamicTimeOfDay(float partialTick) {
+    public static float getClientCutsceneSunriseTimeOfDay(float partialTick) {
         double dt;
-        if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO && renderCutsceneTick >= 38.0F && renderCutsceneTick <= 132.0F) {
-            if (renderCutsceneTick <= 96.0F) {
-                double p = Mth.clamp((renderCutsceneTick - 40.0D) / 56.0D, 0.0D, 1.0D);
-                dt = 22800.0D + p * 850.0D;
-            } else {
-                double p = Mth.clamp((renderCutsceneTick - 96.0D) / 36.0D, 0.0D, 1.0D);
-                dt = 23650.0D + p * 1000.0D;
-            }
+        if (renderCutsceneTick <= 96.0F) {
+            double p = Mth.clamp((renderCutsceneTick - 40.0D) / 56.0D, 0.0D, 1.0D);
+            dt = 22800.0D + p * 850.0D;
         } else {
-            long diff = twilightDayTime - prevTwilightDayTime;
-            if (diff < -12000L) diff += 24000L;
-            if (diff > 12000L) diff -= 24000L;
-            dt = prevTwilightDayTime + diff * Mth.clamp(partialTick, 0.0F, 1.0F);
+            double p = Mth.clamp((renderCutsceneTick - 96.0D) / 36.0D, 0.0D, 1.0D);
+            dt = 23650.0D + p * 1000.0D;
         }
         return TwilightDawnSavedData.computeVanillaTimeOfDay(dt);
     }
 
     /** 计算电影演出当前帧的相机世界坐标与朝向（120fps 单调平滑运镜 + 连续角色/残影驱动，零颤动）。 */
     @Nullable
-    public static CameraFrame computeCameraFrame(float partialTick) {
+    public static CameraFrame computeCameraFrame(float partialTick, Camera camera, BlockGetter level,
+                                                 Entity cameraEntity, float eyeHeightInterp) {
         if (!isCutsceneActive()) return null;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getId() == actorPlayerId) {
-            lockLocalPlayerLook(mc, resolveActorYaw(mc.player), -6.0F);
+            lockLocalPlayerLook(mc, resolveActorYaw(mc.player), END_PITCH);
         }
         float t = advanceMonotonicRenderTick();
+        CameraFrame frame = null;
         if (cutsceneType == ArenaEncounterManager.CUTSCENE_INTRO) {
             syncIntroVisualEntitiesAndVfx(mc, t);
-            return computeIntroCamera(t);
-        }
-        if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
+            frame = computeIntroCamera(t, partialTick, camera, level, cameraEntity, eyeHeightInterp);
+        } else if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
             syncOutroVisualCore(mc, t);
-            return computeOutroCamera(t);
+            frame = computeOutroCamera(t, partialTick, camera, level, cameraEntity, eyeHeightInterp);
         }
-        return null;
+        if (frame != null) {
+            updateActorFade(frame, cameraEntity, partialTick, eyeHeightInterp);
+        }
+        return frame;
     }
 
     /**
      * 相机是否保持第三人称分离（渲染本地玩家模型）：
-     * 当原始视角为第一人称且尾声镜头拉近到玩家头周 1.35 格以内时提前切回非分离态，
-     * 彻底杜绝镜头穿过玩家头骨内部出现穿模帧。
+     * <ul>
+     *   <li>演出原本为第三人称时终点在身前/身后碰撞安全距，全程保持分离态；</li>
+     *   <li>演出原本为第一人称时，中段近镜全程 100% 实心，仅在收尾镜头靠近头骨前按 8×8 模板点阵溶解，
+     *       溶解至不可见后切回非分离态再落入眼位；无模板缓冲环境自动退回安全硬阈值。</li>
+     * </ul>
      */
-    public static boolean shouldDetachCamera(CameraFrame frame) {
+    public static boolean shouldDetachCamera(CameraFrame frame, Entity cameraEntity,
+                                             float partialTick, float eyeHeightInterp) {
         if (savedCameraType != CameraType.FIRST_PERSON) {
             return true;
         }
-        if (isInFirstPersonHandoff()) {
+        if (!isInReturnShot()) {
+            return true;
+        }
+        if (!ArenaActorStencilFade.isVisible()) {
             return false;
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.getId() == actorPlayerId) {
-            Vec3 eye = mc.player.getEyePosition(1.0F);
-            if (frame.pos().distanceToSqr(eye) < 1.35D * 1.35D) {
+        if (!ArenaActorStencilFade.isStencilSupported()
+                && cameraEntity != null && cameraEntity.getId() == actorPlayerId) {
+            Vec3 eye = resolveEntityEyePos(cameraEntity, partialTick, eyeHeightInterp);
+            if (frame.pos().distanceToSqr(eye) < FALLBACK_HARD_HIDE_DIST * FALLBACK_HARD_HIDE_DIST) {
                 return false;
             }
         }
         return true;
     }
 
-    private static boolean isInFirstPersonHandoff() {
-        if (savedCameraType != CameraType.FIRST_PERSON) return false;
+    private static boolean isInReturnShot() {
         if (cutsceneType == ArenaEncounterManager.CUTSCENE_INTRO) {
-            return renderCutsceneTick >= 163.5F;
+            return renderCutsceneTick >= INTRO_RETURN_START_TICK;
         }
         if (cutsceneType == ArenaEncounterManager.CUTSCENE_OUTRO) {
-            return renderCutsceneTick >= 154.0F;
+            return renderCutsceneTick >= OUTRO_RETURN_START_TICK;
         }
         return false;
+    }
+
+    private static boolean isInFirstPersonHandoff() {
+        return savedCameraType == CameraType.FIRST_PERSON
+                && isInReturnShot()
+                && !ArenaActorStencilFade.isVisible();
+    }
+
+    private static void updateActorFade(CameraFrame frame, @Nullable Entity cameraEntity,
+                                        float partialTick, float eyeHeightInterp) {
+        if (savedCameraType != CameraType.FIRST_PERSON || !isInReturnShot()
+                || cameraEntity == null || cameraEntity.getId() != actorPlayerId) {
+            ArenaActorStencilFade.setOpacity(1.0F);
+            return;
+        }
+        Vec3 eye = resolveEntityEyePos(cameraEntity, partialTick, eyeHeightInterp);
+        double dist = frame.pos().distanceTo(eye);
+        double farDist = (cutsceneType == ArenaEncounterManager.CUTSCENE_INTRO)
+                ? INTRO_FADE_FAR_DIST
+                : OUTRO_FADE_FAR_DIST;
+        ArenaActorStencilFade.setOpacity(ArenaActorStencilFade.distanceRamp(dist, FADE_NEAR_DIST, farDist));
     }
 
     /** 第二段演出 120+ FPS 连续同步朝之核飞升坐标，消除服务端 20 TPS 发包导致的飞天抽搐。 */
@@ -590,7 +688,8 @@ public final class ArenaCutsceneClient {
         }
     }
 
-    private static CameraFrame computeIntroCamera(float t) {
+    private static CameraFrame computeIntroCamera(float t, float partialTick, Camera camera, BlockGetter level,
+                                                  @Nullable Entity cameraEntity, float eyeHeightInterp) {
         Vec3 c = new Vec3(arenaCenter.getX() + 0.5D, arenaCenter.getY(), arenaCenter.getZ() + 0.5D);
         Vec3 pos;
         Vec3 look;
@@ -612,29 +711,33 @@ public final class ArenaCutsceneClient {
             float u = smoothstep(Mth.clamp((t - 68.0F) / 36.0F, 0.0F, 1.0F));
             pos = lerpVec(c.add(-2.35D, 1.92D, 7.25D), c.add(1.45D, 2.15D, 5.55D), u);
             look = lerpVec(c.add(0.0D, 2.70D, 0.0D), c.add(0.0D, 4.35D, 0.0D), u);
-        } else if (t < 152.0F) {
-            // 镜 4（104..152t）：宏大弧线拉远抬升 — 先俯收 104..114t 扩散血浪席卷全场，再仰收 112..152t 恶魔红血雾结界冲天拔起！
-            float u = smoothstep(Mth.clamp((t - 104.0F) / 48.0F, 0.0F, 1.0F));
-            double ang = Mth.lerp(u, 0.14D, 0.68D);
-            double rad = Mth.lerp(u, 11.2D, 31.2D);
-            double camY = Mth.lerp(u, 4.2D, 21.0D);
-            pos = c.add(Math.sin(ang) * rad, camY, Math.cos(ang) * rad);
-            look = c.add(0.0D, Mth.lerp(u, 3.6D, 13.8D), 0.0D);
+        } else if (t < INTRO_RETURN_START_TICK) {
+            // 镜 4（104..152t）：宏大弧线拉远抬升并在末段顺势收弧 — 先俯收 104..114t 扩散血浪，再仰收 112..152t 结界拔起，
+            // 末段保留自然切向速度（无 152t 急刹死点），与镜 5 俯冲弧线严格 C¹ 连续衔接
+            double s = Mth.clamp((t - INTRO_SHOT4_START_TICK) / INTRO_SHOT4_DURATION, 0.0D, 1.0D);
+            double uPos = introShot4PosEase(s);
+            double uLook = smoothstep((float) s);
+            pos = evalCubicBezier(c.add(INTRO_SHOT4_Q0), c.add(INTRO_SHOT4_Q1),
+                    c.add(INTRO_SHOT4_Q2), c.add(INTRO_SHOT4_Q3), uPos);
+            look = c.add(0.0D, Mth.lerp(uLook, 3.6D, 13.8D), 0.0D);
         } else {
-            // 镜 5（152..168t）：丝滑落回玩家原始视角位（第三人称直接落到背后肩后，第一人称临近眼位自动隐藏模型防穿头）
-            float u = smoothstep(Mth.clamp((t - 152.0F) / 16.0F, 0.0F, 1.0F));
-            Vec3 startPos = c.add(Math.sin(0.68D) * 31.2D, 21.0D, Math.cos(0.68D) * 31.2D);
-            Vec3 eyePos = new Vec3(arenaCenter.getX() + 0.5D, arenaCenter.getY() + 2.62D,
+            // 镜 5（152..180t）：C¹ 承接镜 4 惯性绕弧至主角正后方中轴过肩俯冲，全程 LookAt 锁住季沧癸，
+            // 再以重尾 C² 缓刹沿视线中轴精确落入玩家原始视角位（第一人称近身背影清晰掠过后再平滑点阵溶解）
+            double s = Mth.clamp((t - INTRO_RETURN_START_TICK) / INTRO_RETURN_DURATION, 0.0D, 1.0D);
+            Vec3 fallbackEye = new Vec3(arenaCenter.getX() + 0.5D, arenaCenter.getY() + 2.62D,
                     arenaCenter.getZ() + ArenaEncounterManager.INTRO_PLAYER_LAND_Z);
-            Vec3 endPos = resolveReturnCameraTarget(eyePos);
-            pos = lerpVec(startPos, endPos, u);
-            look = lerpVec(c.add(0.0D, 13.8D, 0.0D), c.add(0.0D, 2.5D, 0.0D), u);
+            Vec3 eyePos = (cameraEntity != null && cameraEntity.getId() == actorPlayerId)
+                    ? resolveEntityEyePos(cameraEntity, partialTick, eyeHeightInterp)
+                    : fallbackEye;
+            CameraFrame endFrame = resolveReturnCameraFrame(camera, level, cameraEntity, eyePos, 180.0F, END_PITCH);
+            return computeIntroReturnFrame(c, endFrame, s);
         }
 
         return lookAtFrame(safePlazaCam(pos, c), look);
     }
 
-    private static CameraFrame computeOutroCamera(float t) {
+    private static CameraFrame computeOutroCamera(float t, float partialTick, Camera camera, BlockGetter level,
+                                                  @Nullable Entity cameraEntity, float eyeHeightInterp) {
         Vec3 c = new Vec3(arenaCenter.getX() + 0.5D, arenaCenter.getY(), arenaCenter.getZ() + 0.5D);
         Vec3 fBase = outroFocusPos != null
                 ? outroFocusPos
@@ -656,29 +759,205 @@ public final class ArenaCutsceneClient {
             double coreX = 18.0D * p * p;
             double coreY = 52.0D * (p * p * (2.0D - p));
             look = f.add(coreX, coreY, 0.0D);
-        } else if (t < 132.0F) {
+        } else if (t < OUTRO_RETURN_START_TICK) {
             float u = smoothstep(Mth.clamp((t - 96.0F) / 36.0F, 0.0F, 1.0F));
             pos = lerpVec(f.add(-8.2D, 0.85D, 5.4D), f.add(-10.4D, 3.2D, 6.2D), u);
             look = lerpVec(f.add(18.0D, 52.0D, 0.0D), f.add(42.0D, 11.5D, -1.5D), u);
         } else {
-            float u = smoothstep(Mth.clamp((t - 132.0F) / 28.0F, 0.0F, 1.0F));
-            Vec3 endEye = resolveReturnCameraTarget(getActorEyeFallback(f));
-            pos = lerpVec(f.add(-10.4D, 3.2D, 6.2D), endEye, u);
-            look = lerpVec(f.add(42.0D, 11.5D, -1.5D), f.add(0.0D, 0.5D, -8.0D), u);
+            float u = smoothstep(Mth.clamp((t - OUTRO_RETURN_START_TICK) / 28.0F, 0.0F, 1.0F));
+            CameraFrame startFrame = lookAtFrame(safePlazaCam(f.add(-10.4D, 3.2D, 6.2D), c), f.add(42.0D, 11.5D, -1.5D));
+            Vec3 eyePos = (cameraEntity != null && cameraEntity.getId() == actorPlayerId)
+                    ? resolveEntityEyePos(cameraEntity, partialTick, eyeHeightInterp)
+                    : getActorEyeFallback(f);
+            float endYaw = (cameraEntity != null) ? resolveActorYaw(cameraEntity) : 180.0F;
+            CameraFrame endFrame = resolveReturnCameraFrame(camera, level, cameraEntity, eyePos, endYaw, END_PITCH);
+            return blendToReturnFrame(startFrame, endFrame, c, u);
         }
 
         return lookAtFrame(safePlazaCam(pos, c), look);
     }
 
-    /** 根据玩家进入演出前的原始视角模式计算回归终点：第三人称直落背后/前方安全距，绝不穿透玩家头部。 */
-    private static Vec3 resolveReturnCameraTarget(Vec3 eyePos) {
-        if (savedCameraType == CameraType.THIRD_PERSON_BACK) {
-            return eyePos.add(0.0D, 0.25D, 3.85D);
+    /**
+     * 演出 1 镜 5（152..180t）一镜到底俯冲过肩回位曲线：
+     * <ul>
+     *   <li>起点 {@code P0} 与切向控制点 {@code P1} 严格匹配镜 4 末帧位置与速度（C¹ 连续，无空中停顿折返）；</li>
+     *   <li>控制点 {@code P2} 锚定至主角正南后方中轴过肩位（第三人称正面则柔和绕至身前外侧避穿身）；</li>
+     *   <li>时间曲线采用重尾 C² 缓刹 {@code 1 - (1-s)^2.25 * (1 + 0.85s)}，前段利落脱高空、末段沉稳落位；</li>
+     *   <li>第一人称与第三人称背面以连续 LookAt 目标曲线全程锁定正北季沧癸并精准收敛至 {@code endFrame}。</li>
+     * </ul>
+     */
+    private static CameraFrame computeIntroReturnFrame(Vec3 center, CameraFrame endFrame, double s) {
+        if (s >= 1.0D - 1.0E-5D) {
+            return endFrame;
         }
-        if (savedCameraType == CameraType.THIRD_PERSON_FRONT) {
-            return eyePos.add(0.0D, 0.25D, -3.85D);
+        Vec3 p0 = center.add(INTRO_SHOT4_Q3);
+        Vec3 p3 = endFrame.pos();
+        // 镜 4 末帧速度 v_seam = 3*(Q3 - Q2) * u4'(1) / T4，反推 P1 使镜 5 起步速度精确等于 v_seam
+        Vec3 qEndDeriv = INTRO_SHOT4_Q3.subtract(INTRO_SHOT4_Q2).scale(3.0D);
+        Vec3 vSeam = qEndDeriv.scale(INTRO_SHOT4_END_SLOPE / INTRO_SHOT4_DURATION);
+        Vec3 p1 = p0.add(vSeam.scale(INTRO_RETURN_DURATION / (3.0D * INTRO_SHOT5_START_SLOPE)));
+
+        Vec3 endForward = forwardFromYawPitch(endFrame.yaw(), endFrame.pitch());
+        double horizLen = Math.hypot(endForward.x, endForward.z);
+        Vec3 backHoriz = horizLen > 1.0E-5D
+                ? new Vec3(-endForward.x / horizLen, 0.0D, -endForward.z / horizLen)
+                : new Vec3(0.0D, 0.0D, 1.0D);
+        boolean frontView = savedCameraType == CameraType.THIRD_PERSON_FRONT;
+        Vec3 p2Raw;
+        if (frontView) {
+            // 第三人称正面终点位于主角身前朝南，控制点绕东南前方入位，避免穿越主角身体
+            p2Raw = p3.add(3.60D, 1.85D, -2.80D);
+        } else if (savedCameraType == CameraType.THIRD_PERSON_BACK) {
+            // 第三人称背面：沿最终水平视线反方向退至中轴后上方，顺滑掠过主角背后落入背位
+            p2Raw = p3.add(backHoriz.scale(5.20D)).add(0.0D, 1.75D, 0.0D);
+        } else {
+            // 第一人称：先兜至主角正后方中轴过肩处，再沿视线中轴直推入眼位（配合 8×8 模板溶解）
+            p2Raw = p3.add(backHoriz.scale(6.00D)).add(0.0D, 1.53D, 0.0D);
         }
-        return eyePos;
+        Vec3 p2 = safePlazaCam(p2Raw, center);
+
+        double uPos = introShot5PosEase(s);
+        Vec3 rawPos = evalCubicBezier(p0, p1, p2, p3, uPos);
+        Vec3 pos = lerpVec(safePlazaCam(rawPos, center), rawPos, s * s);
+
+        Vec3 startLook = center.add(0.0D, 13.8D, 0.0D);
+        if (frontView) {
+            CameraFrame startFrame = lookAtFrame(safePlazaCam(p0, center), startLook);
+            float uRot = (float) smootherstep(s);
+            float yaw = Mth.rotLerp(uRot, startFrame.yaw(), endFrame.yaw());
+            float pitch = Mth.lerp(uRot, startFrame.pitch(), endFrame.pitch());
+            return new CameraFrame(pos, yaw, pitch);
+        }
+
+        // 将终点视线沿 forward 投射至广场中心深度，作为 LookAt 终点，保证全程锁住季沧癸且末帧与 endFrame 零偏差
+        double projDist = Math.max(8.0D, Math.hypot(p3.x - center.x, p3.z - center.z));
+        Vec3 endLook = p3.add(endForward.scale(projDist));
+        double uLook = introShot5LookEase(s);
+        Vec3 lookTarget = lerpVec(startLook, endLook, uLook);
+        return lookAtFrame(pos, lookTarget);
+    }
+
+    /** 镜 4 位置时间曲线：u4(0)=0, u4'(0)=0, u4(1)=1, u4'(1)=1.05（保留自然切向速度进入镜 5）。 */
+    private static double introShot4PosEase(double s) {
+        double c = Mth.clamp(s, 0.0D, 1.0D);
+        return c * c * (1.95D - 0.95D * c);
+    }
+
+    /** 镜 5 位置时间曲线：u5(0)=0, u5'(0)=1.40, u5(1)=1, u5'(1)=0, u5''(1)=0（重尾 C² 沉稳缓刹）。 */
+    private static double introShot5PosEase(double s) {
+        double c = Mth.clamp(s, 0.0D, 1.0D);
+        double r = 1.0D - c;
+        return 1.0D - Math.pow(r, 2.25D) * (1.0D + 0.85D * c);
+    }
+
+    /** 镜 5 视点下沉曲线：u'(0)=0（与镜 4 smoothstep 视点 C¹ 衔接）, u'(1)=0, u''(1)=0（前快后稳，零俯仰过冲）。 */
+    private static double introShot5LookEase(double s) {
+        double c = Mth.clamp(s, 0.0D, 1.0D);
+        double r = 1.0D - c;
+        return 1.0D - (r * r * r) * (1.0D + 3.0D * c);
+    }
+
+    private static double smootherstep(double x) {
+        double c = Mth.clamp(x, 0.0D, 1.0D);
+        return c * c * c * (c * (c * 6.0D - 15.0D) + 10.0D);
+    }
+
+    private static Vec3 evalCubicBezier(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double u) {
+        double m = 1.0D - u;
+        double b0 = m * m * m;
+        double b1 = 3.0D * m * m * u;
+        double b2 = 3.0D * m * u * u;
+        double b3 = u * u * u;
+        return new Vec3(
+                b0 * p0.x + b1 * p1.x + b2 * p2.x + b3 * p3.x,
+                b0 * p0.y + b1 * p1.y + b2 * p2.y + b3 * p3.y,
+                b0 * p0.z + b1 * p1.z + b2 * p2.z + b3 * p3.z
+        );
+    }
+
+    /** 与 {@link #lookAtFrame(Vec3, Vec3)} 严格互逆的标准 Minecraft 前向单位向量。 */
+    private static Vec3 forwardFromYawPitch(float yawDeg, float pitchDeg) {
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosPitch = Math.cos(pitchRad);
+        return new Vec3(
+                -Math.sin(yawRad) * cosPitch,
+                -Math.sin(pitchRad),
+                Math.cos(yawRad) * cosPitch
+        );
+    }
+
+    /** 将收尾分镜从起始帧平滑过渡至精确交还帧：中段守广场安全边界，末帧与原版 Camera.setup 零偏差。 */
+    private static CameraFrame blendToReturnFrame(CameraFrame startFrame, CameraFrame endFrame, Vec3 center, float u) {
+        Vec3 rawPos = lerpVec(startFrame.pos(), endFrame.pos(), u);
+        Vec3 pos = lerpVec(safePlazaCam(rawPos, center), rawPos, u * u);
+        float yaw = Mth.rotLerp(u, startFrame.yaw(), endFrame.yaw());
+        float pitch = Mth.lerp(u, startFrame.pitch(), endFrame.pitch());
+        return new CameraFrame(pos, yaw, pitch);
+    }
+
+    /**
+     * 按原版 {@code Camera#setup} 的精确数学计算演出释放那一帧的相机位姿：
+     * <ul>
+     *   <li>第一人称：直接落实时眼位，朝向 {@code (endYaw, endPitch)}；</li>
+     *   <li>第三人称背/正面：按原版 4.0×scale 及方块防穿墙裁剪距离沿视线退回，正面翻转朝向。</li>
+     * </ul>
+     */
+    private static CameraFrame resolveReturnCameraFrame(Camera camera, @Nullable BlockGetter level,
+                                                        @Nullable Entity entity, Vec3 eyePos,
+                                                        float endYaw, float endPitch) {
+        if (savedCameraType == CameraType.FIRST_PERSON || savedCameraType == null) {
+            return new CameraFrame(eyePos, endYaw, endPitch);
+        }
+        boolean reverse = savedCameraType == CameraType.THIRD_PERSON_FRONT;
+        float camYaw = reverse ? Mth.wrapDegrees(endYaw + 180.0F) : endYaw;
+        float camPitch = reverse ? -endPitch : endPitch;
+
+        float scale = (entity instanceof LivingEntity living) ? living.getScale() : 1.0F;
+        float desiredDist = ClientHooks.getDetachedCameraDistance(camera, reverse, scale, 4.0F) * scale;
+        Quaternionf rot = new Quaternionf().rotationYXZ(
+                (float) Math.PI - camYaw * Mth.DEG_TO_RAD,
+                -camPitch * Mth.DEG_TO_RAD,
+                0.0F);
+        Vector3f forwards = new Vector3f(0.0F, 0.0F, -1.0F).rotate(rot);
+        float clippedDist = clipCameraZoom(level, entity, eyePos, forwards, desiredDist);
+        Vec3 camPos = eyePos.add(
+                (double) (-forwards.x * clippedDist),
+                (double) (-forwards.y * clippedDist),
+                (double) (-forwards.z * clippedDist));
+        return new CameraFrame(camPos, camYaw, camPitch);
+    }
+
+    private static float clipCameraZoom(@Nullable BlockGetter level, @Nullable Entity entity,
+                                        Vec3 eyePos, Vector3f forwards, float maxZoom) {
+        if (level == null || entity == null) {
+            return maxZoom;
+        }
+        float zoom = maxZoom;
+        Vec3 backDir = new Vec3(forwards).scale(-zoom);
+        for (int i = 0; i < 8; i++) {
+            float ox = (float) ((i & 1) * 2 - 1) * 0.1F;
+            float oy = (float) ((i >> 1 & 1) * 2 - 1) * 0.1F;
+            float oz = (float) ((i >> 2 & 1) * 2 - 1) * 0.1F;
+            Vec3 from = eyePos.add(ox, oy, oz);
+            Vec3 to = from.add(backDir);
+            HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity));
+            if (hit.getType() != HitResult.Type.MISS) {
+                float distSqr = (float) hit.getLocation().distanceToSqr(eyePos);
+                if (distSqr < Mth.square(zoom)) {
+                    zoom = Mth.sqrt(distSqr);
+                    backDir = new Vec3(forwards).scale(-zoom);
+                }
+            }
+        }
+        return zoom;
+    }
+
+    private static Vec3 resolveEntityEyePos(Entity entity, float partialTick, float eyeHeightInterp) {
+        return new Vec3(
+                Mth.lerp(partialTick, entity.xo, entity.getX()),
+                Mth.lerp(partialTick, entity.yo, entity.getY()) + eyeHeightInterp,
+                Mth.lerp(partialTick, entity.zo, entity.getZ()));
     }
 
     /** 防止电影镜头跌破广场地面或穿过外圈立柱（R <= 34.0，Y >= 地面上方 1.85 格）。 */
@@ -759,6 +1038,7 @@ public final class ArenaCutsceneClient {
 
     public static void reset() {
         restoreSavedCameraType();
+        ArenaActorStencilFade.reset();
         resetIntroTransientFlags();
         bossHandAnchorPos = null;
         bossHandAnchorNanos = 0L;
@@ -770,6 +1050,7 @@ public final class ArenaCutsceneClient {
         bossEntityId = -1;
         arenaCenter = BlockPos.ZERO;
         barrierActive = false;
+        barrierDissolving = false;
         targetBarrierProgress = 0.0F;
         smoothBarrierProgress = 0.0F;
         dawnRestored = false;

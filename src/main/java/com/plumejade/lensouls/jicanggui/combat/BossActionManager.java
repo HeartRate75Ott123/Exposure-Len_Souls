@@ -112,9 +112,11 @@ public final class BossActionManager {
         if (current != null) {
             current.stop(boss, true);
         }
-        current = factory.get();
-        current.start(boss, target);
-        boss.setActiveAction(current.getActiveAnimName(), 0);
+        BossAction next = factory.get();
+        current = next;
+        next.start(boss, target);
+        if (current != next) return;
+        boss.setActiveAction(next.getActiveAnimName(), 0);
     }
 
     public void interruptCurrent() {
@@ -152,18 +154,26 @@ public final class BossActionManager {
         }
 
         if (current != null) {
-            int t = current.getTick();
+            BossAction action = current;
+            int t = action.getTick();
             boss.setActionTick(t);
             // 四向寻路小闪期间同步消耗非出招间隔，使小闪落脚瞬间即可无缝衔接下一记进攻招
-            if (current.getCategory() == BossAction.ActionCategory.NAV_STEP && recoveryTicks > 0) {
+            if (action.getCategory() == BossAction.ActionCategory.NAV_STEP && recoveryTicks > 0) {
                 recoveryTicks--;
             }
-            current.step(boss, target);
+            action.step(boss, target);
+            // 重入保护：step() 期间可能同步触发玩家死亡撤场（interruptCurrent -> current = null）或 Boss 死亡/转阶段换招
+            if (current != action) {
+                return;
+            }
 
             // 检查派生连招分支（严格尊重冷却、类别共享冷却与一阶段消后摇节流，杜绝无限取消循环）
-            String branch = current.tryBranchNextAction(boss, target, t);
-            if (branch != null && !branch.equals(current.getId()) && isActionReady(branch) && !boss.isTransitioning()) {
-                BossAction.ActionCategory fromCat = current.getCategory();
+            String branch = action.tryBranchNextAction(boss, target, t);
+            if (current != action) {
+                return;
+            }
+            if (branch != null && !branch.equals(action.getId()) && isActionReady(branch) && !boss.isTransitioning()) {
+                BossAction.ActionCategory fromCat = action.getCategory();
                 BossAction nextTpl = templates.get(branch);
                 BossAction.ActionCategory toCat = nextTpl != null ? nextTpl.getCategory() : BossAction.ActionCategory.MELEE;
                 boolean isP1RecoveryCancel = boss.getPhase() == 1
@@ -180,24 +190,33 @@ public final class BossActionManager {
                         // 触发小闪消后摇：挂 28t（1.4s）防止连环每招秒消；触发攻击派生：挂 16t 防止派生收尾立即接小闪
                         p1CancelCooldownTicks = Math.max(p1CancelCooldownTicks, cancelingToQuickstep ? 28 : 16);
                     }
-                    recordFinishedAction(current);
-                    current.stop(boss, false);
-                    current = registry.get(branch).get();
-                    current.start(boss, target);
-                    onActionStarted(current);
-                    boss.setActiveAction(current.getActiveAnimName(), 0);
+                    recordFinishedAction(action);
+                    action.stop(boss, false);
+                    if (current != action) {
+                        return;
+                    }
+                    BossAction next = registry.get(branch).get();
+                    current = next;
+                    next.start(boss, target);
+                    if (current != next) {
+                        return;
+                    }
+                    onActionStarted(next);
+                    boss.setActiveAction(next.getActiveAnimName(), 0);
                     return;
                 }
             }
 
-            if (current.isFinished()) {
-                BossAction finished = current;
-                recordFinishedAction(finished);
-                finished.stop(boss, false);
+            if (action.isFinished()) {
+                recordFinishedAction(action);
+                action.stop(boss, false);
+                if (current != action) {
+                    return;
+                }
                 current = null;
                 boss.clearActiveAction();
-                if (finished.getCategory() != BossAction.ActionCategory.NAV_STEP) {
-                    recoveryTicks = finished.getRecoveryTicks(boss);
+                if (action.getCategory() != BossAction.ActionCategory.NAV_STEP) {
+                    recoveryTicks = action.getRecoveryTicks(boss);
                     if (recoveryTicks >= 3) {
                         comboDepth = 0;
                     }
@@ -269,9 +288,10 @@ public final class BossActionManager {
 
     private void startAction(BossAction action, @Nullable LivingEntity target) {
         current = action;
-        current.start(boss, target);
-        onActionStarted(current);
-        boss.setActiveAction(current.getActiveAnimName(), 0);
+        action.start(boss, target);
+        if (current != action) return;
+        onActionStarted(action);
+        boss.setActiveAction(action.getActiveAnimName(), 0);
     }
 
     private void onActionStarted(BossAction action) {

@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.plumejade.lensouls.wenjing.entity.PhantomWolfEntity;
-import com.plumejade.lensouls.wenjing.entity.WenJingBoltEntity;
-import com.plumejade.lensouls.wenjing.entity.WenJingDroneEntity;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
@@ -17,16 +15,13 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * 文镜全部辅助/召唤实体零美术资产渲染器：
+ * 文镜辅助实体渲染器：
  * <ul>
- *   <li>{@link PhantomWolfRenderer}：幽灵流光狼（直接复用原版狼模型骨骼 + 高饱和青蓝半透明流光层 + 内部金白体素机械骨骼条）</li>
- *   <li>{@link WenJingDroneRenderer}：棱镜无人机 / 护盾发生器 / 供能节点 / 三阶段六翼（纯程序高饱和黑金青蓝体素建模）</li>
- *   <li>{@link WenJingBoltRenderer}：双层套壳高饱和体素光弹</li>
- *   <li>{@link NoopRenderer}：弹幕控制器 &amp; 延时判定区（统一在 AFTER_LEVEL 批处理渲染）</li>
+ *   <li>{@link PhantomWolfRenderer}：幽灵流光狼（复用原版狼模型骨骼 + 高饱和青蓝半透明流光层 + 内部金白体素机械骨骼条）</li>
+ *   <li>{@link NoopRenderer}：弹幕控制器、纯着色器光弹与延时判定区（统一在 AFTER_LEVEL GLSL 管线批处理绘制）</li>
  * </ul>
  */
 public final class WenJingSubRenderers {
@@ -82,25 +77,29 @@ public final class WenJingSubRenderers {
 
             int wolfState = entity.getWolfState();
             int bodyArgb;
+            int rimArgb;
+            float shimmer = 0.5F + 0.5F * Mth.sin(age * 0.45F + entity.getId());
             if (wolfState == PhantomWolfEntity.STATE_CHARGE) {
                 // 0.5s 蓄力高光提示：高频电光白青脉冲
-                float pulse = 0.5F + 0.5F * Mth.sin(age * 1.8F);
-                int r = (int) (140 + 115 * pulse);
-                int g = 255;
-                int b = 255;
-                bodyArgb = (0xCC << 24) | (r << 16) | (g << 8) | b;
+                float pulse = 0.5F + 0.5F * Mth.sin(age * 1.9F);
+                int r = (int) (150 + 105 * pulse);
+                bodyArgb = (0xC8 << 24) | (r << 16) | (0xFF << 8) | 0xFF;
+                rimArgb = (0x68 << 24) | 0xF0FFFF;
             } else if (wolfState == PhantomWolfEntity.STATE_LUNGE) {
-                bodyArgb = 0xDD40FFFF;
+                bodyArgb = 0xD248FFFF;
+                rimArgb = 0x7000F5FF;
             } else {
-                bodyArgb = entity.isEnhanced() ? 0xB800F5FF : 0xA800E8FF;
+                int a = (int) (0x92 + shimmer * 0x22);
+                bodyArgb = (a << 24) | (entity.isEnhanced() ? 0x00F5FF : 0x00E4FF);
+                rimArgb = 0x4E90FFFF;
             }
 
             VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
             root.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, bodyArgb);
 
-            // 3. 外扩 1.08x 极薄青蓝轮廓壳（Toon Rim，增强剪影辨识度）
-            ps.scale(1.08F, 1.08F, 1.08F);
-            root.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0x3800F0FF);
+            // 3. 外扩 1.07x 电光白青轮廓壳（菲涅尔视觉呼应，增强剪影通透感）
+            ps.scale(1.07F, 1.07F, 1.07F);
+            root.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rimArgb);
 
             ps.popPose();
         }
@@ -112,118 +111,7 @@ public final class WenJingSubRenderers {
     }
 
     // ------------------------------------------------------------------
-    //  2. 独立浮游无人机 / 护盾发生器 / 供能节点 / 三阶段六翼渲染器
-    // ------------------------------------------------------------------
-    public static final class WenJingDroneRenderer extends EntityRenderer<WenJingDroneEntity> {
-
-        public WenJingDroneRenderer(EntityRendererProvider.Context ctx) {
-            super(ctx);
-            this.shadowRadius = 0.0F;
-        }
-
-        @Override
-        public void render(WenJingDroneEntity entity, float entityYaw, float partialTick, PoseStack ps,
-                           MultiBufferSource buf, int packedLight) {
-            float age = entity.tickCount + partialTick;
-            int variant = entity.getVariant();
-            boolean hurtFlash = entity.hurtTime > 0;
-
-            ps.pushPose();
-            ps.translate(0.0F, 0.45F, 0.0F);
-            VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
-
-            int armorCol = hurtFlash ? 0xFFFF5577 : 0xFF161A26;
-            int goldCol = hurtFlash ? 0xFFFFFFFF : 0xFFFFD426;
-            int cyanCol = 0xEE00F0FF;
-            int coreCol = 0xFFF0FFFF;
-
-            if (variant == WenJingDroneEntity.VARIANT_SIX_WING) {
-                // 三阶段【六翼天网】菱形轨道炮浮游翼（可独立受击点杀）
-                ps.mulPose(Axis.YP.rotationDegrees(age * 4.0F));
-                Matrix4f m = ps.last().pose();
-                drawBox(vc, m, -0.24F, -0.62F, -0.14F, 0.24F, 0.62F, 0.14F, armorCol);
-                drawBox(vc, m, -0.28F, -0.10F, -0.18F, 0.28F, 0.10F, 0.18F, goldCol);
-                drawBox(vc, m, -0.11F, -0.78F, -0.11F, 0.11F, 0.78F, 0.11F, cyanCol);
-                drawBox(vc, m, -0.06F, -0.45F, -0.18F, 0.06F, 0.45F, 0.18F, coreCol);
-            } else if (variant == WenJingDroneEntity.VARIANT_SHIELD) {
-                // 护盾发生器：黑金六角框架 + 旋转双金色光环
-                ps.mulPose(Axis.YP.rotationDegrees(age * 3.5F));
-                Matrix4f m = ps.last().pose();
-                drawBox(vc, m, -0.32F, -0.32F, -0.32F, 0.32F, 0.32F, 0.32F, armorCol);
-                drawBox(vc, m, -0.46F, -0.06F, -0.46F, 0.46F, 0.06F, 0.46F, goldCol);
-                drawBox(vc, m, -0.20F, -0.20F, -0.20F, 0.20F, 0.20F, 0.20F, coreCol);
-                drawBox(vc, m, -0.40F, -0.40F, -0.40F, 0.40F, 0.40F, 0.40F, 0x5500F0FF);
-            } else if (variant == WenJingDroneEntity.VARIANT_ENERGY_NODE) {
-                // 供能无人机（击破 3 台触发 4s 过载）：高辨识度明金-电青双核脉冲方块
-                ps.mulPose(Axis.YP.rotationDegrees(age * 6.0F));
-                ps.mulPose(Axis.XP.rotationDegrees(age * 3.0F));
-                Matrix4f m = ps.last().pose();
-                drawBox(vc, m, -0.22F, -0.22F, -0.22F, 0.22F, 0.22F, 0.22F, coreCol);
-                drawBox(vc, m, -0.36F, -0.36F, -0.36F, 0.36F, 0.36F, 0.36F, 0x9900F0FF);
-                drawBox(vc, m, -0.48F, -0.05F, -0.05F, 0.48F, 0.05F, 0.05F, goldCol);
-                drawBox(vc, m, -0.05F, -0.48F, -0.05F, 0.05F, 0.48F, 0.05F, goldCol);
-                drawBox(vc, m, -0.05F, -0.05F, -0.48F, 0.05F, 0.05F, 0.48F, goldCol);
-            } else {
-                // 棱镜无人机：黑金双翼 + 中央青蓝激光晶体
-                ps.mulPose(Axis.YP.rotationDegrees(age * 4.5F));
-                Matrix4f m = ps.last().pose();
-                drawBox(vc, m, -0.24F, -0.24F, -0.24F, 0.24F, 0.24F, 0.24F, armorCol);
-                drawBox(vc, m, -0.52F, -0.08F, -0.14F, -0.28F, 0.08F, 0.14F, goldCol);
-                drawBox(vc, m, 0.28F, -0.08F, -0.14F, 0.52F, 0.08F, 0.14F, goldCol);
-                drawBox(vc, m, -0.14F, -0.34F, -0.14F, 0.14F, 0.34F, 0.14F, cyanCol);
-            }
-            ps.popPose();
-        }
-
-        @Override
-        public ResourceLocation getTextureLocation(WenJingDroneEntity entity) {
-            return WHITE_TEX;
-        }
-    }
-
-    // ------------------------------------------------------------------
-    //  3. 高速光弹渲染器（双层套壳高饱和体素光弹：纯白内芯 + 1.35x 青蓝/猩红外壳）
-    // ------------------------------------------------------------------
-    public static final class WenJingBoltRenderer extends EntityRenderer<WenJingBoltEntity> {
-
-        public WenJingBoltRenderer(EntityRendererProvider.Context ctx) {
-            super(ctx);
-        }
-
-        @Override
-        public void render(WenJingBoltEntity entity, float entityYaw, float partialTick, PoseStack ps,
-                           MultiBufferSource buf, int packedLight) {
-            ps.pushPose();
-            Vec3 vel = entity.getDeltaMovement();
-            if (vel.lengthSqr() > 1e-5) {
-                float yaw = (float) (Mth.atan2(vel.x, vel.z) * Mth.RAD_TO_DEG);
-                float pitch = (float) (Mth.atan2(vel.y, Math.hypot(vel.x, vel.z)) * Mth.RAD_TO_DEG);
-                ps.mulPose(Axis.YP.rotationDegrees(yaw));
-                ps.mulPose(Axis.XP.rotationDegrees(-pitch));
-            }
-            boolean exec = entity.getBoltKind() == WenJingBoltEntity.KIND_EXECUTION;
-            float r = exec ? 0.16F : 0.10F;
-            float len = exec ? 0.65F : 0.38F;
-            int col = entity.getBoltColor();
-            int outerArgb = (0xAA << 24) | (col & 0xFFFFFF);
-
-            VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEX));
-            Matrix4f m = ps.last().pose();
-            // 内芯纯白高光
-            drawBox(vc, m, -r * 0.65F, -r * 0.65F, -len * 0.85F, r * 0.65F, r * 0.65F, len * 0.85F, 0xFFF0FFFF);
-            // 外壳 1.35x 高饱和体素套壳
-            drawBox(vc, m, -r * 1.35F, -r * 1.35F, -len, r * 1.35F, r * 1.35F, len, outerArgb);
-            ps.popPose();
-        }
-
-        @Override
-        public ResourceLocation getTextureLocation(WenJingBoltEntity entity) {
-            return WHITE_TEX;
-        }
-    }
-
-    // ------------------------------------------------------------------
-    //  4. 占位空渲染器（弹幕控制器 & 延时判定区由 AFTER_LEVEL 批处理绘制）
+    //  2. 占位空渲染器（纯着色器光弹、弹幕控制器 & 延时判定区由 AFTER_LEVEL 批处理绘制）
     // ------------------------------------------------------------------
     public static final class NoopRenderer<T extends Entity> extends EntityRenderer<T> {
         public NoopRenderer(EntityRendererProvider.Context ctx) {

@@ -156,17 +156,27 @@ public class LensoulsCommand {
                                                             + (restored ? "§a已重燃（正常昼夜）" : "§7未重燃（暮色固定时间）")), false);
                                             return 1;
                                         })))
-                        .then(Commands.literal("reset").executes(ctx -> {
-                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
-                            var level = sp.serverLevel();
-                            boolean hadActive = com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager
-                                    .resetDimension(level, sp.blockPosition().immutable());
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    hadActive
-                                            ? "§6[五指悬庭] §f已强制撤除当前维度结界/演出，并重新归位「朝之核」"
-                                            : "§6[五指悬庭] §f当前无活跃演出，已清空残留状态并补位「朝之核」"), false);
-                            return 1;
-                        }))
+                        .then(Commands.literal("reset")
+                                .executes(ctx -> {
+                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                                    var level = sp.serverLevel();
+                                    boolean hadActive = com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager
+                                            .resetNearestArena(level, sp.blockPosition().immutable());
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            hadActive
+                                                    ? "§6[五指悬庭] §f已重置最近一座悬庭的结界/演出，恢复其天空与音乐并归位「朝之核」"
+                                                    : "§6[五指悬庭] §f最近一座悬庭无活跃演出，已恢复其天空与音乐并补位「朝之核」"), false);
+                                    return 1;
+                                })
+                                .then(Commands.literal("all").executes(ctx -> {
+                                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                                    var level = sp.serverLevel();
+                                    int cleared = com.plumejade.lensouls.jicanggui.arena.ArenaEncounterManager
+                                            .resetAllInDimension(level, sp.blockPosition().immutable());
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "§6[五指悬庭] §f已重置当前维度全部悬庭（清理 " + cleared + " 处活跃遭遇，恢复所有天空/音乐并归位「朝之核」）"), false);
+                                    return Math.max(1, cleared);
+                                })))
                 )
 
         // 测试用：开启/关闭诅咒反转（/lensouls curse reverse <款|all> [true|false]）

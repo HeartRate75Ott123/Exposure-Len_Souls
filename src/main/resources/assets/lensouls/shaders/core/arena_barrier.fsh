@@ -162,7 +162,6 @@ void main() {
     float riseMask = 1.0;
     float riseEdge = 0.0;
     float aheadWisp = 0.0;
-    float settlePulse = 0.0;
     if (!shatterMode && prog < 0.999) {
         if (prog <= 0.001) discard;
         // 爆发后缓停的非线性高度曲线，避免匀速卷帘感
@@ -187,14 +186,6 @@ void main() {
         // 起始阶段整体透明度柔顺绽放，绝不首帧突兀闪现
         float globalBloom = smoothstep(0.0, 0.18, prog);
         riseMask = clamp(softFront * globalBloom + aheadWisp * 0.42 * globalBloom, 0.0, 1.0);
-
-        // 结界合拢尾段 (0.82..1.0) 一道轻柔自上而下的封印锁定余韵波
-        if (prog > 0.82) {
-            float lockU = (prog - 0.82) / 0.18;
-            float sweepV = mix(0.85, 0.05, lockU);
-            float dSweep = (v - sweepV) / 0.10;
-            settlePulse = exp(-(dSweep * dSweep)) * sin(lockU * 3.14159) * 0.36;
-        }
     }
 
     // 2. 战后 OUTRO 烟雾消融退散
@@ -231,7 +222,7 @@ void main() {
 
     vec3 col = mix(colCharSmoke, colDeepBlood, smoothstep(0.24, 0.72, bloodMist));
     col = mix(col, colDemonRed, clamp(bloodWisps * 0.82 + lowerDensity * 0.32 + aheadWisp * 0.65, 0.0, 1.0));
-    col = mix(col, colEmberCore, clamp(baseFlame * 0.72 + nearRipple * 0.65 + riseEdge * 0.92 + settlePulse * 0.75 + shatterEdge * 0.75, 0.0, 1.0));
+    col = mix(col, colEmberCore, clamp(baseFlame * 0.72 + nearRipple * 0.65 + riseEdge * 0.92 + shatterEdge * 0.75, 0.0, 1.0));
 
     if (shadersActive) {
         col *= 1.18;
@@ -241,8 +232,7 @@ void main() {
     float bodyAlpha = mix(0.54, 0.24, pow(clamp(v, 0.0, 1.0), 0.58));
     float mistMod = 0.58 + 0.62 * bloodMist + 0.32 * bloodWisps;
     float alpha = (bodyAlpha * mistMod + baseFlame * 0.24 + nearBoost * 0.26 + nearRipple * 0.14) * riseMask
-                + riseEdge * 0.34
-                + settlePulse * 0.22;
+                + riseEdge * 0.34;
     alpha *= topFeather;
 
     if (shatterMode) {

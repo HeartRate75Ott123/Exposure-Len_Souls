@@ -187,7 +187,8 @@ public class AbilityWheelHud {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui
+                || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()) return;
         if (com.plumejade.lensouls.ability.CameraStacks.getWieldedCamera(mc.player).isEmpty()) return;
 
         List<AbilityType> list = getUnlockedList();

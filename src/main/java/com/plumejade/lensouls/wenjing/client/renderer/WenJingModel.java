@@ -25,8 +25,12 @@ public class WenJingModel extends GeoModel<WenJingEntity> {
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "textures/entity/wen_jing.png");
 
     private static final String[] NORMALIZED_BONES = {
-            "root", "body_center", "Waist", "Head", "Right Arm", "Left Arm",
-            "Right Leg", "Left Leg", "book_grimoire", "halo_ring", "astrolabe_orb"
+            "root", "body_center", "Waist", "Body", "Head", "backpack",
+            "Right Arm", "pistol_r", "Left Arm", "grapple_gauntlet",
+            "Right Leg", "Left Leg", "book_grimoire",
+            "construct_root", "holo_console", "tail_keel", "halo_ring",
+            "wing_1", "wing_2", "wing_3", "wing_4", "wing_5", "wing_6",
+            "arm_cannon_r", "arm_astrolabe_l", "astrolabe_orb"
     };
 
     @Override

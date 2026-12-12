@@ -9,6 +9,7 @@ import com.plumejade.lensouls.ability.client.StatusGlintBufferSource;
 import com.plumejade.lensouls.client.phantom.ClientPhantomHandler;
 import com.plumejade.lensouls.client.phantom.PhantomBufferSource;
 import com.plumejade.lensouls.client.phantom.SwarmPhantomClient;
+import com.plumejade.lensouls.jicanggui.client.arena.ArenaActorStencilFade;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -86,13 +87,17 @@ public abstract class EntityRenderDispatcherMixin {
             renderer.render(entity, rotationYaw, partialTicks, poseStack, buffer, packedLight);
             return;
         }
+        // 五指悬庭演出收尾：主角及全部附件走硬件模板 8×8 Bayer 点阵溶解（不改着色器与混合模式，Iris 原生兼容）
+        MultiBufferSource targetBuffer = ArenaActorStencilFade.shouldWrapEntity(root)
+                ? ArenaActorStencilFade.wrapBufferSource(buffer)
+                : buffer;
         // 幻术师照片召唤的幻影幻翼：alpha 由 S2C 时效包（服务端只在开始追踪时发一次余命）
         // 本地按时间推算，不再读原版 Phantom 的同步数据槽。
         // 放在状态光效判定之前，让渐隐永远胜过其它渲染包装——否则被冻结/上光效时淡出会失效。
         Float swarmAlpha = SwarmPhantomClient.alphaOrNull(root);
         if (swarmAlpha != null) {
             renderer.render(entity, rotationYaw, partialTicks, poseStack,
-                    new PhantomBufferSource(buffer, swarmAlpha), packedLight);
+                    new PhantomBufferSource(targetBuffer, swarmAlpha), packedLight);
             return;
         }
         StatusGlintBufferSource.State state = StatusGlintBufferSource.resolveState(root);
@@ -100,15 +105,15 @@ public abstract class EntityRenderDispatcherMixin {
             // 虚灵：统一半透明（原色 + 0.5 alpha），覆盖多部件/GeckoLib；标记持续整个实体生命周期
             if (ClientPhantomHandler.isPhantomEntity(root)) {
                 renderer.render(entity, rotationYaw, partialTicks, poseStack,
-                        new PhantomBufferSource(buffer), packedLight);
+                        new PhantomBufferSource(targetBuffer), packedLight);
                 return;
             }
             // 玩家/普通实体：照常渲染（彩色）
-            renderer.render(entity, rotationYaw, partialTicks, poseStack, buffer, packedLight);
+            renderer.render(entity, rotationYaw, partialTicks, poseStack, targetBuffer, packedLight);
             return;
         }
         renderer.render(entity, rotationYaw, partialTicks, poseStack,
-                new StatusGlintBufferSource(buffer, state,
+                new StatusGlintBufferSource(targetBuffer, state,
                         ClientFreezeCache.isFrozen(root.getId())),
                 packedLight);
     }

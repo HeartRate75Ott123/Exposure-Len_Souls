@@ -289,11 +289,26 @@ void main(){
         float ankleFade = smoothstep(-0.02, 0.34, mrWorld.y);
         a *= mix(0.76, 0.96, rim) * mix(0.42, 1.0, ankleFade);
     } else if(kind < 3.5){
-        // 3: MIRROR REFLECTION of ink silhouettes
-        float ripple = mrWash(vec2(mrWorld.x * 2.4, mrWorld.y * 7.5) - vec2(0.0, t * 0.42));
-        col = mix(mrPaper, col, 0.46);
-        float distFade = 1.0 - smoothstep(0.12, 2.25, abs(mrWorld.y));
-        a *= distFade * 0.36 * (0.72 + 0.28 * ripple);
+        // 3: MIRROR REFLECTION of ink silhouettes (bright paper wash in Act 1, fluid ink dispersion on dark mirror in Act 3!)
+        float dark = clamp(MirageScene.x, 0.0, 1.0);
+        float depth = abs(mrWorld.y);
+        vec3 N = normalize(mrNormal);
+        vec3 V = normalize(-mrRay);
+        float rim = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 1.45);
+        float w1 = mrWash(vec2(mrWorld.x * 2.2, depth * 5.2) - vec2(0.0, t * 0.34));
+        float w2 = mrWash(vec2(mrWorld.x * 4.8 + w1 * 1.15, depth * 8.4) + vec2(t * 0.14, -t * 0.22));
+        float inkSmoke = mix(w1, w2, 0.45);
+
+        vec3 dayCol = mix(mrPaper, col, 0.46);
+        vec3 darkHeart = mix(mrAbyssWater * 0.90, col * 0.52, 0.55 + 0.35 * inkSmoke);
+        vec3 darkRim   = mix(col * 1.18, mix(mrSilver, mrIceCyan, 0.48), 0.36);
+        vec3 darkCol   = mix(darkHeart, darkRim, smoothstep(0.18, 0.88, rim) * 0.85 + 0.15 * w2);
+
+        col = mix(dayCol, darkCol, dark);
+        float distFade = 1.0 - smoothstep(0.10, 2.25, depth + (inkSmoke - 0.5) * 0.48 * dark);
+        float dayAlpha  = distFade * 0.36 * (0.72 + 0.28 * w1);
+        float darkAlpha = distFade * mix(0.44, 0.70, rim) * (0.62 + 0.38 * inkSmoke);
+        a *= mix(dayAlpha, darkAlpha, dark);
     } else if(kind < 4.5){
         // 4: LIGHT / GEOMETRIC ACCENTS
         col *= mrKind.y;
@@ -307,25 +322,35 @@ void main(){
         col += mrLine(vein - 0.50, 0.022) * mrIceCyan;
         col += mrLine(vein - 0.60, 0.012) * mrBrass * MirageShard.w;
     } else if(kind < 7.5){
-        // 7: PORTAL_INK — Smooth cosmic oval vertical spacetime rift (ZERO hard edges, ZERO center stick!)
+        // 7: PORTAL_INK — Minimalist Watercolor Ink Rift (Plan B: pure organic ink wash tear, ZERO pixel blocks, ZERO atan seam!)
         vec2 uv = mrNormal.xy; // local [-1, 1] x [-1, 1]
-        float dist = length(uv * vec2(1.48, 1.06));
-        float ang = atan(uv.y, uv.x);
-        float swirl = mrWash(vec2(dist * 3.4 - t * 0.42, ang * 1.5 + t * 0.24));
-        float fine  = mrWash(vec2(uv.x * 4.5 + swirl * 1.1, uv.y * 3.2 - t * 0.34));
-        float rWarp = dist + (swirl - 0.5) * 0.18 + (fine - 0.5) * 0.08;
-        float inside = 1.0 - smoothstep(0.46, 0.90, rWarp);
-        float halo = (1.0 - smoothstep(0.62, 1.04, rWarp)) * smoothstep(0.32, 0.72, rWarp);
-        float rimGlow = exp(-abs(rWarp - 0.72) * 8.0) * (1.0 - smoothstep(0.88, 1.02, dist));
-        float innerCore = exp(-dot(uv * vec2(2.6, 1.45), uv * vec2(2.6, 1.45)) * 2.2) * inside;
+        float isCoreLayer = smoothstep(0.3, 0.7, mrKind.y);
+        vec2 ell = uv * vec2(1.42, 0.98);
+        float dist = length(ell);
+        float swAng = t * 0.18 - dist * 1.35;
+        float cs = cos(swAng), sn = sin(swAng);
+        vec2 swUv = mat2(cs, -sn, sn, cs) * ell;
+        float w1 = mrWash(swUv * 2.4 + vec2(0.0, -t * 0.14));
+        float w2 = mrWash(ell * 4.6 + vec2(w1 * 1.35, -t * 0.22));
+        float w3 = mrWash(ell * 8.2 - vec2(w2 * 0.95, t * 0.16));
+        float rWarp = dist + (w1 - 0.5) * 0.34 + (w2 - 0.5) * 0.15 + (w3 - 0.5) * 0.06;
 
-        vec3 deepVoid = mix(vec3(0.008, 0.018, 0.052), vec3(0.045, 0.24, 0.42), swirl * fine * 1.45);
-        vec3 nebula = mix(vec3(0.10, 0.36, 0.58), vec3(0.32, 0.44, 0.85), fine) * smoothstep(0.30, 0.82, swirl);
-        float stars = step(0.968, mrHash(floor(uv * vec2(28.0, 44.0) + vec2(0.0, t * 0.02))));
-        vec3 voidCol = deepVoid + nebula * 0.42 + vec3(0.82, 0.97, 1.0) * stars * inside * 0.85;
+        float inside = 1.0 - smoothstep(0.28, 0.78, rWarp);
+        float washBleed = (1.0 - smoothstep(0.42, 1.04, rWarp)) * smoothstep(0.14, 0.72, rWarp);
+        float wetRim = exp(-abs(rWarp - 0.64) * 7.8) * (0.55 + 0.45 * w2) * (1.0 - smoothstep(0.82, 1.02, dist));
+        float outerVeil = (1.0 - smoothstep(0.15, 0.98, dist + (w1 - 0.5) * 0.38)) * (0.45 + 0.55 * w2);
 
-        col = voidCol + mrIceCyan * (rimGlow * 0.88 + halo * 0.36) + vec3(0.76, 0.96, 1.0) * innerCore * 0.48;
-        a *= clamp(inside * 0.92 + halo * 0.55 + rimGlow * 0.58, 0.0, 1.0);
+        vec3 abyssHeart = mix(vec3(0.006, 0.014, 0.032), vec3(0.06, 0.22, 0.34), w1 * w2 * 1.35);
+        vec3 inkMistCol = mix(vec3(0.10, 0.32, 0.46), mix(mrSilver, mrIceCyan, 0.62), smoothstep(0.25, 0.85, w2));
+        vec3 coreCol = abyssHeart + inkMistCol * (wetRim * 0.62 + washBleed * 0.28)
+                     + mrIceCyan * inside * (1.0 - smoothstep(0.0, 0.55, dist)) * 0.08;
+        float coreA = clamp(inside * 0.92 + washBleed * 0.52 + wetRim * 0.48, 0.0, 1.0);
+
+        vec3 veilCol = mix(vec3(0.06, 0.20, 0.32), inkMistCol, 0.55);
+        float veilA = outerVeil * 0.34;
+
+        col = mix(veilCol, coreCol, isCoreLayer);
+        a *= mix(veilA, coreA, isCoreLayer);
     } else if(kind < 8.5){
         // 8: BILLBOARDED WATERCOLOR INK BLOOM
         vec2 uv = mrNormal.xy;
@@ -345,7 +370,8 @@ void main(){
         float ankleFade = smoothstep(-0.02, 0.32, mrWorld.y);
         a *= (0.72 + 0.26 * brush) * mix(0.30, 1.0, ankleFade);
     } else if(kind < 10.5){
-        // 10: FLOOR WATERCOLOR INK PUDDLE
+        // 10: FLOOR WATERCOLOR INK PUDDLE / RING ("墨圈", identical in Act 1, luminous ink-water ring in Act 3!)
+        float dark = clamp(MirageScene.x, 0.0, 1.0);
         vec2 uv = mrNormal.xy;
         float seed = mrKind.y;
         float r = length(uv);
@@ -356,8 +382,16 @@ void main(){
         float wetEdge = smoothstep(0.52, 0.78, blot) * (1.0 - smoothstep(0.78, 0.94, blot));
         float pulse = fract(t * 0.28 + seed * 0.37);
         float ring = smoothstep(0.08, 0.0, abs(blot - (0.18 + 0.68 * pulse))) * sin(pulse * 3.14159);
-        col = mix(mix(mrPaper, col, 0.55), col * 0.70, wetEdge * 0.8 + ring * 0.5);
-        a *= (pool * 0.36 + wetEdge * 0.28 + ring * 0.34);
+
+        vec3 dayCol = mix(mix(mrPaper, col, 0.55), col * 0.70, wetEdge * 0.8 + ring * 0.5);
+        vec3 darkPoolCol = mix(mrAbyssWater * 0.75, col * 0.72, 0.62);
+        vec3 darkEdgeCol = mix(col * 1.12, mix(mrSilver, mrIceCyan, 0.45), 0.35);
+        vec3 darkCol = mix(darkPoolCol, darkEdgeCol, clamp(wetEdge * 0.85 + ring * 0.78, 0.0, 1.0));
+
+        col = mix(dayCol, darkCol, dark);
+        float dayA  = pool * 0.36 + wetEdge * 0.28 + ring * 0.34;
+        float darkA = pool * 0.34 + wetEdge * 0.42 + ring * 0.48;
+        a *= mix(dayA, darkA, dark);
     } else if(kind < 11.5){
         // 11: UNHINGED GLITCH INK (Scene 5)
         float band = floor(mrWorld.y * 13.0 + floor(t * 16.0) * 1.7);

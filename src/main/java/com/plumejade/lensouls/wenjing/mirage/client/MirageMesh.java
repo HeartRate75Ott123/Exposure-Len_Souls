@@ -102,13 +102,13 @@ final class MirageMesh {
         sink.vertex(cx - radius, y, cz + radius, color, alpha, PUDDLE, seed, -1f, 1f, 0f);
     }
 
-    /** Smooth WARP_RIFT-style oval vertical spacetime rift portal (encodes [-1,1] in normal xy, zero hard edges!). */
-    void portalOval(double cx, double cy, double cz, double halfW, double halfH, double alpha) {
+    /** Minimalist watercolor ink rift portal (encodes [-1,1] in normal xy; layer=1.0 core, 0.0 outer mist veil). */
+    void portalOval(double cx, double cy, double cz, double halfW, double halfH, double alpha, double layer) {
         if (alpha < 0.004) return;
-        sink.vertex(cx - halfW, cy - halfH, cz, 0x164468, alpha, PORTAL_INK, 1.0, -1f, -1f, 0f);
-        sink.vertex(cx + halfW, cy - halfH, cz, 0x164468, alpha, PORTAL_INK, 1.0, 1f, -1f, 0f);
-        sink.vertex(cx + halfW, cy + halfH, cz, 0x164468, alpha, PORTAL_INK, 1.0, 1f, 1f, 0f);
-        sink.vertex(cx - halfW, cy + halfH, cz, 0x164468, alpha, PORTAL_INK, 1.0, -1f, 1f, 0f);
+        sink.vertex(cx - halfW, cy - halfH, cz, 0x164468, alpha, PORTAL_INK, layer, -1f, -1f, 0f);
+        sink.vertex(cx + halfW, cy - halfH, cz, 0x164468, alpha, PORTAL_INK, layer, 1f, -1f, 0f);
+        sink.vertex(cx + halfW, cy + halfH, cz, 0x164468, alpha, PORTAL_INK, layer, 1f, 1f, 0f);
+        sink.vertex(cx - halfW, cy + halfH, cz, 0x164468, alpha, PORTAL_INK, layer, -1f, 1f, 0f);
     }
 
     /** Soft feathered camera-facing bokeh / ink-petal mote (replaces ugly floating rectangular blocks). */
@@ -385,6 +385,19 @@ final class MirageMesh {
             figure(base, COLORS[i], a, i, slim,
                     0.015 * sin(t * 1.3 + i), x * 0.04, 0.0,
                     rArmX, lArmX, rArmZ, lArmZ, 0.04);
+        }
+    }
+
+    /** Surface watercolor ink rings ("墨圈") matching Scene 1 for the Four Companions' epilogue reflection. */
+    void groupPuddles(double z, double alpha, double step, double poem) {
+        if (alpha < 0.004) return;
+        for (int i = 0; i < 4; i++) {
+            double a = alpha;
+            if (poem >= 0) a *= ease(i == 2 ? 1.7 : 4.7 + i * 0.49, i == 2 ? 2.8 : 5.8 + i * 0.49, poem);
+            if (a < 0.004) continue;
+            double x = SLOTS[i] + (i == 2 ? 0.48 * (1 - step) : 0);
+            double fz = z + abs(x) * 0.10;
+            puddle(x, fz, 1.85, COLORS[i], a * 0.90, 8.2 + i * 1.3);
         }
     }
 

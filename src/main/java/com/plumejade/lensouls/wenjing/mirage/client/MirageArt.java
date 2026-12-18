@@ -251,11 +251,12 @@ public final class MirageArt {
             RenderSystem.enableDepthTest();
         }
 
-        // 4. Always-camera-facing volumetric watercolor blooms + floor watercolor ink puddles
-        if (shader != null && pz < 215) {
+        // 4. Always-camera-facing volumetric watercolor blooms + floor watercolor ink puddles (Act 1 + Post-fight Epilogue!)
+        if (shader != null && (pz < 215 || stage() >= POEM)) {
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
-            volumetricInk();
+            if (pz < 215) volumetricInk();
+            if (stage() >= POEM) epilogueInk(e);
             flush();
         }
 
@@ -293,6 +294,20 @@ public final class MirageArt {
             if (d > 34 || i > state.memory()) continue;
             double a = (1 - smooth(18, 33, d)) * smooth(0, 0.72, session);
             mesh.sceneVolumetricInk(i, MARKS[i], a, pz);
+        }
+    }
+
+    /** Surface watercolor ink rings ("墨圈") matching Scene 1 for post-fight reflections (Phase 1 Companions + Phase 2 Player). */
+    private void epilogueInk(RenderLevelStageEvent e) {
+        if (stage() == POEM) {
+            mesh.groupPuddles(CENTRE, 1 - smooth(30.64, 31, time), 1, time);
+        }
+        if (stage() >= EXIT || time > 30.6) {
+            float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
+            Vec3 pPos = mc().player.getPosition(pt);
+            double pa = stage() == LEAVE ? 1 - smooth(0, .45, time)
+                    : stage() == EXIT ? 1.0 : smooth(30.6, 31.0, time);
+            mesh.puddle(pPos.x - x(), pPos.z, 1.72, 0x4b9ac2, pa * 0.92, 13.7);
         }
     }
 
@@ -502,12 +517,26 @@ public final class MirageArt {
         }
     }
 
-    /** Smooth cosmic oval vertical spacetime rift portal hovering cleanly above mirror floor (zero clipping!). */
+    /** Plan B: Minimalist Watercolor Ink Rift portal (pure ink bleed + outer mist veil + surface ink puddle, ZERO pixel blocks!). */
     private void gate() {
         double a = stage() == LEAVE ? 1 - smooth(0, .45, time) : smooth(0, 1, time);
-        double openW = 2.05 * (0.14 + 0.86 * a);
-        mesh.puddle(0, GATE, 2.35 * (0.4 + 0.6 * a), 0x4cebff, a * 0.32, 11.4);
-        mesh.portalOval(0, 3.25, GATE, openW, 2.95, a);
+        if (a < 0.004) return;
+        double openW = 2.05 * (0.16 + 0.84 * a);
+        // Layered watercolor ink pools on mirror floor right beneath the rift
+        mesh.puddle(0, GATE, 2.95 * (0.45 + 0.55 * a), 0x2e6f8c, a * 0.68, 11.4);
+        mesh.puddle(0, GATE, 1.75 * (0.45 + 0.55 * a), 0x5cc6dc, a * 0.52, 14.9);
+        // Soft back-layered ink mist veil for gentle parallax + main organic ink tear
+        mesh.portalOval(0, 3.25, GATE + 0.18, openW * 1.28, 3.35, a * 0.85, 0.0);
+        mesh.portalOval(0, 3.25, GATE, openW, 2.95, a, 1.0);
+        // Delicate drifting soft bokeh ink-mist motes (NO sharp geometry, NO square pixels!)
+        for (int i = 0; i < 8; i++) {
+            double u = (session * 0.16 + i * 0.125) % 1.0;
+            double ang = i * 2.399 + session * 0.28;
+            double mx = cos(ang) * (0.65 + 0.85 * sin(u * PI)) * (0.4 + 0.6 * a);
+            double my = 0.85 + u * 4.8;
+            double mz = GATE + sin(ang) * 0.35;
+            mesh.mote(mx, my, mz, 0.09 + 0.04 * (i % 2), i % 2 == 0 ? 0x8ce8ff : 0x3b8ca8, a * sin(PI * u) * 0.42);
+        }
     }
 
     /**

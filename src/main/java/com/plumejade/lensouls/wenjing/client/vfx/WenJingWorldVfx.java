@@ -192,20 +192,60 @@ public final class WenJingWorldVfx {
         }
     }
 
-    /** 光束烧蚀地形落点溅射的短寿命高热火星。 */
+    /** 光束烧蚀地形落点与演出摩擦接触点溅射的短寿命细长火星。 */
     private static final class ScorchSpark {
         final Vec3 origin, vel;
         final long bornNanos;
         final float lifeSec, size;
-        final boolean gold;
+        final float r, g, b;
 
         ScorchSpark(Vec3 origin, Vec3 vel, long bornNanos, float lifeSec, float size, boolean gold) {
+            this(origin, vel, bornNanos, lifeSec, size,
+                    gold ? 1.0F : 0.20F, gold ? 0.78F : 0.94F, gold ? 0.18F : 1.0F);
+        }
+
+        ScorchSpark(Vec3 origin, Vec3 vel, long bornNanos, float lifeSec, float size, float r, float g, float b) {
             this.origin = origin;
             this.vel = vel;
             this.bornNanos = bornNanos;
             this.lifeSec = lifeSec;
             this.size = size;
-            this.gold = gold;
+            this.r = r;
+            this.g = g;
+            this.b = b;
+        }
+    }
+
+    /** 精准在接触/摩擦点迸射一簇细长火星（与实战光束烧蚀同源渲染，绝无大块旋转光球）。 */
+    public static void emitFineSparks(Vec3 origin, Vec3 sprayDir, int count, float speed, float size, int color, boolean mixGold) {
+        long now = System.nanoTime();
+        Vec3 dir = sprayDir.lengthSqr() > 1.0E-5D ? sprayDir.normalize() : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 ref = Math.abs(dir.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 u = dir.cross(ref).normalize();
+        Vec3 v = dir.cross(u).normalize();
+        float cr = ((color >> 16) & 0xFF) / 255.0F;
+        float cg = ((color >> 8) & 0xFF) / 255.0F;
+        float cb = (color & 0xFF) / 255.0F;
+        var rand = java.util.concurrent.ThreadLocalRandom.current();
+        for (int i = 0; i < count; i++) {
+            double ang = rand.nextDouble() * Math.PI * 2.0D;
+            double spread = (0.35D + rand.nextDouble() * 0.95D) * speed;
+            double fwd = (0.45D + rand.nextDouble() * 0.95D) * speed;
+            Vec3 vel = dir.scale(fwd)
+                    .add(u.scale(Math.cos(ang) * spread))
+                    .add(v.scale(Math.sin(ang) * spread))
+                    .add(0.0D, 0.55D + rand.nextDouble() * 1.35D, 0.0D);
+            boolean useGold = mixGold && (i % 3 == 0);
+            float sr = useGold ? 1.00F : cr;
+            float sg = useGold ? 0.84F : cg;
+            float sb = useGold ? 0.34F : cb;
+            while (SCORCH_SPARKS.size() >= 160) SCORCH_SPARKS.remove(0);
+            SCORCH_SPARKS.add(new ScorchSpark(
+                    origin.add((rand.nextDouble() - 0.5D) * 0.08D, (rand.nextDouble() - 0.5D) * 0.08D, (rand.nextDouble() - 0.5D) * 0.08D),
+                    vel, now,
+                    0.20F + rand.nextFloat() * 0.22F,
+                    size * (0.72F + rand.nextFloat() * 0.52F),
+                    sr, sg, sb));
         }
     }
 
@@ -1469,15 +1509,20 @@ public final class WenJingWorldVfx {
             any3 = true;
         }
 
-        // 光束烧蚀地形落点溅射的实时火星 + 落点炽热接触光斑
+        // 光束烧蚀地形落点与摩擦接触点溅射的细长高速火星（沿瞬时速度方向拉细）
         for (ScorchSpark sp : SCORCH_SPARKS) {
             float age = (now - sp.bornNanos) / 1.0E9F;
             float frac = Mth.clamp(age / sp.lifeSec, 0.0F, 1.0F);
             Vec3 p = sp.origin.add(sp.vel.scale(age)).add(0.0D, -4.9D * age * age, 0.0D).subtract(cam);
-            float alphaS = 0.92F * (1.0F - frac * frac);
-            drawStretchedBillboard(buf3, p, camRight, camUp, sp.size * (1.0F - frac * 0.45F), sp.size * 0.42F,
-                    timeSec * 16.0F + sp.size * 40.0F,
-                    sp.gold ? 1.0F : 0.20F, sp.gold ? 0.78F : 0.94F, sp.gold ? 0.18F : 1.0F, alphaS);
+            Vec3 curVel = sp.vel.add(0.0D, -9.8D * age, 0.0D);
+            float vx = (float) curVel.dot(camRight);
+            float vy = (float) curVel.dot(camUp);
+            float velAngle = (vx * vx + vy * vy > 1.0E-4F) ? (float) Math.atan2(vy, vx) : (timeSec * 12.0F + sp.size * 40.0F);
+            float alphaS = 0.94F * (1.0F - frac * frac);
+            float len = sp.size * (1.35F - frac * 0.55F);
+            float wid = sp.size * 0.26F;
+            drawStretchedBillboard(buf3, p, camRight, camUp, len, wid, velAngle,
+                    sp.r, sp.g, sp.b, alphaS);
             any3 = true;
         }
         if (activeSweepCannon != null && activeSweepCannon.curHitBlock && activeSweepCannon.curOutEnv > 0.04F) {

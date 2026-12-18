@@ -290,14 +290,12 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
             }
 
             // Equipment reveal windows cleanly synchronized to the 23.85s action choreography:
-            // - Backpack materializes at 0.55..1.45s and stays on
-            // - Pistol draws cleanly at Line 5 (10.05..10.22s) and stays into combat
-            // - Grimoire unfolds cleanly at Line 7 (14.62..14.88s) — driven in front by real `cast_barrage`!
+            // - Backpack entrance is driven 100% by Blockbench `mirage_backpack_equip` (0.48..1.28s)
+            // - Pistol draws for Gun Duel (10.65..13.00), stows cleanly during "吾名文镜" + Barrage, returns for Grapple & Combat (18.02+)!
+            // - Grimoire glides slowly & majestically into center chest right during "吾名文镜" (13.20..14.35s) -> flows into Barrage!
             // - Grapple gauntlet manifests specifically during Line 8 `grapple_vault` (18.08..20.72s)
-            double equip = smooth(0.55, 1.45, t);
-            // Pistol draws for Gun Duel (10.65..13.00), stows cleanly during "吾名文镜" + Barrage, returns for Grapple & Combat (18.02+)!
+            double equip = t < 0.46 ? 0.0 : 1.0;
             double pistol = (t < 13.50) ? window(t, 10.65, 13.38, 0.22) : smooth(18.02, 18.22, t);
-            // Grimoire glides slowly & majestically into center chest right during "吾名文镜" (13.20..14.35s) -> flows into Barrage!
             double book = smooth(13.20, 14.35, t);
             double grapple = window(t, 18.08, 20.72, 0.14);
 
@@ -316,16 +314,6 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
                     bk.setPosZ(bk.getPosZ() + (float) (2.8 * (1.0 - easeOut)));
                     bk.setRotX(bk.getRotX() - (float) (0.42 * (1.0 - easeOut)));
                     bk.setRotY(bk.getRotY() + (float) (0.55 * (1.0 - easeOut)));
-                }
-            }
-
-            // Subtle materialization slide-in for backpack only while assembling (0.55..1.45s);
-            // after 1.45s let Blockbench animations own 100% of every single bone!
-            if (equip > 0.001 && equip < 0.999) {
-                GeoBone bp = bone("backpack");
-                if (bp != null) {
-                    bp.setPosZ(bp.getPosZ() + (float) (6.5 * (1.0 - equip)));
-                    bp.setRotX(bp.getRotX() + (float) ((1.0 - equip) * -0.95));
                 }
             }
         }

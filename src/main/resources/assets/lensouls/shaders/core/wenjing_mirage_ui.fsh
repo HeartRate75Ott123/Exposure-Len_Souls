@@ -122,6 +122,29 @@ void main() {
     float mask = 0.0;
     float alpha = vColor.a;
 
+    if (Mode > 1.5) {
+        // === FULLSCREEN WATERCOLOR INK-WASH CLOSING TRANSITION (Portal LEAVE -> End) ===
+        // Hover carries progress prog in [0, 1]; organic ink creeps inward from margins to deep void #05080F!
+        float prog = clamp(Hover, 0.0, 1.0);
+        vec2 c = (uv - 0.5) * vec2(asp / max(1.0, asp * 0.5625), 1.0);
+        float edgeDist = length(c) * 1.42; // 0 at center, ~1.1 at corners
+        float inkField = edgeDist + (inkWash - 0.5) * 0.58 + (fineBleed - 0.5) * 0.24;
+        float front = mix(1.48, -0.45, prog);
+        float cover = smoothstep(front - 0.24, front + 0.14, inkField);
+        float wetCrest = smoothstep(front - 0.28, front - 0.04, inkField)
+                       * (1.0 - smoothstep(front - 0.04, front + 0.24, inkField));
+        // Guarantee complete deep-void cover at final 12% of transition before dimension swap
+        float finalSeal = smoothstep(0.84, 0.99, prog);
+        float outA = clamp(max(cover, finalSeal), 0.0, 1.0) * vColor.a;
+        vec3 deepVoid = vec3(0.020, 0.031, 0.059); // #05080F matching End void
+        vec3 inkBody  = mix(deepVoid, vec3(0.048, 0.115, 0.175), smoothstep(0.32, 0.82, inkWash) * (1.0 - finalSeal));
+        vec3 crestCol = mix(vec3(0.14, 0.44, 0.58), colIceCyan, 0.42) * (1.0 - finalSeal);
+        vec3 outCol   = mix(inkBody, crestCol, clamp(wetCrest * 0.72, 0.0, 0.78));
+        if (outA < 0.004) discard;
+        fragColor = vec4(outCol, outA);
+        return;
+    }
+
     if (Mode < 0.5) {
         // === DIALOGUE PANEL: 45-deg asymmetric chamfer (top-right + bottom-left) + organic right-edge ink fade ===
         float pad = 0.015;

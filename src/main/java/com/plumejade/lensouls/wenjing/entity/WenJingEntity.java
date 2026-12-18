@@ -1372,6 +1372,8 @@ public class WenJingEntity extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main_controller", 2, state -> {
+            // 出生首帧 0t 瞬切入 idle_p1，消除从 bind pose（直立立正）过渡到待机姿态的 0.1~0.2s 僵直！
+            state.getController().transitionLength(state.getController().getCurrentAnimation() == null ? 0 : 2);
             if (!isAlive() || deathTime > 0) {
                 return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("death"));
             }

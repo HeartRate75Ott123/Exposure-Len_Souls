@@ -538,7 +538,10 @@ final class MirageDialogue extends Screen {
             fading = -1;
         }
         if (stage() == LEAVE) {
-            g.fill(0, 0, w, h, ink(0xeaf6f6, smooth(0, 0.45, time)));
+            double prog = smooth(0.0, 0.92, time);
+            if (!drawInkShaderQuad(g, 0, 0, w, h, 2.0f, (float) prog, 0.0f, 1.0f)) {
+                g.fill(0, 0, w, h, ink(0x05080f, prog));
+            }
         }
 
         // Crisp cold ice-cyan energy transition bloom when snapping from INTRO cutscene into FIGHT!
@@ -554,7 +557,7 @@ final class MirageDialogue extends Screen {
         // Smooth continuous cinema letterbox bars across ALL stages (graceful ~0.75s slide-in, ~0.60s slide-out!)
         double dt = Math.clamp(session - lastBarSession, 0.0, 0.1);
         lastBarSession = session;
-        double targetBar = (stage() == INTRO && time < INTRO_SECONDS - 0.55) ? 0.115
+        double targetBar = (stage() == INTRO && time < INTRO_SECONDS - 0.60) ? 0.115
                 : (stage() == POEM && time < OPEN_SECONDS - 1.0) ? 0.075 : 0.0;
         double speed = targetBar > barFraction ? 3.8 : 5.2;
         barFraction += (targetBar - barFraction) * (1.0 - Math.exp(-speed * dt));
@@ -602,8 +605,9 @@ final class MirageDialogue extends Screen {
             if (time < cue.start() || time >= cue.end()) continue;
             double local = time - cue.start();
             double remain = cue.end() - time;
-            double a = smooth(0.0, 0.14, local) * smooth(0.0, 0.18, remain);
             boolean isIntro = (stage() == INTRO);
+            double fadeOutDur = (isIntro && cue.end() > 22.5) ? 0.28 : 0.18;
+            double a = smooth(0.0, 0.14, local) * smooth(0.0, fadeOutDur, remain);
             boolean accent = (isIntro && abs(cue.start() - 13.25) < 0.15);
             int space = accent ? 6 : 1;
             float scale = accent ? 1.78f : (isIntro ? 1.14f : 1.10f);

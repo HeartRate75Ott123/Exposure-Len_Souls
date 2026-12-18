@@ -37,9 +37,17 @@ public final class MirageArt {
     private static double currentDarkness = 0.0;
     static Vec3 muzzle, book, thrusterL, thrusterR, grappleHand, backpackPos;
     private static final List<Shard> shards = new ArrayList<>();
+    private static final List<SlamPool> slamPools = new ArrayList<>();
+    private static final List<Wake> wakes = new ArrayList<>();
+    private static double prevPlayerX = Double.NaN, prevPlayerZ = Double.NaN;
+    private static double lastWakeX = Double.NaN, lastWakeZ = Double.NaN, lastWakeClock = 0.0;
+    private static double smoothVx = 0.0, smoothVz = 0.0, smoothSpeed = 0.0, smoothAngle = 0.0;
+    private static int wakeSeq = 0;
     private static final double TAU = 2 * PI;
 
     private record Shard(double born, double x, double z, double vx, double vz, double vy, int life, double seed, boolean mark) {}
+    private record SlamPool(double born, double x, double z, double maxRadius, double lifeSec, double seed, boolean big) {}
+    private record Wake(double born, double x, double z, double dirX, double dirZ, double speed, double seed) {}
 
     private static double guideStart;
     static double guideTime() { return session - guideStart; }
@@ -47,7 +55,12 @@ public final class MirageArt {
     static void change(int old, int next) {
         if ((next == HALL || next == FOLD) && old != TALK && old != FOLD) guideStart = session;
         if (old == INTRO || next == INTRO) { muzzle = book = thrusterL = thrusterR = grappleHand = backpackPos = null; }
-        if (next != FIGHT) shards.clear();
+        if (next != FIGHT) { shards.clear(); slamPools.clear(); }
+        if (next < POEM) {
+            wakes.clear();
+            prevPlayerX = prevPlayerZ = lastWakeX = lastWakeZ = Double.NaN;
+            smoothVx = smoothVz = smoothSpeed = 0.0;
+        }
         if (next != ROAD) labelAlpha = 0.0;
         if (next == POEM) { ringStart = -1; arrival = -1; }
     }
@@ -59,6 +72,10 @@ public final class MirageArt {
         screen = null;
         labelAlpha = labelAlphaSmooth = lastTextSession = 0.0;
         currentDarkness = 0.0;
+        wakes.clear();
+        slamPools.clear();
+        prevPlayerX = prevPlayerZ = lastWakeX = lastWakeZ = Double.NaN;
+        smoothVx = smoothVz = smoothSpeed = 0.0;
     }
 
     static void register(RegisterShadersEvent e) {
@@ -99,17 +116,22 @@ public final class MirageArt {
         if (!in(level)) return false;
         if (stage() != FIGHT || abs(centre.x - x()) > 64 || abs(centre.z - CENTRE) > 64) return true;
         var r = level.random;
+        // Spawn a large central watercolor ink crater ("大水坑 / 大墨痕") right at the slam impact point!
+        slamPools.add(new SlamPool(session, centre.x - x(), centre.z,
+                full ? 5.6 + r.nextDouble() * 0.9 : 3.3 + r.nextDouble() * 0.5,
+                full ? 4.8 : 3.4, r.nextDouble() * 17.0, full));
+        while (slamPools.size() > 10) slamPools.removeFirst();
         for (int j = 0; j < (full ? 2 : 1); j++) {
             boolean inner = j == 0;
-            int count = (full ? inner ? 10 : 14 : 7) + r.nextInt(3);
+            int count = (full ? inner ? 12 : 16 : 9) + r.nextInt(3);
             for (int i = 0; i < count; i++) {
                 double ang = TAU * i / count + (r.nextDouble() - .5) * (full ? inner ? .42 : .36 : .48);
-                double radius = full ? inner ? 1 + r.nextDouble() * 2.1 : 3.1 + r.nextDouble() * 3.5 : .8 + r.nextDouble() * 1.6;
-                double speed = full ? inner ? .16 + r.nextDouble() * .18 : .26 + r.nextDouble() * .24 : .14 + r.nextDouble() * .14;
-                double vy = full ? inner ? .46 + r.nextDouble() * .32 : .28 + r.nextDouble() * .24 : .26 + r.nextDouble() * .20;
+                double radius = full ? inner ? 0.8 + r.nextDouble() * 1.9 : 2.6 + r.nextDouble() * 3.0 : .65 + r.nextDouble() * 1.4;
+                double speed = full ? inner ? .18 + r.nextDouble() * .20 : .28 + r.nextDouble() * .26 : .15 + r.nextDouble() * .16;
+                double vy = full ? inner ? .52 + r.nextDouble() * .36 : .34 + r.nextDouble() * .28 : .30 + r.nextDouble() * .24;
                 shards.add(new Shard(session, centre.x - x() + cos(ang) * radius, centre.z + sin(ang) * radius,
-                        cos(ang) * speed, sin(ang) * speed, vy, (full ? inner ? 26 : 22 : 20) + r.nextInt(full ? 13 : 11),
-                        r.nextDouble(), full && i % 4 == 0));
+                        cos(ang) * speed, sin(ang) * speed, vy, (full ? inner ? 28 : 24 : 22) + r.nextInt(full ? 13 : 11),
+                        r.nextDouble(), full && i % 3 == 0));
             }
         }
         return true;
@@ -217,7 +239,7 @@ public final class MirageArt {
         uniform("MirageCue", freezeCue,
                 stage() == POEM ? window(time, 12.0, 31.4, 2.5) : 0,
                 stage() == POEM ? smooth(21.18, 24.3, time) : 0,
-                stage() == LEAVE ? 1 - smooth(0, .45, time) : stage() == EXIT ? smooth(0, 1, time) : 0);
+                stage() == LEAVE ? 1 - smooth(0, .95, time) : stage() == EXIT ? smooth(0, 1.4, time) : 0);
     }
 
     private void world(RenderLevelStageEvent e) {
@@ -251,11 +273,12 @@ public final class MirageArt {
             RenderSystem.enableDepthTest();
         }
 
-        // 4. Always-camera-facing volumetric watercolor blooms + floor watercolor ink puddles (Act 1 + Post-fight Epilogue!)
-        if (shader != null && (pz < 215 || stage() >= POEM)) {
+        // 4. Always-camera-facing volumetric watercolor blooms + floor watercolor ink puddles (Act 1 + Combat Slam Pools + Epilogue!)
+        if (shader != null && (pz < 215 || stage() >= POEM || !slamPools.isEmpty())) {
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
             if (pz < 215) volumetricInk();
+            if (!slamPools.isEmpty()) slamCraters();
             if (stage() >= POEM) epilogueInk(e);
             flush();
         }
@@ -297,7 +320,29 @@ public final class MirageArt {
         }
     }
 
-    /** Surface watercolor ink rings ("墨圈") matching Scene 1 for post-fight reflections (Phase 1 Companions + Phase 2 Player). */
+    /** Large ground-slam watercolor ink craters ("大水坑 / 大墨痕") expanding & soaking into the mirror floor! */
+    private void slamCraters() {
+        slamPools.removeIf(p -> session - p.born > p.lifeSec);
+        for (SlamPool p : slamPools) {
+            double age = session - p.born;
+            double u = Math.clamp(age / p.lifeSec, 0.0, 1.0);
+            // Explosive initial splash (0..0.22s) -> slow organic ink soak outward -> smooth fade-out!
+            double bloom = smooth(0.0, 0.22, age) * 0.84 + smooth(0.22, p.lifeSec, age) * 0.16;
+            double rad = p.maxRadius * (0.20 + 0.80 * bloom);
+            double fade = smooth(0.0, 0.09, age) * (1.0 - smooth(0.55, 1.0, u));
+            // Deep obsidian-indigo outer ink pool + luminous cyan-ink wet inner ripple
+            mesh.puddle(p.x, p.z, rad, 0x0e2c44, fade * (p.big ? 0.96 : 0.86), p.seed);
+            mesh.puddle(p.x, p.z, rad * 0.72, p.big ? 0x389fc2 : 0x287b9c, fade * 0.72, p.seed + 5.7);
+            // Fast outward splash shock-ring right after impact (first 0.55s)
+            if (age < 0.55) {
+                double ru = age / 0.55;
+                mesh.puddle(p.x, p.z, p.maxRadius * (0.45 + 0.75 * ru), 0x6ce4ff,
+                        (1.0 - ru) * (1.0 - ru) * 0.58, p.seed + 11.3);
+            }
+        }
+    }
+
+    /** Surface watercolor ink rings ("墨圈") + silky-smooth 120fps flowing movement wake trails (zero turn stutter!). */
     private void epilogueInk(RenderLevelStageEvent e) {
         if (stage() == POEM) {
             mesh.groupPuddles(CENTRE, 1 - smooth(30.64, 31, time), 1, time);
@@ -305,9 +350,71 @@ public final class MirageArt {
         if (stage() >= EXIT || time > 30.6) {
             float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
             Vec3 pPos = mc().player.getPosition(pt);
-            double pa = stage() == LEAVE ? 1 - smooth(0, .45, time)
+            double pa = stage() == LEAVE ? 1 - smooth(0, .95, time)
                     : stage() == EXIT ? 1.0 : smooth(30.6, 31.0, time);
-            mesh.puddle(pPos.x - x(), pPos.z, 1.72, 0x4b9ac2, pa * 0.92, 13.7);
+            double cx = pPos.x - x(), cz = pPos.z;
+            double alt = Math.max(0.0, pPos.y - FLOOR);
+            double groundFade = 1.0 - smooth(0.20, 2.40, alt);
+
+            double dt = Math.clamp(session - lastWakeClock, 0.0, 0.1);
+            lastWakeClock = session;
+            if (Double.isNaN(prevPlayerX)) {
+                prevPlayerX = lastWakeX = cx;
+                prevPlayerZ = lastWakeZ = cz;
+            }
+            // True per-frame velocity (NEVER coupled to wake drop spacing -> zero stutter when circling!)
+            if (dt > 1e-4) {
+                double vx = Math.clamp((cx - prevPlayerX) / dt, -14.0, 14.0);
+                double vz = Math.clamp((cz - prevPlayerZ) / dt, -14.0, 14.0);
+                double vBlend = 1.0 - Math.exp(-10.0 * dt);
+                smoothVx += (vx - smoothVx) * vBlend;
+                smoothVz += (vz - smoothVz) * vBlend;
+            }
+            prevPlayerX = cx;
+            prevPlayerZ = cz;
+            smoothSpeed = hypot(smoothVx, smoothVz);
+            if (smoothSpeed > 0.18) {
+                double targetAng = atan2(smoothVz, smoothVx);
+                double diff = atan2(sin(targetAng - smoothAngle), cos(targetAng - smoothAngle));
+                smoothAngle += diff * (1.0 - Math.exp(-12.0 * Math.max(dt, 0.008)));
+            }
+            double dirX = cos(smoothAngle), dirZ = sin(smoothAngle);
+
+            // Drop trailing ink wakes purely by spatial distance traveled along mirror surface
+            double stepDx = cx - lastWakeX, stepDz = cz - lastWakeZ;
+            double stepDist = hypot(stepDx, stepDz);
+            if (stepDist >= 0.38) {
+                double ux = stepDx / stepDist, uz = stepDz / stepDist;
+                if (alt < 1.15 && pa > 0.05) {
+                    wakes.add(new Wake(session, cx - ux * 0.12, cz - uz * 0.12, ux, uz,
+                            Math.clamp(smoothSpeed, 0.6, 8.5), ((wakeSeq++ * 1.618) % 23.0) + 1.0));
+                    while (wakes.size() > 16) wakes.removeFirst();
+                }
+                lastWakeX = cx;
+                lastWakeZ = cz;
+            }
+            wakes.removeIf(w -> session - w.born > 2.25);
+
+            // Render flowing trailing ink wakes behind moving player
+            for (Wake w : wakes) {
+                double age = session - w.born;
+                double u = Math.clamp(age / 2.20, 0.0, 1.0);
+                double spread = 1.0 - pow(1.0 - u, 2.2);
+                double rad = Mth.lerp(spread, 0.68, 2.08);
+                double stretch = 1.0 + Math.min(0.42, w.speed * 0.055) * (1.0 - u * 0.55);
+                double env = smooth(0.0, 0.12, age) * pow(1.0 - u, 1.55);
+                int wCol = u < 0.45 ? 0x4da2c8 : 0x265c7a;
+                mesh.wakePuddle(w.x, w.z, rad, stretch, w.dirX, w.dirZ, wCol, pa * env * 0.68, w.seed);
+            }
+
+            // Primary underfoot ink ring: silky continuous angle & velocity response, fades smoothly when airborne!
+            double moveFrac = smooth(0.35, 4.6, smoothSpeed);
+            double stretchMain = 1.0 + 0.28 * moveFrac;
+            double lagX = cx - dirX * 0.22 * moveFrac;
+            double lagZ = cz - dirZ * 0.22 * moveFrac;
+            double baseRad = Mth.lerp(moveFrac, 1.72, 1.48);
+            mesh.wakePuddle(lagX, lagZ, baseRad, stretchMain, dirX, dirZ,
+                    0x4b9ac2, pa * groundFade * 0.90, 13.7);
         }
     }
 
@@ -336,12 +443,20 @@ public final class MirageArt {
                     Vec3 pPos = player.getPosition(pt);
                     float bodyYaw = Mth.lerp(pt, player.yBodyRotO, player.yBodyRot);
                     float headYaw = Mth.lerp(pt, player.yRotO, player.getYRot());
+                    double headPitch = toRadians(Mth.lerp(pt, player.xRotO, player.getXRot())) * 0.6;
                     double yaw = toRadians(180 - bodyYaw);
+                    double walkPos = player.walkAnimation.position(pt);
+                    double walkSpd = player.walkAnimation.speed(pt);
+                    double stride = sin(walkPos) * walkSpd * 0.8;
+                    double armSwing = sin(walkPos) * walkSpd * 0.72;
+                    double idle = sin(session * 1.8) * 0.04;
+                    double swing = sin(player.getAttackAnim(pt) * PI) * 1.45;
                     mesh.figure(at(pPos.x - x(), pPos.y - FLOOR, pPos.z).rotateY((float) yaw), 0x4b7ca6,
-                            stage() == LEAVE ? 1 - smooth(0, .45, time) : stage() == EXIT ? 1 : smooth(30.6, 31, time),
-                            -1, false, player.isCrouching() ? -.41 : 0, toRadians(bodyYaw - headYaw), 0,
-                            .1, -.09, .08, -.08,
-                            sin(player.walkAnimation.position(pt)) * player.walkAnimation.speed(pt) * .8);
+                            stage() == LEAVE ? 1 - smooth(0, .95, time) : stage() == EXIT ? 1 : smooth(30.6, 31, time),
+                            -1, false, player.isCrouching() ? -.41 : 0, toRadians(bodyYaw - headYaw), headPitch,
+                            -armSwing + swing + idle, armSwing - idle,
+                            0.08 + 0.03 * cos(session * 1.3), -0.08 - 0.03 * cos(session * 1.3),
+                            stride);
                 }
             } else if (stage() == POEM && mesh.mode == INK) {
                 if (hypot(px, pz - CENTRE) < 1.6 && arrival < 0) arrival = session;
@@ -517,25 +632,48 @@ public final class MirageArt {
         }
     }
 
-    /** Plan B: Minimalist Watercolor Ink Rift portal (pure ink bleed + outer mist veil + surface ink puddle, ZERO pixel blocks!). */
+    /**
+     * Plan B: Minimalist Watercolor Ink Rift portal.
+     * Waits 0.55s after EXIT starts so the player's camera smoothly frames (0, GATE) first, then plays the 3-stage ink-bloom opening!
+     */
     private void gate() {
-        double a = stage() == LEAVE ? 1 - smooth(0, .45, time) : smooth(0, 1, time);
-        if (a < 0.004) return;
-        double openW = 2.05 * (0.16 + 0.84 * a);
-        // Layered watercolor ink pools on mirror floor right beneath the rift
-        mesh.puddle(0, GATE, 2.95 * (0.45 + 0.55 * a), 0x2e6f8c, a * 0.68, 11.4);
-        mesh.puddle(0, GATE, 1.75 * (0.45 + 0.55 * a), 0x5cc6dc, a * 0.52, 14.9);
-        // Soft back-layered ink mist veil for gentle parallax + main organic ink tear
-        mesh.portalOval(0, 3.25, GATE + 0.18, openW * 1.28, 3.35, a * 0.85, 0.0);
-        mesh.portalOval(0, 3.25, GATE, openW, 2.95, a, 1.0);
+        boolean leaving = stage() == LEAVE;
+        double leaveU = leaving ? smooth(0.0, 0.95, time) : 0.0;
+        double exitFade = leaving ? (1.0 - leaveU) : 1.0;
+        double gt = leaving ? 10.0 : Math.max(0.0, time - 0.55);
+
+        // 3-stage serene ink-bloom opening after camera turns to portal: 1) floor ink pool -> 2) ink slit rises -> 3) rift breathes open
+        double poolGrow = leaving ? 1.0 : smooth(0.0, 0.72, gt);
+        double riseH    = leaving ? 1.0 : smooth(0.22, 1.35, gt);
+        double openW    = leaving ? 1.0 : smooth(0.45, 1.65, gt);
+        double veilIn   = leaving ? 1.0 : smooth(0.55, 1.90, gt);
+
+        double aPool = poolGrow * exitFade;
+        double aCore = smooth(0.18, 0.72, gt) * exitFade;
+        double aVeil = veilIn * exitFade;
+        if (aPool < 0.004 && aCore < 0.004) return;
+
+        // Layered watercolor ink pools blooming on mirror floor right beneath the rift
+        double poolScale = (0.25 + 0.75 * poolGrow) * (1.0 + 0.35 * leaveU);
+        mesh.puddle(0, GATE, 2.95 * poolScale, 0x2e6f8c, aPool * 0.68, 11.4);
+        mesh.puddle(0, GATE, 1.75 * poolScale, 0x5cc6dc, aPool * 0.52, 14.9);
+
+        // Rising ink brushstroke slit -> unfurling organic watercolor tear (+ stretch smoothly when stepping in!)
+        double halfH = 2.95 * (0.06 + 0.94 * riseH) * (1.0 + 0.35 * leaveU);
+        double halfW = 2.05 * (0.08 + 0.92 * openW) * (1.0 + 0.55 * leaveU);
+        double cy = 0.30 + halfH;
+
+        mesh.portalOval(0, cy, GATE + 0.18, halfW * 1.28, halfH * 1.14, aVeil * 0.85, 0.0);
+        mesh.portalOval(0, cy, GATE, halfW, halfH, aCore, 1.0);
+
         // Delicate drifting soft bokeh ink-mist motes (NO sharp geometry, NO square pixels!)
         for (int i = 0; i < 8; i++) {
             double u = (session * 0.16 + i * 0.125) % 1.0;
             double ang = i * 2.399 + session * 0.28;
-            double mx = cos(ang) * (0.65 + 0.85 * sin(u * PI)) * (0.4 + 0.6 * a);
-            double my = 0.85 + u * 4.8;
+            double mx = cos(ang) * (0.65 + 0.85 * sin(u * PI)) * (0.25 + 0.75 * openW);
+            double my = 0.45 + u * (halfH * 1.75);
             double mz = GATE + sin(ang) * 0.35;
-            mesh.mote(mx, my, mz, 0.09 + 0.04 * (i % 2), i % 2 == 0 ? 0x8ce8ff : 0x3b8ca8, a * sin(PI * u) * 0.42);
+            mesh.mote(mx, my, mz, 0.09 + 0.04 * (i % 2), i % 2 == 0 ? 0x8ce8ff : 0x3b8ca8, aVeil * sin(PI * u) * 0.42);
         }
     }
 
@@ -556,13 +694,13 @@ public final class MirageArt {
         Vec3 camRight = new Vec3(camObj.getLeftVector()).scale(-1.0D);
         Vec3 camUp = new Vec3(camObj.getUpVector());
 
-        // 0. Rear Shot 1: Mechanical Backpack Holographic Assembly & Lock-In Ring (0.55s - 1.38s)
-        double assembleFade = window(t, 0.52, 1.38, 0.16);
+        // 0. Rear Shot 1: Mechanical Backpack Holographic Assembly & Lock-In Ring (synced to Blockbench `mirage_backpack_equip` 0.48..1.28s)
+        double assembleFade = window(t, 0.48, 1.32, 0.16);
         if (assembleFade > 0.01) {
             setScreenBlend();
             ShaderInstance sigilSh = WenJingShaders.arcaneSigilShader;
             Vec3 bp = MirageCamera.actor(t);
-            double equipU = smooth(0.55, 1.15, t);
+            double equipU = smooth(0.48, 1.22, t);
             double yawRad = toRadians(MirageCamera.actorYaw(t));
             Vec3 backDir = new Vec3(sin(yawRad), 0.0, -cos(yawRad));
             Vec3 anchor = (backpackPos != null ? backpackPos : bp.add(0, 1.24, 0).add(backDir.scale(0.24)))
@@ -571,9 +709,9 @@ public final class MirageArt {
             drawSigilQuad(sigilSh, anchor, camRight, camUp,
                     (float) (Mth.lerp(equipU, 0.92, 0.54)), timeSec * 3.4f, 0.0f, 1.05f, 0.0f,
                     0.06f, 0.90f, 1.0f, (float) (0.86 * assembleFade));
-            // Crisp cyan lock-in flash pulse at exact mechanical lock timestamp (1.12s)!
-            if (t >= 1.10 && t <= 1.48) {
-                float u = (float) clamp((t - 1.10) / 0.38, 0.0, 1.0);
+            // Crisp cyan lock-in flash pulse at exact mechanical lock timestamp (1.20s)!
+            if (t >= 1.20 && t <= 1.56) {
+                float u = (float) clamp((t - 1.20) / 0.36, 0.0, 1.0);
                 drawSigilQuad(sigilSh, anchor, camRight, camUp,
                         Mth.lerp(u, 0.38f, 1.35f), -timeSec * 4.5f, u, 1.15f, 2.0f,
                         0.45f, 0.96f, 1.0f, 0.92f * (1.0f - u));
@@ -581,14 +719,14 @@ public final class MirageArt {
         }
 
         // 1. Dual Backpack Ion Thruster Plumes (exact real combat plasmaBeamShader Mode 3!)
-        // Ignites right at 1.18s while the rear camera is framed directly on WenJing's back!
-        double packOn = smooth(1.18, 1.36, t);
+        // STRICTLY ignites at 1.36s AFTER Blockbench `mirage_backpack_equip` finishes docking & locking at 1.28s!
+        double packOn = smooth(1.36, 1.54, t);
         if (packOn > 0.01 && thrusterL != null && thrusterR != null) {
             double yawRad = toRadians(MirageCamera.actorYaw(t));
             Vec3 backDir = new Vec3(sin(yawRad), 0.0, -cos(yawRad));
             // Boost afterburner during ignition flash, dashes, aerial hover, grapple vault, and flying kick!
             double thrust = 0.28
-                    + 0.45 * window(t, 1.20, 1.56, 0.10)
+                    + 0.45 * window(t, 1.36, 1.72, 0.10)
                     + 0.58 * window(t, 8.25, 10.25, 0.25)
                     + 0.48 * window(t, 12.25, 18.20, 0.25)
                     + 0.72 * window(t, 18.85, 19.65, 0.12)
@@ -848,8 +986,11 @@ public final class MirageArt {
         buf.addVertex((float) p3.x, (float) p3.y, (float) p3.z).setUv(0f, 1f).setColor(r, g, b, a);
     }
 
+    /** Watercolor Ink Splash ("水墨溅射") replacing rigid porcelain fake-block cuboids on ground slams! */
     private void porcelain() {
         shards.removeIf(s -> (session - s.born) * 20 > s.life);
+        if (shards.isEmpty()) return;
+        RenderSystem.defaultBlendFunc();
         for (Shard s : shards) {
             double tick = (session - s.born) * 20;
             double travel = (1 - pow(.97, tick)) / .03;
@@ -858,26 +999,40 @@ public final class MirageArt {
             double u = clamp(-height * .64, 0, 1);
             if (u >= 1 || a <= 0) continue;
             double x = s.x + s.vx * travel * (1 - u), z = s.z + s.vz * travel * (1 - u);
-            // Soft organic watercolor ice-bloom ripple instead of harsh flat rectangular floor slab!
-            if (tick < 7) mesh.puddle(s.x, s.z, 0.78 * (0.45 + 0.55 * (tick / 7.0)), 0x76e8ff, window(tick, 0, 7, 1.5) * 0.42, s.seed * 13.0);
-            uniform("MirageShard", s.x, s.z, s.seed * 17, s.mark ? 1 : 0);
+            int splashCol = s.mark ? 0x62daf2 : (s.seed > 0.5 ? 0x1c6884 : 0x102c44);
+
+            // 1. Takeoff watercolor ink-impact ring on mirror floor
+            if (tick < 14) {
+                double pu = tick / 14.0;
+                mesh.puddle(s.x, s.z, 0.92 * (0.42 + 0.58 * pu), splashCol,
+                        window(tick, 0, 14, 2.5) * 0.52, s.seed * 13.0);
+            }
+
             if (height > 0) {
-                Matrix4f tile = at(x, height + .14, z).rotateY((float) (s.seed * TAU)).rotateX((float) (tick * .19)).rotateZ((float) (tick * .08));
-                mesh.mode = EDGE;
-                mesh.box(tile, 0, 0, 0, .63, .33, .59, 0xf0f6fe, a * .88);
-                mesh.mode = LIGHT;
-                for (int side : new int[]{-1, 1}) {
-                    mesh.box(tile, 0, .158, side * .29, .65, .026, .023, 0xb9f7ff, a);
-                    mesh.box(tile, side * .31, .158, 0, .023, .026, .59, 0xb9f7ff, a);
-                }
+                // 2. Airborne watercolor ink splash plume + fine spray droplets + kinetic ink streaks (ZERO cuboids!)
+                double rad = 0.44 + 0.30 * s.seed;
+                double yPos = height + 0.16;
+                mesh.billboardHalo(x, yPos, z, rad * 1.18, rad * 1.36, splashCol, a * 0.92, s.seed * 19.0);
+                mesh.mote(x, yPos, z, 0.16 + 0.08 * s.seed, s.mark ? 0xb4f6ff : 0x45b4d4, a * 0.94);
+                mesh.streak(x - s.vx * 0.38, Math.max(0.08, yPos - 0.14), z - s.vz * 0.38,
+                        0.38 + 0.22 * s.seed, 0.045, splashCol, a * 0.76);
+                // Companion smaller ink beads trailing behind the ballistic splash arc
+                double bx = x - s.vx * 0.78 + sin(s.seed * 17.0) * 0.18;
+                double bz = z - s.vz * 0.78 + cos(s.seed * 17.0) * 0.18;
+                mesh.mote(bx, Math.max(0.06, yPos * 0.76), bz, 0.095, 0x245d78, a * 0.80);
             } else {
-                mesh.mode = LIGHT;
-                for (int j = 0; j < 4; j++) {
-                    mesh.box(at(x + .31 * sin(j * 7) * (1 - u), .058 + .18 * sin(PI * u), z + .33 * cos(j * 7) * (1 - u)).rotateY(j).rotateZ((float) u),
-                            0, 0, 0, .26, .043, .19, 0x73d4e8, a * (1 - u));
+                // 3. Landing splash: dissolves back into a soft watercolor ink puddle + 3 low-bouncing ink droplets
+                mesh.puddle(x, z, 0.72 + 1.05 * u, splashCol, a * (1.0 - u) * 0.74, s.seed * 29.0);
+                for (int j = 0; j < 3; j++) {
+                    double ang = j * 2.094 + s.seed * TAU;
+                    double dx = cos(ang) * (0.26 + 0.48 * u);
+                    double dz = sin(ang) * (0.26 + 0.48 * u);
+                    double dy = 0.08 + 0.30 * sin(PI * u) * (0.7 + 0.3 * (j % 2));
+                    mesh.mote(x + dx, dy, z + dz, 0.088 * (1.0 - 0.4 * u),
+                            j == 0 ? 0x7ae8ff : splashCol, a * (1.0 - u) * 0.88);
                 }
             }
-            flush();
         }
+        flush();
     }
 }

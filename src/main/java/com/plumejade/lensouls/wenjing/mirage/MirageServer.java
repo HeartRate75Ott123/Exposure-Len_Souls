@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.server.MinecraftServer;
@@ -275,7 +276,7 @@ public final class MirageServer {
         }
         ChunkPos ticket;
         final Set<Entity> children=new HashSet<>();
-        boolean live(){return stage==FIGHT && warning>=0 && seconds>=Math.max(0.65,warning+.25);}
+        boolean live(){return stage==FIGHT && warning>=0 && seconds>=Math.max(0.35,warning+.20);}
         void reserve(double z) {
             ChunkPos next=new ChunkPos(BlockPos.containing(x(),64,z));
             if(next.equals(ticket)) return;
@@ -356,7 +357,7 @@ public final class MirageServer {
         }
         void battle(){
             var b=new WenJingEntity(WenJingEntities.WEN_JING.get(),world);
-            b.addTag(ACTOR);b.moveTo(x(),FLOOR,CENTRE,180,0);b.yBodyRot=180;b.setYHeadRot(180);
+            b.addTag(ACTOR);b.moveTo(x(),FLOOR,CENTRE,180,0);b.yBodyRot=180;b.yBodyRotO=180;b.setYHeadRot(180);b.yHeadRotO=180;
             b.setPersistenceRequired();b.setTarget(player);
             if(!world.addFreshEntity(b)) {spawnGuide();place(READY,-4);change(HALL);return;}
             boss=b;warning=-1;startedVolley=false;
@@ -440,7 +441,7 @@ public final class MirageServer {
                 circle();
                 if(stage==FIGHT) {
                     if(boss==null || boss.isRemoved()) {clean(true);reserve(CENTRE);place(READY,-4);spawnGuide();change(HALL);return;}
-                    if(warning<0 && seconds>=.35) {
+                    if(warning<0 && seconds>=.12) {
                         warning=seconds;
                         boss.faceEntity(player,180);
                         if(!boss.isTransitioning()) boss.setActiveAction("gun_burst");
@@ -449,7 +450,7 @@ public final class MirageServer {
                     }
                     if(live() && !startedVolley) {startedVolley=true;boss.mirageOpeningVolley(player);}
                     if(phase!=boss.getPhase()){phase=boss.getPhase();sync();}
-                    if(Math.hypot(boss.getX()-x(),boss.getZ()-CENTRE)>50 || boss.getY()<63 || boss.getY()>110)
+                    if(Math.hypot(boss.getX()-x(),boss.getZ()-CENTRE)>50 || boss.getY()<63 || boss.getY()>132)
                         boss.teleportTo(x(),67,CENTRE);
                 } else if(stage==POEM && seconds>=OPEN_SECONDS) {
                     lastX=player.getX();lastZ=player.getZ();
@@ -466,7 +467,7 @@ public final class MirageServer {
                         (crosses || Math.abs(z-GATE)<.4) && player.getY()<69) {
                         change(LEAVE);
                     }
-                } else if(stage==LEAVE && seconds>=.45){
+                } else if(stage==LEAVE && seconds>=.95){
                     var jump=((EndPortalBlock)Blocks.END_PORTAL).getPortalDestination(world,player,player.blockPosition());
                     if(jump!=null) player.changeDimension(jump);
                     if(player.level()==world) {gateArmed=false;delay=20;change(EXIT);}
@@ -476,7 +477,7 @@ public final class MirageServer {
         void circle(){
             double dx=player.getX()-x(),dz=player.getZ()-CENTRE;
             double k=48/Math.max(48,Math.hypot(dx,dz));
-            bound(x()+dx*k,CENTRE+dz*k,stage==FIGHT?106:73);
+            bound(x()+dx*k,CENTRE+dz*k,stage==FIGHT?126:93);
         }
         void limit(double left,double right,double near,double far,double top){
             bound(Mth.clamp(player.getX(),x()+left,x()+right),Mth.clamp(player.getZ(),near,far),top);
@@ -484,8 +485,17 @@ public final class MirageServer {
         void bound(double x,double z,double top){
             double y=Mth.clamp(player.getY(),64,top);
             double dx=player.getX()-x,dz=player.getZ()-z;
-            if(dx*dx+dz*dz<0.0025 && Math.abs(player.getY()-y)<0.05) return;
+            boolean outH=dx*dx+dz*dz>=0.0025;
+            boolean outV=Math.abs(player.getY()-y)>=0.05;
+            if(!outH && !outV) return;
             player.stopRiding();
+            if(outV && !outH) {
+                // Clamp ONLY Y without zeroing horizontal flight speed (prevents turtle-slow drag near ceiling!)
+                player.connection.teleport(0,y,0,0,0,java.util.Set.of(
+                        RelativeMovement.X, RelativeMovement.Z, RelativeMovement.Y_ROT, RelativeMovement.X_ROT));
+                if(stage!=FIGHT) player.fallDistance=0;
+                return;
+            }
             Vec3 v=player.getDeltaMovement();
             // Smoothly slide along the boundary without snagging or killing tangential movement
             double lenSq=Math.max(1e-9,dx*dx+dz*dz);

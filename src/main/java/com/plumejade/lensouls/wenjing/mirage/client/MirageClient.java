@@ -180,15 +180,15 @@ public final class MirageClient {
             lastCueStage = stage();
         }
         if (stage() == INTRO) {
-            // 0.55s: Holographic backpack construct -> 1.12s: heavy tactical lock-in -> 1.22s: dual thruster ignite!
-            if (fireOnce("pack_holo", 0.55)) {
+            // 0.48s: Holographic backpack construct -> 1.20s: heavy tactical lock-in -> 1.36s: dual thruster ignite (after BB dock!)
+            if (fireOnce("pack_holo", 0.48)) {
                 sound(WenJingSounds.HOLO_CONSTRUCT.get(), 0.55f, 1.0f);
             }
-            if (fireOnce("pack_lock", 1.12)) {
+            if (fireOnce("pack_lock", 1.20)) {
                 sound(WenJingSounds.MIRAGE_REEL_PACK_LOCK.get(), 0.72f, 1.0f);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.14f, 0, 5, 0);
             }
-            if (fireOnce("pack_ignite", 1.22)) {
+            if (fireOnce("pack_ignite", 1.36)) {
                 sound(WenJingSounds.THRUSTER_SONIC.get(), 0.52f, 1.08f);
             }
 
@@ -247,32 +247,45 @@ public final class MirageClient {
             // Final Flying Kick wind-up whoosh (20.88s)
             if (fireOnce("wh_kick", 20.88))  sound(WenJingSounds.MIRAGE_WHOOSH.get(), 0.66f, 0.90f);
 
-            // CQC visual hit sparks / rings / camera shakes synced to exact visual contact frames
+            // CQC pinpoint friction sparks / rings / camera shakes synced to exact contact bones!
             double[] martialVfx = {2.24, 2.70, 4.50, 5.72, 7.26, 7.92, 8.30};
             for (int i = 0; i < martialVfx.length; i++) {
                 double ht = martialVfx[i];
                 if (fireOnce("mvfx_" + i, ht)) {
-                    boolean isBlock = (ht == 2.24 || ht == 2.70 || ht == 4.50);
-                    boolean isBlast = (ht == 8.30);
-                    double yOff = (ht == 7.26) ? 0.32 : (ht == 5.72 ? 1.32 : 1.18);
-                    Vec3 mid = MirageCamera.actor(ht).lerp(MirageCamera.player(ht), 0.52).add(0, yOff, 0);
+                    Vec3 bossP = MirageCamera.actor(ht);
+                    Vec3 playP = MirageCamera.player(ht);
+                    Vec3 toPlayer = playP.subtract(bossP);
+                    Vec3 pushDir = toPlayer.lengthSqr() > 1e-4 ? toPlayer.normalize() : new Vec3(0, 0, -1);
 
-                    if (isBlast) {
-                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(mid.x, FLOOR + 0.08, mid.z), Vec3.ZERO, 3.8f, 0x4CEBFF, 14, 0);
-                        vfx(WenJingVfxKind.GRAZE_SPARK, mid, Vec3.ZERO, 1.45f, 0xFFFFFF, 11, 0);
+                    if (ht == 8.30) {
+                        // Twin-palm blast right on player chest -> forceful backward spray + ground shockwave
+                        Vec3 hitP = playP.lerp(bossP, 0.28).add(0, 1.16, 0);
+                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(hitP.x, FLOOR + 0.08, hitP.z), Vec3.ZERO, 3.8f, 0x4CEBFF, 14, 0);
+                        WenJingWorldVfx.emitFineSparks(hitP, pushDir.add(0, 0.25, 0), 18, 4.2f, 0.115f, 0x7CEEFF, true);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.28f, 0, 8, 0);
-                    } else if (isBlock) {
-                        vfx(WenJingVfxKind.GRAZE_SPARK, mid, Vec3.ZERO, 1.05f, 0x7CEEFF, 8, 0);
+                    } else if (ht == 2.24 || ht == 2.70 || ht == 4.50) {
+                        // Exact forearm-block / wrist-parry contact sparks (sleek fine needles, zero giant spinning star!)
+                        double lerpK = (ht == 4.50) ? 0.64 : (ht == 2.70 ? 0.48 : 0.30);
+                        Vec3 contact = playP.lerp(bossP, lerpK).add(ht == 2.70 ? 0.12 : 0.0, ht == 4.50 ? 1.20 : 1.16, 0);
+                        Vec3 tangent = new Vec3(-pushDir.z, 0.35, pushDir.x);
+                        WenJingWorldVfx.emitFineSparks(contact, tangent, 9, 2.8f, 0.090f, 0x88EEFF, true);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.11f, 0, 4, 0);
                     } else if (ht == 7.26) {
-                        // Sweep air-graze shockwave beneath jumping player (no body hit!)
-                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(mid.x, FLOOR + 0.08, mid.z), Vec3.ZERO, 2.4f, 0x8CE8FF, 11, 0);
+                        // Low sweep grazing the mirror floor beneath jumping player -> crisp floor-skim sparks + shockwave
+                        Vec3 floorGraze = bossP.lerp(playP, 0.55).add(0, 0.06, 0);
+                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(floorGraze.x, FLOOR + 0.08, floorGraze.z), Vec3.ZERO, 2.4f, 0x8CE8FF, 11, 0);
+                        WenJingWorldVfx.emitFineSparks(floorGraze, new Vec3(0.6, 0.55, -0.4), 10, 3.0f, 0.085f, 0x8CE8FF, false);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.14f, 0, 5, 0);
+                    } else if (ht == 5.72) {
+                        // Heavy roundhouse impact on player's raised double-forearm high guard!
+                        Vec3 guardP = playP.lerp(bossP, 0.26).add(0, 1.34, 0);
+                        WenJingWorldVfx.emitFineSparks(guardP, pushDir.add(0, 0.30, 0), 15, 3.8f, 0.105f, 0x88F0FF, true);
+                        vfx(WenJingVfxKind.LANCE_REDIRECT_RING, guardP, Vec3.ZERO, 1.35f, 0x4CEBFF, 10, 0);
+                        vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.22f, 0, 7, 0);
                     } else {
-                        vfx(WenJingVfxKind.GRAZE_SPARK, mid, Vec3.ZERO, 1.35f, 0xFFFFFF, 10, 0);
-                        if (ht == 5.72) {
-                            vfx(WenJingVfxKind.LANCE_REDIRECT_RING, mid, Vec3.ZERO, 1.55f, 0x4CEBFF, 10, 0);
-                        }
+                        // 7.92s Flying knee squarely into player midsection
+                        Vec3 kneeP = playP.lerp(bossP, 0.24).add(0, 1.00, 0);
+                        WenJingWorldVfx.emitFineSparks(kneeP, pushDir.add(0, 0.22, 0), 12, 3.2f, 0.100f, 0xA8F6FF, true);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.22f, 0, 7, 0);
                     }
                 }
@@ -306,12 +319,15 @@ public final class MirageClient {
                     vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.05f, 0x00EEFF, 9, 0);
                 }
             }
-            double[] grazes = {11.20, 11.50, 12.35, 12.65};
-            for (int i = 0; i < grazes.length; i++) {
-                double gt = grazes[i];
+            // Crisp boot-friction sparks right on the mirror floor during the two high-speed evasive slides!
+            double[] slideSparks = {11.12, 11.28, 11.44, 12.24, 12.42, 12.58};
+            for (int i = 0; i < slideSparks.length; i++) {
+                double gt = slideSparks[i];
                 if (fireOnce("graze_" + i, gt)) {
-                    Vec3 pAt = MirageCamera.player(gt).add(gt < 11.8 ? -0.45 : 0.45, 1.02, 0.15);
-                    vfx(WenJingVfxKind.GRAZE_SPARK, pAt, Vec3.ZERO, 1.05f, 0x78E6FF, 9, 0);
+                    boolean rightSlide = gt < 11.8;
+                    Vec3 boot = MirageCamera.player(gt).add(rightSlide ? -0.14 : 0.14, 0.04, 0.0);
+                    Vec3 spray = new Vec3(rightSlide ? -1.0 : 1.0, 0.45, -0.35);
+                    WenJingWorldVfx.emitFineSparks(boot, spray, 7, 2.6f, 0.080f, 0x7CEEFF, true);
                 }
             }
 
@@ -341,14 +357,14 @@ public final class MirageClient {
                 sound(WenJingSounds.MIRAGE_BARRAGE_VOLLEY.get(), 0.68f, 1.06f);
             }
             if (fireOnce("barrage_graze_1", 16.10)) {
-                Vec3 pAt = MirageCamera.player(16.10).add(-0.55, 1.02, -0.2);
+                Vec3 pAt = MirageCamera.player(16.10).add(-0.34, 1.16, 0.0);
                 sound(WenJingSounds.GRAZE_SPARK.get(), 0.36f, 1.12f);
-                vfx(WenJingVfxKind.GRAZE_SPARK, pAt, Vec3.ZERO, 1.10f, 0xFFE070, 9, 0);
+                WenJingWorldVfx.emitFineSparks(pAt, new Vec3(-0.35, 0.25, -1.0), 9, 3.4f, 0.085f, 0xFFE070, true);
             }
             if (fireOnce("barrage_graze_2", 17.05)) {
-                Vec3 pAt = MirageCamera.player(17.05).add(0.55, 1.02, -0.2);
+                Vec3 pAt = MirageCamera.player(17.05).add(0.34, 1.16, 0.0);
                 sound(WenJingSounds.GRAZE_SPARK.get(), 0.36f, 1.12f);
-                vfx(WenJingVfxKind.GRAZE_SPARK, pAt, Vec3.ZERO, 1.10f, 0x4CEBFF, 9, 0);
+                WenJingWorldVfx.emitFineSparks(pAt, new Vec3(0.35, 0.25, -1.0), 9, 3.4f, 0.085f, 0x4CEBFF, true);
             }
 
             // Line 8 (18.14 - 20.60s): 3 crisp shots cleanly dodged (right -> left -> duck) -> Grapple Lock -> Short-Jet Vault -> Exec!
@@ -365,21 +381,22 @@ public final class MirageClient {
                 if (fireOnce("gvshot_" + i, st)) {
                     Vec3 from = liveMuzzle(st);
                     Vec3 nearMiss = MirageCamera.player(st).add(gvMissOff[i][0], gvMissOff[i][1], gvMissOff[i][2]);
-                    Vec3 overshoot = nearMiss.add(nearMiss.subtract(from).normalize().scale(5.2));
+                    Vec3 shotDir = nearMiss.subtract(from).normalize();
+                    Vec3 overshoot = nearMiss.add(shotDir.scale(5.2));
                     vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.00f, 0x00EEFF, 8, 0);
-                    vfx(WenJingVfxKind.GRAZE_SPARK, nearMiss, Vec3.ZERO, 0.92f, 0x78E6FF, 7, 0);
+                    WenJingWorldVfx.emitFineSparks(nearMiss, shotDir, 6, 3.2f, 0.075f, 0x7CEEFF, false);
                 }
             }
             if (fireOnce("grapple_fire", 18.66)) {
                 sound(WenJingSounds.GRAPPLE_FIRE.get(), 0.68f, 1.05f);
             }
             if (fireOnce("grapple_hit", 18.82)) {
-                Vec3 pChest = MirageCamera.player(18.82).add(0, 1.08, 0);
+                Vec3 pChest = MirageCamera.player(18.82).add(0, 1.08, 0.18);
                 sound(WenJingSounds.GRAPPLE_HIT.get(), 0.72f, 1.06f);
                 sound(SoundEvents.PLAYER_HURT, 0.68f, 1.04f);
-                vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.32f, 0x00EEFF, 14, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, pChest, Vec3.ZERO, 1.68f, 0xFF3B66, 11, 0);
-                vfx(WenJingVfxKind.GRAZE_SPARK, pChest, Vec3.ZERO, 1.65f, 0xFF5577, 10, 0);
+                vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.25f, 0x00EEFF, 14, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, pChest, Vec3.ZERO, 1.38f, 0xFF3B66, 10, 0);
+                WenJingWorldVfx.emitFineSparks(pChest, new Vec3(0, 0.35, -1.0), 15, 3.6f, 0.095f, 0xFF4B72, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.28f, 0, 7, 0);
             }
             if (fireOnce("grapple_vault", 18.96)) {
@@ -395,24 +412,25 @@ public final class MirageClient {
             }
             if (fireOnce("grapple_exec", 19.80)) {
                 Vec3 from = liveMuzzle(19.80);
-                Vec3 aim = MirageCamera.player(19.80).add(0.38, 1.05, 0.0);
-                Vec3 overshoot = aim.add(aim.subtract(from).normalize().scale(6.5));
+                Vec3 aim = MirageCamera.player(19.80).add(0.18, 1.08, -0.18);
+                Vec3 shotDir = aim.subtract(from).normalize();
+                Vec3 overshoot = aim.add(shotDir.scale(6.5));
                 sound(WenJingSounds.CHARGED_EXECUTION.get(), 0.72f, 1.22f);
                 sound(SoundEvents.PLAYER_HURT, 0.72f, 0.96f);
                 vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.22f, 0xFF2E54, 11, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, aim, Vec3.ZERO, 1.75f, 0xFF2E54, 11, 0);
-                vfx(WenJingVfxKind.GRAZE_SPARK, aim, Vec3.ZERO, 1.60f, 0xFF6080, 10, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, aim, Vec3.ZERO, 1.45f, 0xFF2E54, 10, 0);
+                WenJingWorldVfx.emitFineSparks(aim, shotDir, 18, 4.4f, 0.105f, 0xFF3D64, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.32f, 0, 8, 0);
             }
 
-            // Line 9 (20.78 - 22.50s): Kick Finisher -> Mirror-Floor Skid -> Clean 1.0s runway into 23.5s drum drop!
+            // Line 9 (20.78 - 22.65s): Kick Finisher -> Mirror-Floor Boot-Friction Skid -> Clean runway into 23.5s drum drop!
             if (fireOnce("kick_impact", 21.02)) {
-                Vec3 hitPos = MirageCamera.player(21.02).add(0, 1.10, 0.25);
+                Vec3 hitPos = MirageCamera.player(21.02).add(0, 1.08, 0.24);
                 sound(WenJingSounds.MIRAGE_PALM_BLAST.get(), 0.88f, 0.88f);
                 sound(WenJingSounds.MIRAGE_HIT_KNEE.get(), 0.52f, 0.82f);
                 sound(SoundEvents.PLAYER_HURT, 0.78f, 0.88f);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitPos, Vec3.ZERO, 1.85f, 0x8CE8FF, 12, 0);
-                vfx(WenJingVfxKind.GRAZE_SPARK, hitPos, Vec3.ZERO, 1.50f, 0xFFFFFF, 11, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitPos, Vec3.ZERO, 1.55f, 0x8CE8FF, 11, 0);
+                WenJingWorldVfx.emitFineSparks(hitPos, new Vec3(0, 0.28, -1.0), 18, 4.5f, 0.110f, 0x9AF2FF, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, Vec3.ZERO, Vec3.ZERO, 0.36f, 0, 10, 0);
             }
             if (fireOnce("floor_skid_sfx", 21.48)) {
@@ -421,19 +439,21 @@ public final class MirageClient {
             if (fireOnce("glide_center_jet", 21.65)) {
                 sound(WenJingSounds.MIRAGE_SHORT_JET.get(), 0.48f, 0.98f);
             }
-            double[] skidSparks = {21.52, 21.82, 22.14, 22.46};
+            // Pinpoint high-speed boot-heel friction sparks skidding along the mirror floor (alternating left/right boots, spraying forward +Z!)
+            double[] skidSparks = {21.46, 21.58, 21.70, 21.82, 21.95, 22.08, 22.22, 22.36, 22.50, 22.64};
             for (int i = 0; i < skidSparks.length; i++) {
                 double skt = skidSparks[i];
                 if (fireOnce("skid_fx_" + i, skt)) {
-                    Vec3 boot = MirageCamera.player(skt).add(0, 0.12, 0.15);
-                    vfx(WenJingVfxKind.GRAZE_SPARK, boot, Vec3.ZERO, 0.88f, 0x8AE8FF, 8, 0);
+                    double footSide = (i % 2 == 0) ? -0.15 : 0.15;
+                    Vec3 boot = MirageCamera.player(skt).add(footSide, 0.04, 0.12);
+                    double decay = 1.0 - (i / (double) skidSparks.length) * 0.45;
+                    WenJingWorldVfx.emitFineSparks(boot, new Vec3(footSide * 0.8, 0.42, 1.0),
+                            i < 6 ? 7 : 4, (float) (3.4 * decay), 0.078f, 0x8CEEFF, true);
                 }
             }
         } else if (stage() == POEM) {
             if (fireOnce("poem_shutter", 31.0)) sound(SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath("exposure", "item.camera.shutter_close")), .13f, .98f);
-        } else if (stage() == EXIT && fireOnce("exit_burst", 0.32)) {
-            vfx(WenJingVfxKind.PHASE_BURST, new Vec3(x(), FLOOR + 1.8, GATE), Vec3.ZERO, 2.0f, 0x8CE8FF, 24, 0);
         }
     }
 

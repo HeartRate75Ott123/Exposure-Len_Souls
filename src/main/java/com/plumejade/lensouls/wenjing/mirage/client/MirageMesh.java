@@ -102,6 +102,23 @@ final class MirageMesh {
         sink.vertex(cx - radius, y, cz + radius, color, alpha, PUDDLE, seed, -1f, 1f, 0f);
     }
 
+    /** Directional stretched watercolor wake puddle flowing smoothly along movement direction (dirX, dirZ). */
+    void wakePuddle(double cx, double cz, double radius, double stretch, double dirX, double dirZ,
+                    int color, double alpha, double seed) {
+        if (alpha < 0.004) return;
+        double len = hypot(dirX, dirZ);
+        double fx = len > 1e-4 ? dirX / len : 0.0;
+        double fz = len > 1e-4 ? dirZ / len : 1.0;
+        double rx = -fz, rz = fx;
+        double ax = fx * radius * stretch, az = fz * radius * stretch;
+        double bx = rx * radius, bz = rz * radius;
+        double y = 0.014;
+        sink.vertex(cx - ax - bx, y, cz - az - bz, color, alpha, PUDDLE, seed, -1f, -1f, 0f);
+        sink.vertex(cx + ax - bx, y, cz + az - bz, color, alpha, PUDDLE, seed, 1f, -1f, 0f);
+        sink.vertex(cx + ax + bx, y, cz + az + bz, color, alpha, PUDDLE, seed, 1f, 1f, 0f);
+        sink.vertex(cx - ax + bx, y, cz - az + bz, color, alpha, PUDDLE, seed, -1f, 1f, 0f);
+    }
+
     /** Minimalist watercolor ink rift portal (encodes [-1,1] in normal xy; layer=1.0 core, 0.0 outer mist veil). */
     void portalOval(double cx, double cy, double cz, double halfW, double halfH, double alpha, double layer) {
         if (alpha < 0.004) return;

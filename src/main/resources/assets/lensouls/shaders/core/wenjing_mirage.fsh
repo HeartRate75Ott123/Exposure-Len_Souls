@@ -227,9 +227,7 @@ vec3 mrWater(vec2 p, float t){
     float outerRing = mrLine(d - 47.6, 0.075) * 0.72 + mrLine(d - 46.1, 0.024) * 0.35;
     float fineTicks = mrLine(d - 46.85, 0.48) * smoothstep(0.84, 0.95, sin(ang * 36.0)) * 0.34;
     float majorTicks = mrLine(d - 46.65, 0.95) * smoothstep(0.96, 0.995, sin(ang * 6.0)) * 0.48;
-    float cardCross = (mrLine(p.x, 0.025) * mrLine(abs(p.y - 280.0) - 22.0, 0.95)
-                     + mrLine(p.y - 280.0, 0.025) * mrLine(abs(p.x) - 22.0, 0.95)) * 0.30;
-    darkFloor += mix(mrIceCyan, mrSilver, 0.42) * (outerRing + fineTicks + majorTicks + cardCross) * dark;
+    darkFloor += mix(mrIceCyan, mrSilver, 0.42) * (outerRing + fineTicks + majorTicks) * dark;
     darkFloor += mrIceCyan * exp(-abs(d - 47.8) * 0.95) * (0.14 + 0.48 * MirageScene.w) * dark;
 
     // Gentle center guiding silver-cyan stream through Act 2 corridor (NO rectangular corrTicks!)
@@ -239,10 +237,6 @@ vec3 mrWater(vec2 p, float t){
         float guideWave = 0.55 + 0.45 * sin(p.y * 0.38 - t * 2.6);
         darkFloor += mix(mrIceCyan, mrSilver, 0.48) * guideCenter * guideWave * 0.36;
     }
-
-    // Exit portal gleam
-    float gleam = exp(-abs(p.x) * 1.4) * smoothstep(278.0, 308.0, p.y) * MirageCue.w;
-    darkFloor += gleam * vec3(0.24, 0.62, 0.78);
 
     // Epilogue gentle brightening
     darkFloor = mix(darkFloor, vec3(0.14, 0.22, 0.30), clamp(MirageCue.y, 0.0, 1.0) * 0.48);
@@ -352,7 +346,8 @@ void main(){
         col = mix(veilCol, coreCol, isCoreLayer);
         a *= mix(veilA, coreA, isCoreLayer);
     } else if(kind < 8.5){
-        // 8: BILLBOARDED WATERCOLOR INK BLOOM
+        // 8: BILLBOARDED WATERCOLOR INK BLOOM (paper-washed in Act 1, rich indigo-cyan ink splash in Act 3!)
+        float dark = clamp(MirageScene.x, 0.0, 1.0);
         vec2 uv = mrNormal.xy;
         float seed = mrKind.y;
         float r = length(uv * vec2(0.95, 1.04));
@@ -361,8 +356,16 @@ void main(){
         float edge = r + (n1 - 0.5) * 0.48 + (n2 - 0.5) * 0.22;
         float body = 1.0 - smoothstep(0.14, 0.88, edge);
         float wetRim = smoothstep(0.46, 0.74, edge) * (1.0 - smoothstep(0.74, 0.92, edge));
-        col = mix(mix(mrPaper, col, 0.52), col * 0.72, wetRim * 0.75);
-        a *= (body * 0.44 + wetRim * 0.26);
+
+        vec3 dayCol  = mix(mix(mrPaper, col, 0.52), col * 0.72, wetRim * 0.75);
+        vec3 darkBody = mix(mrAbyssWater * 0.65, col * 0.88, 0.68);
+        vec3 darkRim  = mix(col * 1.18, mix(mrSilver, mrIceCyan, 0.45), 0.34);
+        vec3 darkCol  = mix(darkBody, darkRim, clamp(wetRim * 0.88, 0.0, 1.0));
+
+        col = mix(dayCol, darkCol, dark);
+        float dayA  = body * 0.44 + wetRim * 0.26;
+        float darkA = body * 0.56 + wetRim * 0.42;
+        a *= mix(dayA, darkA, dark);
     } else if(kind < 9.5){
         // 9: INVERTED-HULL CALLIGRAPHIC BRUSHSTROKE OUTLINE
         float brush = mrWash(mrWorld.xy * 3.8 + vec2(mrWorld.z * 1.9, -t * 0.05));

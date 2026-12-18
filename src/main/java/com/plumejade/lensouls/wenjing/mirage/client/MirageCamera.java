@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import static com.plumejade.lensouls.wenjing.mirage.Mirage.*;
 import static com.plumejade.lensouls.wenjing.mirage.client.MirageClient.*;
 
@@ -44,6 +45,8 @@ public final class MirageCamera {
     private static double lastDodgeGhostTime = -10.0;
     private static double dismiss = -1;
     private static double lastIntroSnapTime = -1;
+    private static boolean exitPanActive;
+    private static float exitStartYaw, exitStartPitch;
 
     // Temporary saved player rotations for clean RenderPlayerEvent.Pre/Post restore
     private static boolean savedPlayerRot;
@@ -57,6 +60,7 @@ public final class MirageCamera {
         lastDodgeGhostTime = -10.0;
         dismiss = -1;
         lastIntroSnapTime = -1;
+        exitPanActive = false;
         ArenaActorStencilFade.reset();
         GeoAfterimageManager.clearPlayerDodge();
     }
@@ -79,6 +83,14 @@ public final class MirageCamera {
                 pl.yBodyRot = 0.0f; pl.yBodyRotO = 0.0f;
             }
             clear();
+        } else if (from == POEM && to == EXIT) {
+            clear();
+            var pl = mc().player;
+            if (pl != null) {
+                exitPanActive = true;
+                exitStartYaw = pl.getYRot();
+                exitStartPitch = pl.getXRot();
+            }
         } else {
             clear();
         }
@@ -118,7 +130,7 @@ public final class MirageCamera {
             return new MirageGuide.AnimCue(0, MirageGuide.MIRAGE_IDLE);
         }
         double t = time;
-        if (t < 1.82)  return new MirageGuide.AnimCue(1, MirageGuide.MIRAGE_IDLE);
+        if (t < 1.82)  return new MirageGuide.AnimCue(1, MirageGuide.BACKPACK_EQUIP);
         if (t < 1.98)  return new MirageGuide.AnimCue(2, MirageGuide.BLINK_Z);
         if (t < 3.72)  return new MirageGuide.AnimCue(3, MirageGuide.MARTIAL_COMBO_A);       // 寸拳 -> 化劲 -> 旋肘 + 冷峻停顿
         if (t < 4.22)  return new MirageGuide.AnimCue(4, MirageGuide.CUTSCENE_PACE);
@@ -312,6 +324,23 @@ public final class MirageCamera {
         if (stage() == HALL && lastTalk != null && session - dismiss < .48) {
             ArenaActorStencilFade.setOpacity(mc().options.getCameraType().isFirstPerson() ? 0.0F : (float) smooth(0.05, 0.42, session - dismiss));
             return mix(lastTalk, vanilla, smooth(0, .48, session - dismiss));
+        }
+        if (stage() == EXIT && exitPanActive) {
+            var pl = mc().player;
+            double u = smooth(0.0, 0.62, time);
+            Vec3 eyePos = pl.getEyePosition();
+            Vec3 portalCenter = new Vec3(x(), FLOOR + 2.85, GATE);
+            Vec3 d = portalCenter.subtract(eyePos);
+            float targetYaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            float targetPitch = (float) Mth.clamp(-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), -35.0, 25.0);
+            float yaw = Mth.rotLerp((float) u, exitStartYaw, targetYaw);
+            float pitch = Mth.lerp((float) u, exitStartPitch, targetPitch);
+            pl.setYRot(yaw); pl.yRotO = yaw;
+            pl.setXRot(pitch); pl.xRotO = pitch;
+            pl.yHeadRot = yaw; pl.yHeadRotO = yaw;
+            if (time >= 0.62) exitPanActive = false;
+            ArenaActorStencilFade.reset();
+            return null;
         }
         if (!shooting()) {
             ArenaActorStencilFade.reset();
@@ -636,6 +665,13 @@ public final class MirageCamera {
         pl.setYRot(svYaw); pl.yRotO = svYawO;
         pl.yHeadRot = svHead; pl.yHeadRotO = svHeadO;
         pl.hurtTime = svHurt;
+    }
+
+    @SubscribeEvent
+    public static void leaveFov(ViewportEvent.ComputeFov e) {
+        if (state == null || !in(mc().level) || stage() != LEAVE) return;
+        double u = smooth(0.0, 0.95, time);
+        e.setFOV(e.getFOV() * (1.0 + 0.16 * Math.sin(u * Math.PI * 0.72)));
     }
 
     /** Expressive player martial posture driven directly by Blockbench-authored `mirage_player_duel.animation.json`. */

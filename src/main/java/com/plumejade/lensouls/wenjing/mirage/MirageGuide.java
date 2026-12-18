@@ -18,6 +18,7 @@ import java.util.function.Function;
 
 public final class MirageGuide extends PathfinderMob implements GeoEntity {
     public static final RawAnimation MIRAGE_IDLE = RawAnimation.begin().thenLoop("mirage_idle");
+    public static final RawAnimation BACKPACK_EQUIP = RawAnimation.begin().thenPlayAndHold("mirage_backpack_equip");
     public static final RawAnimation CUTSCENE_PACE = RawAnimation.begin().thenLoop("mirage_cutscene_pace");
     public static final RawAnimation CUTSCENE_CQC = RawAnimation.begin().thenPlayAndHold("mirage_cutscene_cqc");
     public static final RawAnimation MARTIAL_COMBO_A = RawAnimation.begin().thenPlayAndHold("mirage_martial_combo_a");

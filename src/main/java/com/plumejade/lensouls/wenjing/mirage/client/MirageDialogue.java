@@ -558,7 +558,7 @@ final class MirageDialogue extends Screen {
         double dt = Math.clamp(session - lastBarSession, 0.0, 0.1);
         lastBarSession = session;
         double targetBar = (stage() == INTRO && time < INTRO_SECONDS - 0.60) ? 0.115
-                : (stage() == POEM && time < OPEN_SECONDS - 1.0) ? 0.075 : 0.0;
+                : (stage() == POEM && time < OPEN_SECONDS - 0.70) ? 0.075 : 0.0;
         double speed = targetBar > barFraction ? 3.8 : 5.2;
         barFraction += (targetBar - barFraction) * (1.0 - Math.exp(-speed * dt));
         if (Math.abs(barFraction - targetBar) < 0.0005) barFraction = targetBar;
@@ -606,7 +606,7 @@ final class MirageDialogue extends Screen {
             double local = time - cue.start();
             double remain = cue.end() - time;
             boolean isIntro = (stage() == INTRO);
-            double fadeOutDur = (isIntro && cue.end() > 22.5) ? 0.28 : 0.18;
+            double fadeOutDur = ((isIntro && cue.end() > 22.5) || (!isIntro && cue.end() > 29.8)) ? 0.28 : 0.18;
             double a = smooth(0.0, 0.14, local) * smooth(0.0, fadeOutDur, remain);
             boolean accent = (isIntro && abs(cue.start() - 13.25) < 0.15);
             int space = accent ? 6 : 1;

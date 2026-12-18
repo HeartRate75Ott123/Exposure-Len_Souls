@@ -36,7 +36,8 @@ public class SanBarOverlay {
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui
-                || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()) return;
+                || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()
+                || com.plumejade.lensouls.wenjing.mirage.client.MirageClient.isCinematicHudHidden()) return;
         // 显示与否由**服务端**随包下发（TwistSyncPacket.barVisible）：
         // 客户端读不到羽毛槽附件（附件刻意不同步），用 hasTwitcher/hasAbyss 判断会导致
         // 「只有开过一次诅咒界面、被菜单同步过之后才显示」。

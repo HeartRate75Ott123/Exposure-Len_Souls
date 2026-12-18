@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.jicanggui.entity;
 
+import com.plumejade.lensouls.boss.StunPauseHelper;
 import com.plumejade.lensouls.jicanggui.combat.BossAction;
 import com.plumejade.lensouls.jicanggui.combat.BossActionManager;
 import com.plumejade.lensouls.jicanggui.combat.GrabController;
@@ -345,8 +346,11 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
     }
 
-    /** 投技起手至招式结束全程无敌（涵盖所有一/二阶段 GRAB 招式前摇、抓中演出与收尾）。 */
+    /** 投技起手至招式结束全程无敌（涵盖所有一/二阶段 GRAB 招式前摇、抓中演出与收尾；定身期间不生效）。 */
     public boolean isGrabInvulnerable() {
+        if (StunPauseHelper.isStunPaused(this)) {
+            return false;
+        }
         if (level().isClientSide) {
             return entityData.get(DATA_GRAB_INVULNERABLE);
         }
@@ -478,6 +482,9 @@ public class JicangguiEntity extends Monster implements GeoEntity {
                 spawnClientRetreatParticles();
                 return;
             }
+            if (StunPauseHelper.isStunPaused(this)) {
+                return;
+            }
             float combatYaw = getCombatYaw();
             if (!Float.isNaN(combatYaw)) {
                 float delta = Mth.wrapDegrees(combatYaw - prevBodyRot);
@@ -551,6 +558,19 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         syncBossBarStatus();
         if ((this.tickCount & 3) == 0) {
             syncBossBarPlayers();
+        }
+
+        // 破刹 / 时间定格定身：释放投技、打断当前招式、清除格挡减伤与反击受击残留，并暂停战斗逻辑
+        if (!isTransitioning() && StunPauseHelper.isStunPaused(this)) {
+            grabController.releaseGrab();
+            actionManager.interruptCurrent();
+            setGuardReduction(0.0F);
+            clearCounterHurt();
+            syncGrabInvulnerableFlag();
+            getNavigation().stop();
+            setZza(0.0F);
+            setXxa(0.0F);
+            return;
         }
 
         // 投技逐帧同步与防卡死检查
@@ -656,6 +676,8 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         if (hasEnteredPhase2() || isTransitioning()) return;
         transitionedToP2 = true;
         setTransitioning(true);
+        StunPauseHelper.clearStunOnPhaseTransition(this);
+        setNoGravity(false);
         allowInternalSetHealth = true;
         try {
             super.setHealth(getMaxHealth() * PHASE_2_THRESHOLD);
@@ -728,22 +750,25 @@ public class JicangguiEntity extends Monster implements GeoEntity {
         }
         if (amount <= 0.0F) return false;
 
-        hurtThisTick = true;
-        hurtRecentTicks = 3;
-        recentHitWindowTicks = 45;
-        recentHitsTakenCount = Math.min(12, recentHitsTakenCount + 1);
+        boolean stunPaused = StunPauseHelper.isStunPaused(this);
+        if (!stunPaused) {
+            hurtThisTick = true;
+            hurtRecentTicks = 3;
+            recentHitWindowTicks = 45;
+            recentHitsTakenCount = Math.min(12, recentHitsTakenCount + 1);
 
-        var attacker = source.getEntity();
-        boolean isIndirectOrProjectile = source.getDirectEntity() != null && source.getDirectEntity() != attacker;
-        if (attacker instanceof LivingEntity && !isIndirectOrProjectile && distanceTo(attacker) <= 5.5D) {
-            meleeHurtRecentTicks = 3;
-            recentMeleeHitsCount = Math.min(12, recentMeleeHitsCount + 1);
-        } else if (attacker != null) {
-            rangedHurtRecentTicks = 3;
+            var attacker = source.getEntity();
+            boolean isIndirectOrProjectile = source.getDirectEntity() != null && source.getDirectEntity() != attacker;
+            if (attacker instanceof LivingEntity && !isIndirectOrProjectile && distanceTo(attacker) <= 5.5D) {
+                meleeHurtRecentTicks = 3;
+                recentMeleeHitsCount = Math.min(12, recentMeleeHitsCount + 1);
+            } else if (attacker != null) {
+                rangedHurtRecentTicks = 3;
+            }
         }
 
-        // 剑脊格挡减伤
-        float actual = amount * (1.0F - guardReduction);
+        // 剑脊格挡减伤（定身期间不生效）
+        float actual = stunPaused ? amount : amount * (1.0F - guardReduction);
 
         // 首次 50% HP 锁血防一击跳过二阶段演出（含第一次 /kill：锁血至 50% 进入转阶段无敌，二阶段第二次 /kill 才击杀）
         float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;

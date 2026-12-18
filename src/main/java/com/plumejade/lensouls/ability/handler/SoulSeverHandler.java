@@ -65,6 +65,15 @@ public class SoulSeverHandler {
             player.getCooldowns().addCooldown(stack.getItem(), 10);
             return;
         }
+        // 转阶段/演出/撤场绝对无敌期间直接判失败，不播雷霆、不吞 10s 冷却
+        if ((target instanceof com.plumejade.lensouls.wenjing.entity.WenJingEntity wj && wj.isTransitioning())
+                || (target instanceof com.plumejade.lensouls.jicanggui.entity.JicangguiEntity jcg
+                && (jcg.isTransitioning() || jcg.isCutsceneLocked() || jcg.isRetreatFading()))) {
+            failSound(player, target.getX(), target.getY(), target.getZ());
+            sendFx(player, target, false);
+            player.getCooldowns().addCooldown(stack.getItem(), 10);
+            return;
+        }
 
         // 已削到 / 低于「最大生命 50%」：不再造成百分比伤害，判定直接按失败处理
         float floor = target.getMaxHealth() * SEVER_FLOOR_RATIO;

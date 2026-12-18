@@ -57,14 +57,25 @@ public final class WenJingAfterimageManager {
         }
     }
 
+    private static final int[] SANDEVISTAN_PALETTE = {
+            0x4C44FF, // 深靛紫
+            0x00C8FF, // 高饱和电青
+            0x3CEEFF, // 冰青高光
+            0x78E6FF  // 浅冰青金边
+    };
+
     private static final Map<Integer, CaptureRequest> PENDING_CAPTURES = new HashMap<>();
     private static final List<Snapshot> SNAPSHOTS = new ArrayList<>();
+    private static int chromaticSeq = 0;
 
     private WenJingAfterimageManager() {
     }
 
     public static void queueCapture(int entityId, int color, int durationTicks) {
-        PENDING_CAPTURES.put(entityId, new CaptureRequest(color, durationTicks));
+        int resolved = (color == 0 || color == 0x00F0FF)
+                ? SANDEVISTAN_PALETTE[(chromaticSeq++) % SANDEVISTAN_PALETTE.length]
+                : color;
+        PENDING_CAPTURES.put(entityId, new CaptureRequest(resolved, durationTicks));
     }
 
     public static CaptureRequest pollCapture(int entityId) {

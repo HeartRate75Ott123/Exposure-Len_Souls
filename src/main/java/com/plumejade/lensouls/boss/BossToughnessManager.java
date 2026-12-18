@@ -124,6 +124,13 @@ public class BossToughnessManager {
         if (lastTick != null && lastTick == now) return new HitResult(data, false);
 
         if (data.isBroken()) return new HitResult(data, false);
+        if (entity instanceof com.plumejade.lensouls.wenjing.entity.WenJingEntity wj && wj.isTransitioning()) {
+            return new HitResult(data, false);
+        }
+        if (entity instanceof com.plumejade.lensouls.jicanggui.entity.JicangguiEntity jcg
+                && (jcg.isTransitioning() || jcg.isCutsceneLocked() || jcg.isRetreatFading())) {
+            return new HitResult(data, false);
+        }
 
         boolean wasInvincible = data.isInvincible();
         int invTicks = BossToughnessAttributes.getInvincibleTicks(entity);

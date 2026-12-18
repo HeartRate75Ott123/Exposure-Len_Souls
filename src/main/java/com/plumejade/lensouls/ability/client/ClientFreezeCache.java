@@ -30,6 +30,7 @@ public class ClientFreezeCache {
 
     /** 由 FreezeSyncPacket 更新：冻结总开关 + 定身实体集 + 触发者。 */
     public static void updateFreeze(boolean frozen, int[] ids, UUID source) {
+        boolean wasFrozen = timeFrozen;
         timeFrozen = frozen;
         sourceUuid = frozen ? source : null;
         frozenEntities.clear();
@@ -38,11 +39,12 @@ public class ClientFreezeCache {
                 frozenEntities.add(id);
             }
         }
-        // 时停音效：只有「真的冻到目标」（定身集非空）且本地玩家是触发者时播；
+        // 时停音效：仅在「新进入冻结」且「真的冻到目标」（定身集非空）且本地玩家是触发者时播；
         // 触发者 UUID 由服务端随包下发，所以别人听不到，判定也全以服务端定身集为准——
-        // 韧性目标 30% 掷骰全失败 / 破刹中全被拒 ⇒ 定身集为空 ⇒ 不播。
+        // 韧性目标 30% 掷骰全失败 / 破刹中全被拒 ⇒ 定身集为空 ⇒ 不播；
+        // 提前解冻单个实体（伤害挣脱 / 转阶段）重下发剩余集合时不再重复播放音效。
         // 用 isFreezeSource() 复刻「冻结天穹」的可见性口径（含 testMode）。
-        if (frozen && ids != null && ids.length > 0 && isFreezeSource()) {
+        if (!wasFrozen && frozen && ids != null && ids.length > 0 && isFreezeSource()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 mc.player.playSound(com.plumejade.lensouls.sound.ModSounds.TIME_FREEZE.get(), 1.0F, 1.0F);

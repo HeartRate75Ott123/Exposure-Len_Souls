@@ -3,6 +3,7 @@ package com.plumejade.lensouls.jicanggui.client.arena;
 import com.plumejade.lensouls.jicanggui.client.sound.JicangguiBgmHandler;
 import com.plumejade.lensouls.jicanggui.network.ArenaAnchorSyncPayload;
 import com.plumejade.lensouls.jicanggui.registry.JicangguiSounds;
+import com.plumejade.lensouls.wenjing.client.sound.WenJingBgmHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -117,8 +118,8 @@ public final class FiveFingerArenaAtmosphere {
 
     private static void tickStructureBgm(Minecraft mc) {
         SoundManager sm = mc.getSoundManager();
-        boolean bossActive = JicangguiBgmHandler.isBossBgmActive();
-        // 音乐目标音量与天空当前平滑强度 100% 同步；若季沧癸 Boss 战斗曲响起则平滑压低让位
+        boolean bossActive = JicangguiBgmHandler.isBossBgmActive() || WenJingBgmHandler.isBossBgmActive();
+        // 音乐目标音量与天空当前平滑强度 100% 同步；若 Boss 战斗曲响起则平滑压低让位
         float bgmTarget = bossActive ? 0.0F : (intensity * MAX_BGM_VOLUME);
 
         if (bgmTarget <= 0.004F) {

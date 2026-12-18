@@ -71,6 +71,7 @@ public class LenSouls {
         // ---- 文镜·机誓·秘法·a面的残响：实体与音效 ----
         com.plumejade.lensouls.wenjing.registry.WenJingEntities.register(modEventBus);
         com.plumejade.lensouls.wenjing.registry.WenJingSounds.register(modEventBus);
+        com.plumejade.lensouls.wenjing.mirage.Mirage.register(modEventBus);
         com.plumejade.lensouls.recipe.DimensionalGunRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.CopySoulRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.PotionGlassPaneRecipes.register(modEventBus);
@@ -200,6 +201,8 @@ public class LenSouls {
         // BOSS 韧性 — 伤害减免 + 自动注册事件处理器
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.ToughnessDamageHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.StunResistanceCleanupHandler.class);
+        // 文镜转阶段锁血溢出截断
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.wenjing.entity.WenJingEntity.class);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

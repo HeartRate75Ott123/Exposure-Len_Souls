@@ -63,6 +63,12 @@ public class TimeFreezeManager {
         // 不要玩家驯服的宠物 / 不要本模组自己的召唤物——幻灵与幻影幻翼）
         for (LivingEntity e : com.plumejade.lensouls.util.PhotoTargets.freezable(source, entitiesInFrame)) {
             if (e.isRemoved()) continue;
+            // 转阶段 / 演出 / 撤场绝对无敌期间拒绝定格（弹 miss 粒子，防止蓝描边污染演出）
+            if (com.plumejade.lensouls.boss.StunPauseHelper.isExemptFromStun(e)) {
+                PacketDistributor.sendToAllPlayers(new FreezeRejectParticlePacket(e.getId()));
+                anyRejected = true;
+                continue;
+            }
             // 韧性目标：
             // 1) 破刹期间无法定格——100% miss（弹 miss 粒子）
             // 2) 未破刹时 30% 概率成功定身（首次掷骰锁定，失败弹 miss 粒子）
@@ -141,6 +147,12 @@ public class TimeFreezeManager {
                             .withStyle(net.minecraft.ChatFormatting.YELLOW));
         }
         unfreezeEntity(id);
+    }
+
+    /** 主动将单个实体移出时间定格（如 Boss 转阶段彻底退出定身），幂等并同步客户端清除蓝特效。 */
+    public void releaseEntity(Entity entity) {
+        if (server == null || entity == null) return;
+        unfreezeEntity(entity.getId());
     }
 
     /** 提前解冻单个实体（其余照旧），并广播剩余定身集给客户端。 */

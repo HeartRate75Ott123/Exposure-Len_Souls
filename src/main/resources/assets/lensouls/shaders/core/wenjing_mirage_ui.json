@@ -1,0 +1,15 @@
+{
+    "vertex": "lensouls:wenjing_fx",
+    "fragment": "lensouls:wenjing_mirage_ui",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Aspect", "type": "float", "count": 1, "values": [ 5.0 ] },
+        { "name": "Mode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Hover", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SpeakerMix", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

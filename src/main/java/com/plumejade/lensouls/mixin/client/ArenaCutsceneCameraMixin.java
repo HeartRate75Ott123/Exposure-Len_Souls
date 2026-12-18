@@ -41,6 +41,13 @@ public abstract class ArenaCutsceneCameraMixin {
     private void lensouls$applyArenaCutsceneCamera(BlockGetter level, Entity entity,
                                                    boolean detached, boolean thirdPersonReverse,
                                                    float partialTick, CallbackInfo ci) {
+        var mirage = com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.frame((Camera) (Object) this);
+        if (mirage != null) {
+            this.detached = true;
+            this.setPosition(mirage.pos().x, mirage.pos().y, mirage.pos().z);
+            this.setRotation(mirage.yaw(), mirage.pitch());
+            return;
+        }
         if (!ArenaCutsceneClient.isCutsceneActive()) return;
         float eyeHeightInterp = Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight);
         ArenaCutsceneClient.CameraFrame frame = ArenaCutsceneClient.computeCameraFrame(

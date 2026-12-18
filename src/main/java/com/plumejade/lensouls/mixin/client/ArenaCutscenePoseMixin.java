@@ -33,6 +33,10 @@ public abstract class ArenaCutscenePoseMixin<T extends LivingEntity> {
 
     @Shadow
     @Final
+    public ModelPart hat;
+
+    @Shadow
+    @Final
     public ModelPart body;
 
     @Shadow
@@ -51,10 +55,40 @@ public abstract class ArenaCutscenePoseMixin<T extends LivingEntity> {
     @Final
     public ModelPart leftLeg;
 
+    private static boolean lensouls$wasMiragePosing;
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void lensouls$poseCutsceneActor(T entity, float limbSwing, float limbSwingAmount,
                                             float ageInTicks, float netHeadYaw, float headPitch,
                                             CallbackInfo ci) {
+        if (com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(entity)) {
+            com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.pose(entity, head, body, rightArm, leftArm, rightLeg, leftLeg);
+            lensouls$wasMiragePosing = true;
+            this.hat.copyFrom(this.head);
+            if ((Object) this instanceof net.minecraft.client.model.PlayerModel<?> pm) {
+                pm.jacket.copyFrom(this.body);
+                pm.rightSleeve.copyFrom(this.rightArm);
+                pm.leftSleeve.copyFrom(this.leftArm);
+                pm.rightPants.copyFrom(this.rightLeg);
+                pm.leftPants.copyFrom(this.leftLeg);
+            }
+        } else if (lensouls$wasMiragePosing && entity == Minecraft.getInstance().player) {
+            lensouls$wasMiragePosing = false;
+            this.head.setPos(0.0F, 0.0F, 0.0F);
+            this.body.setPos(0.0F, 0.0F, 0.0F);
+            this.rightArm.setPos(-5.0F, 2.0F, 0.0F);
+            this.leftArm.setPos(5.0F, 2.0F, 0.0F);
+            this.rightLeg.setPos(-1.9F, 12.0F, 0.0F);
+            this.leftLeg.setPos(1.9F, 12.0F, 0.0F);
+            this.hat.copyFrom(this.head);
+            if ((Object) this instanceof net.minecraft.client.model.PlayerModel<?> pm) {
+                pm.jacket.copyFrom(this.body);
+                pm.rightSleeve.copyFrom(this.rightArm);
+                pm.leftSleeve.copyFrom(this.leftArm);
+                pm.rightPants.copyFrom(this.rightLeg);
+                pm.leftPants.copyFrom(this.leftLeg);
+            }
+        }
         if (!ArenaCutsceneClient.isCutsceneActor(entity)) return;
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
 

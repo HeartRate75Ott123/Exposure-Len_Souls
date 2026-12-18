@@ -148,12 +148,12 @@ public final class ArenaActorStencilFade {
         return opacity > HIDDEN_THRESHOLD;
     }
 
-    static void setOpacity(float value) {
+    public static void setOpacity(float value) {
         opacity = Mth.clamp(value, 0.0F, 1.0F);
     }
 
     /** 按相机距眼位距离计算平滑不透明度：farDist 以上为 1，nearDist 以内为 0。 */
-    static float distanceRamp(double distToEye, double nearDist, double farDist) {
+    public static float distanceRamp(double distToEye, double nearDist, double farDist) {
         float x = (float) ((distToEye - nearDist) / (farDist - nearDist));
         float c = Mth.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
@@ -187,7 +187,8 @@ public final class ArenaActorStencilFade {
             return;
         }
         stencilPreparedThisFrame = false;
-        if (!ArenaCutsceneClient.isCutsceneActive()) {
+        if (!ArenaCutsceneClient.isCutsceneActive()
+                && !com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isStencilFadeActive()) {
             return;
         }
         if (opacity >= 0.999F || opacity <= HIDDEN_THRESHOLD) {
@@ -205,7 +206,8 @@ public final class ArenaActorStencilFade {
         if (opacity >= 0.999F || opacity <= HIDDEN_THRESHOLD) return false;
         if (!CaptureState.isMainPassActive()) return false;
         if (IrisCompat.isRenderingShadowPass()) return false;
-        return ArenaCutsceneClient.isCutsceneActor(root);
+        return ArenaCutsceneClient.isCutsceneActor(root)
+                || com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(root);
     }
 
     /** 包装 MultiBufferSource，使实体及其全部附件层共享同一模板点阵裁剪。 */

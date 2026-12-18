@@ -360,78 +360,337 @@
     ]
   },
   "wen_jing.pistol_burst": {
-    "sounds": [{ "name": "lensouls:wenjing/pistol_burst", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/pistol_burst",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.pistol_shot": {
-    "sounds": [{ "name": "lensouls:wenjing/pistol_single", "stream": false, "pitch": 1.05, "volume": 0.85 }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/pistol_single",
+        "stream": false,
+        "pitch": 1.05,
+        "volume": 0.85
+      }
+    ]
   },
   "wen_jing.charged_execution": {
-    "sounds": [{ "name": "lensouls:wenjing/charged_execution", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/charged_execution",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.grapple_fire": {
-    "sounds": [{ "name": "lensouls:wenjing/grapple_fire", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/grapple_fire",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.grapple_hit": {
-    "sounds": [{ "name": "lensouls:wenjing/grapple_hit", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/grapple_hit",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.thruster_sonic": {
-    "sounds": [{ "name": "lensouls:wenjing/thruster_sonic", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/thruster_sonic",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.holo_construct": {
-    "sounds": [{ "name": "lensouls:wenjing/holo_construct", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/holo_construct",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.railgun_charge": {
-    "sounds": [{ "name": "lensouls:wenjing/railgun_charge", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/railgun_charge",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.railgun_fire": {
-    "sounds": [{ "name": "lensouls:wenjing/railgun_fire", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/railgun_fire",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.construct_assemble": {
-    "sounds": [{ "name": "lensouls:wenjing/construct_assemble", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/construct_assemble",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.matrix_cannon_sweep": {
-    "sounds": [{ "name": "lensouls:wenjing/matrix_cannon_sweep", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/matrix_cannon_sweep",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.overload_break": {
-    "sounds": [{ "name": "lensouls:wenjing/overload_break", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/overload_break",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.book_flip": {
-    "sounds": [{ "name": "lensouls:wenjing/book_flip", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/book_flip",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.petal_barrage_cast": {
-    "sounds": [{ "name": "lensouls:jicanggui/ice_freeze", "stream": false, "pitch": 1.25, "volume": 0.95 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_freeze",
+        "stream": false,
+        "pitch": 1.25,
+        "volume": 0.95
+      }
+    ]
   },
   "wen_jing.lance_charge": {
-    "sounds": [{ "name": "lensouls:wenjing/lance_charge", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/lance_charge",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.lance_redirect": {
-    "sounds": [{ "name": "lensouls:wenjing/arc_zizzle", "stream": false, "pitch": 1.1, "volume": 0.9 }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/arc_zizzle",
+        "stream": false,
+        "pitch": 1.1,
+        "volume": 0.9
+      }
+    ]
   },
   "wen_jing.wolf_summon": {
-    "sounds": [{ "name": "lensouls:wenjing/wolf_summon", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/wolf_summon",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.wolf_lunge": {
-    "sounds": [{ "name": "lensouls:wenjing/wolf_lunge", "stream": false }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/wolf_lunge",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.rune_telegraph": {
-    "sounds": [{ "name": "lensouls:jicanggui/zone_telegraph", "stream": false, "pitch": 1.2, "volume": 0.95 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/zone_telegraph",
+        "stream": false,
+        "pitch": 1.2,
+        "volume": 0.95
+      }
+    ]
   },
   "wen_jing.rune_erupt": {
-    "sounds": [{ "name": "lensouls:jicanggui/ice_spike_wave", "stream": false, "pitch": 1.25, "volume": 0.95 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_spike_wave",
+        "stream": false,
+        "pitch": 1.25,
+        "volume": 0.95
+      }
+    ]
   },
   "wen_jing.danger_lock_ding": {
-    "sounds": [{ "name": "lensouls:jicanggui/grab_warn", "stream": false, "pitch": 1.15, "volume": 1.15 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/grab_warn",
+        "stream": false,
+        "pitch": 1.15,
+        "volume": 1.15
+      }
+    ]
   },
   "wen_jing.blink_step": {
-    "sounds": [{ "name": "lensouls:jicanggui/dash", "stream": false, "pitch": 1.18, "volume": 0.95 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/dash",
+        "stream": false,
+        "pitch": 1.18,
+        "volume": 0.95
+      }
+    ]
   },
   "wen_jing.meteor_dive": {
-    "sounds": [{ "name": "lensouls:jicanggui/flame_jet", "stream": false, "pitch": 1.35, "volume": 1.0 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/flame_jet",
+        "stream": false,
+        "pitch": 1.35,
+        "volume": 1.0
+      }
+    ]
   },
   "wen_jing.meteor_impact": {
-    "sounds": [{ "name": "lensouls:jicanggui/slam", "stream": false, "pitch": 0.95, "volume": 1.15 }]
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/meteor_impact",
+        "stream": false
+      }
+    ]
   },
   "wen_jing.phase_shift": {
-    "sounds": [{ "name": "lensouls:jicanggui/ice_shatter", "stream": false, "pitch": 0.9, "volume": 1.1 }]
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/ice_shatter",
+        "stream": false,
+        "pitch": 0.9,
+        "volume": 1.1
+      }
+    ]
+  },
+  "wen_jing.matrix_cannon_loop": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/matrix_cannon_loop",
+        "stream": false
+      }
+    ]
+  },
+  "wen_jing.prism_snipe_fire": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/prism_snipe_fire",
+        "stream": false
+      }
+    ]
+  },
+  "wen_jing.shield_break": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/shield_break",
+        "stream": false
+      }
+    ]
+  },
+  "wen_jing.barrage_petal_emit": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/pistol_volley_tick_1",
+        "stream": false,
+        "volume": 1.0
+      },
+      {
+        "name": "lensouls:wenjing/pistol_volley_tick_2",
+        "stream": false,
+        "volume": 1.0
+      },
+      {
+        "name": "lensouls:wenjing/pistol_volley_tick_3",
+        "stream": false,
+        "volume": 1.0
+      }
+    ]
+  },
+  "wen_jing.barrage_split_bloom": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/barrage_split_bloom",
+        "stream": false,
+        "volume": 0.82
+      }
+    ]
+  },
+  "wen_jing.graze_spark": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/graze_spark",
+        "stream": false,
+        "volume": 0.72
+      }
+    ]
+  },
+  "wen_jing.lifesteal_siphon": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/lifesteal_siphon",
+        "stream": false,
+        "volume": 0.95
+      }
+    ]
+  },
+  "mirage.memory": {"sounds":[{"name":"lensouls:wenjing/mirage/memory","stream":true}]},
+  "mirage.overture": {"sounds":[{"name":"lensouls:wenjing/mirage/overture","stream":true}]},
+  "mirage.duel": {"sounds":[{"name":"lensouls:wenjing/mirage/duel","stream":true}]},
+  "mirage.poem": {"sounds":[{"name":"lensouls:wenjing/mirage/poem","stream":true}]},
+  "mirage.sfx_pack_lock": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_pack_lock","stream":false}]},
+  "mirage.sfx_warp_blink": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_warp_blink","stream":false}]},
+  "mirage.sfx_whoosh": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_whoosh","stream":false}]},
+  "mirage.sfx_martial_block": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_martial_block","stream":false}]},
+  "mirage.sfx_martial_hit": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_martial_hit","stream":false}]},
+  "mirage.sfx_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_palm_blast","stream":false}]},
+  "mirage.sfx_floor_skid": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_floor_skid","stream":false}]},
+  "mirage.sfx_barrage_cast": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_barrage_cast","stream":false}]},
+  "mirage.sfx_gun_draw": {"sounds":[{"name":"lensouls:gun/modechange1","stream":false}]},
+  "mirage.sfx_time_freeze": {"sounds":[{"name":"lensouls:time_freeze","stream":false}]},
+  "mirage.sfx_grapple_snap": {"sounds":[{"name":"lensouls:wenjing/arc_zizzle","stream":false,"pitch":1.15}]},
+  "mirage.sfx_leap": {"sounds":[{"name":"lensouls:jicanggui/leap","stream":false}]},
+  "mirage.reel_pack_lock": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_pack_lock","stream":false}]},
+  "mirage.reel_martial_slam": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_martial_block","stream":false}]},
+  "mirage.reel_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_palm_blast","stream":false}]},
+  "mirage.reel_book_chime": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_book_chime","stream":false}]},
+  "mirage.reel_grapple_vault": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_kick_skid","stream":false}]},
+  "mirage.reel_rapid_finisher": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_grapple_exec","stream":false}]},
+  "mirage.cqc_hit_palm": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_palm","stream":false}]},
+  "mirage.cqc_hit_parry": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_parry","stream":false}]},
+  "mirage.cqc_hit_block": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_block","stream":false}]},
+  "mirage.cqc_hit_heavy_block": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_heavy_block","stream":false}]},
+  "mirage.cqc_hit_knee": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_knee","stream":false}]},
+  "mirage.cqc_dodge_lean": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_lean","stream":false}]},
+  "mirage.cqc_dodge_duck": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_duck","stream":false}]},
+  "mirage.cqc_dodge_leap": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_leap","stream":false}]},
+  "mirage.cqc_dodge_slide_r": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_slide_r","stream":false}]},
+  "mirage.cqc_dodge_slide_l": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_slide_l","stream":false}]},
+  "mirage.cqc_fast_punch_1": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_1","stream":false}]},
+  "mirage.cqc_fast_punch_2": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_2","stream":false}]},
+  "mirage.cqc_fast_punch_3": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_3","stream":false}]},
+  "mirage.cqc_short_jet": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/short_jet","stream":false}]},
+  "mirage.cqc_barrage_volley": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/barrage_volley","stream":false}]},
+  "mirage.cqc_em_burst": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/em_burst","stream":false}]},
+  "wen_jing.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/bgm_boss",
+        "stream": true
+      }
+    ]
   }
 }

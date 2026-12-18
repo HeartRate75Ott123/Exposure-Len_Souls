@@ -38,13 +38,13 @@ public final class WenJingBossBarOverlay {
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "textures/gui/wenjing_bossbar.png");
     private static final String WENJING_TRANSLATION_KEY = "entity.lensouls.wen_jing";
 
-    // 实测 376×64 透明血条框精确内槽 UV（微扩 1px 藏在黑金边框下防漏缝）
-    private static final float TROUGH_U0 = 0.1755F;
-    private static final float TROUGH_V0 = 0.2812F;
-    private static final float TROUGH_U1 = 0.8245F;
-    private static final float TROUGH_V1 = 0.7812F;
+    // 实测原生 226×43 零缩放像素血条框精确内槽 UV（微扩 1px 藏在黑金边框下防漏缝；与季沧癸同 0.75× 像素缩放，内槽均精确为 121.5×15.0 GUI px）
+    private static final float TROUGH_U0 = 0.1372F;
+    private static final float TROUGH_V0 = 0.2791F;
+    private static final float TROUGH_U1 = 0.8628F;
+    private static final float TROUGH_V1 = 0.7907F;
 
-    private static final int DRAW_W = 188;
+    private static final int DRAW_W = 170;
     private static final int DRAW_H = 32;
     private static final long STATE_EXPIRE_NANOS = 5_000_000_000L;
     private static final long REAPPEAR_SNAP_NANOS = 500_000_000L;
@@ -151,10 +151,10 @@ public final class WenJingBossBarOverlay {
         drawShaderFill(g, fx0, fy0, fx1, fy1, (now % 1_000_000_000_000L) / 1.0E9F,
                 hp, state.ghostHp, state.phaseMix, state.overloadMix, state.hurtFlash);
 
-        // 2. 叠加绘制 376×64（188:32）机誓×秘仪像素风透明外框
+        // 2. 叠加绘制原生 226×43（0.75× 精准像素绘制）机誓×秘仪像素风透明外框
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, 376, 64, 376, 64);
+        g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, 226, 43, 226, 43);
         RenderSystem.disableBlend();
 
         if (now - lastPruneNanos > 2_000_000_000L) {

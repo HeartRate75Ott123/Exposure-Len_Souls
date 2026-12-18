@@ -846,11 +846,14 @@ public class PhotoSpecialEffects {
             if (FLYING_ENTITIES.contains(id)) { hasFlightPhoto = true; break; }
         }
         if (hasFlightPhoto) {
-            player.getAbilities().mayfly = true;
-            player.onUpdateAbilities();
+            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)) {
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+            }
             player.getPersistentData().putBoolean(FLIGHT_TAG, true);
         } else if (player.getPersistentData().getBoolean(FLIGHT_TAG)) {
             player.getPersistentData().remove(FLIGHT_TAG);
+            player.getPersistentData().remove(com.plumejade.lensouls.wenjing.entity.WenJingEntity.TAG_RESTORE_MAYFLY);
             if (!player.isCreative() && !player.isSpectator()) {
                 player.getAbilities().mayfly = false;
                 player.getAbilities().flying = false;

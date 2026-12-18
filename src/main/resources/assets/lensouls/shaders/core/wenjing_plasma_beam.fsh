@@ -1,9 +1,13 @@
 #version 150
 
 // ============================================================================
-//  文镜 - 3A 级高能等离子激光 / 矩阵斩舰炮 / 轨道炮 / 符文柱着色器
-//  vUV.x = 沿光束轴向 (0 炮口 -> 1 末端), vUV.y = 垂直光束宽度 (0 -> 1, 中心 0.5)
-//  Mode: 0 = 青蓝轨道炮/斩舰炮, 1 = 猩红青蓝背身处决弹, 2 = 符文爆破冲天光柱
+//  文镜 - 3A 级反死白高能等离子激光 / 斩舰炮 / 轨道炮 / 符文柱 / 3D 离子喷焰着色器
+//  vUV.x = 沿轴向 (0 起点/喷口 -> 1 末端), vUV.y = 垂直宽度 (0 -> 1, 中心 0.5)
+//  Mode: 0 = 青蓝轨道炮 / 矩阵斩舰炮 / 狙击激光（暗靛外鞘 -> 饱和电青 -> 极细亮核）
+//        1 = 猩红青蓝背身处决弹 / 狙击锁敌红丝
+//        2 = 秘仪符文能量柱（淬金外缘 -> 电青柱身 -> 细白核）
+//        3 = 背包双推进器 3D 锥形离子喷焰（Mach Diamonds 马赫环 + 头宽尾尖收束）
+//        4 = 真实贴面熔融焦痕带（炭黑焦边压暗地表 + 电青白热 -> 炽金 -> 暗烬退火裂槽，配合 defaultBlendFunc）
 // ============================================================================
 
 in vec2 vUV;
@@ -12,7 +16,7 @@ in vec3 vLocalPos;
 out vec4 fragColor;
 
 uniform float Time;
-uniform float Progress;   // 0..1 生命周期衰减
+uniform float Progress;   // 0..1 生命周期衰减（Mode 3 表示加力燃烧强度 0..1）
 uniform float Intensity;
 uniform float Mode;
 
@@ -46,54 +50,124 @@ float fbm(vec2 p) {
 
 void main() {
     float u = vUV.x;
-    float radial = abs(vUV.y - 0.5) * 2.0; // 0 center -> 1 outer edge
+    float radial = abs(vUV.y - 0.5) * 2.0;
 
-    // 阶梯收尾衰减（最后 22% 迅速收束坍缩）
-    float lifeEnv = Progress > 0.78 ? clamp((1.0 - Progress) / 0.22, 0.0, 1.0) : 1.0;
-    float widthScale = mix(0.28, 1.0, lifeEnv);
+    if (Mode > 3.5) {
+        // ---- Mode 4: 真实贴面炭黑熔融焦痕带（vUV.x = 世界弧长锁死地形，vColor.r = 冷却进度，vColor.g = 端头羽化） ----
+        float age = clamp(vColor.r, 0.0, 1.0);
+        float tipMask = clamp(vColor.g, 0.0, 1.0);
+
+        float nEdge = fbm(vec2(u * 2.3, vUV.y * 3.6));
+        float nCrack = fbm(vec2(u * 5.8 + 4.1, vUV.y * 7.2));
+        float warpedR = radial + (nEdge - 0.5) * 0.28;
+        if (warpedR > 1.0) discard;
+
+        // 1) 炭黑烧蚀焦边：全程压暗地表，末段平滑消散
+        float charFade = smoothstep(1.0, 0.64, age) * tipMask;
+        float charBody = smoothstep(0.98, 0.34, warpedR);
+        float innerTrough = smoothstep(0.56, 0.14, warpedR);
+
+        // 2) 高热熔融裂芯：0..0.18 电青白热 -> 0.18..0.52 炽金琥珀 -> 0.52..0.82 暗红余烬裂纹 -> 熄灭
+        float coolWave = smoothstep(0.84, 0.10, age + (nCrack - 0.5) * 0.26);
+        float moltenCore = exp(-pow(warpedR / mix(0.15, 0.32, coolWave), 2.0)) * coolWave;
+        float crackGlow = smoothstep(0.46, 0.72, nCrack) * innerTrough * coolWave;
+        float pulse = 0.88 + 0.12 * sin(Time * 7.0 + u * 4.5);
+
+        vec3 charCol = vec3(0.03, 0.035, 0.05);
+        vec3 cyanHot = vec3(0.32, 0.96, 1.00);
+        vec3 amberHot = vec3(1.00, 0.62, 0.12);
+        vec3 emberCol = vec3(0.66, 0.12, 0.04);
+
+        vec3 heatCol = mix(emberCol, amberHot, smoothstep(0.18, 0.58, coolWave));
+        heatCol = mix(heatCol, cyanHot, smoothstep(0.68, 0.96, coolWave));
+
+        float heatAmt = clamp((moltenCore * 1.12 + crackGlow * 0.52) * pulse, 0.0, 1.0);
+        vec3 col = mix(charCol, clamp(heatCol * Intensity, vec3(0.0), vec3(1.15)), heatAmt);
+
+        float alpha = clamp((charBody * 0.80 + heatAmt * 0.42) * charFade * vColor.a, 0.0, 0.92);
+        if (alpha < 0.015) discard;
+        fragColor = vec4(col, alpha);
+        return;
+    }
+
+    if (Mode > 2.5) {
+        // ---- Mode 3: 背包双推进器 3D 锥形离子喷焰（含马赫环 Mach Diamonds） ----
+        float afterburner = clamp(Progress, 0.0, 1.0);
+        // 喷口宽 -> 尾部锐利收束成焰锥，带高频高速喷流抖动
+        float flicker = 0.92 + 0.08 * sin(Time * 48.0 + u * 18.0);
+        float coneWidth = pow(clamp(1.0 - u, 0.0, 1.0), 0.72) * flicker;
+        float r = radial / max(0.04, coneWidth);
+        if (r > 1.0) discard;
+
+        float turb = fbm(vec2(u * 8.0 - Time * 26.0, vUV.y * 4.0));
+        // 马赫环（沿轴 3~4 枚周期亮菱结，喷气/离子发动机标志性 3A 细节）
+        float machWave = pow(max(0.0, sin(u * 22.0 - Time * 18.0)), 6.0) * smoothstep(0.88, 0.08, u);
+        float machDiamond = machWave * exp(-pow(r / 0.38, 2.0));
+
+        float innerCore = exp(-pow(r / 0.24, 2.0)) * smoothstep(0.95, 0.12, u);
+        float midFlame = smoothstep(0.96, 0.18, r + (turb - 0.5) * 0.20);
+        float nozzleHot = exp(-u * 5.5) * smoothstep(0.95, 0.15, r);
+        float tipFade = smoothstep(1.0, 0.75, u) * smoothstep(0.0, 0.05, u);
+
+        vec3 outerCol = mix(vec3(0.04, 0.16, 0.65), vec3(0.88, 0.45, 0.06), afterburner * 0.45);
+        vec3 mainCol  = mix(vec3(0.00, 0.80, 0.98), vec3(1.00, 0.82, 0.22), afterburner * 0.35);
+        vec3 coreCol  = vec3(0.76, 0.98, 1.00);
+
+        vec3 col = mix(outerCol, mainCol, clamp(midFlame * 0.88 + turb * 0.18, 0.0, 1.0));
+        col = mix(col, coreCol, clamp(innerCore * 0.72 + machDiamond * 0.85 + nozzleHot * 0.55, 0.0, 0.90));
+        col *= Intensity;
+
+        float a = clamp((innerCore * 0.82 + midFlame * 0.58 + machDiamond * 0.50) * tipFade * vColor.a, 0.0, 0.92);
+        if (a < 0.015) discard;
+        fragColor = vec4(col * a, a);
+        return;
+    }
+
+    // ---- Mode 0 / 1 / 2: 反死白 Hue-Shifted 高能等离子光柱 ----
+    float lifeEnv = Progress > 0.76 ? clamp((1.0 - Progress) / 0.24, 0.0, 1.0) : 1.0;
+    float widthScale = mix(0.24, 1.0, lifeEnv);
     float r = radial / max(0.05, widthScale);
     if (r > 1.0) discard;
 
-    // 高速流动等离子丝纹 + 阶梯体素量化外鞘
-    float speed = Mode > 1.5 ? 6.5 : 11.0;
-    float plasma = fbm(vec2(u * 6.5 - Time * speed, vUV.y * 5.0 + sin(u * 8.0 - Time * 7.0) * 0.35));
-    float voxelStep = hash21(floor(vec2(u * 22.0 - Time * speed * 1.4, vUV.y * 8.0)));
+    float speed = Mode > 1.5 ? 6.0 : 10.5;
+    float plasma = fbm(vec2(u * 6.5 - Time * speed, vUV.y * 4.5 + sin(u * 8.0 - Time * 6.5) * 0.32));
+    // 沿轴螺旋等离子能量纹与推进波节
+    float helixArc = pow(0.5 + 0.5 * sin(u * 26.0 - Time * 24.0 + vUV.y * 6.283), 4.0);
+    float pulseWave = pow(0.5 + 0.5 * sin(u * 18.0 - Time * 22.0), 3.0);
 
-    // 沿轴高速推进的能量冲击波节
-    float pulseWave = pow(0.5 + 0.5 * sin(u * 24.0 - Time * 28.0), 4.0);
+    // 更柔和的两端羽化与高斯外鞘，消除激光/供能线首尾突兀硬切
+    float core = exp(-pow(r / 0.15, 2.0));
+    float midSheath = smoothstep(0.92, 0.22, r + (plasma - 0.5) * 0.18);
+    float outerEdge = exp(-pow(r / 0.62, 2.0)) * (0.42 + 0.28 * plasma) * smoothstep(1.0, 0.72, r);
 
-    // 极亮白芯 + 中层电光鞘 + 锐利边缘光晕
-    float core = exp(-pow(r / 0.26, 2.0));
-    float midSheath = smoothstep(0.95, 0.22, r + (plasma - 0.5) * 0.22);
-    float outerHalo = smoothstep(1.0, 0.55, r) * (0.45 + 0.35 * plasma + 0.20 * voxelStep);
+    float endFade = smoothstep(0.0, 0.10, u) * smoothstep(1.0, 0.86, u);
 
-    // 端点柔和防硬切
-    float endFade = smoothstep(0.0, 0.03, u) * smoothstep(1.0, 0.92, u);
-
-    vec3 mainCol;
     vec3 rimCol;
-    vec3 coreCol = vec3(0.96, 1.0, 1.0);
+    vec3 mainCol;
+    vec3 coreCol = vec3(0.80, 0.98, 1.00);
     if (Mode < 0.5) {
-        // 机誓轨道炮 / 矩阵斩舰炮：深电光蓝边 -> 极亮主青 -> 纯白内核
-        rimCol = vec3(0.02, 0.42, 0.95);
-        mainCol = mix(vec3(0.0, 0.94, 1.0), vColor.rgb, 0.35);
+        // 机誓轨道炮 / 矩阵斩舰炮：深靛蓝外鞘 -> 高饱和电青 -> 细锐冰青亮芯
+        rimCol = vec3(0.04, 0.14, 0.58);
+        mainCol = mix(vec3(0.00, 0.80, 0.98), vColor.rgb, 0.35);
     } else if (Mode < 1.5) {
-        // 背身蓄力处决弹：危险猩红边 -> 电青明红双色波 -> 炽白内核
-        rimCol = vec3(1.0, 0.12, 0.26);
-        mainCol = mix(vec3(1.0, 0.22, 0.36), vec3(0.0, 0.94, 1.0), 0.35 + 0.35 * pulseWave);
-        coreCol = vec3(1.0, 0.95, 0.95);
+        // 背身处决弹 / 猩红锁敌丝：深绯红边 -> 猩红电青双色波 -> 粉白细芯
+        rimCol = vec3(0.68, 0.04, 0.16);
+        mainCol = mix(vec3(0.96, 0.14, 0.30), vec3(0.04, 0.86, 1.00), 0.22 + 0.32 * pulseWave);
+        coreCol = vec3(1.00, 0.88, 0.90);
     } else {
-        // 秘仪符文能量柱：明金符文边 -> 高饱和青蓝柱身 -> 纯白核
-        rimCol = vec3(1.0, 0.83, 0.15);
-        mainCol = vec3(0.0, 0.94, 1.0);
+        // 秘仪符文能量柱 / 熔融切痕：深琥珀淬金边 -> 饱满电青主体 -> 暖白细核
+        rimCol = vec3(0.82, 0.50, 0.06);
+        mainCol = mix(vec3(0.00, 0.82, 0.98), vec3(0.98, 0.80, 0.20), 0.25 * helixArc);
+        coreCol = vec3(0.96, 0.96, 0.82);
     }
 
-    vec3 col = mix(rimCol, mainCol, clamp(midSheath + 0.25 * plasma, 0.0, 1.0));
-    col = mix(col, coreCol, clamp(core * 1.15 + pulseWave * 0.28 * midSheath, 0.0, 1.0));
-    col *= (1.15 + 0.65 * core + 0.30 * pulseWave) * Intensity;
+    vec3 col = mix(rimCol, mainCol, clamp(midSheath * 0.88 + 0.22 * plasma, 0.0, 1.0));
+    col = mix(col, coreCol, clamp(core * 0.82 + helixArc * 0.20 * midSheath, 0.0, 0.88));
+    col *= (0.86 + 0.22 * core + 0.14 * pulseWave) * Intensity;
 
-    float alpha = clamp((core * 0.98 + midSheath * 0.68 + outerHalo * 0.42) * endFade * lifeEnv * vColor.a, 0.0, 1.0);
+    float alpha = clamp((core * 0.88 + midSheath * 0.60 + outerEdge * 0.36) * endFade * lifeEnv * vColor.a, 0.0, 0.92);
     if (alpha < 0.015) discard;
 
+    // 预乘输出配合滤色混合 (GL_ONE, GL_ONE_MINUS_SRC_COLOR)，多层交叉永不死白！
     fragColor = vec4(col * alpha, alpha);
 }

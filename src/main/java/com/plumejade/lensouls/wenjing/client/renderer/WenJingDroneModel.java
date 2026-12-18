@@ -50,6 +50,20 @@ public class WenJingDroneModel extends GeoModel<WenJingDroneEntity> {
     public void setCustomAnimations(WenJingDroneEntity animatable, long instanceId,
                                     AnimationState<WenJingDroneEntity> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
+        // 渲染层按形态硬隔离 4 组构造体根骨骼显隐：彻底杜绝首帧、过渡帧或动画播完后弹出 4 形态糅杂模型
+        int variant = animatable.getVariant();
+        isolateVariantRoot("prism_root", variant == WenJingDroneEntity.VARIANT_PRISM);
+        isolateVariantRoot("shield_root", variant == WenJingDroneEntity.VARIANT_SHIELD);
+        isolateVariantRoot("node_root", variant == WenJingDroneEntity.VARIANT_ENERGY_NODE);
+        isolateVariantRoot("wing_root", variant == WenJingDroneEntity.VARIANT_SIX_WING);
+        GeoBone coreHub = getAnimationProcessor().getBone("core_hub");
+        if (coreHub != null) {
+            boolean coreVisible = coreHub.getScaleX() > 0.005F
+                    || coreHub.getScaleY() > 0.005F
+                    || coreHub.getScaleZ() > 0.005F;
+            coreHub.setHidden(!coreVisible);
+        }
+
         AnimatableManager<WenJingDroneEntity> mgr = animatable.getAnimatableInstanceCache().getManagerForId(instanceId);
         Map<String, BoneSnapshot> snapshots = mgr != null ? mgr.getBoneSnapshotCollection() : null;
 
@@ -71,6 +85,45 @@ public class WenJingDroneModel extends GeoModel<WenJingDroneEntity> {
                     snap.updateRotation(rx, ry, rz);
                 }
             }
+        }
+        // 为棱镜狙击炮台叠加丝滑 3D 俯仰角追踪（自动低头/抬头咬住目标）与转向微侧倾 Banking！
+        if (animatable.getVariant() == WenJingDroneEntity.VARIANT_PRISM) {
+            GeoBone prismRoot = getAnimationProcessor().getBone("prism_root");
+            if (prismRoot != null) {
+                float targetPitch = -Mth.clamp(animatable.getAimPitchDeg(), -55.0F, 55.0F) * Mth.DEG_TO_RAD;
+                animatable.clientSmoothPitchRad += (targetPitch - animatable.clientSmoothPitchRad) * 0.25F;
+                prismRoot.setRotX(prismRoot.getRotX() + animatable.clientSmoothPitchRad);
+                float yawVel = Mth.wrapDegrees(animatable.yBodyRot - animatable.yBodyRotO);
+                float targetRoll = Mth.clamp(yawVel * 0.018F, -0.32F, 0.32F);
+                animatable.clientBankRollRad += (targetRoll - animatable.clientBankRollRad) * 0.20F;
+                prismRoot.setRotZ(prismRoot.getRotZ() + animatable.clientBankRollRad);
+            }
+        }
+        // 解除构筑淡出期：围绕机体核心（drone_body pivot [0,12,0]）柔和向心收束 + 微幅全息拆解抖动与轻盈上浮
+        if (animatable.isDeconstructing()) {
+            GeoBone body = getAnimationProcessor().getBone("drone_body");
+            if (body != null) {
+                float u = animatable.getDeconstructProgress(animationState.getPartialTick());
+                float shrink = Mth.lerp(u * u, 1.0F, 0.72F);
+                float age = animatable.tickCount + animationState.getPartialTick();
+                float jitter = Mth.sin(age * 4.8F) * 0.22F * u * (1.0F - u * 0.4F);
+                body.setScaleX(body.getScaleX() * shrink);
+                body.setScaleY(body.getScaleY() * shrink);
+                body.setScaleZ(body.getScaleZ() * shrink);
+                body.setPosX(body.getPosX() + jitter);
+                body.setPosY(body.getPosY() + u * 2.2F);
+            }
+        }
+    }
+
+    private void isolateVariantRoot(String boneName, boolean active) {
+        GeoBone root = getAnimationProcessor().getBone(boneName);
+        if (root == null) return;
+        root.setHidden(!active);
+        if (!active) {
+            root.setScaleX(0.0F);
+            root.setScaleY(0.0F);
+            root.setScaleZ(0.0F);
         }
     }
 

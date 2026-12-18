@@ -9,7 +9,7 @@
 ## 偏好
 
 - **先说结论，再给原因，用大白话**（我不看代码）。改完告诉我：动了哪几个文件、玩家会看到什么变化。
-- **优先尝试 `build`**（构建前按红线先递增 `gradle.properties` 的 `mod_version`）；只有在 `build` 时发现其他会话仍有未完成进程/改动导致构建受阻，才退化为仅做编译检验并说明原因。
+- **优先尝试 `build`**（构建前按红线先递增 `gradle.properties` 的 `mod_version`），构建完成后直接将产物替换进实例 `mods/`（删旧换新，不用备份旧版）；只有在 `build` 时发现其他会话仍有未完成进程/改动导致构建受阻，才退化为仅做编译检验并说明原因。
 - **构建成功就停手待命**：不要主动 commit / push，等我说「提交/推送」再做。
 - **测试我跑，日志你读**。交付时不要写「请你看日志里有没有 X」；我说「测了」你就自己去 grep。
 - 构建失败、且工作区还有别的没做完的改动 → **停手报告**，不要一边改一边反复构建。
@@ -37,6 +37,7 @@
 | 工作区里有哪些参考模组源码 | `docs/工作区地图.md` |
 | 第三方 jar 的真实签名 | `javap -p -c -cp libs/xxx.jar <全限定类名>`。**源码树版本常常 ≠ 运行时 jar**，动手前必须核对 |
 | 实机日志 | `E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer/logs/latest.log`、`debug.log` |
+| 实例 mods 目录 | `E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer/mods/` |
 | 构建产物 | `build/libs/lensouls-<版本>.jar` |
 
 `docs/` 现行文档（其余都在 `docs/档案/`，含被推翻的方案与逐版本记录）：
@@ -64,7 +65,7 @@
 
 ## 红线
 
-**不用问，直接做**：读代码 / 读日志 / 跑构建 / 改文档 / 按已确认方案改代码 / `javap` 核对。
+**不用问，直接做**：读代码 / 读日志 / 跑构建并替换实例 `mods/` 里的 `lensouls-*.jar` / 改文档 / 按已确认方案改代码 / `javap` 核对。
 
 **先问我**：commit、push、删或覆盖我的非代码资料、改 `Config` 默认值（会影响玩家已生成的配置）、
 换实例里除 lensouls 以外的模组 jar。
@@ -72,11 +73,11 @@
 **绝对不做**：
 
 - 不 commit、不 push（除非我明确说）。联网推送用系统 git，别用 DSH bash 自带的那份（凭据助手会卡住）。
-- 不碰 `mods/` 里别的 jar；`mods/` 里只准有**一个** `lensouls-*.jar`，旧版改名 `.jar.bak`（多留会报重复模组）。
+- 不碰 `mods/` 里别的 jar；`mods/` 里只准有**一个** `lensouls-*.jar`，做完 `build` 后直接删除旧版并替换为新 jar，**不用备份旧版**（不留 `.jar.bak`，多留会报重复模组）。
 - 不 `git checkout --` / `git reset --hard` / 删掉任何未提交的改动。
 - 不改许可与署名：MIT；作者统一写 **Plume Jade**；mod 描述中英双语。
 - 不把密码 / token / 密钥写进任何文件。
-- 构建前先递增 `gradle.properties` 的 `mod_version`；产物只留在 `build/libs/`（不要复制到桌面）；
+- 构建前先递增 `gradle.properties` 的 `mod_version`；产物除留在 `build/libs/` 并替换实例 `mods/` 外，不要复制到桌面；
   重启客户端/实例由我来，别替我杀进程。
 
 ## 纠正过的事

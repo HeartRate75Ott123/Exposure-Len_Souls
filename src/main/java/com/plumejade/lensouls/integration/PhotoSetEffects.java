@@ -301,9 +301,12 @@ public class PhotoSetEffects {
         boolean wantFly = envs.contains("flight");
         boolean hadFly = player.getPersistentData().getBoolean("lensouls:set_flight");
         if (wantFly) {
-            player.getAbilities().mayfly = true;
-            player.onUpdateAbilities();
+            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)) {
+                player.getAbilities().mayfly = true;
+                player.onUpdateAbilities();
+            }
         } else if (hadFly) {
+            player.getPersistentData().remove(com.plumejade.lensouls.wenjing.entity.WenJingEntity.TAG_RESTORE_MAYFLY);
             player.getAbilities().mayfly = false;
             player.getAbilities().flying = false;
             player.onUpdateAbilities();

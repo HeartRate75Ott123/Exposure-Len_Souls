@@ -16,6 +16,7 @@ import com.plumejade.lensouls.boss.BossToughnessManager;
 import com.plumejade.lensouls.config.CopySoulFilter;
 import com.plumejade.lensouls.item.DimensionalGunItem;
 import com.plumejade.lensouls.item.ModItems;
+import com.plumejade.lensouls.wenjing.mirage.MirageServer;
 import com.plumejade.lensouls.handler.ElementActivityMath;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -81,6 +82,15 @@ public class LensoulsCommand {
         dispatcher.register(Commands.literal("lensouls")
                 // 玩家功能：无门槛
                 .then(Commands.literal("photos").executes(ctx -> openPhotoGallery(ctx)))
+
+                .then(Commands.literal("mirage").requires(OP)
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            boolean restarting = MirageServer.reset(player);
+                            String message = restarting ? "command.lensouls.mirage.restart" : "command.lensouls.mirage.reset";
+                            ctx.getSource().sendSuccess(() -> Component.translatable(message), false);
+                            return 1;
+                        })))
 
                 // 五指悬庭调试/超平坦测试命令：/lensouls arena <place|anchor|clear|core|dawn|reset>
                 .then(Commands.literal("arena").requires(OP)

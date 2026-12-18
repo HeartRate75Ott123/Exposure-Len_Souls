@@ -1,6 +1,5 @@
 package com.plumejade.lensouls.mixin.client;
 
-import com.plumejade.lensouls.ability.client.ClientFreezeCache;
 import com.plumejade.lensouls.ability.client.sky.TimeFreezeSky;
 import com.plumejade.lensouls.boss.StunPauseHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -45,8 +44,8 @@ public abstract class LevelRendererMixin {
                                               float partialTicks,
                                               PoseStack poseStack,
                                               net.minecraft.client.renderer.MultiBufferSource buffer) {
-        // 破韧定身或时停定身：partialTicks 固定 1.0（插值取当前值，画面完全静止）
-        if (StunPauseHelper.isToughnessBroken(entity) || ClientFreezeCache.isFrozen(entity.getId())) {
+        // 破韧定身或时停定身：partialTicks 固定 1.0（插值取当前值，画面完全静止；转阶段无敌自动放行）
+        if (StunPauseHelper.isStunPaused(entity)) {
             return 1.0F;
         }
         return partialTicks;

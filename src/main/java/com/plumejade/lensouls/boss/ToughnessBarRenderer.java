@@ -61,7 +61,8 @@ public class ToughnessBarRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui
-                || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()) return;
+                || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()
+                || com.plumejade.lensouls.wenjing.mirage.client.MirageClient.isCinematicHudHidden()) return;
         Camera cam = mc.gameRenderer.getMainCamera();
         var src = mc.renderBuffers().bufferSource();
         VertexConsumer vc = src.getBuffer(getP());

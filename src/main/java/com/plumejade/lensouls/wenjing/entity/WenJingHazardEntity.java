@@ -1,6 +1,5 @@
 package com.plumejade.lensouls.wenjing.entity;
 
-import com.plumejade.lensouls.jicanggui.network.TelegraphZonePayload;
 import com.plumejade.lensouls.wenjing.network.WenJingVfxKind;
 import com.plumejade.lensouls.wenjing.registry.WenJingEntities;
 import com.plumejade.lensouls.wenjing.registry.WenJingSounds;
@@ -12,23 +11,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * 延时预警场地判定区实体（零地形破坏）：
- * <ul>
- *   <li>{@link #KIND_RUNE_PILLAR}：圆形秘仪法阵（延迟 1.0s → 青蓝能量柱自下而上爆发）</li>
- *   <li>{@link #KIND_RAILGUN_LINE}：轨道炮网格长条扫描预警框（延迟 1.2s → 粗大青蓝高能光束切割）</li>
- *   <li>{@link #KIND_SWEEPING_CANNON}：三阶段【矩阵斩舰炮】（1.5s 宽 4 格红色扫描带 → 恒定角速度横扫半场 + 3s 地面灼烧符文线）</li>
- *   <li>{@link #KIND_METEOR_SHOCKWAVE}：三阶段【坠星】纯地面扩散冲击波（跳跃/闪避无敌帧可规避）</li>
- * </ul>
+ * 延时预警场地判定区实体（贴地季沧癸级高光预警框 + 斩舰炮双轨轰鸣与本地 144fps 无顿挫横扫 + 百分比吸血）。
  */
 public class WenJingHazardEntity extends Entity {
 
@@ -39,6 +36,7 @@ public class WenJingHazardEntity extends Entity {
 
     @Nullable
     private UUID ownerUuid;
+    public UUID mirageOwnerId() { return ownerUuid; }
     private int kind;
     private int delayTicks;
     private int activeTicks;
@@ -47,8 +45,14 @@ public class WenJingHazardEntity extends Entity {
     private float yawDeg;
     private float damage;
     private float sweepSpanDeg = 120.0F;
-    private int telegraphZoneId = -1;
+    private double sweepTargetY = 0.0D;
+    private double sweepPitchY = 0.0D;
     private boolean erupted = false;
+    private boolean aerial = false;
+    @Nullable
+    private UUID excludedTargetUuid = null;
+    private final Set<UUID> meteorHitTargets = new HashSet<>();
+    private int lastSweepLifestealTick = -30;
 
     public WenJingHazardEntity(EntityType<? extends WenJingHazardEntity> type, Level level) {
         super(type, level);
@@ -57,27 +61,42 @@ public class WenJingHazardEntity extends Entity {
 
     public static WenJingHazardEntity spawnRunePillar(ServerLevel level, WenJingEntity owner, Vec3 pos,
                                                       int delayTicks, float radius, float damage) {
+        double gy = WenJingEntity.probeGroundY(level, pos.x, pos.y + 0.5D, pos.z);
+        Vec3 gPos = new Vec3(pos.x, gy, pos.z);
         WenJingHazardEntity h = new WenJingHazardEntity(WenJingEntities.HAZARD.get(), level);
-        h.setPos(pos);
+        h.setPos(gPos);
         h.ownerUuid = owner.getUUID();
         h.kind = KIND_RUNE_PILLAR;
         h.delayTicks = delayTicks;
         h.activeTicks = 6;
         h.radius = radius;
         h.damage = damage;
-        h.telegraphZoneId = level.random.nextInt(1_000_000);
         level.addFreshEntity(h);
-        sendTelegraph(level, TelegraphZonePayload.ofTracked(h.telegraphZoneId, TelegraphZonePayload.Shape.CIRCLE,
-                pos.add(0, 0.05, 0), 0.0F, radius, 1.0F, delayTicks, 0x00F0FF));
-        WenJingEntity.broadcastSound(level, pos, WenJingSounds.RUNE_TELEGRAPH.getId().getPath());
+        // 文镜专属圆形高光预警法阵（extraInt = 0, scale = radius）
+        WenJingEntity.broadcastVfx(level, WenJingVfxKind.WENJING_TELEGRAPH, gPos.add(0, 0.08, 0),
+                Vec3.ZERO, radius, 0x00DCFF, delayTicks, 0);
+        WenJingEntity.broadcastSound(level, gPos, WenJingSounds.RUNE_TELEGRAPH.getId().getPath(), 1.05F, 1.15F);
         return h;
     }
 
     public static WenJingHazardEntity spawnRailgunLine(ServerLevel level, WenJingEntity owner, Vec3 startPos,
                                                        float yawDeg, float halfWidth, float length,
                                                        int delayTicks, float damage) {
+        return spawnRailgunLine(level, owner, startPos, yawDeg, halfWidth, length, delayTicks, damage, false);
+    }
+
+    public static WenJingHazardEntity spawnRailgunLine(ServerLevel level, WenJingEntity owner, Vec3 startPos,
+                                                       float yawDeg, float halfWidth, float length,
+                                                       int delayTicks, float damage, boolean aerial) {
+        double gy = WenJingEntity.probeGroundY(level, startPos.x, startPos.y + 0.5D, startPos.z);
+        double maxY = level.getMaxBuildHeight() - 4.0D;
+        double minY = Math.min(gy, maxY);
+        double spawnY = aerial
+                ? Mth.clamp(startPos.y, minY, maxY)
+                : gy;
+        Vec3 gStart = new Vec3(startPos.x, spawnY, startPos.z);
         WenJingHazardEntity h = new WenJingHazardEntity(WenJingEntities.HAZARD.get(), level);
-        h.setPos(startPos);
+        h.setPos(gStart);
         h.ownerUuid = owner.getUUID();
         h.kind = KIND_RAILGUN_LINE;
         h.yawDeg = yawDeg;
@@ -86,36 +105,58 @@ public class WenJingHazardEntity extends Entity {
         h.delayTicks = delayTicks;
         h.activeTicks = 10;
         h.damage = damage;
-        h.telegraphZoneId = level.random.nextInt(1_000_000);
+        h.aerial = aerial;
         level.addFreshEntity(h);
-        sendTelegraph(level, TelegraphZonePayload.ofTracked(h.telegraphZoneId, TelegraphZonePayload.Shape.RECT_LANE,
-                startPos.add(0, 0.06, 0), yawDeg, length, halfWidth * 2.0F, delayTicks, 0xFF1E42));
+        // 文镜专属长条高光预警红毯（空中态抬升与激光同轴并在 endPos.z 传 1.0 渲染 3D 十字红毯）
+        WenJingEntity.broadcastVfx(level, WenJingVfxKind.WENJING_TELEGRAPH,
+                gStart.add(0, aerial ? 1.05D : 0.08D, 0),
+                new Vec3(halfWidth * 2.0D, yawDeg, aerial ? 1.0D : 0.0D), length, 0xFF1E38, delayTicks, 1);
         return h;
     }
 
     public static WenJingHazardEntity spawnSweepingCannon(ServerLevel level, WenJingEntity owner, Vec3 origin,
                                                           float startYawDeg, float sweepSpanDeg, float length,
                                                           int chargeTicks, int sweepTicks, float damage) {
+        double gy = WenJingEntity.probeGroundY(level, origin.x, origin.y + 0.5D, origin.z);
+        double airGap = WenJingEntity.probeAirGap(level, origin.x, origin.y, origin.z);
+        Vec3 gOrigin = new Vec3(origin.x, gy, origin.z);
+        boolean aerialSector = owner.isAerialChaseMode() || airGap > 3.5D;
+        Vec3 telegraphOrigin = aerialSector ? origin.add(0.0D, 0.55D, 0.0D) : gOrigin.add(0.0D, 0.08D, 0.0D);
         WenJingHazardEntity h = new WenJingHazardEntity(WenJingEntities.HAZARD.get(), level);
-        h.setPos(origin);
+        h.setPos(gOrigin);
         h.ownerUuid = owner.getUUID();
         h.kind = KIND_SWEEPING_CANNON;
         h.yawDeg = startYawDeg;
         h.sweepSpanDeg = sweepSpanDeg;
-        h.radius = 2.0F; // 宽 4 格扫描带
+        h.radius = 2.0F;
         h.length = length;
         h.delayTicks = chargeTicks;
-        h.activeTicks = sweepTicks + 60; // 横扫结束后地面灼烧符文线残留 3 秒
+        h.activeTicks = sweepTicks;
         h.damage = damage;
-        h.telegraphZoneId = level.random.nextInt(1_000_000);
+        h.aerial = aerialSector;
+        LivingEntity tgt = owner.getTarget();
+        Vec3 muzzleRef = owner.position().add(0.0D, 1.65D, 0.0D);
+        h.sweepTargetY = (tgt != null && tgt.isAlive()) ? tgt.getY() + 0.90D : gOrigin.y + 0.90D;
+        double initHd = (tgt != null && tgt.isAlive())
+                ? Math.max(6.0D, Math.hypot(tgt.getX() - muzzleRef.x, tgt.getZ() - muzzleRef.z))
+                : 10.0D;
+        h.sweepPitchY = Mth.clamp((h.sweepTargetY - muzzleRef.y) / initHd, -0.65D, 0.65D);
+        owner.setSweepCannonPitch((float) h.sweepPitchY);
         level.addFreshEntity(h);
-        sendTelegraph(level, TelegraphZonePayload.ofTracked(h.telegraphZoneId, TelegraphZonePayload.Shape.RECT_LANE,
-                origin.add(0, 0.08, 0), startYawDeg, length, 4.0F, chargeTicks, 0xFF1E42));
+        // extraInt = 2：110° 扇形扫射预警红毯（高空战自动抬升至 Boss 同空层，地面战贴地）
+        WenJingEntity.broadcastVfx(level, WenJingVfxKind.WENJING_TELEGRAPH, telegraphOrigin,
+                new Vec3(startYawDeg, sweepSpanDeg, 0.0D), length, 0xFF1E38, chargeTicks, 2);
         return h;
     }
 
     public static WenJingHazardEntity spawnMeteorShockwave(ServerLevel level, WenJingEntity owner, Vec3 center,
                                                            float maxRadius, float damage) {
+        return spawnMeteorShockwave(level, owner, center, maxRadius, damage, false, null);
+    }
+
+    public static WenJingHazardEntity spawnMeteorShockwave(ServerLevel level, WenJingEntity owner, Vec3 center,
+                                                           float maxRadius, float damage,
+                                                           boolean aerial, @Nullable UUID excludedTargetUuid) {
         WenJingHazardEntity h = new WenJingHazardEntity(WenJingEntities.HAZARD.get(), level);
         h.setPos(center);
         h.ownerUuid = owner.getUUID();
@@ -124,20 +165,18 @@ public class WenJingHazardEntity extends Entity {
         h.activeTicks = 24;
         h.radius = maxRadius;
         h.damage = damage;
+        h.aerial = aerial;
+        h.excludedTargetUuid = excludedTargetUuid;
         level.addFreshEntity(h);
-        WenJingEntity.broadcastVfx(level, WenJingVfxKind.METEOR_SHOCKWAVE, center.add(0, 0.15, 0), Vec3.ZERO,
-                maxRadius, 0x00F0FF, 24, 0);
+        // extraInt = 1：地面坠星砸地炸开双层无损地表假方块；extraInt = 3：无底虚空降级 3D 球形空爆
+        WenJingEntity.broadcastVfx(level, WenJingVfxKind.METEOR_SHOCKWAVE, center.add(0, aerial ? 0.5D : 0.15D, 0), Vec3.ZERO,
+                maxRadius, 0x00DCFF, 24, aerial ? 3 : 1);
         WenJingEntity.broadcastVfx(level, WenJingVfxKind.CAMERA_SHAKE, center, Vec3.ZERO, 1.5F, 0, 14, 0);
         return h;
     }
 
-    private static void sendTelegraph(ServerLevel sl, TelegraphZonePayload payload) {
-        PacketDistributor.sendToPlayersNear(sl, null, payload.pos().x, payload.pos().y, payload.pos().z, 96.0D, payload);
-    }
-
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    }
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
     public void tick() {
@@ -146,11 +185,33 @@ public class WenJingHazardEntity extends Entity {
         ServerLevel sl = (ServerLevel) level();
         LivingEntity owner = resolveOwner();
 
+        if (kind == KIND_SWEEPING_CANNON) {
+            if (!(owner instanceof WenJingEntity wj) || !wj.isAlive() || wj.isOverloaded()) {
+                if (owner instanceof WenJingEntity wjDead) {
+                    wjDead.setSweepCannonPitch(0.0F);
+                }
+                discard();
+                return;
+            }
+            updateSweepCannonPitch(wj);
+        }
+
         if (tickCount < delayTicks) {
+            if (tickCount == delayTicks - 5 && (kind == KIND_RUNE_PILLAR || kind == KIND_RAILGUN_LINE)) {
+                Vec3 cuePos = kind == KIND_RUNE_PILLAR
+                        ? position().add(0, 0.65, 0)
+                        : position().add(-Mth.sin(yawDeg * Mth.DEG_TO_RAD) * (length * 0.5F), 0.95, Mth.cos(yawDeg * Mth.DEG_TO_RAD) * (length * 0.5F));
+                WenJingEntity.broadcastVfx(sl, WenJingVfxKind.TACTICAL_LOCK_RETICLE, cuePos, Vec3.ZERO,
+                        kind == KIND_RUNE_PILLAR ? radius * 0.65F : 1.1F,
+                        kind == KIND_RUNE_PILLAR ? 0x00DCFF : 0xFF1E42, 5, 0);
+            }
             return;
         }
         int elapsed = tickCount - delayTicks;
         if (elapsed > activeTicks) {
+            if (kind == KIND_SWEEPING_CANNON && owner instanceof WenJingEntity wj) {
+                wj.setSweepCannonPitch(0.0F);
+            }
             discard();
             return;
         }
@@ -160,8 +221,8 @@ public class WenJingHazardEntity extends Entity {
                 if (!erupted) {
                     erupted = true;
                     WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RUNE_PILLAR_ERUPT, position(),
-                            position().add(0, 9.0, 0), radius, 0x00F0FF, 16, 0);
-                    WenJingEntity.broadcastSound(sl, position(), WenJingSounds.RUNE_ERUPT.getId().getPath());
+                            position().add(0, 9.0, 0), radius, 0x00DCFF, 12, 0);
+                    WenJingEntity.broadcastSound(sl, position(), WenJingSounds.RUNE_ERUPT.getId().getPath(), 1.0F, 1.45F);
                     damageCylinder(sl, owner, position(), radius, 8.0D, damage);
                 }
             }
@@ -172,82 +233,152 @@ public class WenJingHazardEntity extends Entity {
                 Vec3 end = start.add(dir.scale(length));
                 if (!erupted) {
                     erupted = true;
-                    WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RAILGUN_BEAM, start, end, radius * 1.1F, 0x00F0FF, 14, 0);
-                    WenJingEntity.broadcastSound(sl, position(), WenJingSounds.RAILGUN_FIRE.getId().getPath());
+                    WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RAILGUN_BEAM, start, end, radius * 1.1F, 0x00DCFF, 14, 0);
+                    WenJingEntity.broadcastSound(sl, position(), WenJingSounds.RAILGUN_FIRE.getId().getPath(),
+                            0.94F + sl.random.nextFloat() * 0.12F, 1.65F);
                     WenJingEntity.broadcastVfx(sl, WenJingVfxKind.CAMERA_SHAKE, position(), Vec3.ZERO, 0.75F, 0, 8, 0);
                 }
                 if (elapsed % 3 == 0 && elapsed <= 8) {
-                    damageBeamLine(sl, owner, start, dir, length, radius, 2.2D, damage);
+                    damageBeamLine(sl, owner, start, dir, length, radius, 2.2D, damage, false);
                 }
             }
             case KIND_SWEEPING_CANNON -> {
-                int sweepDur = activeTicks - 60;
-                if (elapsed <= sweepDur) {
-                    float u = Mth.clamp((float) elapsed / Math.max(1, sweepDur), 0.0F, 1.0F);
-                    float curYaw = yawDeg + sweepSpanDeg * u;
-                    float rad = curYaw * Mth.DEG_TO_RAD;
-                    Vec3 dir = new Vec3(-Mth.sin(rad), 0, Mth.cos(rad));
-                    Vec3 beamStart = (owner != null ? owner.position().add(0, 1.9, 0) : position().add(0, 1.9, 0))
-                            .add(dir.scale(2.2D)); // 贴近 Boss 脚下绕背留出安全输出期！
-                    Vec3 beamEnd = beamStart.add(dir.scale(length));
-                    if (elapsed == 0) {
-                        WenJingEntity.broadcastSound(sl, position(), WenJingSounds.MATRIX_CANNON_SWEEP.getId().getPath());
-                        WenJingEntity.broadcastVfx(sl, WenJingVfxKind.CAMERA_SHAKE, position(), Vec3.ZERO, 1.1F, 0, 14, 0);
+                int sweepDur = Math.max(1, activeTicks);
+                float u = Mth.clamp((float) elapsed / sweepDur, 0.0F, 1.0F);
+                float curYaw = yawDeg + sweepSpanDeg * u;
+                float rad = curYaw * Mth.DEG_TO_RAD;
+                Vec3 beamOrigin = owner != null ? owner.position().add(0, 1.65, 0) : position().add(0, 1.65, 0);
+                Vec3 dir = new Vec3(-Mth.sin(rad), sweepPitchY, Mth.cos(rad)).normalize();
+                Vec3 beamStart = beamOrigin.add(dir.scale(0.60D));
+
+                if (elapsed == 0) {
+                    // 融合母带单轨：重炮爆燃点火 + 平滑压缩持续激光扫射 + 0.85s 熄火泄压余震，避免双轨硬叠过载与掐断
+                    WenJingEntity.broadcastSound(sl, beamOrigin, WenJingSounds.MATRIX_CANNON_SWEEP.getId().getPath(), 1.0F, 2.15F);
+                    WenJingEntity.broadcastVfx(sl, WenJingVfxKind.CAMERA_SHAKE, beamOrigin, Vec3.ZERO, 1.25F, 0, 18, 0);
+                    // 一次性下发客户端本地 144fps 连续横扫参数（extraInt = bossId > 0，endPos = (startYaw, sweepSpanDeg, length)）
+                    int bossId = owner != null ? owner.getId() : 1;
+                    WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RAILGUN_BEAM,
+                            beamOrigin,
+                            new Vec3(yawDeg, sweepSpanDeg, length), 1.65F, 0x00DCFF, sweepDur, bossId);
+                }
+                if (elapsed % 2 == 0) {
+                    double hitLen = length;
+                    BlockHitResult blockHit = sl.clip(new ClipContext(
+                            beamStart, beamStart.add(dir.scale(length)),
+                            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                    if (blockHit.getType() == HitResult.Type.BLOCK) {
+                        hitLen = Math.min(length, blockHit.getLocation().distanceTo(beamStart) + 0.55D);
                     }
-                    if (elapsed % 2 == 0) {
-                        WenJingEntity.broadcastVfx(sl, WenJingVfxKind.RAILGUN_BEAM, beamStart, beamEnd, 1.65F, 0x00F0FF, 5, 1);
-                        damageBeamLine(sl, owner, beamStart, dir, length, 1.55F, 2.8D, damage);
-                    }
-                    // 地面灼烧符文线改由客户端 WenJingWorldVfx 随横扫光束平滑绘制连续能量焦痕，不再高频刷一堆碎裂小圆圈！
-                } else if (elapsed % 10 == 0) {
-                    // 残留 3 秒地面灼烧符文线持续判定（仅地面 y 贴近处）
-                    float midRad = (yawDeg + sweepSpanDeg * 0.5F) * Mth.DEG_TO_RAD;
-                    Vec3 midDir = new Vec3(-Mth.sin(midRad), 0, Mth.cos(midRad));
-                    damageBeamLine(sl, owner, position().add(midDir.scale(4.0)), midDir, length, 2.2F, 0.9D, 3.5F);
+                    damageBeamLine3D(sl, owner, beamStart, dir, hitLen, 1.60D, damage, true);
                 }
             }
             case KIND_METEOR_SHOCKWAVE -> {
-                // 纯地面扩散环（玩家起跳离地 > 0.7 格即可完整规避！）
                 float u = (float) elapsed / Math.max(1, activeTicks);
                 double ringR = Math.max(1.5D, u * radius);
-                double band = 1.6D;
-                AABB box = new AABB(getX() - ringR - band, getY() - 0.5D, getZ() - ringR - band,
-                        getX() + ringR + band, getY() + 1.1D, getZ() + ringR + band);
+                double band = aerial ? 2.1D : 1.6D;
+                AABB box = aerial
+                        ? new AABB(getX() - ringR - band, getY() - ringR - band, getZ() - ringR - band,
+                                getX() + ringR + band, getY() + ringR + band, getZ() + ringR + band)
+                        : new AABB(getX() - ringR - band, getY() - 0.5D, getZ() - ringR - band,
+                                getX() + ringR + band, getY() + 1.1D, getZ() + ringR + band);
                 List<LivingEntity> list = sl.getEntitiesOfClass(LivingEntity.class, box,
                         e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e));
                 for (LivingEntity t : list) {
-                    double dy = t.getY() - getY();
-                    if (dy > 0.72D && !t.onGround()) continue; // 起跳可完美躲避！
-                    double dist = Math.hypot(t.getX() - getX(), t.getZ() - getZ());
-                    if (Math.abs(dist - ringR) <= band) {
-                        if (owner != null) {
-                            t.hurt(sl.damageSources().mobAttack(owner), damage);
-                        } else {
-                            t.hurt(sl.damageSources().magic(), damage);
-                        }
-                        Vec3 push = t.position().subtract(position());
+                    if (excludedTargetUuid != null && excludedTargetUuid.equals(t.getUUID())) continue;
+                    if (meteorHitTargets.contains(t.getUUID())) continue;
+                    if (aerial) {
+                        double dist3D = t.position().add(0, t.getBbHeight() * 0.5D, 0).distanceTo(position());
+                        if (Math.abs(dist3D - ringR) > band) continue;
+                    } else {
+                        double dy = t.getY() - getY();
+                        if (dy > 0.72D && !t.onGround()) continue;
+                        double dist = Math.hypot(t.getX() - getX(), t.getZ() - getZ());
+                        if (Math.abs(dist - ringR) > band) continue;
+                    }
+                    meteorHitTargets.add(t.getUUID());
+                    boolean dealt = owner != null
+                            ? t.hurt(sl.damageSources().mobAttack(owner), damage)
+                            : t.hurt(sl.damageSources().magic(), damage);
+                    if (dealt && owner instanceof WenJingEntity wj) {
+                        wj.onAttackHitTarget();
+                        // 坠星冲击波命中附带 8% 最大生命值吸血！
+                        wj.onLifestealHit(0.08F, t.position().add(0, 0.9, 0));
+                    }
+                    Vec3 push = t.position().subtract(position());
+                    if (aerial) {
+                        Vec3 dir3D = push.lengthSqr() > 1e-4 ? push.normalize() : new Vec3(0, -1, 0);
+                        t.push(dir3D.x * 0.65D, Math.min(-0.28D, dir3D.y * 0.45D), dir3D.z * 0.65D);
+                    } else {
                         Vec3 hPush = push.horizontalDistanceSqr() > 1e-4 ? new Vec3(push.x, 0, push.z).normalize() : Vec3.ZERO;
                         t.push(hPush.x * 0.55D, 0.35D, hPush.z * 0.55D);
-                        t.hurtMarked = true;
                     }
+                    t.hurtMarked = true;
                 }
             }
         }
+    }
+
+    /** 服务端权威限速俯仰跟踪并同步至 Boss，彻底消除客户端无阻尼单帧猛甩与双端高度错位。 */
+    private void updateSweepCannonPitch(WenJingEntity owner) {
+        Vec3 beamOrigin = owner.position().add(0.0D, 1.65D, 0.0D);
+        double desiredPitch;
+        LivingEntity tgt = owner.getTarget();
+        if (tgt != null && tgt.isAlive()) {
+            sweepTargetY = Mth.lerp(0.18D, sweepTargetY, tgt.getY() + 0.90D);
+            double hd = Math.max(6.0D, Math.hypot(tgt.getX() - beamOrigin.x, tgt.getZ() - beamOrigin.z));
+            desiredPitch = Mth.clamp((sweepTargetY - beamOrigin.y) / hd, -0.65D, 0.65D);
+        } else {
+            desiredPitch = Mth.clamp((sweepTargetY - beamOrigin.y) / 10.0D, -0.60D, 0.60D);
+        }
+        double maxStep = 0.024D;
+        sweepPitchY += Mth.clamp(desiredPitch - sweepPitchY, -maxStep, maxStep);
+        owner.setSweepCannonPitch((float) sweepPitchY);
     }
 
     private void damageCylinder(ServerLevel sl, @Nullable LivingEntity owner, Vec3 center, double r, double height, float dmg) {
         AABB box = new AABB(center.x - r, center.y - 0.5D, center.z - r, center.x + r, center.y + height, center.z + r);
         for (LivingEntity t : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e))) {
             if (Math.hypot(t.getX() - center.x, t.getZ() - center.z) <= r + 0.25D) {
-                t.hurt(owner != null ? sl.damageSources().mobAttack(owner) : sl.damageSources().magic(), dmg);
+                boolean dealt = t.hurt(owner != null ? sl.damageSources().mobAttack(owner) : sl.damageSources().magic(), dmg);
+                if (dealt && owner instanceof WenJingEntity wj) {
+                    wj.onAttackHitTarget();
+                }
                 t.push(0, 0.42D, 0);
                 t.hurtMarked = true;
             }
         }
     }
 
+    /** 真实 3D 俯仰激光圆柱碰撞判定（支持斜向下/斜向上横扫高低差目标）。 */
+    private void damageBeamLine3D(ServerLevel sl, @Nullable LivingEntity owner, Vec3 start, Vec3 dir,
+                                  double len, double hitRadius, float dmg, boolean withLifesteal) {
+        Vec3 end = start.add(dir.scale(len));
+        AABB box = new AABB(start, end).inflate(hitRadius + 1.0D);
+        for (LivingEntity t : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e))) {
+            Vec3 rel = t.position().add(0, t.getBbHeight() * 0.5, 0).subtract(start);
+            double proj = rel.dot(dir);
+            if (proj < 0.0D || proj > len) continue;
+            Vec3 closest = dir.scale(proj);
+            if (rel.distanceToSqr(closest) <= hitRadius * hitRadius) {
+                boolean dealt = t.hurt(owner != null ? sl.damageSources().mobAttack(owner) : sl.damageSources().magic(), dmg);
+                if (dealt && owner instanceof WenJingEntity wj) {
+                    wj.onAttackHitTarget();
+                    if (aerial && !t.onGround()) {
+                        Vec3 tv = t.getDeltaMovement();
+                        t.setDeltaMovement(tv.x, Math.min(tv.y, -0.35D), tv.z);
+                        t.hurtMarked = true;
+                    }
+                    if (withLifesteal && tickCount - lastSweepLifestealTick >= 15) {
+                        lastSweepLifestealTick = tickCount;
+                        wj.onLifestealHit(0.04F, t.position().add(0, 0.9, 0));
+                    }
+                }
+            }
+        }
+    }
+
     private void damageBeamLine(ServerLevel sl, @Nullable LivingEntity owner, Vec3 start, Vec3 dir,
-                                double len, double halfWidth, double halfHeight, float dmg) {
+                                double len, double halfWidth, double halfHeight, float dmg, boolean withLifesteal) {
         Vec3 end = start.add(dir.scale(len));
         AABB box = new AABB(start, end).inflate(halfWidth + 0.5D, halfHeight + 0.5D, halfWidth + 0.5D);
         for (LivingEntity t : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e))) {
@@ -257,7 +388,19 @@ public class WenJingHazardEntity extends Entity {
             double perpX = rel.x - dir.x * proj;
             double perpZ = rel.z - dir.z * proj;
             if (Math.hypot(perpX, perpZ) <= halfWidth && Math.abs(rel.y) <= halfHeight) {
-                t.hurt(owner != null ? sl.damageSources().mobAttack(owner) : sl.damageSources().magic(), dmg);
+                boolean dealt = t.hurt(owner != null ? sl.damageSources().mobAttack(owner) : sl.damageSources().magic(), dmg);
+                if (dealt && owner instanceof WenJingEntity wj) {
+                    wj.onAttackHitTarget();
+                    if (aerial && !t.onGround()) {
+                        Vec3 tv = t.getDeltaMovement();
+                        t.setDeltaMovement(tv.x, Math.min(tv.y, -0.35D), tv.z);
+                        t.hurtMarked = true;
+                    }
+                    if (withLifesteal && tickCount - lastSweepLifestealTick >= 15) {
+                        lastSweepLifestealTick = tickCount;
+                        wj.onLifestealHit(0.04F, t.position().add(0, 0.9, 0));
+                    }
+                }
             }
         }
     }
@@ -279,11 +422,6 @@ public class WenJingHazardEntity extends Entity {
         return null;
     }
 
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-    }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) {}
+    @Override protected void addAdditionalSaveData(CompoundTag tag) {}
 }

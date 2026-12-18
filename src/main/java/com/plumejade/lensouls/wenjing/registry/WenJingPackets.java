@@ -13,5 +13,6 @@ public final class WenJingPackets {
 
     public static void register(PayloadRegistrar registrar) {
         registrar.playToClient(WenJingVfxPayload.TYPE, WenJingVfxPayload.STREAM_CODEC, WenJingVfxPayload::handle);
+        com.plumejade.lensouls.wenjing.mirage.MirageWire.register(registrar);
     }
 }

@@ -11,6 +11,7 @@ import com.plumejade.lensouls.client.phantom.PhantomBufferSource;
 import com.plumejade.lensouls.client.phantom.SwarmPhantomClient;
 import com.plumejade.lensouls.jicanggui.client.arena.ArenaActorStencilFade;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
@@ -22,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 状态光效统一注入点（顶点双写方案核心）。
@@ -55,6 +57,15 @@ public abstract class EntityRenderDispatcherMixin {
             entity = parent;
         }
         return entity;
+    }
+
+    /** 文镜幻境演出期间，玩家模型通过 PoseStack 位移表演；跳过原版视锥剔除以防在弹幕/回身踢镜头中消失。 */
+    @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
+    private void lensouls$keepMirageCutscenePlayer(Entity entity, Frustum frustum, double x, double y, double z,
+                                                   CallbackInfoReturnable<Boolean> cir) {
+        if (com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(entity)) {
+            cir.setReturnValue(true);
+        }
     }
 
     @Inject(method = RENDER_METHOD, at = @At("HEAD"))

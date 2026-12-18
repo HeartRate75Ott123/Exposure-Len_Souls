@@ -892,5 +892,11 @@
   "entity.lensouls.dawn_core": "Core of Dawn",
   "message.lensouls.dawn_core.interact_hint": "§eRight-click to interact",
   "message.lensouls.twilight_dawn.restored": "§6The twilight fades as dawn returns — the sun rises over this forest once more.",
-  "message.lensouls.arena.reset": "§7All challengers have fallen. The barrier fades and the Core of Dawn returns."
+  "message.lensouls.arena.reset": "§7All challengers have fallen. The barrier fades and the Core of Dawn returns.",
+  "entity.lensouls.wen_jing_guide": "Wen Jing",
+  "dimension.lensouls.awakening_mirage": "Mirage, the Hour of Awakening",
+  "mirage.lensouls.retry": "Rematch",
+  "mirage.lensouls.you": "You",
+  "command.lensouls.mirage.reset": "Your progress in Wen Jing's mirage has been reset. Your next visit will start at the beginning of the path.",
+  "command.lensouls.mirage.restart": "Your progress in Wen Jing's mirage has been reset. Returning to the beginning of the path."
 }

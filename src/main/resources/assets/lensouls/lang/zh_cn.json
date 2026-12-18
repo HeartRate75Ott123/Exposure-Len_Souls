@@ -892,5 +892,11 @@
   "entity.lensouls.dawn_core": "朝之核",
   "message.lensouls.dawn_core.interact_hint": "§e右键以交互",
   "message.lensouls.twilight_dawn.restored": "§6暮色散尽，晨曦重临——这片森林的太阳再次升起了。",
-  "message.lensouls.arena.reset": "§7挑战者全数陨落，五指悬庭的结界已消散，朝之核重新归位。"
+  "message.lensouls.arena.reset": "§7挑战者全数陨落，五指悬庭的结界已消散，朝之核重新归位。",
+  "entity.lensouls.wen_jing_guide": "文镜",
+  "dimension.lensouls.awakening_mirage": "幻境，醒悟之时",
+  "mirage.lensouls.retry": "直接重战",
+  "mirage.lensouls.you": "你",
+  "command.lensouls.mirage.reset": "你的文镜幻境进度已重置。下次进入时将从悔悟之路开始。",
+  "command.lensouls.mirage.restart": "你的文镜幻境进度已重置，正在返回悔悟之路起点。"
 }

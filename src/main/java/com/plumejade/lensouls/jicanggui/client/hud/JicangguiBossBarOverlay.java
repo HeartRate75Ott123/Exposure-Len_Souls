@@ -35,9 +35,9 @@ import java.util.UUID;
  * 拦截 {@link CustomizeGuiOverlayEvent.BossEventProgress}，仅针对季沧癸替换原版干瘪血条：
  * <ol>
  *   <li>通过实体同步的专属 BossBar UUID 精确 1 对 1 绑定每只季沧癸的独立血条动画状态，多只同屏互不串扰；</li>
- *   <li>在透明血条框内槽（精确测量 UV: {@code 0.203..0.797 × 0.486..0.742}）用自定义着色器
+ *   <li>在透明血条框内槽（精确测量 UV: {@code 0.1277..0.8883 × 0.3750..0.7812}）用自定义着色器
  *       {@code jicanggui_bossbar.fsh} 绘制流动能量血槽 + 受击延迟扣血金红残影条 + 50% 转阶段刻度；</li>
- *   <li>叠加绘制 256×110 透明通道像素风堕落海洋族冒险家冰火血条边框 {@code jicanggui_bossbar.png}；</li>
+ *   <li>叠加绘制 376×64（188×32 规格，对齐文镜）透明通道像素风冰火浪潮×兜帽冒险家血条边框 {@code jicanggui_bossbar.png}；</li>
  *   <li>全视距 + 死亡残留包双保险识别：无论距离远近或死亡瞬间，绝不退回显示原版红色血条。</li>
  * </ol>
  */
@@ -47,14 +47,14 @@ public final class JicangguiBossBarOverlay {
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "textures/gui/jicanggui_bossbar.png");
     private static final String JICANGGUI_TRANSLATION_KEY = "entity.lensouls.twilight_twisted_jicanggui";
 
-    // 实测 256×110 透明血条框精确内槽 UV（略微内扩 1px 藏在金属边框后防漏缝）
-    private static final float TROUGH_U0 = 0.203F;
-    private static final float TROUGH_V0 = 0.486F;
-    private static final float TROUGH_U1 = 0.797F;
-    private static final float TROUGH_V1 = 0.742F;
+    // 实测原生 246×67 零缩放像素血条框精确内槽 UV（微扩 1px 防漏缝；与文镜同 0.75× 像素缩放，内槽均精确为 121.5×15.0 GUI px）
+    private static final float TROUGH_U0 = 0.1667F;
+    private static final float TROUGH_V0 = 0.4328F;
+    private static final float TROUGH_U1 = 0.8333F;
+    private static final float TROUGH_V1 = 0.7612F;
 
-    private static final int DRAW_W = 124;
-    private static final int DRAW_H = 53; // 保持 256:110 原始比例（原 248×106 的 0.5x）
+    private static final int DRAW_W = 185;
+    private static final int DRAW_H = 50;
     private static final long STATE_EXPIRE_NANOS = 5_000_000_000L;
     private static final long REAPPEAR_SNAP_NANOS = 500_000_000L;
 
@@ -106,7 +106,7 @@ public final class JicangguiBossBarOverlay {
             return;
         }
 
-        event.setIncrement(DRAW_H + 1);
+        event.setIncrement(DRAW_H + 3);
 
         BarAnimState state = BAR_STATES.computeIfAbsent(barId, id -> new BarAnimState());
         boolean freshBar = !state.initialized
@@ -154,7 +154,7 @@ public final class JicangguiBossBarOverlay {
         GuiGraphics g = event.getGuiGraphics();
         int screenW = mc.getWindow().getGuiScaledWidth();
         int x = (screenW - DRAW_W) / 2;
-        int y = Math.max(2, event.getY() - 6);
+        int y = Math.max(4, event.getY() - 2);
 
         // 1. 在血条内槽绘制 GLSL 流动能量血槽！
         float fx0 = x + DRAW_W * TROUGH_U0;
@@ -164,10 +164,10 @@ public final class JicangguiBossBarOverlay {
         drawShaderFill(g, fx0, fy0, fx1, fy1, (now % 1_000_000_000_000L) / 1.0E9F,
                 hp, state.ghostHp, state.phaseMix, state.hurtFlash);
 
-        // 2. 叠加绘制用户精修的 256×110 像素风冰火堕落冒险家透明外框
+        // 2. 叠加绘制原生 246×67（0.75× 精准像素绘制，与文镜完全同像素密度）像素风冰火浪潮×兜帽冒险家透明外框
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, 256, 110, 256, 110);
+        g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, 246, 67, 246, 67);
         RenderSystem.disableBlend();
 
         if (now - lastPruneNanos > 2_000_000_000L) {

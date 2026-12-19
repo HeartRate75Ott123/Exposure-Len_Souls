@@ -11,6 +11,7 @@
 //        5 = 三维 Z 字瞬步竖直空间折跃裂隙（暗靛虚空核 + 电青/金双刃边）
 //        6 = 圆形预警法阵; 7 = 长条预警; 8 = 110° 扇形扫射预警
 //        9 = 幽灵流光狼紫色风魂漩涡阵（零青蓝、零机誓金：极坐标对数螺旋风刃 + 暗紫魂雾核 + 外缘风丝）
+//        10 = 演出专用柔边单向气浪冲击环（快出慢收、纯主题色、轻微角向破边与空气尾雾，零回弹）
 // ============================================================================
 
 in vec2 vUV;
@@ -36,6 +37,42 @@ void main() {
     vec3 white = vec3(0.84, 0.97, 1.00);
     vec3 col = vColor.rgb;
     float alpha = 0.0;
+
+    if (Mode > 9.5) {
+        // ---- Mode 10: 演出专用柔边单向气浪冲击环（快出慢收、边扩边散、零回弹、零混金发黄） ----
+        if (r > 1.0) discard;
+        float prog = clamp(Progress, 0.0, 1.0);
+        float ease = 1.0 - pow(1.0 - prog, 3.2);
+        float waveR = mix(0.08, 0.90, ease);
+        float ang = r > 1e-4 ? atan(p.y, p.x) : 0.0;
+
+        // 连续周期角向气流起伏（在 ±π 处零接缝，打破 360° 死板塑料圈感）
+        float wisp = 0.78
+                + 0.14 * sin(ang * 3.0 + Time * 1.4)
+                + 0.08 * cos(ang * 5.0 - Time * 2.1 + 1.3)
+                + 0.06 * sin(ang * 9.0 + Time * 0.9 - 0.7);
+        float radJitter = (wisp - 0.78) * (0.045 + 0.055 * prog);
+        float rr = r + radJitter;
+
+        // 锋面随扩散自然变宽变软，内侧拖出渐隐空气尾雾，外侧附极薄晕边
+        float crestW = mix(0.055, 0.135, prog);
+        float crest = exp(-pow((rr - waveR) / crestW, 2.0));
+        float behind = max(0.0, waveR - rr);
+        float innerTail = exp(-behind * mix(9.5, 4.8, prog))
+                * smoothstep(waveR + crestW * 0.6, waveR - crestW * 0.2, rr);
+        float outerHalo = exp(-pow(max(0.0, rr - waveR) / (crestW * 1.65), 2.0)) * 0.34;
+
+        float lifeFade = smoothstep(0.0, 0.10, prog) * pow(1.0 - prog, 1.85);
+        float edgeFeather = smoothstep(1.0, 0.82, r);
+        float energy = (crest * 0.92 + innerTail * 0.36 + outerHalo) * clamp(wisp, 0.52, 1.15);
+
+        vec3 c = mix(vColor.rgb, vec3(0.95, 0.99, 1.0), clamp(crest * 0.58 * (1.0 - prog * 0.65), 0.0, 0.65));
+        c *= Intensity;
+        float a = clamp(energy * lifeFade * edgeFeather * vColor.a, 0.0, 0.86);
+        if (a < 0.012) discard;
+        fragColor = vec4(c * a, a);
+        return;
+    }
 
     if (Mode > 8.5) {
         // ---- Mode 9: 幽灵流光狼紫色风魂漩涡阵（零青蓝、零机誓金，完全响应 vColor.rgb） ----
@@ -313,7 +350,7 @@ void main() {
     } else if (Mode < 2.5) {
         // ---- Mode 2: 爆发 / 炮口加速环 / 折点菱环 ----
         float lifeFade = Progress > 0.72 ? (1.0 - (Progress - 0.72) / 0.28) : 1.0;
-        float a1 = ang + Time * 3.8;
+        float a1 = Time * 3.8;
         float a2 = ang - Time * 2.8;
         vec2 rp1 = mat2(cos(a1), -sin(a1), sin(a1), cos(a1)) * p;
         float diamond1 = abs(rp1.x) + abs(rp1.y);

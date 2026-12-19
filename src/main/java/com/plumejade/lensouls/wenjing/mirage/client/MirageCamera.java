@@ -50,8 +50,8 @@ public final class MirageCamera {
         { 3.25,  3.95, 1.38, -16.65, 0.50, 1.28}, // Side-3/4 Combo A clash
         { 4.55,  3.90, 1.55, -15.35, 0.50, 1.30}, // Parry Counter high-angle OTS (safe distance!)
         { 5.85,  4.05, 0.72, -16.95, 0.50, 1.48}, // Dramatic worm's-eye dive for soaring Roundhouse!
-        { 7.35,  4.00, 0.56, -17.65, 0.50, 1.12}, // Ultra-low mirror-water floor skim for Low Sweep!
-        { 8.35,  3.75, 1.05, -17.95, 0.50, 1.24}, // Tight Flying Knee -> Twin-Palm impact
+        { 7.35,  4.00, 0.56, -18.10, 0.50, 1.12}, // Ultra-low mirror-water floor skim for Low Sweep!
+        { 8.35,  3.75, 1.05, -18.40, 0.50, 1.24}, // Tight Flying Knee -> Twin-Palm impact
         { 9.45,  6.40, 1.88, -20.40, 0.54, 1.16}, // Wide pull framing Twin-Palm skid & recoil
         {11.35,  6.10, 1.72, -19.20, 0.54, 1.14}, // Elevated Steadicam Gun Burst #1
         {12.50,  5.40, 1.48, -16.80, 0.65, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
@@ -234,14 +234,14 @@ public final class MirageCamera {
         v = v.lerp(at(-0.22, 0.0, -16.02), smooth(4.42, 4.92, t));
         // 5.14s: Smooth 0.16s CQC afterimage dash #2 to FAR (-X) side away from camera!
         v = v.lerp(at(-0.55, 0.0, -15.55), smooth(5.14, 5.30, t));
-        // Roundhouse (5.92) & Low Sweep (7.42)
+        // Roundhouse (5.92) & Low Sweep (7.42): WenJing presses forward to close the gap (player never steps in!)
         v = v.lerp(at( 0.10, 0.0, -16.04), smooth(5.38, 5.90, t));
-        v = v.lerp(at(-0.08, 0.0, -16.12), smooth(6.35, 7.34, t));
+        v = v.lerp(at(-0.08, 0.0, -16.64), smooth(6.35, 7.34, t));
         // 7.52s: Smooth 0.14s CQC afterimage dash #3 into Flying Knee(8.12) — zero weird portal!
-        v = v.lerp(at( 0.16, 0.05, -15.92), smooth(7.52, 7.66, t));
-        v = v.lerp(at( 0.05, 0.00, -16.04), smooth(7.70, 8.12, t));
+        v = v.lerp(at( 0.16, 0.05, -16.44), smooth(7.52, 7.66, t));
+        v = v.lerp(at( 0.05, 0.00, -16.78), smooth(7.70, 8.12, t));
         // 8.50s: Twin-Palm step-in follow-up -> 8.52s recoil hover to mid-range!
-        v = v.lerp(at( 0.06, 0.00, -16.62), smooth(8.18, 8.48, t));
+        v = v.lerp(at( 0.06, 0.00, -17.12), smooth(8.18, 8.48, t));
         v = v.lerp(at(-0.45, 0.45, -10.20), smooth(8.52, 9.95, t));
 
         // 10.85s & 12.00s: True long-range Gun Burst Spatial Warps!
@@ -347,15 +347,15 @@ public final class MirageCamera {
         v = v.lerp(at( 0.18, 0, -17.34), smooth(5.02, 5.26, t));
         // Roundhouse (5.92): booming high-block pushes player back a forceful 0.58m!
         v = v.lerp(at( 0.12, 0, -17.92), smoothSnap(5.92, 6.32, t));
-        // Post-Roundhouse grounded half-step weight settle
-        v = v.lerp(at( 0.02, 0, -17.40), smooth(6.50, 7.12, t));
-        // Knee(8.12) stagger -> Twin-Palm(8.50) heroic airborne blast & mirror-floor braking skid (-17.80 -> -20.00)!
-        v = v.lerp(at( 0.06, 0, -17.18), smooth(7.68, 8.06, t));
-        v = v.lerp(at( 0.12, 0.0, -17.80), smoothSnap(8.12, 8.40, t));
+        // Post-Roundhouse grounded weight settle (stay planted at -17.92 — never step toward WenJing!)
+        v = v.lerp(at( 0.02, 0, -17.92), smooth(6.50, 7.12, t));
+        // Knee(8.12) stagger -> Twin-Palm(8.50) heroic airborne blast & mirror-floor braking skid (-18.30 -> -20.00)!
+        v = v.lerp(at( 0.06, 0, -17.92), smooth(7.68, 8.06, t));
+        v = v.lerp(at( 0.12, 0.0, -18.30), smoothSnap(8.12, 8.40, t));
         if (t >= 8.50 && t < 9.88) {
             double skidU = smooth(8.50, 9.88, t);
             double slideProg = 1.0 - Math.pow(1.0 - skidU, 2.25);
-            double zPos = Mth.lerp(slideProg, -17.80, -20.00);
+            double zPos = Mth.lerp(slideProg, -18.30, -20.00);
             double xPos = Mth.lerp(slideProg, 0.12, 0.0);
             double hopY = (t < 8.88) ? Math.sin(Mth.clamp((t - 8.50) / 0.38, 0.0, 1.0) * Math.PI) * 0.40 : 0.0;
             v = at(xPos, hopY, zPos);

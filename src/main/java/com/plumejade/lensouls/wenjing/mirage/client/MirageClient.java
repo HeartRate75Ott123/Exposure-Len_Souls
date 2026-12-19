@@ -191,8 +191,8 @@ public final class MirageClient {
             }
             if (fireOnce("open_kick_hit", 0.26)) {
                 Vec3 hitP = playerActual(0.26).add(0.0, 1.12, 0.28);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitP, Vec3.ZERO, 1.48f, 0x6EEBFF, 10, 0);
-                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(hitP.x, FLOOR + 0.08, hitP.z), Vec3.ZERO, 3.2f, 0x4CEBFF, 12, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitP, Vec3.ZERO, 1.48f, 0x6EEBFF, 10, 99);
+                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(hitP.x, FLOOR + 0.08, hitP.z), Vec3.ZERO, 3.2f, 0x4CEBFF, 12, 99);
                 WenJingWorldVfx.emitFineSparks(hitP, new Vec3(0.0, 0.24, -1.0), 22, 4.8f, 0.135f, 0x9AF2FF, true);
             }
             double[] openSkidSparks = {0.78, 0.96, 1.16, 1.36};
@@ -290,7 +290,7 @@ public final class MirageClient {
                     if (ht == 8.50) {
                         // Twin-palm blast right on player chest (+Z front of torso) -> restrained shockwave & crisp needle sparks
                         Vec3 hitP = playP.add(0.0, 1.14, 0.30);
-                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(hitP.x, FLOOR + 0.08, hitP.z), Vec3.ZERO, 3.6f, 0x4CEBFF, 14, 0);
+                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(hitP.x, FLOOR + 0.08, hitP.z), Vec3.ZERO, 3.6f, 0x4CEBFF, 14, 99);
                         WenJingWorldVfx.emitFineSparks(hitP, pushDir.add(0, 0.22, 0), 18, 4.2f, 0.115f, 0x7CEEFF, true);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, hitP, Vec3.ZERO, 1.10f, 0, 10, 0);
                     } else if (ht == 2.45 || ht == 2.88 || ht == 4.70) {
@@ -305,20 +305,20 @@ public final class MirageClient {
                         // Low sweep skimming mirror floor strictly at FLOOR + 0.06 -> restrained floor ripple & fine sparks
                         Vec3 mid = bossP.lerp(playP, 0.52);
                         Vec3 floorGraze = new Vec3(mid.x, FLOOR + 0.06, mid.z);
-                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(floorGraze.x, FLOOR + 0.08, floorGraze.z), Vec3.ZERO, 2.3f, 0x8CE8FF, 11, 0);
+                        vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(floorGraze.x, FLOOR + 0.08, floorGraze.z), Vec3.ZERO, 2.3f, 0x8CE8FF, 11, 99);
                         WenJingWorldVfx.emitFineSparks(floorGraze, new Vec3(0.6, 0.48, -0.4), 10, 3.0f, 0.085f, 0x8CE8FF, false);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, floorGraze, Vec3.ZERO, 0.45f, 0, 6, 0);
                     } else if (ht == 5.92) {
                         // Heavy roundhouse impact -> restrained crisp ring (1.30) + fine sparks
                         Vec3 guardP = playP.add(0.08, 1.32, 0.30);
                         WenJingWorldVfx.emitFineSparks(guardP, pushDir.add(0, 0.28, 0), 14, 3.8f, 0.105f, 0x88F0FF, true);
-                        vfx(WenJingVfxKind.LANCE_REDIRECT_RING, guardP, Vec3.ZERO, 1.30f, 0x4CEBFF, 10, 0);
+                        vfx(WenJingVfxKind.LANCE_REDIRECT_RING, guardP, Vec3.ZERO, 1.30f, 0x4CEBFF, 10, 99);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, guardP, Vec3.ZERO, 0.88f, 0, 9, 0);
                     } else {
                         // 8.12s Flying knee -> compact small ring (1.05) + crisp fine sparks
                         Vec3 kneeP = playP.add(0.0, 0.96, 0.26);
                         WenJingWorldVfx.emitFineSparks(kneeP, pushDir.add(0, 0.20, 0), 13, 3.5f, 0.100f, 0xA8F6FF, true);
-                        vfx(WenJingVfxKind.LANCE_REDIRECT_RING, kneeP, Vec3.ZERO, 1.05f, 0x8CE8FF, 8, 0);
+                        vfx(WenJingVfxKind.LANCE_REDIRECT_RING, kneeP, Vec3.ZERO, 1.05f, 0x8CE8FF, 8, 99);
                         vfx(WenJingVfxKind.CAMERA_SHAKE, kneeP, Vec3.ZERO, 0.70f, 0, 8, 0);
                     }
                 }
@@ -429,7 +429,7 @@ public final class MirageClient {
                 sound(WenJingSounds.GRAPPLE_HIT.get(), 0.72f, 1.06f);
                 sound(SoundEvents.PLAYER_HURT, 0.68f, 1.04f);
                 vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.25f, 0x00EEFF, 14, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, pChest, Vec3.ZERO, 1.38f, 0xFF3B66, 10, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, pChest, Vec3.ZERO, 1.38f, 0xFF3B66, 10, 99);
                 WenJingWorldVfx.emitFineSparks(pChest, new Vec3(0, 0.32, -1.0), 18, 4.0f, 0.140f, 0xFF4B72, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, pChest, Vec3.ZERO, 0.56f, 0, 9, 0);
             }
@@ -445,7 +445,14 @@ public final class MirageClient {
                 vfx(WenJingVfxKind.GRAPPLE_SNAP_SPARK, snapPos, Vec3.ZERO, 1.10f, 0x00DCFF, 10, 0);
             }
             if (fireOnce("grapple_exec", 19.80)) {
-                Vec3 from = liveMuzzle(19.80);
+                Vec3 bp = MirageCamera.actor(19.80);
+                double rad = Math.toRadians(MirageCamera.actorYaw(19.80));
+                Vec3 fwd = new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
+                Vec3 rgt = new Vec3(-Math.cos(rad), 0.0, -Math.sin(rad));
+                // Exact grapple_vault (1.68s) loc_gun_muzzle offset verified from wen_jing_guide.geo.json + wen_jing.animation.json
+                Vec3 from = bp.add(fwd.scale(1.20)).add(rgt.scale(0.455)).add(0.0, 1.481, 0.0);
+                com.plumejade.lensouls.LenSouls.LOGGER.info("[MirageMuzzle] grapple_exec t={} actor={} yaw={} cachedMuzzle={} exactFrom={}",
+                        String.format("%.3f", time), bp, String.format("%.1f", MirageCamera.actorYaw(19.80)), MirageArt.muzzle, from);
                 // Player has whipped around facing -Z toward WenJing -> beam strikes center chest (-Z front)!
                 Vec3 aim = playerActual(19.80).add(0.0, 1.06, -0.22);
                 Vec3 shotDir = aim.subtract(from).normalize();
@@ -453,7 +460,7 @@ public final class MirageClient {
                 sound(WenJingSounds.CHARGED_EXECUTION.get(), 0.76f, 1.18f);
                 sound(SoundEvents.PLAYER_HURT, 0.78f, 0.94f);
                 vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.28f, 0xFF2E54, 12, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, aim, Vec3.ZERO, 1.52f, 0xFF2E54, 11, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, aim, Vec3.ZERO, 1.52f, 0xFF2E54, 11, 99);
                 WenJingWorldVfx.emitFineSparks(aim, shotDir, 24, 5.0f, 0.160f, 0xFF3D64, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, aim, Vec3.ZERO, 0.80f, 0, 11, 0);
             }
@@ -462,14 +469,14 @@ public final class MirageClient {
                 Vec3 pNow = playerActual(20.34);
                 Vec3 slamP = new Vec3(pNow.x, FLOOR + 0.06, pNow.z);
                 sound(WenJingSounds.MIRAGE_HIT_HEAVY_BLOCK.get(), 0.62f, 0.76f);
-                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(slamP.x, FLOOR + 0.08, slamP.z), Vec3.ZERO, 2.4f, 0xFF5A7A, 12, 0);
+                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(slamP.x, FLOOR + 0.08, slamP.z), Vec3.ZERO, 2.4f, 0xFF5A7A, 12, 99);
                 WenJingWorldVfx.emitFineSparks(slamP, new Vec3(0, 0.55, 0.85), 16, 3.8f, 0.135f, 0xFF7B96, true);
             }
 
             // Line 9 (20.91 - 22.85s): Kick Finisher -> exact foot-to-back contact (+Z back of rising player) -> Boot-Heel Skid!
             if (fireOnce("kick_impact", 21.15)) {
                 Vec3 hitPos = playerActual(21.15).add(0.0, 0.88, 0.26);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitPos, Vec3.ZERO, 1.65f, 0x8CE8FF, 11, 0);
+                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, hitPos, Vec3.ZERO, 1.65f, 0x8CE8FF, 11, 99);
                 WenJingWorldVfx.emitFineSparks(hitPos, new Vec3(0, 0.24, -1.0), 26, 5.4f, 0.175f, 0x9AF2FF, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, hitPos, Vec3.ZERO, 1.25f, 0, 13, 0);
             }

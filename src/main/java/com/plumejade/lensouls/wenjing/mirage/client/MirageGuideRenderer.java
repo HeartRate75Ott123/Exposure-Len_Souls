@@ -48,6 +48,7 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     private final Map<String, Vec3> frameWorldLocators = new HashMap<>(8);
     private boolean capturingAfterimage;
     private boolean collectingLocators;
+    private boolean inReRenderPass;
     private Vec3 captureOrigin = Vec3.ZERO;
     private double lastDashGhostTime = -10.0;
     private Vec3 lastDashGhostPos = null;
@@ -208,17 +209,13 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     public void renderRecursively(PoseStack pose, MirageGuide animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                                   float partialTick, int packedLight, int packedOverlay, int colour) {
-        super.renderRecursively(pose, animatable, bone, renderType, bufferSource, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, colour);
-        String bName = bone.getName();
-        // Match real-combat WenJingRenderer.java EXACTLY: read native GeckoLib getLocalPosition (pure offset from actorPos, 100% locked to rotating backpack & nozzles!)
-        if (!isReRender && collectingLocators && !bone.isHidden() && TRACKED_SET.contains(bName)) {
-            var lp = bone.getLocalPosition();
-            if (Double.isFinite(lp.x) && Double.isFinite(lp.y) && Double.isFinite(lp.z)
-                    && (lp.x != 0.0 || lp.y != 0.0 || lp.z != 0.0)) {
-                Vec3 actorPos = MirageCamera.actor(time);
-                frameWorldLocators.put(bName, actorPos.add(lp.x, lp.y, lp.z));
-            }
+        boolean prevReRender = inReRenderPass;
+        inReRenderPass = isReRender;
+        try {
+            super.renderRecursively(pose, animatable, bone, renderType, bufferSource, buffer, isReRender,
+                    partialTick, packedLight, packedOverlay, colour);
+        } finally {
+            inReRenderPass = prevReRender;
         }
     }
 
@@ -226,6 +223,14 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     public void renderCubesOfBone(PoseStack pose, GeoBone bone, VertexConsumer buffer, int light, int overlay, int color) {
         super.renderCubesOfBone(pose, bone, buffer, light, overlay, color);
         String bName = bone.getName();
+        if (!inReRenderPass && collectingLocators && !bone.isHidden() && TRACKED_SET.contains(bName)) {
+            Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            Matrix4f worldMat = new Matrix4f().translate((float) cam.x, (float) cam.y, (float) cam.z).mul(pose.last().pose());
+            Vector3f wp = worldMat.transformPosition(new Vector3f(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F));
+            if (Float.isFinite(wp.x) && Float.isFinite(wp.y) && Float.isFinite(wp.z)) {
+                frameWorldLocators.put(bName, new Vec3(wp.x, wp.y, wp.z));
+            }
+        }
         if (!capturingAfterimage || bone.isHidden() || bone.getCubes().isEmpty()) return;
         Matrix4f poseMat = pose.last().pose();
         Vector3f scaleCheck = poseMat.getScale(new Vector3f());

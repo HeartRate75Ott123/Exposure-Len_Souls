@@ -2499,6 +2499,9 @@ public final class WenJingWorldVfx {
                                 rad * 0.94F, timeSec * 1.15F, t, 1.02F, 1.0F, 0.06F, 0.90F, 1.0F, 0.78F);
                         drawSigilPlane(shader, p0, camRight, camUp,
                                 rad * 0.62F, timeSec * 1.8F, t, 1.06F, 2.0F, 1.0F, 0.82F, 0.22F, 0.84F);
+                    } else if (fx.extraInt == 99) {
+                        drawSigilPlane(shader, p0.add(0, 0.10, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1),
+                                rad, timeSec, t, 1.02F, 10.0F, r, g, bl, 0.86F);
                     } else {
                         drawSigilPlane(shader, p0.add(0, 0.14, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1),
                                 rad, timeSec, t, 1.02F, 1.0F, 0.02F, 0.88F, 1.0F, 0.90F);
@@ -2532,7 +2535,7 @@ public final class WenJingWorldVfx {
                 case WARP_RIFT -> drawSigilPlane(shader, p0, camRight, new Vec3(0, 1, 0), Math.max(1.15F, fx.scale * 1.35F),
                         timeSec, t, 1.04F, 5.0F, r, g, bl, 0.92F);
                 case LANCE_REDIRECT_RING -> drawSigilPlane(shader, p0, camRight, camUp, Math.max(0.85F, fx.scale * 1.25F),
-                        timeSec * 2.0F, t, 1.00F, 2.0F, r, g, bl, 0.88F);
+                        timeSec * 2.0F, t, 1.00F, fx.extraInt == 99 ? 10.0F : 2.0F, r, g, bl, 0.88F);
                 case BOLT_HIT_SPARK -> {
                     if (fx.extraInt >= 1) {
                         float sigilMode = (fx.extraInt == 3) ? 9.0F : 2.0F;

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.wenjing.client.shader.WenJingShaders;
+import com.plumejade.lensouls.wenjing.client.vfx.WenJingWorldVfx;
 import com.plumejade.lensouls.wenjing.mirage.Mirage;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphics;
@@ -43,6 +44,9 @@ public final class MirageArt {
     private static double lastWakeX = Double.NaN, lastWakeZ = Double.NaN, lastWakeClock = 0.0;
     private static double smoothVx = 0.0, smoothVz = 0.0, smoothSpeed = 0.0, smoothAngle = 0.0;
     private static int wakeSeq = 0;
+    private static final int MIRAGE_THRUSTER_KEY = -9000;
+    private static long lastThrusterNanos = 0L;
+    private static Vec3 lastThrusterActorPos = null;
     private static final double TAU = 2 * PI;
 
     private record Shard(double born, double x, double z, double vx, double vz, double vy, int life, double seed, boolean mark) {}
@@ -54,7 +58,12 @@ public final class MirageArt {
 
     static void change(int old, int next) {
         if ((next == HALL || next == FOLD) && old != TALK && old != FOLD) guideStart = session;
-        if (old == INTRO || next == INTRO) { muzzle = book = thrusterL = thrusterR = grappleHand = backpackPos = null; }
+        if (old == INTRO || next == INTRO) {
+            muzzle = book = thrusterL = thrusterR = grappleHand = backpackPos = null;
+            WenJingWorldVfx.clearCustomThrusterPair(MIRAGE_THRUSTER_KEY);
+            lastThrusterNanos = 0L;
+            lastThrusterActorPos = null;
+        }
         if (next != FIGHT) { shards.clear(); slamPools.clear(); }
         if (next < POEM) {
             wakes.clear();
@@ -694,13 +703,13 @@ public final class MirageArt {
         Vec3 camRight = new Vec3(camObj.getLeftVector()).scale(-1.0D);
         Vec3 camUp = new Vec3(camObj.getUpVector());
 
-        // 0. Rear Shot 1: Mechanical Backpack Holographic Assembly & Lock-In Ring (synced to Blockbench `mirage_backpack_equip` 0.48..1.28s)
-        double assembleFade = window(t, 0.48, 1.32, 0.16);
+        // 0. Mechanical Backpack Holographic Assembly & Lock-In Ring (synced to fast 1.65x `mirage_backpack_equip` 0.46..1.38s)
+        double assembleFade = window(t, 0.46, 1.38, 0.14);
         if (assembleFade > 0.01) {
             setScreenBlend();
             ShaderInstance sigilSh = WenJingShaders.arcaneSigilShader;
             Vec3 bp = MirageCamera.actor(t);
-            double equipU = smooth(0.48, 1.22, t);
+            double equipU = smooth(0.46, 1.24, t);
             double yawRad = toRadians(MirageCamera.actorYaw(t));
             Vec3 backDir = new Vec3(sin(yawRad), 0.0, -cos(yawRad));
             Vec3 anchor = (backpackPos != null ? backpackPos : bp.add(0, 1.24, 0).add(backDir.scale(0.24)))
@@ -709,40 +718,82 @@ public final class MirageArt {
             drawSigilQuad(sigilSh, anchor, camRight, camUp,
                     (float) (Mth.lerp(equipU, 0.92, 0.54)), timeSec * 3.4f, 0.0f, 1.05f, 0.0f,
                     0.06f, 0.90f, 1.0f, (float) (0.86 * assembleFade));
-            // Crisp cyan lock-in flash pulse at exact mechanical lock timestamp (1.20s)!
-            if (t >= 1.20 && t <= 1.56) {
-                float u = (float) clamp((t - 1.20) / 0.36, 0.0, 1.0);
+            // Crisp cyan lock-in flash pulse at exact mechanical lock timestamp (1.22s)!
+            if (t >= 1.22 && t <= 1.54) {
+                float u = (float) clamp((t - 1.22) / 0.32, 0.0, 1.0);
                 drawSigilQuad(sigilSh, anchor, camRight, camUp,
                         Mth.lerp(u, 0.38f, 1.35f), -timeSec * 4.5f, u, 1.15f, 2.0f,
                         0.45f, 0.96f, 1.0f, 0.92f * (1.0f - u));
             }
         }
 
-        // 1. Dual Backpack Ion Thruster Plumes (exact real combat plasmaBeamShader Mode 3!)
-        // STRICTLY ignites at 1.36s AFTER Blockbench `mirage_backpack_equip` finishes docking & locking at 1.28s!
-        double packOn = smooth(1.36, 1.54, t);
-        if (packOn > 0.01 && thrusterL != null && thrusterR != null) {
+        // 1. Dual Backpack Ion Thruster Plumes — 100% real-combat velocity-deflected advected plasma ribbon!
+        // Ignites at 1.32s right as backpack locks -> blasts full afterburner for 1.42-2.05s 14m pursuit!
+        double packOn = smooth(1.32, 1.46, t);
+        if (packOn <= 0.01) {
+            WenJingWorldVfx.clearCustomThrusterPair(MIRAGE_THRUSTER_KEY);
+            lastThrusterNanos = 0L;
+            lastThrusterActorPos = null;
+        } else if (thrusterL != null && thrusterR != null) {
+            Vec3 curActor = MirageCamera.actor(t);
+            // Cut trail immediately during any spatial warp window (10.85 / 12.00 / 20.78s) or sudden jump so ribbons NEVER stretch across the arena!
+            boolean inWarpWindow = false;
+            for (double wt : MirageCamera.WARPS) {
+                if (Math.abs(t - wt) < 0.09) { inWarpWindow = true; break; }
+            }
+            if (inWarpWindow || (lastThrusterActorPos != null && curActor.distanceToSqr(lastThrusterActorPos) > 0.64)) {
+                WenJingWorldVfx.clearCustomThrusterPair(MIRAGE_THRUSTER_KEY);
+            }
+            lastThrusterActorPos = curActor;
+
             double yawRad = toRadians(MirageCamera.actorYaw(t));
             Vec3 backDir = new Vec3(sin(yawRad), 0.0, -cos(yawRad));
-            // Boost afterburner during ignition flash, dashes, aerial hover, grapple vault, and flying kick!
-            double thrust = 0.28
-                    + 0.45 * window(t, 1.36, 1.72, 0.10)
-                    + 0.58 * window(t, 8.25, 10.25, 0.25)
-                    + 0.48 * window(t, 12.25, 18.20, 0.25)
-                    + 0.72 * window(t, 18.85, 19.65, 0.12)
-                    + 0.72 * window(t, 20.75, 22.15, 0.15);
-            thrust = clamp(thrust, 0.24, 1.0);
-            Vec3 jetDir = backDir.scale(0.50 + 0.24 * thrust).add(0.0, -0.82, 0.0).normalize();
-            double len = (0.72 + 0.64 * thrust) * packOn;
-            float halfW = (float) (0.16 + 0.11 * thrust);
-            float afterburner = (float) clamp(0.24 + thrust * 0.74, 0.0, 1.0);
+            Vec3 aPrev = MirageCamera.actor(Math.max(0.0, t - 0.04));
+            Vec3 aNext = MirageCamera.actor(Math.min(INTRO_SECONDS, t + 0.04));
+            Vec3 vel = aNext.subtract(aPrev).scale(12.5);
+            double realSpeed = vel.length();
+            double moveBoost = smooth(1.2, 11.5, realSpeed);
 
+            double scriptedThrust = 0.24
+                    + 0.86 * window(t, 1.36, 2.06, 0.10)   // Full afterburner 14m opening jetpack pursuit!
+                    + 0.42 * window(t, 4.18, 4.44, 0.06)   // CQC afterimage dash #1
+                    + 0.42 * window(t, 5.10, 5.36, 0.06)   // CQC afterimage dash #2
+                    + 0.56 * window(t, 8.25, 10.25, 0.25)  // Post-Twin-Palm recoil hover
+                    + 0.46 * window(t, 12.25, 18.20, 0.25) // Aerial "吾名文镜" & Barrage hover
+                    + 0.80 * window(t, 18.85, 19.65, 0.12) // Grapple vault flip!
+                    + 0.82 * window(t, 20.85, 22.85, 0.18);// Final kick thrust & glide back!
+            float packNorm = (float) clamp((Math.max(scriptedThrust, moveBoost) - 0.22) / 0.78, 0.0, 1.0);
+
+            // Real-combat `computeThrusterJetDir` parity: gentle backward slant when grounded (prevents 90-deg floor kinks!)
+            // + smooth velocity deflection opposite motion vector so 14m pursuit & vault stream sleek jet trails!
+            double groundedBlend = 1.0 - smooth(0.15, 0.90, curActor.y - FLOOR);
+            Vec3 baseGroundedDir = backDir.scale(0.76).add(0.0, -0.65, 0.0);
+            Vec3 baseAirDir = backDir.scale(0.50).add(0.0, -0.86, 0.0);
+            Vec3 jetDir = baseAirDir.lerp(baseGroundedDir, groundedBlend);
+            if (realSpeed > 0.7 && realSpeed < 45.0) {
+                Vec3 velDir = vel.scale(1.0 / realSpeed);
+                double maxDeflect = Mth.lerp(groundedBlend, 0.92, 0.58);
+                double deflect = Math.min(maxDeflect, (realSpeed / 9.5) * maxDeflect);
+                Vec3 candidate = jetDir.subtract(velDir.scale(deflect));
+                double backDot = candidate.x * backDir.x + candidate.z * backDir.z;
+                if (backDot < 0.18) {
+                    candidate = candidate.add(backDir.scale(0.18 - backDot));
+                }
+                jetDir = candidate;
+            }
+            jetDir = jetDir.lengthSqr() > 1.0E-5 ? jetDir.normalize() : baseAirDir.normalize();
+
+            long nowNs = System.nanoTime();
+            float dt = (lastThrusterNanos > 0L)
+                    ? (float) clamp((nowNs - lastThrusterNanos) * 1.0E-9, 0.0, 0.04)
+                    : 0.016F;
+            lastThrusterNanos = nowNs;
+
+            RenderSystem.disableCull();
             setScreenBlend();
-            ShaderInstance beamSh = WenJingShaders.plasmaBeamShader;
-            drawCrossedBeam(beamSh, thrusterL.subtract(camPos), thrusterL.add(jetDir.scale(len)).subtract(camPos),
-                    halfW, timeSec, afterburner, 1.22f, 3.0f, 0.04f, 0.88f, 1.0f, (float) (0.96 * packOn));
-            drawCrossedBeam(beamSh, thrusterR.subtract(camPos), thrusterR.add(jetDir.scale(len)).subtract(camPos),
-                    halfW, timeSec + 0.35f, afterburner, 1.22f, 3.0f, 0.04f, 0.88f, 1.0f, (float) (0.96 * packOn));
+            WenJingWorldVfx.renderCustomThrusterPair(
+                    mc().level, MIRAGE_THRUSTER_KEY, thrusterL, thrusterR,
+                    jetDir, backDir, packNorm, (float) packOn, camPos, timeSec, dt);
         }
 
         // 2. Real Combat Spellbook Arcane Sigils blooming gently as grimoire glides to center during "吾名文镜"!
@@ -776,23 +827,43 @@ public final class MirageArt {
                     if (orbMode != mode) continue;
                     int wave = k / 14;
                     int idx = k % 14;
-                    double fireT = (wave == 0 ? 14.55 : 15.45) + idx * 0.055;
-                    double dur = 1.85;
+                    // Strictly synced to barrage_volley.ogg's two audio phrases (Wave 0: 14.55-15.36s, breath 15.75-16.02s, Wave 1: 16.02-16.75s)!
+                    double fireT = (wave == 0) ? (14.55 + idx * 0.062) : (16.02 + idx * 0.056);
+                    double dur = (wave == 0) ? 1.48 : 1.32;
                     double ageSec = t - fireT;
                     if (ageSec <= 0.0 || ageSec >= dur) continue;
                     double u = ageSec / dur;
-                    float birthEnv = (float) smooth(0.0, 0.20, ageSec);
-                    float deathEnv = (float) (1.0 - smooth(dur - 0.36, dur, ageSec));
+                    float birthEnv = (float) smooth(0.0, 0.16, ageSec);
+                    float deathEnv = (float) (1.0 - smooth(dur - 0.28, dur, ageSec));
                     float env = birthEnv * deathEnv;
                     float scaleEnv = Mth.lerp(birthEnv, 0.25f, 1.0f) * Mth.lerp(deathEnv, 0.35f, 1.0f);
 
-                    double spreadAngle = ((idx - 6.5) / 6.5) * 0.78 + (wave == 1 ? 0.14 : -0.14);
-                    double sideX = sin(spreadAngle) * (3.6 + (idx % 3) * 1.15);
-                    double arcY = 0.45 + ((idx * 3 + wave) % 4) * 0.52;
-                    Vec3 pTarget = MirageCamera.player(fireT + 0.95).add(sideX, arcY, -2.6);
+                    // Grand full-screen symmetrical Danmaku curtain sweeping LEFT (+X) -> RIGHT (-X) on Wave 0 so player's initial dodge RIGHT (-X)
+                    // moves AWAY from the opening volley (zero running into the first orbs!), plus exact 1.28-block safe-corridor carving!
+                    double spreadAngle = ((6.5 - idx) / 6.5) * 0.80 + (wave == 0 ? 0.14 : -0.10);
+                    double sideX = sin(spreadAngle) * (3.85 + (idx % 3) * 1.15);
+                    double arcY = 0.50 + ((idx * 3 + wave) % 4) * 0.50;
+                    double archH = 0.78 + (idx % 3) * 0.28;
+                    Vec3 pTarget = MirageCamera.at(sideX, arcY, -17.2);
+
+                    // Compute exact pass-by clearance at player's Z-plane (u ≈ 0.66) and smoothly carve a 1.28-block safe corridor!
+                    double uPass = 0.66;
+                    double tPass = fireT + dur * uPass;
+                    Vec3 pAtPass = MirageCamera.player(tPass);
+                    double passX = Mth.lerp(uPass, source.x, pTarget.x) + sin(uPass * PI) * sideX * 0.30;
+                    double passY = Mth.lerp(uPass, source.y, pTarget.y) + sin(uPass * PI) * archH;
+                    double dx = passX - pAtPass.x;
+                    double dy = passY - (pAtPass.y + 0.95);
+                    double carveX = 0.0;
+                    if (Math.abs(dx) < 1.28 && Math.abs(dy) < 1.22) {
+                        double sign = (dx >= 0.0) ? 1.0 : -1.0;
+                        if (Math.abs(dx) < 0.08) sign = (idx % 2 == 0) ? 1.0 : -1.0;
+                        carveX = sign * (1.32 - Math.abs(dx));
+                    }
+
                     Vec3 p = source.lerp(pTarget, u).add(
-                            sin(u * PI) * sideX * 0.32,
-                            sin(u * PI) * (0.85 + (idx % 3) * 0.32),
+                            sin(u * PI) * (sideX * 0.30 + carveX),
+                            sin(u * PI) * archH,
                             0.0);
 
                     float rad = (mode == 1 ? 0.46f : 0.38f) * scaleEnv;
@@ -842,12 +913,13 @@ public final class MirageArt {
         ShaderInstance ribSh = WenJingShaders.ribbonTrailShader;
         if (ribSh == null) return;
         // {start, dur, yOff, radius, halfW, tiltDeg, startAngDeg, sweepDeg, intensity, alpha}
+        // Synced to WenJing's actual GeckoLib strike frames (accounting for 4-tick / 1-tick transition)!
         double[][] arcs = {
-                { 2.88, 0.24, 1.28, 0.96, 0.085,  12.0,  -85.0,  175.0, 1.10, 0.78 }, // 旋肘 wide spinning elbow
-                { 5.58, 0.28, 1.26, 1.18, 0.110,  18.0, -100.0,  200.0, 1.18, 0.86 }, // 旋风回旋踢 soaring roundhouse
-                { 7.10, 0.28, 0.26, 1.25, 0.095,   2.0,  -90.0,  190.0, 1.12, 0.82 }, // 贴地扫堂腿 low floor sweep
+                { 3.08, 0.24, 1.28, 0.96, 0.085,  12.0,  -85.0,  175.0, 1.10, 0.78 }, // 旋肘 wide spinning elbow (peak 3.18)
+                { 5.80, 0.28, 1.26, 1.18, 0.110,  18.0, -100.0,  200.0, 1.18, 0.86 }, // 旋风回旋踢 soaring roundhouse (peak 5.92)
+                { 7.30, 0.28, 0.26, 1.25, 0.095,   2.0,  -90.0,  190.0, 1.12, 0.82 }, // 贴地扫堂腿 low floor sweep (peak 7.42)
                 {14.08, 0.34, 1.38, 0.92, 0.075,  46.0,  -85.0,  145.0, 1.05, 0.74 }, // 挥臂召书 upward book summon
-                {20.90, 0.28, 1.18, 1.22, 0.115,  24.0,  -95.0,  195.0, 1.20, 0.88 }, // 终结飞踢 flying kick finisher
+                {21.05, 0.26, 1.18, 1.22, 0.115,  24.0,  -95.0,  195.0, 1.20, 0.88 }, // 终结飞踢 flying kick finisher (peak 21.15)
         };
         setScreenBlend();
         for (double[] a : arcs) {

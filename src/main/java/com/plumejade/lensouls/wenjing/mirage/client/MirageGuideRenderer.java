@@ -40,7 +40,7 @@ import static com.plumejade.lensouls.wenjing.mirage.client.MirageClient.*;
  */
 final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     private static final String[] TRACKED_LOCATORS = {
-            "loc_gun_muzzle", "loc_book_center", "loc_thruster_L", "loc_thruster_R", "loc_grapple_hand"
+            "backpack", "loc_gun_muzzle", "loc_book_center", "loc_thruster_L", "loc_thruster_R", "loc_grapple_hand"
     };
     private static final Set<String> TRACKED_SET = Set.of(TRACKED_LOCATORS);
 
@@ -50,6 +50,8 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     private boolean collectingLocators;
     private Vec3 captureOrigin = Vec3.ZERO;
     private double lastDashGhostTime = -10.0;
+    private Vec3 lastDashGhostPos = null;
+    private int pendingGhostLife = 10;
 
     static void register(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(GUIDE.get(), MirageGuideRenderer::new);
@@ -113,17 +115,27 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
                     getGeoModel().getBone(name).ifPresent(b -> b.setTrackingMatrices(true));
                 }
 
-                // Bake genuine WenJingAfterimageManager Fresnel ghosts during blinks & grapple vault flip!
-                boolean inGhost = (time >= 18.96 && time <= 19.56);
-                if (!inGhost) {
-                    for (double bt : MirageCamera.BLINKS) {
-                        if (time >= bt - 0.02 && time <= bt + 0.14) { inGhost = true; break; }
-                    }
+                // Bake genuine WenJingAfterimageManager Fresnel ghosts with BOTH time + spatial distance gating (crisp & airy, zero blurry overlap!):
+                boolean inPursuit = (time >= 1.44 && time <= 2.04);
+                boolean inCqcDash = (time >= 4.20 && time <= 4.38)
+                        || (time >= 5.12 && time <= 5.30)
+                        || (time >= 7.50 && time <= 7.66);
+                boolean inVault = (time >= 18.96 && time <= 19.56);
+                boolean inWarp = false;
+                for (double wt : MirageCamera.WARPS) {
+                    if (time >= wt - 0.03 && time <= wt + 0.02) { inWarp = true; break; }
                 }
+                boolean inGhost = inPursuit || inCqcDash || inVault || inWarp;
+                double ghostStep = inPursuit ? 0.085 : (inCqcDash ? 0.105 : (inVault ? 0.115 : 0.25));
+                double minDist   = inPursuit ? 2.40  : (inCqcDash ? 0.45  : (inVault ? 1.40  : 1.20));
+                int ghostLife    = inCqcDash ? 10 : 13;
                 if (!inGhost) {
-                    if (time < 0.8) lastDashGhostTime = -10.0;
-                } else if (time - lastDashGhostTime >= 0.045) {
+                    if (time < 0.4) { lastDashGhostTime = -10.0; lastDashGhostPos = null; }
+                } else if (time - lastDashGhostTime >= ghostStep
+                        && (lastDashGhostPos == null || lastDashGhostPos.distanceToSqr(actorPos) >= minDist * minDist)) {
                     lastDashGhostTime = time;
+                    lastDashGhostPos = actorPos;
+                    pendingGhostLife = ghostLife;
                     capturingAfterimage = true;
                     captureOrigin = actorPos;
                     capturedQuadFloats.clear();
@@ -138,7 +150,7 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
                 if (quadCount > 0) {
                     float[] arr = new float[capturedQuadFloats.size()];
                     for (int i = 0; i < arr.length; i++) arr[i] = capturedQuadFloats.get(i);
-                    WenJingAfterimageManager.submitBakedSnapshot(arr, quadCount, 0x00D8FF, 14);
+                    WenJingAfterimageManager.submitBakedSnapshot(arr, quadCount, 0x38EEFF, pendingGhostLife, 1.42F);
                 }
                 capturedQuadFloats.clear();
             }
@@ -199,8 +211,8 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
         super.renderRecursively(pose, animatable, bone, renderType, bufferSource, buffer, isReRender,
                 partialTick, packedLight, packedOverlay, colour);
         String bName = bone.getName();
-        // Match real-combat WenJingRenderer.java EXACTLY: read native GeckoLib getLocalPosition AFTER super.renderRecursively!
-        if (!isReRender && collectingLocators && !bone.isHidden() && (TRACKED_SET.contains(bName) || "backpack".equals(bName))) {
+        // Match real-combat WenJingRenderer.java EXACTLY: read native GeckoLib getLocalPosition (pure offset from actorPos, 100% locked to rotating backpack & nozzles!)
+        if (!isReRender && collectingLocators && !bone.isHidden() && TRACKED_SET.contains(bName)) {
             var lp = bone.getLocalPosition();
             if (Double.isFinite(lp.x) && Double.isFinite(lp.y) && Double.isFinite(lp.z)
                     && (lp.x != 0.0 || lp.y != 0.0 || lp.z != 0.0)) {

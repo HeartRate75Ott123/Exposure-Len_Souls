@@ -6,8 +6,9 @@
 //  Mode: 0 = 青蓝轨道炮 / 矩阵斩舰炮 / 狙击激光（暗靛外鞘 -> 饱和电青 -> 极细亮核）
 //        1 = 猩红青蓝背身处决弹 / 狙击锁敌红丝
 //        2 = 秘仪符文能量柱（淬金外缘 -> 电青柱身 -> 细白核）
-//        3 = 背包双推进器 3D 锥形离子喷焰（Mach Diamonds 马赫环 + 头宽尾尖收束）
+//        3 = 背包/尾翼单段 3D 锥形离子喷焰（Mach Diamonds 马赫环 + 头宽尾尖收束）
 //        4 = 真实贴面熔融焦痕带（炭黑焦边压暗地表 + 电青白热 -> 炽金 -> 暗烬退火裂槽，配合 defaultBlendFunc）
+//        5 = 背包双推进器几何收尖柔性平流尾焰（外缘与尾端零硬边羽化，防滤色叠加出碎块）
 // ============================================================================
 
 in vec2 vUV;
@@ -51,6 +52,44 @@ float fbm(vec2 p) {
 void main() {
     float u = vUV.x;
     float radial = abs(vUV.y - 0.5) * 2.0;
+
+    if (Mode > 4.5) {
+        // ---- Mode 5: 几何收尖柔性平流离子尾焰（边缘/尾端严格归零羽化，彻底消除叠层方块与硬切边） ----
+        float afterburner = clamp(Progress, 0.0, 1.0);
+        float flicker = 0.94 + 0.06 * sin(Time * 44.0 + u * 16.0);
+        float r = radial / flicker;
+
+        // 外缘严格归零包络，不依赖 r>1.0 硬裁切，多层滤色重叠也不出方块碎块
+        float edgeEnv = smoothstep(1.0, 0.48, r);
+        if (edgeEnv <= 0.001) discard;
+
+        float turb = fbm(vec2(u * 7.5 - Time * 24.0, vUV.y * 3.6));
+        // 马赫环集中在高压喷口前中段，后段平滑过渡为流动等离子尾流
+        float machZone = smoothstep(0.03, 0.12, u) * smoothstep(0.68, 0.18, u);
+        float machWave = pow(max(0.0, sin(u * 20.0 - Time * 18.0)), 5.0) * machZone;
+        float machDiamond = machWave * exp(-(r * r) / (0.34 * 0.34));
+
+        float innerCore = exp(-(r * r) / (0.24 * 0.24)) * smoothstep(0.92, 0.08, u);
+        float midFlame = smoothstep(0.92, 0.16, r + (turb - 0.5) * 0.16) * edgeEnv;
+        float nozzleHot = exp(-u * 6.0) * smoothstep(0.90, 0.14, r) * edgeEnv;
+
+        float headFade = smoothstep(0.0, 0.045, u);
+        float tailFade = smoothstep(1.0, 0.48, u);
+        float tipFade = headFade * tailFade * tailFade;
+
+        vec3 outerCol = mix(vec3(0.04, 0.16, 0.65), vec3(0.88, 0.45, 0.06), afterburner * 0.45);
+        vec3 mainCol  = mix(vec3(0.00, 0.80, 0.98), vec3(1.00, 0.82, 0.22), afterburner * 0.35);
+        vec3 coreCol  = vec3(0.76, 0.98, 1.00);
+
+        vec3 col = mix(outerCol, mainCol, clamp(midFlame * 0.88 + turb * 0.16, 0.0, 1.0));
+        col = mix(col, coreCol, clamp(innerCore * 0.72 + machDiamond * 0.82 + nozzleHot * 0.52, 0.0, 0.88));
+        col = clamp(col * Intensity, vec3(0.0), vec3(1.08));
+
+        float a = clamp((innerCore * 0.80 + midFlame * 0.56 + machDiamond * 0.46) * edgeEnv * tipFade * vColor.a, 0.0, 0.88);
+        if (a < 0.008) discard;
+        fragColor = vec4(clamp(col * a, vec3(0.0), vec3(0.96)), a);
+        return;
+    }
 
     if (Mode > 3.5) {
         // ---- Mode 4: 真实贴面炭黑熔融焦痕带（vUV.x = 世界弧长锁死地形，vColor.r = 冷却进度，vColor.g = 端头羽化） ----
@@ -104,9 +143,10 @@ void main() {
         float machWave = pow(max(0.0, sin(u * 22.0 - Time * 18.0)), 6.0) * smoothstep(0.88, 0.08, u);
         float machDiamond = machWave * exp(-pow(r / 0.38, 2.0));
 
-        float innerCore = exp(-pow(r / 0.24, 2.0)) * smoothstep(0.95, 0.12, u);
-        float midFlame = smoothstep(0.96, 0.18, r + (turb - 0.5) * 0.20);
-        float nozzleHot = exp(-u * 5.5) * smoothstep(0.95, 0.15, r);
+        float innerCore = exp(-(r * r) / (0.24 * 0.24)) * smoothstep(0.95, 0.12, u);
+        float edgeEnv = smoothstep(1.0, 0.66, r);
+        float midFlame = smoothstep(0.96, 0.18, r + (turb - 0.5) * 0.20) * edgeEnv;
+        float nozzleHot = exp(-u * 5.5) * smoothstep(0.95, 0.15, r) * edgeEnv;
         float tipFade = smoothstep(1.0, 0.75, u) * smoothstep(0.0, 0.05, u);
 
         vec3 outerCol = mix(vec3(0.04, 0.16, 0.65), vec3(0.88, 0.45, 0.06), afterburner * 0.45);
@@ -117,9 +157,9 @@ void main() {
         col = mix(col, coreCol, clamp(innerCore * 0.72 + machDiamond * 0.85 + nozzleHot * 0.55, 0.0, 0.90));
         col *= Intensity;
 
-        float a = clamp((innerCore * 0.82 + midFlame * 0.58 + machDiamond * 0.50) * tipFade * vColor.a, 0.0, 0.92);
+        float a = clamp((innerCore * 0.82 + midFlame * 0.58 + machDiamond * 0.50) * edgeEnv * tipFade * vColor.a, 0.0, 0.92);
         if (a < 0.015) discard;
-        fragColor = vec4(col * a, a);
+        fragColor = vec4(clamp(col * a, vec3(0.0), vec3(0.96)), a);
         return;
     }
 

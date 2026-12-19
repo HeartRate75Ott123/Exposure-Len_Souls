@@ -35,7 +35,9 @@ public final class MirageGuide extends PathfinderMob implements GeoEntity {
     public static final RawAnimation CAST_BARRAGE = RawAnimation.begin().thenLoop("cast_barrage");
     public static final RawAnimation GRAPPLE_VAULT = RawAnimation.begin().thenPlayAndHold("grapple_vault");
 
-    public record AnimCue(int cueId, RawAnimation anim) {}
+    public record AnimCue(int cueId, RawAnimation anim, float speed) {
+        public AnimCue(int cueId, RawAnimation anim) { this(cueId, anim, 1.0f); }
+    }
 
     /** Client-side hook supplied by MirageClient so MirageGuide remains server-safe. */
     public static Function<MirageGuide, AnimCue> clientCueResolver = e -> new AnimCue(0, MIRAGE_IDLE);
@@ -77,6 +79,7 @@ public final class MirageGuide extends PathfinderMob implements GeoEntity {
                 state.getController().transitionLength(blendTicks);
                 state.getController().forceAnimationReset();
             }
+            state.setControllerSpeed(cue.speed());
             state.setAnimation(cue.anim());
             return PlayState.CONTINUE;
         }));

@@ -216,7 +216,7 @@ public final class WenJingWorldVfx {
         }
     }
 
-    /** 精准在接触/摩擦点迸射一簇细长火星（与实战光束烧蚀同源渲染，绝无大块旋转光球）。 */
+    /** 精准在接触/摩擦点迸射一簇细长火星（与实战光束烧蚀同源渲染，整体放大并随速度动态拉长）。 */
     public static void emitFineSparks(Vec3 origin, Vec3 sprayDir, int count, float speed, float size, int color, boolean mixGold) {
         long now = System.nanoTime();
         Vec3 dir = sprayDir.lengthSqr() > 1.0E-5D ? sprayDir.normalize() : new Vec3(0.0D, 1.0D, 0.0D);
@@ -234,17 +234,19 @@ public final class WenJingWorldVfx {
             Vec3 vel = dir.scale(fwd)
                     .add(u.scale(Math.cos(ang) * spread))
                     .add(v.scale(Math.sin(ang) * spread))
-                    .add(0.0D, 0.55D + rand.nextDouble() * 1.35D, 0.0D);
+                    .add(0.0D, 0.65D + rand.nextDouble() * 1.45D, 0.0D);
             boolean useGold = mixGold && (i % 3 == 0);
-            float sr = useGold ? 1.00F : cr;
-            float sg = useGold ? 0.84F : cg;
-            float sb = useGold ? 0.34F : cb;
-            while (SCORCH_SPARKS.size() >= 160) SCORCH_SPARKS.remove(0);
+            // Primary bright streaks every 4th spark for strong light/heavy readability
+            float boost = (i % 4 == 0) ? 1.28F : 1.0F;
+            float sr = useGold ? 1.00F : Math.min(1.0F, cr * (i % 4 == 0 ? 1.15F : 1.0F));
+            float sg = useGold ? 0.86F : Math.min(1.0F, cg * (i % 4 == 0 ? 1.15F : 1.0F));
+            float sb = useGold ? 0.36F : Math.min(1.0F, cb * (i % 4 == 0 ? 1.15F : 1.0F));
+            while (SCORCH_SPARKS.size() >= 200) SCORCH_SPARKS.remove(0);
             SCORCH_SPARKS.add(new ScorchSpark(
-                    origin.add((rand.nextDouble() - 0.5D) * 0.08D, (rand.nextDouble() - 0.5D) * 0.08D, (rand.nextDouble() - 0.5D) * 0.08D),
+                    origin.add((rand.nextDouble() - 0.5D) * 0.10D, (rand.nextDouble() - 0.5D) * 0.10D, (rand.nextDouble() - 0.5D) * 0.10D),
                     vel, now,
-                    0.20F + rand.nextFloat() * 0.22F,
-                    size * (0.72F + rand.nextFloat() * 0.52F),
+                    0.30F + rand.nextFloat() * 0.28F,
+                    size * boost * (0.85F + rand.nextFloat() * 0.55F),
                     sr, sg, sb));
         }
     }
@@ -260,13 +262,14 @@ public final class WenJingWorldVfx {
         }
     }
 
-    /** 背包推进器单一 3D 排气平流羽流采样点（自带 3D 速度向量、贴地滑流与暂停/时停安全的逻辑寿命）。 */
+    /** 背包推进器单一 3D 排气平流羽流采样点（自带 3D 速度向量、贴地缓冲滑流与暂停/时停安全的逻辑寿命）。 */
     private static final class ThrusterPlumeSample {
         Vec3 pos;
         Vec3 vel;
         float ageSec;
         final float lifeSec;
         final float halfW;
+        double floorY = Double.NaN;
 
         ThrusterPlumeSample(Vec3 pos, Vec3 vel, float lifeSec, float halfW) {
             this.pos = pos;
@@ -1050,10 +1053,10 @@ public final class WenJingWorldVfx {
         return jetDir.lengthSqr() > 1.0E-5D ? jetDir.normalize() : baseAirDir.normalize();
     }
 
-    /** 轻量地表探测：按真实碰撞箱顶面探测暴露地面（支持台阶/半砖，拒绝把垂直墙体误判为地面导致火焰爬墙）。 */
+    /** 轻量地表探测：按真实碰撞箱顶面返回暴露地面顶面高度（支持台阶/半砖，拒绝把垂直墙体误判为地面导致火焰爬墙）。 */
     private static double probePlumeGroundY(ClientLevel level, double x, double y, double z) {
         if (level == null) return Double.NaN;
-        net.minecraft.core.BlockPos.MutableBlockPos mp = net.minecraft.core.BlockPos.containing(x, y + 0.15D, z).mutable();
+        net.minecraft.core.BlockPos.MutableBlockPos mp = net.minecraft.core.BlockPos.containing(x, y + 0.20D, z).mutable();
         for (int i = 0; i < 4; i++) {
             BlockState st = level.getBlockState(mp);
             if (!st.isAir() && st.blocksMotion()) {
@@ -1063,7 +1066,7 @@ public final class WenJingWorldVfx {
                     if (level.getBlockState(mp.above()).blocksMotion()) {
                         return Double.NaN;
                     }
-                    return mp.getY() + shape.max(Direction.Axis.Y) + 0.08D;
+                    return mp.getY() + shape.max(Direction.Axis.Y);
                 }
             }
             mp.move(0, -1, 0);
@@ -1071,12 +1074,12 @@ public final class WenJingWorldVfx {
         return Double.NaN;
     }
 
-    /** 单喷口 3D 排气平流 + 贴地滑流步进：静止成锥、移动自然成拖尾、触地顺势贴地向后滑行。 */
+    /** 单喷口 3D 排气平流 + 柔和贴地缓冲滑流步进：提前偏转防 90° 硬折，保持贴地净空防切地与尾端堆叠。 */
     private static void advectThrusterPlume(ClientLevel level, int key, Vec3 nozzleWorld,
                                             Vec3 jetDir, Vec3 backDir, float exhaustSpeed,
                                             float halfW, float lifeSec, float dt) {
         Deque<ThrusterPlumeSample> dq = THRUSTER_TRAILS.computeIfAbsent(key, k -> new ArrayDeque<>(68));
-        double damp = Math.exp(-dt * 3.8D);
+        double damp = Math.exp(-dt * 2.65D);
 
         var it = dq.iterator();
         while (it.hasNext()) {
@@ -1089,26 +1092,50 @@ public final class WenJingWorldVfx {
             Vec3 nextPos = s.pos.add(s.vel.scale(dt));
             Vec3 nextVel = s.vel.scale(damp);
 
-            // 地面效应滑流：仅当采样点向下运动或贴近暴露地表且贯入深度合理时触发，绝不顺墙上爬
-            if (nextVel.y < 0.15D) {
-                double groundY = probePlumeGroundY(level, nextPos.x, nextPos.y, nextPos.z);
-                if (!Double.isNaN(groundY) && nextPos.y < groundY && (groundY - nextPos.y) <= 0.48D) {
-                    nextPos = new Vec3(nextPos.x, groundY, nextPos.z);
+            double surfaceY = probePlumeGroundY(level, nextPos.x, nextPos.y, nextPos.z);
+            if (!Double.isNaN(surfaceY) && (nextPos.y - surfaceY) <= 1.25D) {
+                s.floorY = surfaceY;
+                double minClear = Math.max(0.14D, s.halfW * 0.52D);
+                double cushionTop = minClear + 0.44D;
+                double h = nextPos.y - surfaceY;
+
+                // 距离地面 0.58 格内即启动柔和气垫偏转，把向下速度平滑转为贴地滑流，消除 90° 死弯与上下抖动
+                if (h < cushionTop && h > -0.45D && nextVel.y < 0.0D) {
+                    double prox = Mth.clamp((cushionTop - h) / (cushionTop - minClear), 0.0D, 1.0D);
+                    double turn = 1.0D - Math.exp(-dt * (5.5D + 22.0D * prox * prox));
+                    double transferred = (-nextVel.y) * turn;
+                    double newVy = nextVel.y + transferred;
+                    double horizSpd = Math.hypot(nextVel.x, nextVel.z);
+                    double hx, hz;
+                    if (horizSpd > 0.25D) {
+                        hx = nextVel.x / horizSpd;
+                        hz = nextVel.z / horizSpd;
+                    } else {
+                        double blend = Mth.clamp(horizSpd / 0.25D, 0.0D, 1.0D);
+                        double bx = nextVel.x * blend + backDir.x * (1.0D - blend);
+                        double bz = nextVel.z * blend + backDir.z * (1.0D - blend);
+                        double blen = Math.hypot(bx, bz);
+                        hx = blen > 1.0E-4D ? bx / blen : backDir.x;
+                        hz = blen > 1.0E-4D ? bz / blen : backDir.z;
+                    }
+                    double newHoriz = horizSpd + transferred * 0.72D;
+                    nextVel = new Vec3(hx * newHoriz, newVy, hz * newHoriz);
+                }
+
+                // 贴地最小净空限位（不给正 vy 上弹，杜绝贴地波浪抖动与插地硬切）
+                if (h < minClear && (minClear - h) <= 0.55D) {
+                    nextPos = new Vec3(nextPos.x, surfaceY + minClear, nextPos.z);
                     if (nextVel.y < 0.0D) {
                         double horizSpd = Math.hypot(nextVel.x, nextVel.z);
-                        double transfer = -nextVel.y * 0.78D;
-                        double hx, hz;
-                        if (horizSpd > 0.18D) {
-                            hx = nextVel.x / horizSpd;
-                            hz = nextVel.z / horizSpd;
-                        } else {
-                            hx = backDir.x;
-                            hz = backDir.z;
-                        }
+                        double transfer = -nextVel.y * 0.72D;
+                        double hx = horizSpd > 0.18D ? nextVel.x / horizSpd : backDir.x;
+                        double hz = horizSpd > 0.18D ? nextVel.z / horizSpd : backDir.z;
                         double newHoriz = horizSpd + transfer;
-                        nextVel = new Vec3(hx * newHoriz, 0.08D, hz * newHoriz);
+                        nextVel = new Vec3(hx * newHoriz, 0.0D, hz * newHoriz);
                     }
                 }
+            } else {
+                s.floorY = Double.NaN;
             }
             s.pos = nextPos;
             s.vel = nextVel;
@@ -1128,7 +1155,12 @@ public final class WenJingWorldVfx {
         }
         if (shouldEmit) {
             if (dq.size() >= 64) dq.removeFirst();
-            dq.addLast(new ThrusterPlumeSample(nozzleWorld, jetDir.scale(exhaustSpeed), lifeSec, halfW));
+            ThrusterPlumeSample created = new ThrusterPlumeSample(nozzleWorld, jetDir.scale(exhaustSpeed), lifeSec, halfW);
+            double spawnFloor = probePlumeGroundY(level, nozzleWorld.x, nozzleWorld.y, nozzleWorld.z);
+            if (!Double.isNaN(spawnFloor) && (nozzleWorld.y - spawnFloor) <= 1.25D) {
+                created.floorY = spawnFloor;
+            }
+            dq.addLast(created);
         }
     }
 
@@ -1179,6 +1211,7 @@ public final class WenJingWorldVfx {
             pushTrailSample(WOLF_TRAILS, wolf.getId(), wp, now, WOLF_TRAIL_LIFE_NS, 0.014D, 28.0D, 18, 1.0F);
         }
         THRUSTER_TRAILS.entrySet().removeIf(entry -> {
+            if (entry.getKey() < 0) return false; // Reserved for Mirage cutscene real-combat thruster plumes!
             if (!activeThrusterKeys.contains(entry.getKey())) {
                 if (!gamePaused) {
                     entry.getValue().removeIf(s -> {
@@ -1509,7 +1542,7 @@ public final class WenJingWorldVfx {
             any3 = true;
         }
 
-        // 光束烧蚀地形落点与摩擦接触点溅射的细长高速火星（沿瞬时速度方向拉细）
+        // 光束烧蚀地形落点与摩擦接触点溅射的细长高速火星（随瞬时速度动态拉长，远景清晰可读）
         for (ScorchSpark sp : SCORCH_SPARKS) {
             float age = (now - sp.bornNanos) / 1.0E9F;
             float frac = Mth.clamp(age / sp.lifeSec, 0.0F, 1.0F);
@@ -1517,10 +1550,12 @@ public final class WenJingWorldVfx {
             Vec3 curVel = sp.vel.add(0.0D, -9.8D * age, 0.0D);
             float vx = (float) curVel.dot(camRight);
             float vy = (float) curVel.dot(camUp);
-            float velAngle = (vx * vx + vy * vy > 1.0E-4F) ? (float) Math.atan2(vy, vx) : (timeSec * 12.0F + sp.size * 40.0F);
-            float alphaS = 0.94F * (1.0F - frac * frac);
-            float len = sp.size * (1.35F - frac * 0.55F);
-            float wid = sp.size * 0.26F;
+            float projSpeed = (float) Math.sqrt(vx * vx + vy * vy);
+            float velAngle = (projSpeed > 0.01F) ? (float) Math.atan2(vy, vx) : (timeSec * 12.0F + sp.size * 40.0F);
+            float speedStretch = Mth.clamp(1.0F + projSpeed * 0.28F, 1.15F, 2.85F);
+            float alphaS = 0.96F * (1.0F - frac * frac);
+            float len = sp.size * 1.45F * speedStretch * (1.0F - frac * 0.42F);
+            float wid = sp.size * 0.36F * (1.0F - frac * 0.25F);
             drawStretchedBillboard(buf3, p, camRight, camUp, len, wid, velAngle,
                     sp.r, sp.g, sp.b, alphaS);
             any3 = true;
@@ -3254,6 +3289,43 @@ public final class WenJingWorldVfx {
      * 背包推进器单层 3D 排气平流羽流渲染：复用 wenjing_plasma_beam Mode 3（马赫环 + 青金加力 + 头宽尾尖收束），
      * 预先剔除与实时喷口重合的零距采样点，确保每帧牢牢锚定喷口（u=0）连续延伸至尾尖（u=1），零脱节零双层分叉。
      */
+    /** Public real-combat dual thruster plume advect + ribbon render for Mirage cutscene (exact 1:1 combat jetpack trail!). */
+    public static void renderCustomThrusterPair(ClientLevel level, int baseKey, Vec3 thLWorld, Vec3 thRWorld,
+                                                Vec3 jetDir, Vec3 backDir, float packNorm, float packAlpha,
+                                                Vec3 cam, float timeSec, float dt) {
+        if (level == null || packAlpha <= 0.01F) return;
+        float clampedNorm = Mth.clamp(packNorm, 0.0F, 1.0F);
+        float exhaustSpeed = Mth.lerp(clampedNorm, 5.8F, 9.0F);
+        float halfW = Mth.lerp(clampedNorm, 0.21F, 0.34F);
+        float lifeSec = Mth.lerp(clampedNorm, 0.25F, 0.40F);
+        float packAfterburner = Mth.clamp(0.18F + clampedNorm * 0.82F, 0.0F, 1.0F);
+        float packIntensity = Mth.lerp(clampedNorm, 1.12F, 1.26F);
+
+        int keyL = baseKey;
+        int keyR = baseKey - 1;
+        if (dt > 0.0F && !Minecraft.getInstance().isPaused()) {
+            advectThrusterPlume(level, keyL, thLWorld, jetDir, backDir, exhaustSpeed, halfW, lifeSec, dt);
+            advectThrusterPlume(level, keyR, thRWorld, jetDir, backDir, exhaustSpeed, halfW, lifeSec, dt);
+        }
+        ShaderInstance shader = WenJingShaders.plasmaBeamShader;
+        Deque<ThrusterPlumeSample> qL = THRUSTER_TRAILS.get(keyL);
+        Deque<ThrusterPlumeSample> qR = THRUSTER_TRAILS.get(keyR);
+        if (qL != null) {
+            drawThrusterPlumeRibbon(shader, qL, thLWorld, halfW, cam,
+                    timeSec, packAfterburner, packIntensity, 0.04F, 0.88F, 1.0F, 0.96F * packAlpha);
+        }
+        if (qR != null) {
+            drawThrusterPlumeRibbon(shader, qR, thRWorld, halfW, cam,
+                    timeSec + 0.35F, packAfterburner, packIntensity, 0.04F, 0.88F, 1.0F, 0.96F * packAlpha);
+        }
+    }
+
+    /** Clears a custom Mirage thruster plume pair on cutscene reset/exit or before ignition. */
+    public static void clearCustomThrusterPair(int baseKey) {
+        THRUSTER_TRAILS.remove(baseKey);
+        THRUSTER_TRAILS.remove(baseKey - 1);
+    }
+
     private static void drawThrusterPlumeRibbon(ShaderInstance shader, Deque<ThrusterPlumeSample> dq,
                                                 Vec3 liveHeadWorld, float liveHalfW, Vec3 cam,
                                                 float timeSec, float afterburner, float intensity,
@@ -3263,41 +3335,105 @@ public final class WenJingWorldVfx {
         int maxN = raw.length + 1;
         if (maxN < 2) return;
 
-        // 从实时喷口 (idx=0, u=0) 到最老尾尖 (idx=n-1, u=1) 压缩去重，防止当帧刚发射的重合点导致头段切线为零而跳过喷口
+        // 1. 从实时喷口 (idx=0, u=0) 到最老尾尖 (idx=n-1, u=1) 过滤微抖重合点与瞬步断尾
         Vec3[] pts = new Vec3[maxN];
         float[] widths = new float[maxN];
         float[] lifeLeft = new float[maxN];
+        double[] floorYs = new double[maxN];
         int n = 0;
         pts[n] = liveHeadWorld.subtract(cam);
         widths[n] = liveHalfW;
         lifeLeft[n] = 1.0F;
+        floorYs[n] = raw[raw.length - 1].floorY;
         n++;
         for (int i = raw.length - 1; i >= 0; i--) {
             ThrusterPlumeSample s = raw[i];
             Vec3 p = s.pos.subtract(cam);
-            if (p.distanceToSqr(pts[n - 1]) < 1.0E-4D) continue;
+            double d2 = p.distanceToSqr(pts[n - 1]);
+            if (d2 > 12.25D) break; // 瞬步跳变立刻截断，不留悬空残片
+            double minD2 = (i == 0) ? 4.0E-4D : 0.002025D; // 内点最小步距 0.045 格，消除微抖切线翻转
+            if (d2 < minD2) continue;
             pts[n] = p;
             widths[n] = s.halfW;
             lifeLeft[n] = 1.0F - Mth.clamp(s.ageSec / Math.max(0.01F, s.lifeSec), 0.0F, 1.0F);
+            floorYs[n] = s.floorY;
             n++;
         }
         if (n < 2) return;
 
-        // 沿真实弧长计算归一化 u ∈ [0, 1]，确保马赫环波长均匀不拉伸
+        // 2. 两轮中线平滑滤波（固定喷口首点与尾尖，抹平贴地拐角与复杂动作抖动，放大曲率半径）
+        if (n >= 3) {
+            Vec3[] bufPts = new Vec3[n];
+            for (int pass = 0; pass < 2; pass++) {
+                bufPts[0] = pts[0];
+                bufPts[n - 1] = pts[n - 1];
+                for (int i = 1; i < n - 1; i++) {
+                    Vec3 sp = pts[i - 1].scale(0.22D).add(pts[i].scale(0.56D)).add(pts[i + 1].scale(0.22D));
+                    if (!Double.isNaN(floorYs[i])) {
+                        double minRelY = (floorYs[i] + 0.12D) - cam.y;
+                        if (sp.y < minRelY) sp = new Vec3(sp.x, minRelY, sp.z);
+                    }
+                    bufPts[i] = sp;
+                }
+                System.arraycopy(bufPts, 0, pts, 0, n);
+            }
+        }
+
+        // 3. 急折返截断：防止动作猛烈反向时喷口穿回旧尾流导致蝴蝶结自重叠
+        Vec3 prevSegDir = null;
+        for (int i = 1; i < n; i++) {
+            Vec3 seg = pts[i].subtract(pts[i - 1]);
+            double len2 = seg.lengthSqr();
+            if (len2 < 1.0E-5D) continue;
+            Vec3 segDir = seg.scale(1.0D / Math.sqrt(len2));
+            if (prevSegDir != null && segDir.dot(prevSegDir) < -0.35D) {
+                n = i;
+                break;
+            }
+            prevSegDir = segDir;
+        }
+        if (n < 2) return;
+
+        // 4. 沿真实弧长计算归一化 u ∈ [0, 1] 与单位角平分切线
         float[] arcDist = new float[n];
         float totalArc = 0.0F;
         for (int i = 1; i < n; i++) {
             double d = pts[i].distanceTo(pts[i - 1]);
-            if (d < 3.5D) totalArc += (float) d;
+            totalArc += (float) d;
             arcDist[i] = totalArc;
         }
         if (totalArc < 0.03F) return;
+
+        Vec3[] tDirs = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            Vec3 tan;
+            if (i == 0) {
+                tan = pts[1].subtract(pts[0]);
+            } else if (i == n - 1) {
+                tan = pts[n - 1].subtract(pts[n - 2]);
+            } else {
+                Vec3 a = pts[i].subtract(pts[i - 1]);
+                Vec3 b = pts[i + 1].subtract(pts[i]);
+                double al = a.length(), bl2 = b.length();
+                if (al > 1.0E-5D && bl2 > 1.0E-5D) {
+                    tan = a.scale(1.0D / al).add(b.scale(1.0D / bl2));
+                } else {
+                    tan = pts[i + 1].subtract(pts[i - 1]);
+                }
+            }
+            if (tan.lengthSqr() < 1.0E-6D) {
+                tan = (i > 0 && tDirs[i - 1] != null) ? tDirs[i - 1] : new Vec3(0.0D, -1.0D, 0.0D);
+            } else {
+                tan = tan.normalize();
+            }
+            tDirs[i] = tan;
+        }
 
         if (shader != null) {
             WenJingShaders.setUniform(shader, "Time", timeSec);
             WenJingShaders.setUniform(shader, "Progress", afterburner);
             WenJingShaders.setUniform(shader, "Intensity", intensity);
-            WenJingShaders.setUniform(shader, "Mode", 3.0F);
+            WenJingShaders.setUniform(shader, "Mode", 5.0F);
             RenderSystem.setShader(() -> shader);
         } else {
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -3311,47 +3447,113 @@ public final class WenJingWorldVfx {
         boolean emitted = false;
 
         for (int i = 0; i < n; i++) {
-            if (i > 0) {
-                double segSq = pts[i].distanceToSqr(pts[i - 1]);
-                if (segSq > 12.25D) {
-                    hasPrev = false;
-                    prevSide = null;
+            Vec3 tDir = tDirs[i];
+            float u = Mth.clamp(arcDist[i] / totalArc, 0.0F, 1.0F);
+
+            // 几何宽度随尾端真实收尖（不再保留整条宽片覆盖尾尖，根除尾端重叠方块）
+            float geomTaper = (float) Math.pow(Math.max(0.0D, 1.0D - u), 0.68D);
+            float geomHalfW = widths[i] * (0.10F + 0.90F * geomTaper);
+
+            // 急弯曲率自适应限宽，防止丝带宽度大于转弯半径
+            if (i > 0 && i < n - 1) {
+                Vec3 sPrev = pts[i].subtract(pts[i - 1]);
+                Vec3 sNext = pts[i + 1].subtract(pts[i]);
+                double lenPrev = sPrev.length();
+                double lenNext = sNext.length();
+                if (lenPrev > 1.0E-4D && lenNext > 1.0E-4D) {
+                    double cosTurn = Mth.clamp(sPrev.dot(sNext) / (lenPrev * lenNext), -1.0D, 1.0D);
+                    if (cosTurn < 0.98D) {
+                        double sinHalf = Math.sqrt(Math.max(0.0D, (1.0D - cosTurn) * 0.5D));
+                        double approxR = Math.min(lenPrev, lenNext) / Math.max(0.05D, 2.0D * sinHalf);
+                        float maxBendHalfW = (float) Math.max(geomHalfW * 0.42D, approxR * 0.85D);
+                        geomHalfW = Math.min(geomHalfW, maxBendHalfW);
+                    }
                 }
             }
-            Vec3 tangent;
-            if (i == 0 || !hasPrev) {
-                tangent = (i + 1 < n) ? pts[i + 1].subtract(pts[i]) : pts[i].subtract(pts[Math.max(0, i - 1)]);
-            } else if (i == n - 1) {
-                tangent = pts[n - 1].subtract(pts[n - 2]);
-            } else {
-                tangent = pts[i + 1].subtract(pts[i - 1]);
-            }
-            if (tangent.lengthSqr() < 1.0E-6D) {
-                hasPrev = false;
-                continue;
-            }
+
+            // 平行传输稳定化的相机朝向截面：消除近视线奇点翻转与横刺细亮片
             Vec3 toCam = pts[i].scale(-1.0D);
-            Vec3 side = tangent.cross(toCam);
-            if (side.lengthSqr() < 1.0E-6D) {
-                side = prevSide != null ? prevSide : tangent.cross(Math.abs(tangent.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0));
+            Vec3 viewDir = toCam.lengthSqr() > 1.0E-6D ? toCam.normalize() : new Vec3(0.0D, 1.0D, 0.0D);
+            Vec3 rawSide = tDir.cross(viewDir);
+            double sinView = rawSide.length();
+
+            Vec3 transported = null;
+            if (prevSide != null) {
+                Vec3 proj = prevSide.subtract(tDir.scale(prevSide.dot(tDir)));
+                if (proj.lengthSqr() > 1.0E-6D) {
+                    transported = proj.normalize();
+                }
             }
-            if (side.lengthSqr() < 1.0E-6D) {
-                hasPrev = false;
-                continue;
+
+            Vec3 side;
+            if (sinView > 0.08D) {
+                Vec3 camSide = rawSide.scale(1.0D / sinView);
+                if (transported != null) {
+                    if (camSide.dot(transported) < 0.0D) {
+                        camSide = camSide.scale(-1.0D);
+                    }
+                    double camW = smoothstep01(0.10F, 0.40F, (float) sinView) * 0.72D;
+                    Vec3 blended = transported.lerp(camSide, camW);
+                    side = blended.lengthSqr() > 1.0E-6D ? blended.normalize() : transported;
+                } else {
+                    side = camSide;
+                }
+            } else if (transported != null) {
+                side = transported;
+            } else {
+                Vec3 fallback = tDir.cross(Math.abs(tDir.y) > 0.9D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D));
+                if (fallback.lengthSqr() < 1.0E-6D) continue;
+                side = fallback.normalize();
             }
-            side = side.normalize();
-            if (prevSide != null && side.dot(prevSide) < 0.0D) {
-                side = side.scale(-1.0D);
+
+            // 贴地段自适应略微放平，防止丝带下半截插进镜面/实心地板被深度缓冲硬切
+            if (!Double.isNaN(floorYs[i])) {
+                double clearance = (pts[i].y + cam.y) - floorYs[i];
+                double safeClear = Math.max(0.025D, clearance - 0.025D);
+                if (Math.abs(tDir.y) < 0.75D && Math.abs(side.y) * geomHalfW > safeClear) {
+                    Vec3 flatSide = tDir.cross(new Vec3(0.0D, 1.0D, 0.0D));
+                    if (flatSide.lengthSqr() > 1.0E-4D) {
+                        flatSide = flatSide.normalize();
+                        if (flatSide.dot(side) < 0.0D) flatSide = flatSide.scale(-1.0D);
+                        double ratio = Mth.clamp(1.0D - safeClear / Math.max(1.0E-4D, Math.abs(side.y) * geomHalfW), 0.0D, 0.92D);
+                        Vec3 tilted = side.lerp(flatSide, ratio);
+                        if (tilted.lengthSqr() > 1.0E-6D) side = tilted.normalize();
+                    }
+                }
             }
             prevSide = side;
 
-            float u = Mth.clamp(arcDist[i] / totalArc, 0.0F, 1.0F);
-            float halfW = widths[i];
-            float curA = alpha * Mth.clamp(0.35F + 0.65F * lifeLeft[i], 0.0F, 1.0F);
+            Vec3 curL = pts[i].subtract(side.scale(geomHalfW));
+            Vec3 curR = pts[i].add(side.scale(geomHalfW));
 
-            Vec3 curL = pts[i].subtract(side.scale(halfW));
-            Vec3 curR = pts[i].add(side.scale(halfW));
-            if (hasPrev && (prevA >= 0.01F || curA >= 0.01F)) {
+            // 严格防交叉斜接护栏：确保 curL / curR 绝不倒退越过 prevL / prevR，根除急弯蝴蝶结重叠
+            if (hasPrev) {
+                Vec3 segVec = pts[i].subtract(pts[i - 1]);
+                double segLen = segVec.length();
+                if (segLen > 1.0E-4D) {
+                    Vec3 segDir = segVec.scale(1.0D / segLen);
+                    double fwdL = curL.subtract(prevL).dot(segDir);
+                    if (fwdL < 0.002D) {
+                        curL = curL.add(segDir.scale(0.002D - fwdL));
+                    }
+                    double fwdR = curR.subtract(prevR).dot(segDir);
+                    if (fwdR < 0.002D) {
+                        curR = curR.add(segDir.scale(0.002D - fwdR));
+                    }
+                }
+            }
+
+            // 贴地底面兜底限位，彻底避免任意角度下边缘穿地硬切
+            if (!Double.isNaN(floorYs[i])) {
+                double minRelY = (floorYs[i] + 0.02D) - cam.y;
+                if (curL.y < minRelY) curL = new Vec3(curL.x, minRelY, curL.z);
+                if (curR.y < minRelY) curR = new Vec3(curR.x, minRelY, curR.z);
+            }
+
+            float tailEnv = smoothstep01(1.0F, 0.60F, u);
+            float curA = alpha * Mth.clamp(0.20F + 0.80F * lifeLeft[i], 0.0F, 1.0F) * tailEnv;
+
+            if (hasPrev && (prevA >= 0.008F || curA >= 0.008F)) {
                 vtx(buf, prevL, prevU, 0.0F, r, g, bl, prevA);
                 vtx(buf, curL, u, 0.0F, r, g, bl, curA);
                 vtx(buf, curR, u, 1.0F, r, g, bl, curA);

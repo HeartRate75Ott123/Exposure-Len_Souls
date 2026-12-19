@@ -53,9 +53,12 @@ public final class GeoAfterimageManager {
         final float peakAlpha;
         final float durationSec;
         final long bornNanos;
+        final float[][] exactParts; // [6][6] = {head, body, rArm, lArm, rLeg, lLeg} x {x,y,z,xRot,yRot,zRot}
+        final float bodyPitchDeg;
 
         PlayerDodgeGhost(Vec3 pos, Vec3 driftDir, float yawDeg, float leanBackRad, float sideLeanRad,
-                         float dodgePhase, int color, float peakAlpha, float durationSec) {
+                         float dodgePhase, int color, float peakAlpha, float durationSec,
+                         float[][] exactParts, float bodyPitchDeg) {
             this.pos = pos;
             this.driftDir = driftDir;
             this.yawDeg = yawDeg;
@@ -66,6 +69,8 @@ public final class GeoAfterimageManager {
             this.peakAlpha = peakAlpha;
             this.durationSec = Math.max(0.24F, durationSec);
             this.bornNanos = System.nanoTime();
+            this.exactParts = exactParts;
+            this.bodyPitchDeg = bodyPitchDeg;
         }
     }
 
@@ -94,13 +99,21 @@ public final class GeoAfterimageManager {
         SNAPSHOTS.add(new Snapshot(pos, yawDeg, color, durationTicks));
     }
 
-    /** 写入一个丝滑淡入、柔顺消散的玩家闪身残影（仅演出客户端高帧率采样调用）。 */
+    /** 写入一个丝滑淡入、柔顺消散的玩家闪身残影（保留旧签名兼容季沧癸）。 */
     public static void addPlayerDodge(Vec3 pos, Vec3 driftDir, float yawDeg,
                                       float leanBackRad, float sideLeanRad, float dodgePhase,
                                       int color, float peakAlpha, float durationSec) {
-        if (PLAYER_GHOSTS.size() > 18) PLAYER_GHOSTS.remove(0);
+        if (PLAYER_GHOSTS.size() > 14) PLAYER_GHOSTS.remove(0);
         PLAYER_GHOSTS.add(new PlayerDodgeGhost(
-                pos, driftDir, yawDeg, leanBackRad, sideLeanRad, dodgePhase, color, peakAlpha, durationSec));
+                pos, driftDir, yawDeg, leanBackRad, sideLeanRad, dodgePhase, color, peakAlpha, durationSec, null, 0.0F));
+    }
+
+    /** 写入精确复制玩家当前 6 块 HumanoidModel 骨骼姿态的残影（严格对齐真实动作，零碎块错姿）。 */
+    public static void addPlayerDodgePosed(Vec3 pos, Vec3 driftDir, float yawDeg, float bodyPitchDeg,
+                                           float[][] exactParts, int color, float peakAlpha, float durationSec) {
+        if (PLAYER_GHOSTS.size() > 6) PLAYER_GHOSTS.remove(0);
+        PLAYER_GHOSTS.add(new PlayerDodgeGhost(
+                pos, driftDir, yawDeg, 0.0F, 0.0F, 0.0F, color, peakAlpha, durationSec, exactParts, bodyPitchDeg));
     }
 
     /** 采样一条跟随玩家闪身弧线的半透疾风气流丝带节点。 */
@@ -192,8 +205,39 @@ public final class GeoAfterimageManager {
             float drift = t * 0.22F;
             float expand = 1.0F + t * 0.085F;
             float ox = (float) (g.pos.x + g.driftDir.x * drift - cam.x);
-            float oy = (float) (g.pos.y + g.driftDir.y * drift * 0.4F + t * 0.05F - cam.y);
+            float oy = (float) (g.pos.y + g.driftDir.y * drift * 0.4F + t * 0.03F - cam.y);
             float oz = (float) (g.pos.z + g.driftDir.z * drift - cam.z);
+
+            if (g.exactParts != null && g.exactParts.length == 6) {
+                // Exact 1:1 HumanoidModel snapshot (zero dummy pose, zero fragmented inner core boxes!)
+                Matrix4f base = new Matrix4f()
+                        .translate(ox, oy, oz)
+                        .rotateY((float) Math.toRadians(180.0F - g.yawDeg));
+                if (Math.abs(g.bodyPitchDeg) > 0.05F) {
+                    float pr = (float) Math.toRadians(g.bodyPitchDeg);
+                    base.translate(0.0F, 0.34F * Mth.sin(pr), 0.0F).rotateX(pr);
+                }
+                base.translate(0.0F, 1.501F * 0.9375F, 0.0F).scale(-0.9375F / 16.0F, -0.9375F / 16.0F, 0.9375F / 16.0F);
+                // {head, body, rightArm, leftArm, rightLeg, leftLeg}
+                float[][] boxes = {
+                    {-4.0F, -8.0F, -4.0F,  4.0F,  0.0F,  4.0F, 0.72F, 0.96F}, // head
+                    {-4.0F,  0.0F, -2.0F,  4.0F, 12.0F,  2.0F, 0.92F, 0.56F}, // body (top brighter)
+                    {-3.0F, -2.0F, -2.0F,  1.0F, 10.0F,  2.0F, 0.88F, 0.46F}, // rightArm
+                    {-1.0F, -2.0F, -2.0F,  3.0F, 10.0F,  2.0F, 0.88F, 0.46F}, // leftArm
+                    {-2.0F,  0.0F, -2.0F,  2.0F, 12.0F,  2.0F, 0.54F, 0.08F}, // rightLeg (ankle fades softly)
+                    {-2.0F,  0.0F, -2.0F,  2.0F, 12.0F,  2.0F, 0.54F, 0.08F}, // leftLeg
+                };
+                for (int pi = 0; pi < 6; pi++) {
+                    float[] p = g.exactParts[pi];
+                    float[] b = boxes[pi];
+                    Matrix4f pm = new Matrix4f(base)
+                            .translate(p[0], p[1], p[2])
+                            .rotateZ(p[5]).rotateY(p[4]).rotateX(p[3]);
+                    // Note: local Y points DOWN in HumanoidModel, so y1 is lower (ankle/hand) and y0 is higher (head/shoulder)!
+                    drawGradBox(buf, pm, b[0], b[1], b[2], b[3], b[4], b[5], cr, cg, cb, a * b[6], a * b[7]);
+                }
+                continue;
+            }
 
             Matrix4f basePose = new Matrix4f()
                     .translate(ox, oy, oz)

@@ -142,7 +142,7 @@ public final class MirageServer {
         if(msg.action()!=NEXT) return;
         if(r.page==REPLY && r.seconds<1.3) {r.sync();return;}
         if (r.page == END_PAGE) {
-            r.place(READY, -4);
+            r.place(CENTRE - 2.6, -4);
             r.change(INTRO);
         } else {
             r.row.putInt("page",++r.page);
@@ -427,7 +427,14 @@ public final class MirageServer {
                     guide.yBodyRot=guide.getYRot();
                 }
             } else if(stage==TALK || stage==INTRO){
-                Vec3 pos=stage==TALK?stand:new Vec3(x(),64,READY);
+                Vec3 pos;
+                if (stage == TALK) {
+                    pos = stand;
+                } else if (seconds < 0.35) {
+                    pos = new Vec3(x(), 64, CENTRE - 2.6);
+                } else {
+                    pos = new Vec3(x(), 64, READY);
+                }
                 if(player.distanceToSqr(pos)>.01) player.teleportTo(pos.x,pos.y,pos.z);
                 player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;
                 if(guide==null || guide.isRemoved() || (stage==TALK && (!canTalk() || seconds>300))) {

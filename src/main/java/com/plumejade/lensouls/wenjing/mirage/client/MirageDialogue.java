@@ -43,6 +43,7 @@ final class MirageDialogue extends Screen {
     private static double battleFlashStart = -10.0;
     private static double barFraction = 0.0;
     private static double lastBarSession = 0.0;
+    private static double speakerMixSmooth = 0.0;
 
     MirageDialogue(int page) {
         super(Component.translatable("entity.lensouls.wen_jing_guide"));
@@ -92,6 +93,7 @@ final class MirageDialogue extends Screen {
         battleFlashStart = -10.0;
         barFraction = 0.0;
         lastBarSession = 0.0;
+        speakerMixSmooth = 0.0;
     }
 
     @Override
@@ -340,6 +342,12 @@ final class MirageDialogue extends Screen {
     public void render(GuiGraphics g, int mx, int my, float partial) {
         double dt = Math.clamp(session - lastScreenSession, 0.0, 0.1);
         lastScreenSession = session;
+        double targetSpeakerMix = (page == REPLY) ? 1.0 : 0.0;
+        if (page == REPLY && prevPage == CHOICE) {
+            speakerMixSmooth = 1.0;
+        } else {
+            speakerMixSmooth += (targetSpeakerMix - speakerMixSmooth) * (1.0 - Math.exp(-5.5 * dt));
+        }
         double openAlpha = smooth(0, 0.28, session - opened);
 
         if (page == CHOICE) {
@@ -406,7 +414,7 @@ final class MirageDialogue extends Screen {
 
         // 1. AAA Real-Time GLSL Watercolor-Ink × Silver-Ice × 45-deg Chamfered FUI Panel!
         boolean isYou = (page == REPLY);
-        if (!drawInkShaderQuad(g, left, top, right, bottom, 0.0f, 0.0f, isYou ? 1.0f : 0.0f, opacity)) {
+        if (!drawInkShaderQuad(g, left, top, right, bottom, 0.0f, 0.0f, (float) speakerMixSmooth, opacity)) {
             fillChamferPanel(g, left, top, right, bottom, 14f, 10f,
                     ink(GRAPHITE_L, 0.92 * opacity),
                     ink(GRAPHITE_M, 0.80 * opacity),
@@ -563,17 +571,19 @@ final class MirageDialogue extends Screen {
         barFraction += (targetBar - barFraction) * (1.0 - Math.exp(-speed * dt));
         if (Math.abs(barFraction - targetBar) < 0.0005) barFraction = targetBar;
 
-        int barH = (int) round(h * barFraction);
-        if (barH > 0) {
+        float barHf = (float) (h * barFraction);
+        int barH = (int) round(barHf);
+        if (barHf > 0.25f) {
             double barAlpha = Math.clamp(barFraction / 0.04, 0.0, 1.0);
-            g.fill(0, 0, w, barH, 0xFF020408);
-            g.fill(0, h - barH, w, h, 0xFF020408);
+            // Sub-pixel floating-point letterbox bars (true 144Hz silky slide, ZERO integer-pixel stepping!)
+            fillFloatRect(g, 0f, 0f, w, barHf, 0xFF020408);
+            fillFloatRect(g, 0f, h - barHf, w, h, 0xFF020408);
             // Calm constant hairline edges on top & bottom letterbox bars (top bar NEVER flashes!)
-            g.fill(0, barH, w, barH + 1, ink(ICE_CYAN, 0.30 * barAlpha));
-            g.fill(0, h - barH - 1, w, h - barH, ink(ICE_CYAN, 0.30 * barAlpha));
+            fillFloatRect(g, 0f, barHf, w, barHf + 1.0f, ink(ICE_CYAN, 0.30 * barAlpha));
+            fillFloatRect(g, 0f, h - barHf - 1.0f, w, h - barHf, ink(ICE_CYAN, 0.30 * barAlpha));
 
             // Subtle Endfield FUI sequence telemetry inside top letterbox bar during INTRO
-            if (stage() == INTRO && barH >= 16) {
+            if (stage() == INTRO && barHf >= 14.0f) {
                 Font f = mc().font;
                 String seq = time < 4.55 ? "SEQ.01 // MATERIALIZE"
                         : time < 8.12 ? "SEQ.02 // BLINK_INTERCEPT"
@@ -581,15 +591,16 @@ final class MirageDialogue extends Screen {
                         : time < 15.05 ? "SEQ.04 // TEMPORAL_STASIS"
                         : "SEQ.05 // CAUSAL_CONVERGENCE";
                 String stamp = String.format("%05.2f / %.2f", min(time, INTRO_SECONDS), INTRO_SECONDS);
+                float telY = barHf - 11.0f;
                 g.pose().pushPose();
-                g.pose().translate(14, barH - 11, 0);
+                g.pose().translate(14f, telY, 0);
                 g.pose().scale(0.72f, 0.72f, 1f);
                 g.drawString(f, seq, 0, 0, ink(0x9ed4e6, 0.38 * barAlpha), false);
                 g.pose().popPose();
 
                 g.pose().pushPose();
-                int sw = (int) (f.width(stamp) * 0.72f);
-                g.pose().translate(w - 14 - sw, barH - 11, 0);
+                float sw = f.width(stamp) * 0.72f;
+                g.pose().translate(w - 14f - sw, telY, 0);
                 g.pose().scale(0.72f, 0.72f, 1f);
                 g.drawString(f, stamp, 0, 0, ink(0x9ed4e6, 0.38 * barAlpha), false);
                 g.pose().popPose();
@@ -607,13 +618,15 @@ final class MirageDialogue extends Screen {
             double remain = cue.end() - time;
             boolean isIntro = (stage() == INTRO);
             double fadeOutDur = ((isIntro && cue.end() > 22.5) || (!isIntro && cue.end() > 29.8)) ? 0.28 : 0.18;
-            double a = smooth(0.0, 0.14, local) * smooth(0.0, fadeOutDur, remain);
+            double a = smooth(0.0, 0.24, local) * smooth(0.0, fadeOutDur, remain);
             boolean accent = (isIntro && abs(cue.start() - 13.25) < 0.15);
             int space = accent ? 6 : 1;
             float scale = accent ? 1.78f : (isIntro ? 1.14f : 1.10f);
             var rows = wrap(new String[]{cue.text()}, (int) ((w - 56) / scale));
             int totalH = rows.size() * (f.lineHeight + 3);
-            int centerY = barH > 14 ? (h - barH / 2) : (h - 28);
+            // Smooth floating-point center locked to target letterbox center (NEVER steps on integer barH/2!)
+            float stableBarH = (float) (h * (isIntro ? 0.115 : 0.075));
+            float centerY = h - stableBarH * 0.5f;
 
             // Compute widest visual row for perfectly centered transition beam & backing band
             int maxRowW = 0;
@@ -694,6 +707,19 @@ final class MirageDialogue extends Screen {
         }
     }
 
+    /** Sub-pixel floating-point solid quad (true 144Hz silky letterbox animation, zero integer-pixel stepping!). */
+    private static void fillFloatRect(GuiGraphics g, float x1, float y1, float x2, float y2, int argb) {
+        if ((argb >>> 24) == 0 || x2 <= x1 || y2 <= y1) return;
+        Matrix4f mat = g.pose().last().pose();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        tri(bb, mat, x1, y1, argb, x1, y2, argb, x2, y2, argb);
+        tri(bb, mat, x1, y1, argb, x2, y2, argb, x2, y1, argb);
+        BufferUploader.drawWithShader(bb.buildOrThrow());
+    }
+
     /** 4-quad diamond/bilinear glow rectangle: peaks at center, fades to exact 0.0 on ALL 4 edges (zero hard edges!). */
     private static void fillSoftGlowRect(GuiGraphics g, float cx, float cy, float halfW, float halfH, int rgb, double alpha) {
         if (alpha < 0.01) return;
@@ -745,20 +771,19 @@ final class MirageDialogue extends Screen {
                 pose.translate(cursorX + cw * 0.5f, baseY + dy, 0);
                 pose.scale(scaleX, scaleY, 1.0f);
 
-                // Strictly behind core text: dark contrast cushion + soft Scene-1-style circular halo!
+                // Strictly behind core text: soft 4-tap halo (ZERO per-char g.flush() GPU stall!)
                 double haloWeight = a * a * smooth(0.16, 0.68, a);
-                double haloA = haloWeight * (accent ? 0.22 : 0.14);
+                double haloA = haloWeight * (accent ? 0.24 : 0.16);
                 if (haloA >= 0.024) {
                     pose.pushPose();
                     pose.translate(0, 0, 1.0f);
                     float rad = accent ? 0.92f : 0.72f;
-                    for (int k = 0; k < 8; k++) {
-                        double ang = k * PI / 4.0;
-                        g.drawString(f, ch, -cw * 0.5f + (float) (cos(ang) * rad), (float) (sin(ang) * rad),
-                                ink(haloRgb, haloA), false);
-                    }
+                    int hc = ink(haloRgb, haloA);
+                    g.drawString(f, ch, -cw * 0.5f + rad, 0f, hc, false);
+                    g.drawString(f, ch, -cw * 0.5f - rad, 0f, hc, false);
+                    g.drawString(f, ch, -cw * 0.5f,  rad, hc, false);
+                    g.drawString(f, ch, -cw * 0.5f, -rad, hc, false);
                     pose.popPose();
-                    g.flush();
                 }
 
                 // Core legible text strictly in front (z = +3.0f) with crisp dark shadow for instant readability

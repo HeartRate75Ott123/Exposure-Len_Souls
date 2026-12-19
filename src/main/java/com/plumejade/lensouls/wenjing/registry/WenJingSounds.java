@@ -101,6 +101,10 @@ public final class WenJingSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_SHORT_JET = reg("mirage.cqc_short_jet");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_BARRAGE_VOLLEY = reg("mirage.cqc_barrage_volley");
     public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_EM_BURST = reg("mirage.cqc_em_burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_ROUNDHOUSE_KICK = reg("mirage.cqc_roundhouse_kick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_CQC_PALM_BLAST = reg("mirage.cqc_palm_blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_FAST_MARTIAL_1 = reg("mirage.cqc_fast_martial_1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRAGE_HAND_KUNGFU = reg("mirage.cqc_hand_kungfu");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(

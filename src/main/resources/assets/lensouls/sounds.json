@@ -685,6 +685,10 @@
   "mirage.cqc_short_jet": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/short_jet","stream":false}]},
   "mirage.cqc_barrage_volley": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/barrage_volley","stream":false}]},
   "mirage.cqc_em_burst": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/em_burst","stream":false}]},
+  "mirage.cqc_roundhouse_kick": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/roundhouse_kick","stream":false}]},
+  "mirage.cqc_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/palm_blast","stream":false}]},
+  "mirage.cqc_fast_martial_1": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_martial_1","stream":false}]},
+  "mirage.cqc_hand_kungfu": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hand_kungfu","stream":false}]},
   "wen_jing.bgm_boss": {
     "sounds": [
       {

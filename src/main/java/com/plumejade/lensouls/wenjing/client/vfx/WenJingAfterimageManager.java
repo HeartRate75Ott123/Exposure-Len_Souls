@@ -46,13 +46,15 @@ public final class WenJingAfterimageManager {
         final int quadCount;
         final int color;
         final float durationSec;
+        final float alphaBoost;
         final long bornNanos;
 
-        Snapshot(float[] quads, int quadCount, int color, int durationTicks) {
+        Snapshot(float[] quads, int quadCount, int color, int durationTicks, float alphaBoost) {
             this.quads = quads;
             this.quadCount = quadCount;
             this.color = color;
             this.durationSec = Math.max(0.28F, durationTicks / 20.0F);
+            this.alphaBoost = alphaBoost;
             this.bornNanos = System.nanoTime();
         }
     }
@@ -83,9 +85,13 @@ public final class WenJingAfterimageManager {
     }
 
     public static void submitBakedSnapshot(float[] quads, int quadCount, int color, int durationTicks) {
+        submitBakedSnapshot(quads, quadCount, color, durationTicks, 1.0F);
+    }
+
+    public static void submitBakedSnapshot(float[] quads, int quadCount, int color, int durationTicks, float alphaBoost) {
         if (quadCount <= 0) return;
         if (SNAPSHOTS.size() > 28) SNAPSHOTS.remove(0);
-        SNAPSHOTS.add(new Snapshot(quads, quadCount, color, durationTicks));
+        SNAPSHOTS.add(new Snapshot(quads, quadCount, color, durationTicks, alphaBoost));
     }
 
     public static boolean hasSnapshots() {
@@ -125,7 +131,7 @@ public final class WenJingAfterimageManager {
                 }
                 float fadeIn = smoothstep(0.0F, 0.12F, t);
                 float fadeOut = (1.0F - t) * (1.0F - t * 0.55F);
-                float alpha = Mth.clamp(fadeIn * fadeOut * 0.62F, 0.0F, 0.65F);
+                float alpha = Mth.clamp(fadeIn * fadeOut * 0.62F * s.alphaBoost, 0.0F, 0.88F);
                 if (alpha <= 0.01F) continue;
 
                 float br = ((s.color >> 16) & 0xFF) / 255.0F;

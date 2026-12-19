@@ -14,66 +14,79 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-/**
- * 文镜高饱和呼吸自发光遮罩层：
- * <ul>
- *   <li>常态下能源罐、全息典籍、手枪磁轨呈优雅缓慢呼吸律动；</li>
- *   <li>三阶段超频构筑与大招蓄力期间亮度脉冲增强，呈现高频能量充盈质感；</li>
- *   <li>过载瘫痪时转为不规则短路频闪，直觉传达破防输出窗口。</li>
- * </ul>
- */
+import java.util.WeakHashMap;
+
+/** Preserve texture color while modulating the opacity of the full-bright overlay. */
 public class WenJingEmissiveLayer extends GeoRenderLayer<WenJingEntity> {
 
-    private static final ResourceLocation EMISSIVE_TEX =
+    public static final ResourceLocation EMISSIVE_TEX =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "textures/entity/wen_jing_emissive.png");
+
+    public static final float MAX_ALPHA = 0.37F;
+
+    public static float breathingAlpha(float age, boolean phaseThree, float charge) {
+        float breath = 0.5F + 0.5F * Mth.sin(age * (Mth.TWO_PI / 72F));
+        float base = (phaseThree ? 0.25F : 0.18F) + 0.08F * breath;
+        float ramp = charge * charge * (3F - 2F * charge);
+        return Mth.lerp(ramp, base, Mth.lerp(breath, 0.29F, MAX_ALPHA));
+    }
+
+    public static int alphaByte(float alpha) {
+        return Math.round(Mth.clamp(alpha, 0F, MAX_ALPHA) * 255F);
+    }
 
     public WenJingEmissiveLayer(GeoRenderer<WenJingEntity> renderer) {
         super(renderer);
+    }
+
+    // One renderer serves all bosses. Keep each charge ramp and last living tint separate.
+    private final WeakHashMap<WenJingEntity, Glow> glows = new WeakHashMap<>();
+
+    private static final class Glow {
+        float lastAge = -1, charge, alpha, green = 1, blue = 1;
+
+        void update(WenJingEntity entity, float age) {
+            boolean charging = !entity.isOverloaded() && switch (entity.getActiveActionAnim()) {
+                case "p3_sweeping_cannon", "p3_meteor_slam", "cast_barrage", "summon_cast" -> true;
+                default -> false;
+            };
+            float dt = lastAge < 0 ? 0 : Math.max(0, age - lastAge);
+            lastAge = age;
+            charge = Mth.clamp(charge + (charging ? dt / 6F : -dt / 12F), 0F, 1F);
+            if (entity.isOverloaded()) {
+                float flicker = 0.5F + 0.5F * Mth.sin(age * 1.9F) * Mth.cos(age * 3.1F);
+                alpha = 0.06F + 0.20F * flicker;
+                green = 0.72F + 0.25F * flicker;
+                blue = 0.65F;
+                return;
+            }
+            green = blue = 1F;
+            alpha = breathingAlpha(age, entity.getPhase() >= 3, charge);
+        }
     }
 
     @Override
     public void render(PoseStack poseStack, WenJingEntity entity, BakedGeoModel bakedModel,
                        RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                        float partialTick, int packedLight, int packedOverlay) {
-        float age = entity.tickCount + partialTick;
-        float rMul = 1.0F;
-        float gMul = 1.0F;
-        float bMul = 1.0F;
-        float fade;
-
-        if (!entity.isAlive() || entity.deathTime > 0) {
-            float u = Mth.clamp((entity.deathTime + partialTick - 6.0F) / 28.0F, 0.0F, 1.0F);
-            fade = (1.0F - u) * (1.0F - u);
+        Glow glow = glows.computeIfAbsent(entity, ignored -> new Glow());
+        boolean dying = !entity.isAlive() || entity.deathTime > 0;
+        if (!dying || glow.lastAge < 0) glow.update(entity, entity.tickCount + partialTick);
+        float fade = glow.alpha;
+        if (dying) {
+            float u = Mth.clamp((entity.deathTime + partialTick - 6F) / 28F, 0F, 1F);
+            fade *= (1F - u) * (1F - u);
             if (fade <= 0.01F) return;
-        } else if (entity.isOverloaded()) {
-            // 过载瘫痪：不规则短路闪断 + 偏暖警示色
-            float flicker = 0.5F + 0.5F * Mth.sin(age * 1.9F) * Mth.cos(age * 3.1F);
-            fade = 0.18F + 0.50F * flicker;
-            rMul = 1.0F;
-            gMul = 0.72F + 0.25F * flicker;
-            bMul = 0.65F;
-        } else {
-            String act = entity.getActiveActionAnim();
-            boolean charging = "p3_sweeping_cannon".equals(act) || "p3_meteor_slam".equals(act)
-                    || "cast_barrage".equals(act) || "summon_cast".equals(act);
-            float breath = 0.5F + 0.5F * Mth.sin(age * (charging ? 0.50F : 0.16F));
-            if (entity.getPhase() >= 3) {
-                fade = 0.86F + 0.12F * breath;
-            } else {
-                fade = (charging ? 0.84F : 0.78F) + (charging ? 0.14F : 0.18F) * breath;
-            }
         }
-
-        // 使用非加法 entityTranslucentEmissive：以满亮度 alpha 覆盖渲染，保留饱满青蓝与像素层次，彻底杜绝 RenderType.eyes() 加法过曝死白！
-        int a = Mth.clamp((int) (fade * 255.0F), 0, 255);
-        int r = Mth.clamp((int) (rMul * 255.0F), 0, 255);
-        int g = Mth.clamp((int) (gMul * 255.0F), 0, 255);
-        int b = Mth.clamp((int) (bMul * 255.0F), 0, 255);
+        int a = alphaByte(fade);
+        int r = 255;
+        int g = Mth.clamp((int) (glow.green * 255.0F), 0, 255);
+        int b = Mth.clamp((int) (glow.blue * 255.0F), 0, 255);
         int argb = (a << 24) | (r << 16) | (g << 8) | b;
 
-        RenderType glow = RenderType.entityTranslucentEmissive(EMISSIVE_TEX);
-        getRenderer().reRender(bakedModel, poseStack, bufferSource, entity, glow,
-                bufferSource.getBuffer(glow), partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+        RenderType overlayType = RenderType.entityTranslucentEmissive(EMISSIVE_TEX);
+        getRenderer().reRender(bakedModel, poseStack, bufferSource, entity, overlayType,
+                bufferSource.getBuffer(overlayType), partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 argb);
     }
 }

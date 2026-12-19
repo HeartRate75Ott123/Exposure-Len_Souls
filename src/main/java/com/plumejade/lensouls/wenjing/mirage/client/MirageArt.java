@@ -8,6 +8,7 @@ import com.plumejade.lensouls.integration.IrisCompat;
 import com.plumejade.lensouls.wenjing.client.shader.WenJingShaders;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingWorldVfx;
 import com.plumejade.lensouls.wenjing.mirage.Mirage;
+import com.plumejade.lensouls.wenjing.mirage.MirageDaylight;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -164,8 +165,7 @@ public final class MirageArt {
         var p = mc().player.getPosition(event.getPartialTick().getGameTimeDeltaPartialTick(true));
         px = p.x - x();
         pz = p.z;
-        // 100% seamless continuous spatial darkness progression across z = 175 -> 235 (exact 1.000 at HALL entry!)
-        dark = stage() >= HALL ? 1.0 : smooth(175.0, 235.0, pz);
+        dark = MirageDaylight.CLIENT.darkness(event.getPartialTick().getGameTimeDeltaPartialTick(true));
         currentDarkness = dark;
         // 100% continuous flowing atmosphere (NO awkward artificial freeze on "吾名文镜"!)
         freezeCue = 0.0;
@@ -202,8 +202,13 @@ public final class MirageArt {
     public static void render(RenderLevelStageEvent e) {
         if (!in(mc().level) || mc().player == null || IrisCompat.isRenderingShadowPass()) return;
         boolean later = e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL;
-        if (!later && e.getStage() != (IrisCompat.isShadersActive() ? RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS : RenderLevelStageEvent.Stage.AFTER_SKY)) return;
-        if (later && stage() != INTRO && shards.isEmpty()) return;
+        if (!later && e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        // Iris replaces the world color during final composition. Draw once on the
+        // main target afterwards, before the LOW-priority combat effects.
+        boolean drawWorld = later == IrisCompat.isShadersActive();
+        boolean drawEffects = later && (stage() == INTRO || !shards.isEmpty());
+        if (!drawWorld && !drawEffects) return;
+        if (later) mc().getMainRenderTarget().bindWrite(true);
         RenderSystem.backupProjectionMatrix();
         var mv = RenderSystem.getModelViewStack();
         mv.pushMatrix();
@@ -217,14 +222,17 @@ public final class MirageArt {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             MirageArt art = new MirageArt(e);
             art.prepare();
-            if (later) {
+            RenderSystem.depthFunc(GL11.GL_LEQUAL);
+            if (drawWorld) {
+                art.world(e, later);
+                art.flush();
+            }
+            if (drawEffects) {
                 RenderSystem.enableDepthTest();
                 RenderSystem.depthMask(false);
                 if (stage() == INTRO) art.film();
                 art.flush();
                 art.porcelain();
-            } else {
-                art.world(e);
             }
             art.flush();
         } finally {
@@ -251,35 +259,53 @@ public final class MirageArt {
                 stage() == LEAVE ? 1 - smooth(0, .95, time) : stage() == EXIT ? smooth(0, 1.4, time) : 0);
     }
 
-    private void world(RenderLevelStageEvent e) {
-        // 1. Sky dome (no depth test/write)
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        mesh.mode = SKY;
-        mesh.box(at(eye.x, eye.y, eye.z), 0, 0, 0, 28, 28, 28, 0xe0eef1, 1);
-        flush();
-
-        // 2. Infinite mirror water floor
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-        mesh.mode = WATER;
+    private void water(boolean depthOnly) {
+        // LIGHT has constant opacity and skips the procedural water calculation.
+        mesh.mode = depthOnly ? LIGHT : WATER;
         mesh.plane(at(eye.x, 0, eye.z).rotateX((float) (PI / 2)), 0, 0, 0, 1024, 1024, 0xd9e7ee, 1, 1);
         flush();
+    }
 
+    private void world(RenderLevelStageEvent e, boolean afterComposite) {
+        // At far depth only untouched sky pixels pass LEQUAL. Keep the original
+        // dome geometry for the view rays, including the shaderless fallback.
+        RenderSystem.depthMask(false);
+        if (afterComposite) {
+            RenderSystem.enableDepthTest();
+            GL11.glDepthRange(1.0, 1.0);
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+        try {
+            mesh.mode = SKY;
+            mesh.box(at(eye.x, eye.y, eye.z), 0, 0, 0, 28, 28, 28, 0xe0eef1, 1);
+            flush();
+        } finally {
+            if (afterComposite) GL11.glDepthRange(0.0, 1.0);
+        }
+
+        // Reflections lie below the floor. Delay the floor depth write until
+        // they have tested against the player's and actors' existing depth.
+        boolean reflect = state != null && shader != null && (pz < 215 || stage() >= POEM);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(!reflect);
+        water(false);
         if (state == null) return;
         screen = null;
-
-        // 3. Soft water reflections of Act 1 silhouettes
-        if (shader != null) {
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.disableCull();
+        if (reflect) {
             reflected = true;
             mesh.mode = MIRROR;
             memories(e);
             reflected = false;
             flush();
-            RenderSystem.enableDepthTest();
+
+            RenderSystem.depthMask(true);
+            RenderSystem.colorMask(false, false, false, false);
+            try {
+                water(true);
+            } finally {
+                RenderSystem.colorMask(true, true, true, true);
+            }
         }
 
         // 4. Always-camera-facing volumetric watercolor blooms + floor watercolor ink puddles (Act 1 + Combat Slam Pools + Epilogue!)
@@ -902,8 +928,9 @@ public final class MirageArt {
                     0.22f, timeSec, 0.0f, 1.10f, 1.0f, 0.02f, 0.88f, 1.0f, cableA);
         }
 
-        // 5. Sleek narrow `wenjing_ribbon_trail.fsh` (Mode 2.0) arcs ONLY on the 5 largest sweeping moves!
+        // 5. Sleek narrow `wenjing_ribbon_trail.fsh` (Mode 2.0) arcs ONLY on the 5 largest sweeping moves + post-palm retreat arm trails!
         renderSlashArcs(t, timeSec, camPos);
+        renderRetreatArmTrails(t, timeSec, camPos);
 
         RenderSystem.defaultBlendFunc();
     }
@@ -944,6 +971,95 @@ public final class MirageArt {
             float alpha = (float) (a[9] * smooth(0.0, 0.16, prog) * (1.0 - smooth(0.55, 1.0, prog)));
 
             drawRibbonArc(ribSh, center, uAxis, vAxis, rad, hw, tailDeg, headDeg, timeSec, (float) a[8], alpha);
+        }
+    }
+
+    /** Soft airy kick-launch-style dual-arm wind ribbons streaming off WenJing's wrists during post-Twin-Palm jet retreat (8.95 -> 10.12s). */
+    private static void renderRetreatArmTrails(double t, float timeSec, Vec3 camPos) {
+        if (t < 8.95 || t > 10.14) return;
+        float env = (float) (smooth(8.95, 9.10, t) * (1.0 - smooth(9.65, 10.12, t)));
+        if (env <= 0.02f) return;
+        double span = 0.48;
+        int segs = 24;
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+        for (int side = -1; side <= 1; side += 2) {
+            BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+            Vec3 prevC = null, prevInT = null, prevInB = null, prevTop = null, prevBot = null;
+            float prevA = 0f;
+            boolean hasVerts = false;
+            for (int i = 0; i <= segs; i++) {
+                float u = (float) i / segs; // 0 = tail -> 1 = wrist tip
+                double ts = Mth.lerp(u, Math.max(8.95, t - span), t);
+                Vec3 bp = MirageCamera.actor(ts);
+                double yawRad = toRadians(MirageCamera.actorYaw(ts));
+                Vec3 fwd = new Vec3(-sin(yawRad), 0.0, cos(yawRad));
+                Vec3 rgt = new Vec3(-cos(yawRad), 0.0, -sin(yawRad));
+                Vec3 wrist = bp.add(rgt.scale(side * 0.44)).add(fwd.scale(0.18)).add(0.0, 1.06, 0.0).subtract(camPos);
+
+                double tsN = Math.min(t + 0.015, ts + 0.02);
+                double tsP = Math.max(8.93, ts - 0.02);
+                Vec3 tang = MirageCamera.actor(tsN).subtract(MirageCamera.actor(tsP));
+                if (tang.lengthSqr() < 1e-6) tang = fwd.scale(-1.0);
+                else tang = tang.normalize();
+                Vec3 toCam = wrist.lengthSqr() > 1e-5 ? wrist.normalize().scale(-1.0) : new Vec3(0, 1, 0);
+                Vec3 perp = tang.cross(toCam);
+                if (perp.lengthSqr() < 1e-5) perp = new Vec3(0, 1, 0);
+                else perp = perp.normalize();
+
+                // Lush moon-white/ice-cyan inner core + softly feathered outer mist edges (0 alpha at rims)
+                float hw = 0.22f * (0.38f + 0.62f * (float) Math.sin(u * PI * 0.72));
+                Vec3 pInT = wrist.add(perp.scale(hw * 0.42f));
+                Vec3 pInB = wrist.subtract(perp.scale(hw * 0.42f));
+                Vec3 pTop = wrist.add(perp.scale(hw));
+                Vec3 pBot = wrist.subtract(perp.scale(hw));
+                float feather = (float) (smooth(0.0, 0.20, u) * smooth(1.0, 0.88, u)) * (0.42f + 0.58f * u);
+                float a = 0.72f * env * feather;
+
+                if (i > 0) {
+                    float prevM = prevA * 0.54f, curM = a * 0.54f;
+                    // Inner bright moon-white -> cyan body (upper & lower)
+                    buf.addVertex((float) prevC.x, (float) prevC.y, (float) prevC.z).setColor(0.84f, 0.96f, 1.00f, prevA);
+                    buf.addVertex((float) prevInT.x, (float) prevInT.y, (float) prevInT.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) pInT.x, (float) pInT.y, (float) pInT.z).setColor(0.60f, 0.88f, 1.00f, curM);
+                    buf.addVertex((float) prevC.x, (float) prevC.y, (float) prevC.z).setColor(0.84f, 0.96f, 1.00f, prevA);
+                    buf.addVertex((float) pInT.x, (float) pInT.y, (float) pInT.z).setColor(0.60f, 0.88f, 1.00f, curM);
+                    buf.addVertex((float) wrist.x, (float) wrist.y, (float) wrist.z).setColor(0.84f, 0.96f, 1.00f, a);
+
+                    buf.addVertex((float) prevC.x, (float) prevC.y, (float) prevC.z).setColor(0.84f, 0.96f, 1.00f, prevA);
+                    buf.addVertex((float) prevInB.x, (float) prevInB.y, (float) prevInB.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) pInB.x, (float) pInB.y, (float) pInB.z).setColor(0.60f, 0.88f, 1.00f, curM);
+                    buf.addVertex((float) prevC.x, (float) prevC.y, (float) prevC.z).setColor(0.84f, 0.96f, 1.00f, prevA);
+                    buf.addVertex((float) pInB.x, (float) pInB.y, (float) pInB.z).setColor(0.60f, 0.88f, 1.00f, curM);
+                    buf.addVertex((float) wrist.x, (float) wrist.y, (float) wrist.z).setColor(0.84f, 0.96f, 1.00f, a);
+
+                    // Outer soft feather skirts to 0 alpha
+                    buf.addVertex((float) prevInT.x, (float) prevInT.y, (float) prevInT.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) prevTop.x, (float) prevTop.y, (float) prevTop.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) pTop.x, (float) pTop.y, (float) pTop.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) prevInT.x, (float) prevInT.y, (float) prevInT.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) pTop.x, (float) pTop.y, (float) pTop.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) pInT.x, (float) pInT.y, (float) pInT.z).setColor(0.60f, 0.88f, 1.00f, curM);
+
+                    buf.addVertex((float) prevInB.x, (float) prevInB.y, (float) prevInB.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) prevBot.x, (float) prevBot.y, (float) prevBot.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) pBot.x, (float) pBot.y, (float) pBot.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) prevInB.x, (float) prevInB.y, (float) prevInB.z).setColor(0.60f, 0.88f, 1.00f, prevM);
+                    buf.addVertex((float) pBot.x, (float) pBot.y, (float) pBot.z).setColor(0.46f, 0.80f, 0.98f, 0.0f);
+                    buf.addVertex((float) pInB.x, (float) pInB.y, (float) pInB.z).setColor(0.60f, 0.88f, 1.00f, curM);
+                    hasVerts = true;
+                }
+                prevC = wrist;
+                prevInT = pInT;
+                prevInB = pInB;
+                prevTop = pTop;
+                prevBot = pBot;
+                prevA = a;
+            }
+            if (hasVerts) {
+                MeshData md = buf.build();
+                if (md != null) BufferUploader.drawWithShader(md);
+            }
         }
     }
 

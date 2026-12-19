@@ -55,20 +55,20 @@ void main() {
         float rr = r + radJitter;
 
         // 锋面随扩散自然变宽变软，内侧拖出渐隐空气尾雾，外侧附极薄晕边
-        float crestW = mix(0.055, 0.135, prog);
+        float crestW = mix(0.042, 0.105, prog);
         float crest = exp(-pow((rr - waveR) / crestW, 2.0));
         float behind = max(0.0, waveR - rr);
-        float innerTail = exp(-behind * mix(9.5, 4.8, prog))
+        float innerTail = exp(-behind * mix(8.8, 4.4, prog))
                 * smoothstep(waveR + crestW * 0.6, waveR - crestW * 0.2, rr);
-        float outerHalo = exp(-pow(max(0.0, rr - waveR) / (crestW * 1.65), 2.0)) * 0.34;
+        float outerHalo = exp(-pow(max(0.0, rr - waveR) / (crestW * 1.65), 2.0)) * 0.42;
 
-        float lifeFade = smoothstep(0.0, 0.10, prog) * pow(1.0 - prog, 1.85);
+        float lifeFade = smoothstep(0.0, 0.08, prog) * pow(1.0 - prog, 1.40);
         float edgeFeather = smoothstep(1.0, 0.82, r);
-        float energy = (crest * 0.92 + innerTail * 0.36 + outerHalo) * clamp(wisp, 0.52, 1.15);
+        float energy = (crest * 1.18 + innerTail * 0.46 + outerHalo) * clamp(wisp, 0.58, 1.18);
 
-        vec3 c = mix(vColor.rgb, vec3(0.95, 0.99, 1.0), clamp(crest * 0.58 * (1.0 - prog * 0.65), 0.0, 0.65));
-        c *= Intensity;
-        float a = clamp(energy * lifeFade * edgeFeather * vColor.a, 0.0, 0.86);
+        vec3 c = mix(vColor.rgb, vec3(0.95, 0.99, 1.0), clamp(crest * 0.62 * (1.0 - prog * 0.60), 0.0, 0.68));
+        c *= Intensity * 1.10;
+        float a = clamp(energy * lifeFade * edgeFeather * vColor.a, 0.0, 0.94);
         if (a < 0.012) discard;
         fragColor = vec4(c * a, a);
         return;

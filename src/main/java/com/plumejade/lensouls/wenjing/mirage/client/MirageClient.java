@@ -85,6 +85,9 @@ public final class MirageClient {
         if (joined || state.phase() != s.phase()) { phaseStart = session; fromPhase = phase; }
         lastSerial = s.serial();
         state = s;
+        if (joined || (transition && s.stage() == ROAD)) {
+            MirageDaylight.CLIENT.reset(mc().player.getZ(), s.stage() >= HALL);
+        }
         heartbeat = session;
         updateTimes();
         if (stage() == TALK && next) {
@@ -122,6 +125,7 @@ public final class MirageClient {
             return false;
         }
         if (state == null) return true;
+        if (!mc().isPaused()) MirageDaylight.CLIENT.tick(mc().player.getZ(), stage() >= HALL);
         advance();
         if (session - heartbeat > 12) { clear(); return true; }
         if (!paused) MirageMusic.manage();
@@ -135,6 +139,7 @@ public final class MirageClient {
         firedCues.clear();
         lastCueStage = -1;
         state = null;
+        MirageDaylight.CLIENT.reset(0, false);
         MirageDialogue.clear();
         MirageCamera.clear();
         MirageMusic.clear();
@@ -221,16 +226,11 @@ public final class MirageClient {
                 sound(WenJingSounds.BLINK_STEP.get(), 0.68f, 0.92f);
             }
 
-            // Close-quarters afterimage dashes (4.22 / 5.14 / 7.52s): PURE Fresnel afterimages + sleek dash streak (NO ugly close-up portals!)
+            // Close-quarters afterimage dashes (4.22 / 5.14 / 7.52s): PURE Fresnel afterimages + jetpack thrust (NO mid-torso geometric sigil!)
             for (int i = 0; i < MirageCamera.CQC_DASHES.length; i++) {
                 double dt = MirageCamera.CQC_DASHES[i];
                 if (fireOnce("cqc_dash_" + i, dt)) {
-                    Vec3 from = MirageCamera.actor(dt - 0.02).add(0, 1.12, 0);
-                    Vec3 to = MirageCamera.actor(dt + 0.16).add(0, 1.12, 0);
                     sound(WenJingSounds.BLINK_STEP.get(), 0.72f, 1.02f + (i % 2) * 0.06f);
-                    if (from.distanceTo(to) >= 0.45) {
-                        vfx(WenJingVfxKind.BLINK_BURST, from, to, 0.95f, 0x00DCFF, 8, 0);
-                    }
                 }
             }
 
@@ -249,12 +249,12 @@ public final class MirageClient {
 
             // 0-10s Precision-Aligned CQC SFX: every impact peak calibrated to visual contact + 25..35ms (eye-leads-ear sweet spot!)
             // Combo A: Inch-punch(2.45 -> peak 2.48) -> Jab/Parry(2.88 -> peak 2.91) -> Spin-elbow dodge(3.18 -> peak 3.22)
-            if (fireOnce("fp_inch", 2.36))   sound(WenJingSounds.MIRAGE_FAST_PUNCH_1.get(), 0.48f, 1.04f);
-            if (fireOnce("hit_palm", 2.39))  sound(WenJingSounds.MIRAGE_HIT_PALM.get(),     0.78f, 1.00f);
+            if (fireOnce("fp_inch", 2.33))   sound(WenJingSounds.MIRAGE_FAST_PUNCH_1.get(), 0.48f, 1.04f);
+            if (fireOnce("hit_palm", 2.36))  sound(WenJingSounds.MIRAGE_HIT_PALM.get(),     0.78f, 1.00f);
             if (fireOnce("fp_jab", 2.78))    sound(WenJingSounds.MIRAGE_FAST_PUNCH_2.get(), 0.44f, 1.06f);
             if (fireOnce("hit_parry", 2.87)) sound(WenJingSounds.MIRAGE_HIT_PARRY.get(),    0.76f, 1.02f);
-            if (fireOnce("fp_elbow", 3.11))  sound(WenJingSounds.MIRAGE_FAST_PUNCH_3.get(), 0.56f, 0.96f);
-            if (fireOnce("dg_lean", 3.14))   sound(WenJingSounds.MIRAGE_DODGE_LEAN.get(),   0.48f, 1.02f);
+            if (fireOnce("fp_elbow", 3.07))  sound(WenJingSounds.MIRAGE_FAST_PUNCH_3.get(), 0.56f, 0.96f);
+            if (fireOnce("dg_lean", 3.10))   sound(WenJingSounds.MIRAGE_DODGE_LEAN.get(),   0.48f, 1.02f);
 
             // Parry Counter: Hand kung-fu block/deflect(4.59 -> peak 4.73 = +30ms after 4.70!) -> duck under backfist(5.04 -> peak 5.13)
             if (fireOnce("parry_kungfu", 4.59))   sound(WenJingSounds.MIRAGE_HAND_KUNGFU.get(),    0.90f, 1.00f);
@@ -268,7 +268,7 @@ public final class MirageClient {
             if (fireOnce("dg_leap", 7.26))   sound(WenJingSounds.MIRAGE_DODGE_LEAP.get(), 0.52f, 1.02f);
 
             // Flying Knee(8.12 -> peak 8.15) -> Twin-Palm Blast(8.36 -> peak 8.53 = +30ms after 8.50, zero premature hurt sound!)
-            if (fireOnce("fp_knee", 8.05))   sound(WenJingSounds.MIRAGE_FAST_PUNCH_3.get(), 0.50f, 0.92f);
+            if (fireOnce("fp_knee", 7.98))   sound(WenJingSounds.MIRAGE_FAST_PUNCH_3.get(), 0.50f, 0.92f);
             if (fireOnce("hit_knee", 8.14))  sound(WenJingSounds.MIRAGE_HIT_KNEE.get(),     0.82f, 0.96f);
             if (fireOnce("hit_blast", 8.36)) {
                 sound(WenJingSounds.MIRAGE_CQC_PALM_BLAST.get(), 0.92f, 1.00f);
@@ -429,7 +429,6 @@ public final class MirageClient {
                 sound(WenJingSounds.GRAPPLE_HIT.get(), 0.72f, 1.06f);
                 sound(SoundEvents.PLAYER_HURT, 0.68f, 1.04f);
                 vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.25f, 0x00EEFF, 14, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, pChest, Vec3.ZERO, 1.38f, 0xFF3B66, 10, 99);
                 WenJingWorldVfx.emitFineSparks(pChest, new Vec3(0, 0.32, -1.0), 18, 4.0f, 0.140f, 0xFF4B72, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, pChest, Vec3.ZERO, 0.56f, 0, 9, 0);
             }
@@ -443,6 +442,12 @@ public final class MirageClient {
                 Vec3 snapPos = MirageCamera.actor(19.24).add(0, 1.15, 0).lerp(playerActual(19.24).add(0, 1.10, 0), 0.5);
                 sound(WenJingSounds.MIRAGE_GRAPPLE_SNAP.get(), 0.56f, 1.0f);
                 vfx(WenJingVfxKind.GRAPPLE_SNAP_SPARK, snapPos, Vec3.ZERO, 1.10f, 0x00DCFF, 10, 0);
+            }
+            // Real-combat GrappleVaultAction t=29 parity: crimson danger flash + Mode 4 shrinking 4-corner geometric lock reticle on player!
+            if (fireOnce("grapple_lock_flash", 19.55)) {
+                Vec3 bossFlash = MirageCamera.actor(19.55).add(0.0, 1.55, 0.0);
+                Vec3 playerLock = playerActual(19.55).add(0.0, 1.10, 0.0);
+                vfx(WenJingVfxKind.RED_DANGER_FLASH, bossFlash, playerLock, 1.40f, 0xFF1E42, 6, 0);
             }
             if (fireOnce("grapple_exec", 19.80)) {
                 Vec3 bp = MirageCamera.actor(19.80);
@@ -459,8 +464,8 @@ public final class MirageClient {
                 Vec3 overshoot = aim.add(shotDir.scale(6.5));
                 sound(WenJingSounds.CHARGED_EXECUTION.get(), 0.76f, 1.18f);
                 sound(SoundEvents.PLAYER_HURT, 0.78f, 0.94f);
-                vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.28f, 0xFF2E54, 12, 0);
-                vfx(WenJingVfxKind.LANCE_REDIRECT_RING, aim, Vec3.ZERO, 1.52f, 0xFF2E54, 11, 99);
+                vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.40f, 0xFF1E42, 12, 0);
+                vfx(WenJingVfxKind.BOLT_HIT_SPARK, aim, Vec3.ZERO, 1.55f, 0xFF1E42, 11, 1);
                 WenJingWorldVfx.emitFineSparks(aim, shotDir, 24, 5.0f, 0.160f, 0xFF3D64, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, aim, Vec3.ZERO, 0.80f, 0, 11, 0);
             }
@@ -469,7 +474,7 @@ public final class MirageClient {
                 Vec3 pNow = playerActual(20.34);
                 Vec3 slamP = new Vec3(pNow.x, FLOOR + 0.06, pNow.z);
                 sound(WenJingSounds.MIRAGE_HIT_HEAVY_BLOCK.get(), 0.62f, 0.76f);
-                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(slamP.x, FLOOR + 0.08, slamP.z), Vec3.ZERO, 2.4f, 0xFF5A7A, 12, 99);
+                vfx(WenJingVfxKind.METEOR_SHOCKWAVE, new Vec3(slamP.x, FLOOR + 0.08, slamP.z), Vec3.ZERO, 2.4f, 0xFF5A7A, 12, 0);
                 WenJingWorldVfx.emitFineSparks(slamP, new Vec3(0, 0.55, 0.85), 16, 3.8f, 0.135f, 0xFF7B96, true);
             }
 

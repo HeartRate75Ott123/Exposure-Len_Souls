@@ -1,6 +1,8 @@
 package com.plumejade.lensouls.mixin;
 
 import com.plumejade.lensouls.jicanggui.arena.TwilightDawnSavedData;
+import com.plumejade.lensouls.wenjing.mirage.Mirage;
+import com.plumejade.lensouls.wenjing.mirage.MirageDaylight;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,6 +28,9 @@ public abstract class TwilightDawnLevelMixin {
 
     public float getTimeOfDay(float partialTick) {
         Level self = (Level) (Object) this;
+        if (self.isClientSide && Mirage.in(self)) {
+            return TwilightDawnSavedData.computeVanillaTimeOfDay(MirageDaylight.CLIENT.time(partialTick));
+        }
         Float dynamic = TwilightDawnSavedData.resolveDynamicTimeOfDay(self, partialTick);
         if (dynamic != null) {
             return dynamic;

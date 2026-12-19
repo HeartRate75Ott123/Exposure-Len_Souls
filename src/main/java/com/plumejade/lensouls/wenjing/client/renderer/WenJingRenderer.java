@@ -31,7 +31,7 @@ import java.util.Set;
 /**
  * 文镜 GeckoLib 4 主渲染器：
  * <ul>
- *   <li>挂载高饱和自发光层 {@link WenJingEmissiveLayer}；</li>
+ *   <li>挂载柔光层 {@link WenJingEmissiveLayer}；</li>
  *   <li>每帧追踪全部 15 个空骨骼程序挂点并上报给 {@link WenJingWorldVfx}（用于钩锁起点、推进尾迹、三阶段磁浮肩部能量链）；</li>
  *   <li>当 {@link WenJingAfterimageManager} 挂起残影抓取请求时，直接烘焙当帧全部非隐藏骨骼立方体的真实世界坐标！</li>
  * </ul>

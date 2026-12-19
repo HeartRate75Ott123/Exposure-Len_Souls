@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.wenjing.client;
 
+import com.plumejade.lensouls.integration.IrisCompat;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.wenjing.client.hud.WenJingBossBarOverlay;
@@ -121,6 +122,7 @@ public final class WenJingClientEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        if (IrisCompat.isRenderingShadowPass()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             WenJingWorldVfx.discardFrameSubmissions();
@@ -132,6 +134,7 @@ public final class WenJingClientEvents {
         }
         if (!WenJingWorldVfx.wantsRender(mc.level)) return;
 
+        mc.getMainRenderTarget().bindWrite(true);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(
                 new Matrix4f(event.getProjectionMatrix()),

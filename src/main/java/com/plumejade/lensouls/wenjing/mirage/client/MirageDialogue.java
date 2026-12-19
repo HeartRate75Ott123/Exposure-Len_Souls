@@ -247,7 +247,7 @@ final class MirageDialogue extends Screen {
         int haloEdge = ink(rgb, 0.0);
         float haloR = radius * 1.95f;
         for (int i = 0; i < segs; i++) {
-            double a0 = 2.0 * PI * i / segs, a1 = 2.0 * PI * (i + 1) / segs;
+            double a0 = -2.0 * PI * i / segs, a1 = -2.0 * PI * (i + 1) / segs;
             tri(bb, mat, cx, cy, haloCenter,
                     cx + (float) cos(a0) * haloR, cy + (float) sin(a0) * haloR, haloEdge,
                     cx + (float) cos(a1) * haloR, cy + (float) sin(a1) * haloR, haloEdge);
@@ -255,7 +255,7 @@ final class MirageDialogue extends Screen {
         // Crisp solid vector circle core
         int coreCol = ink(rgb, alpha);
         for (int i = 0; i < segs; i++) {
-            double a0 = 2.0 * PI * i / segs, a1 = 2.0 * PI * (i + 1) / segs;
+            double a0 = -2.0 * PI * i / segs, a1 = -2.0 * PI * (i + 1) / segs;
             tri(bb, mat, cx, cy, coreCol,
                     cx + (float) cos(a0) * radius, cy + (float) sin(a0) * radius, coreCol,
                     cx + (float) cos(a1) * radius, cy + (float) sin(a1) * radius, coreCol);
@@ -731,15 +731,15 @@ final class MirageDialogue extends Screen {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         float xL = cx - halfW, xR = cx + halfW, yT = cy - halfH, yB = cy + halfH;
-        // 8-triangle smooth fan peaking at center, reaching 0.0 at every mid-edge & corner
-        tri(bb, mat, cx, cy, cCenter, xL, yT, cZero, cx, yT, cZero);
-        tri(bb, mat, cx, cy, cCenter, cx, yT, cZero, xR, yT, cZero);
-        tri(bb, mat, cx, cy, cCenter, xR, yT, cZero, xR, cy, cZero);
-        tri(bb, mat, cx, cy, cCenter, xR, cy, cZero, xR, yB, cZero);
-        tri(bb, mat, cx, cy, cCenter, xR, yB, cZero, cx, yB, cZero);
-        tri(bb, mat, cx, cy, cCenter, cx, yB, cZero, xL, yB, cZero);
-        tri(bb, mat, cx, cy, cCenter, xL, yB, cZero, xL, cy, cZero);
-        tri(bb, mat, cx, cy, cCenter, xL, cy, cZero, xL, yT, cZero);
+        // GUI Y points down. Wind the fan like fillFloatRect so back-face culling keeps it.
+        tri(bb, mat, cx, cy, cCenter, cx, yT, cZero, xL, yT, cZero);
+        tri(bb, mat, cx, cy, cCenter, xR, yT, cZero, cx, yT, cZero);
+        tri(bb, mat, cx, cy, cCenter, xR, cy, cZero, xR, yT, cZero);
+        tri(bb, mat, cx, cy, cCenter, xR, yB, cZero, xR, cy, cZero);
+        tri(bb, mat, cx, cy, cCenter, cx, yB, cZero, xR, yB, cZero);
+        tri(bb, mat, cx, cy, cCenter, xL, yB, cZero, cx, yB, cZero);
+        tri(bb, mat, cx, cy, cCenter, xL, cy, cZero, xL, yB, cZero);
+        tri(bb, mat, cx, cy, cCenter, xL, yT, cZero, xL, cy, cZero);
         BufferUploader.drawWithShader(bb.buildOrThrow());
     }
 

@@ -82,11 +82,9 @@ public class WenJingDroneRenderer extends GeoEntityRenderer<WenJingDroneEntity> 
                 float r = Mth.lerp(tintU, 1.0F, 0.42F);
                 float g = Mth.lerp(tintU, 1.0F, 0.93F);
 
-                float age = entity.tickCount + partialTick;
-                float breath = 0.84F + 0.16F * Mth.sin(age * 0.24F + entity.getId());
-                float flash = u < 0.20F ? Mth.lerp(u / 0.20F, 1.0F, 1.15F) : 1.0F;
-                float eProgress = Mth.clamp((u - 0.12F) / 0.88F, 0.0F, 1.0F);
-                float emissiveAlpha = Mth.clamp(breath * (1.0F - eProgress * eProgress) * flash, 0.0F, 1.0F);
+                // Freeze the pulse at deconstruction onset and fade with the body.
+                float startAge = entity.tickCount + partialTick - u * WenJingDroneEntity.DECONSTRUCT_TICKS;
+                float emissiveAlpha = glowAlpha(startAge, entity.getId()) * bodyAlpha;
 
                 int blockLight = LightTexture.block(packedLight);
                 int skyLight = LightTexture.sky(packedLight);
@@ -103,6 +101,10 @@ public class WenJingDroneRenderer extends GeoEntityRenderer<WenJingDroneEntity> 
             return;
         }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    }
+
+    private static float glowAlpha(float age, int id) {
+        return Math.min(WenJingEmissiveLayer.MAX_ALPHA, 0.26F + 0.04F * Mth.sin(age * (Mth.TWO_PI / 72F) + id));
     }
 
     private boolean isCapturingDeconstruct() {
@@ -192,8 +194,8 @@ public class WenJingDroneRenderer extends GeoEntityRenderer<WenJingDroneEntity> 
                 return;
             }
             float age = entity.tickCount + partialTick;
-            float breath = 0.84F + 0.16F * Mth.sin(age * 0.24F + entity.getId());
-            int a = Mth.clamp((int) (breath * 255.0F), 0, 255);
+            float breath = glowAlpha(age, entity.getId());
+            int a = WenJingEmissiveLayer.alphaByte(breath);
             int argb = (a << 24) | 0xFFFFFF;
             RenderType glow = RenderType.entityTranslucentEmissive(EMISSIVE_TEX);
             getRenderer().reRender(bakedModel, poseStack, bufferSource, entity, glow,

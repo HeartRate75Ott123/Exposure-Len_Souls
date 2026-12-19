@@ -2,6 +2,10 @@ package com.plumejade.lensouls.wenjing.mirage.client;
 
 import com.mojang.blaze3d.vertex.*;
 import com.plumejade.lensouls.integration.IrisCompat;
+import com.plumejade.lensouls.wenjing.client.renderer.WenJingEmissiveLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingAfterimageManager;
 import com.plumejade.lensouls.wenjing.client.vfx.WenJingWorldVfx;
 import com.plumejade.lensouls.wenjing.mirage.*;
@@ -61,6 +65,7 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
     MirageGuideRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
         shadowRadius = 0;
+        addRenderLayer(new GuideGlow(this));
     }
 
     @Override
@@ -79,12 +84,31 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
 
     @Override
     public Color getRenderColor(MirageGuide e, float partial, int light) {
+        return Color.ofRGBA(1f, 1f, 1f, guideOpacity());
+    }
+
+    private static float guideOpacity() {
         if (stage() == FOLD && mc().player != null) {
-            float emerge = (float) smooth(202.0, 226.0, mc().player.getZ());
-            return Color.ofRGBA(1f, 1f, 1f, emerge);
+            return (float) smooth(202.0, 226.0, mc().player.getZ());
         }
-        float a = stage() == HALL ? (float) smooth(0, 0.85, MirageArt.guideTime()) : 1f;
-        return Color.ofRGBA(1f, 1f, 1f, a);
+        return stage() == HALL ? (float) smooth(0, 0.85, MirageArt.guideTime()) : 1f;
+    }
+
+    private static final class GuideGlow extends GeoRenderLayer<MirageGuide> {
+        GuideGlow(MirageGuideRenderer renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack pose, MirageGuide guide, BakedGeoModel model, RenderType type,
+                           MultiBufferSource source, VertexConsumer buffer, float partial, int light, int overlay) {
+            float pulse = WenJingEmissiveLayer.breathingAlpha(guide.tickCount + partial, false, 0F);
+            int alpha = WenJingEmissiveLayer.alphaByte(pulse * guideOpacity());
+            if (alpha == 0) return;
+            RenderType glow = RenderType.entityTranslucentEmissive(WenJingEmissiveLayer.EMISSIVE_TEX);
+            getRenderer().reRender(model, pose, source, guide, glow, source.getBuffer(glow), partial,
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, (alpha << 24) | 0xFFFFFF);
+        }
     }
 
     @Override
@@ -231,7 +255,7 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
                 frameWorldLocators.put(bName, new Vec3(wp.x, wp.y, wp.z));
             }
         }
-        if (!capturingAfterimage || bone.isHidden() || bone.getCubes().isEmpty()) return;
+        if (inReRenderPass || !capturingAfterimage || bone.isHidden() || bone.getCubes().isEmpty()) return;
         Matrix4f poseMat = pose.last().pose();
         Vector3f scaleCheck = poseMat.getScale(new Vector3f());
         if (Math.abs(scaleCheck.x) < 0.05F || Math.abs(scaleCheck.y) < 0.05F) return;

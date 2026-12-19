@@ -81,6 +81,7 @@
     "ProjectileImmunityMixins$WadjetHurt"
   ],
   "client": [
+    "IrisMirageTimeMixin",
     "BetterCombatRangeMixin",
     "GytrinketCameraChargeMixin",
     "CameraNoFilmHintMixin",

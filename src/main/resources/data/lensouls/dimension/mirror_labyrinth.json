@@ -1,0 +1,16 @@
+{
+  "type": "lensouls:mirror_labyrinth",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {"block": "minecraft:air", "height": 63},
+        {"block": "minecraft:barrier", "height": 1}
+      ]
+    }
+  }
+}

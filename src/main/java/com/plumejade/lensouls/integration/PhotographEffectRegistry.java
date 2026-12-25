@@ -400,6 +400,9 @@ public class PhotographEffectRegistry {
 
         // ── lensouls 自身 ──
         add("lensouls:twitcher");
+        add("lensouls:level2_staff_boss",
+                "§a佩戴时受到的所有来源伤害 -10%",
+                "§a挥击/远程命中时 15% 概率触发【定格取证】：赋予目标短暂 迟缓2 与 虚弱1");
 
         // ── 逆卡巴拉：觉醒（archaion）──
         add("archaion:brave");

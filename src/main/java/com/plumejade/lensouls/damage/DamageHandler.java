@@ -182,16 +182,7 @@ public class DamageHandler {
             }
         }
 
-        // ── 弹射物弱点（PROJECTILE 元素，活性隐含 1.0）──
-        // 触发口径 = 远程（活体攻击方的非直接命中或 IS_PROJECTILE），对齐「远程伤害加成词条」对远程伤害的定义。
-        // 次元枪子弹不再算投射物（解除 AlphaYeti 类远程免疫），但其本身满足远程判定；isGunBullet 仅作无主/边界兜底。
-        boolean isGunBullet = source.getDirectEntity() instanceof com.plumejade.lensouls.entity.GunBulletEntity;
-        boolean rangedHit = RangedAttackHelper.isRanged(source) || isGunBullet;
-        if (rangedHit) {
-            float projWeakness = DataPackLoader.getWeakness(entityId, ElementDamage.PROJECTILE);
-            totalBonusMultiplier += projWeakness;
-            if (projWeakness > 0f) emitSpiralParticle(level, target, entityId, ElementDamage.PROJECTILE);
-        }
+        // 弹射物弱点已移除（旧版数据包中的 projectile 在 DataPackLoader 中静默跳过）
 
         // 恶意：折翼沉渊佩戴者受到的元素附加伤害 +12%（相对增幅）
         if (target instanceof ServerPlayer targetPlayer && FeatherAbyssHandler.hasAbyss(targetPlayer)) {
@@ -209,19 +200,14 @@ public class DamageHandler {
             }
         }
 
-        // 弱点武器匹配：目标有「非弹射物」弱点（倍率 > 0）但玩家武器元素（item_activity / 次元枪子弹元素）
+        // 弱点武器匹配：目标有显式弱点（倍率 > 0）但玩家武器元素（item_activity / 次元枪子弹元素）
         // 不匹配任一 → 最终伤害拦截为原始的 10%（空手 / 普通无元素武器同样拦截）
-        // 弹射物弱点（PROJECTILE）活性隐含 1.0：本次攻击本身就是弹射物/远程命中即视为匹配（不吃武器匹配惩罚）；
-        // 「只有弹射物弱点」的怪物对非弹射物攻击也从不触发此惩罚（needsMatch 不统计弹射物与 0 值占位条目）
         if (!level.isClientSide && isPlayer) {
             Map<ElementDamage, Float> weaknesses = DataPackLoader.getAllWeaknesses(entityId);
             boolean needsMatch = false;
-            // 弹射物命中自带匹配：只要目标显式配了弹射物弱点（倍率 > 0），弹射物命中就视为命中弱点，
-            // 不再因「武器没有其它弱点元素活性」把整发弹射物伤害拦成 10%（弹射物增伤不被惩罚吃掉）
-            boolean matches = rangedHit
-                    && weaknesses.getOrDefault(ElementDamage.PROJECTILE, 0f) > 0f;
+            boolean matches = false;
             for (ElementDamage weakElem : weaknesses.keySet()) {
-                if (weakElem == ElementDamage.PROJECTILE) continue;   // 弹射物弱点无需武器匹配（见上）
+                if (weakElem == ElementDamage.PROJECTILE) continue;   // 弹射物弱点已移除，兜底跳过
                 if (weaknesses.get(weakElem) <= 0f) continue;        // 0 值占位弱点：无增伤也不要求武器匹配
                 needsMatch = true;
                 // 武器活性（含弱点透镜照片提供的 2 级活性）匹配任一弱点即不算「不匹配」

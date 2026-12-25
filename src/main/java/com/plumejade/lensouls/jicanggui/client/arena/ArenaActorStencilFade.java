@@ -190,7 +190,8 @@ public final class ArenaActorStencilFade {
         }
         stencilPreparedThisFrame = false;
         if (!ArenaCutsceneClient.isCutsceneActive()
-                && !com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isStencilFadeActive()) {
+                && !com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isStencilFadeActive()
+                && !com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.isStencilFadeActive()) {
             return;
         }
         if (opacity >= 0.999F || opacity <= HIDDEN_THRESHOLD) {
@@ -209,7 +210,8 @@ public final class ArenaActorStencilFade {
         if (!CaptureState.isMainPassActive()) return false;
         if (IrisCompat.isRenderingShadowPass()) return false;
         return ArenaCutsceneClient.isCutsceneActor(root)
-                || com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(root);
+                || com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(root)
+                || com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.isCutsceneActor(root);
     }
 
     /** 包装 MultiBufferSource，使实体及其全部附件层共享同一模板点阵裁剪。 */

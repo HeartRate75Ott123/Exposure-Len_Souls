@@ -1,0 +1,17 @@
+{
+    "vertex": "lensouls:entity_hud_quad",
+    "fragment": "lensouls:entity_hud_bar",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "HudTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HudFillRatio", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "HudGhostRatio", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "HudBarMode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HudHurtFlash", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HudBarSize", "type": "float", "count": 2, "values": [ 120.0, 10.0 ] },
+        { "name": "HudAlpha", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

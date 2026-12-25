@@ -66,6 +66,11 @@ uniform float FxMaskAlpha;
 uniform vec2  FxMaskRadius;
 uniform vec2  FxMaskCenter;
 
+// ── 镜像迷宫 / 经验罐头扩展效果 ─────────────────────────────────────────────
+uniform float FxNauseaWarp;  // 0..1 自定义低频流体波纹扭曲 + 暗红呼吸边缘（不挂原版反胃）
+uniform float FxGlitch;      // 0..1 水平条带 UV 错位 + RGB 红青色偏撕裂 + 扫描线雪花
+uniform float FxFadeBlur;    // 0..1 全向多 tap 模糊（入维过渡）
+
 float saturate(float x) { return clamp(x, 0.0, 1.0); }
 
 vec2 hash22(vec2 p) {
@@ -192,6 +197,35 @@ void main() {
     // 屏幕抖动不走这里：{@code CameraShake} 直接抖相机角度（后处理里偏移采样太不明显，实测看不出）
     vec2 uv = vUV;
 
+    // ---- 镜像迷宫：自定义类反胃波纹扭曲（双频正弦流体摆动 + 轻微旋涡） ----
+    if (FxNauseaWarp > 0.001) {
+        float nw = saturate(FxNauseaWarp);
+        vec2 cOff = uv - vec2(0.5);
+        float cLen = length(cOff);
+        float waveX = sin(uv.y * 11.0 + FxTime * 3.4) * 0.018
+                    + sin(uv.y * 23.0 - FxTime * 5.2) * 0.007;
+        float waveY = cos(uv.x * 9.5 + FxTime * 2.9) * 0.016
+                    + cos(uv.x * 19.0 - FxTime * 4.7) * 0.006;
+        float swirl = sin(FxTime * 2.4 + cLen * 6.0) * 0.085 * nw;
+        float cs = cos(swirl);
+        float sn = sin(swirl);
+        vec2 rotOff = vec2(cOff.x * cs - cOff.y * sn, cOff.x * sn + cOff.y * cs);
+        uv = vec2(0.5) + rotOff * (1.0 - 0.055 * nw * (0.5 + 0.5 * sin(FxTime * 3.8)))
+           + vec2(waveX, waveY) * nw;
+    }
+
+    // ---- 镜像迷宫：Glitch 水平条带错位 ----
+    float glitchBar = 0.0;
+    float glitchSeed = floor(FxTime * 24.0);
+    if (FxGlitch > 0.001) {
+        float band = floor(uv.y * 26.0);
+        vec2 bh = hash22(vec2(band, glitchSeed));
+        float active = step(1.0 - clamp(FxGlitch * 0.85, 0.0, 0.92), bh.x);
+        float shift = (bh.y - 0.5) * 0.11 * FxGlitch * active;
+        uv.x = fract(uv.x + shift);
+        glitchBar = active;
+    }
+
     // ---- 破碎镜面 ----
     float crack = 0.0;
     float glint = 1.0;
@@ -231,6 +265,46 @@ void main() {
             wsum += 2.0 * w;
         }
         col = acc / wsum;
+    }
+
+    // ---- 全向渐强模糊（进维切场过渡） ----
+    if (FxFadeBlur > 0.001) {
+        float b = saturate(FxFadeBlur) * 0.016;
+        vec3 bAcc = col * 0.22;
+        float bW = 0.22;
+        vec2 dirs[8] = vec2[8](
+            vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0),
+            vec2(0.707, 0.707), vec2(-0.707, 0.707), vec2(0.707, -0.707), vec2(-0.707, -0.707)
+        );
+        for (int k = 0; k < 8; k++) {
+            bAcc += sceneAt(uv + dirs[k] * b * 0.55) * 0.055;
+            bAcc += sceneAt(uv + dirs[k] * b * 1.15) * 0.0425;
+            bW += 0.0975;
+        }
+        col = bAcc / bW;
+        // 同步轻压暗，平滑遮住维度加载帧
+        col *= 1.0 - 0.58 * saturate(FxFadeBlur);
+    }
+
+    // ---- 镜像迷宫 Glitch RGB 撕裂 + 暗红噪点扫描线 ----
+    if (FxGlitch > 0.001) {
+        float gSplit = FxGlitch * (0.014 + 0.022 * glitchBar);
+        float rS = sceneAt(uv + vec2(gSplit, 0.0)).r;
+        float bS = sceneAt(uv - vec2(gSplit, 0.0)).b;
+        col.r = mix(col.r, rS, saturate(FxGlitch * 0.95));
+        col.b = mix(col.b, bS, saturate(FxGlitch * 0.95));
+        float scan = 0.5 + 0.5 * sin(uv.y * FxScreenSize.y * 0.9 + FxTime * 48.0);
+        float grain = hash22(uv * 320.0 + vec2(glitchSeed * 1.7, FxTime * 13.0)).x;
+        col += vec3(0.45, 0.03, 0.06) * glitchBar * FxGlitch * 0.35;
+        col *= 1.0 - 0.22 * FxGlitch * scan;
+        col += (grain - 0.5) * 0.14 * FxGlitch;
+    }
+
+    // ---- 类反胃暗红呼吸暗角 ----
+    if (FxNauseaWarp > 0.001) {
+        float nVig = smoothstep(0.25, 0.95, r);
+        float nPulse = 0.68 + 0.32 * sin(FxTime * 4.5);
+        col = mix(col, vec3(0.18, 0.015, 0.028), saturate(FxNauseaWarp * nVig * nPulse * 0.62));
     }
 
     // ---- 碎片亮度差 + 裂纹（先压暗出厚度，再加彩虹色散） ----

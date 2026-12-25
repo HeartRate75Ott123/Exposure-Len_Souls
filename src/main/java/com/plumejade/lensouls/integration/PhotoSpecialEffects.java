@@ -117,6 +117,7 @@ public class PhotoSpecialEffects {
     static {
         // ── Boss 减伤 ──
         addRule("cataclysm:ender_guardian", new DamageRule(e -> true, 0.85f));
+        addRule("lensouls:level2_staff_boss", new DamageRule(e -> true, 0.90f));
         addRule("cataclysm:netherite_monstrosity", new DamageRule(PhotoSpecialEffects::isMelee, 0.88f));
         addRule("cataclysm:the_harbinger", new DamageRule(e -> e.getSource().is(DamageTypes.WITHER) || e.getSource().is(DamageTypes.WITHER_SKULL), 0.5f));
         addRule("cataclysm:ancient_remnant", new DamageRule(PhotoSpecialEffects::isMelee, 0.88f));

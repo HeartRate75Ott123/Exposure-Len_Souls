@@ -43,6 +43,8 @@ public class BossTierLoader {
         put("block_factorys_bosses:underworld_knight", 3);
         // 文镜·机誓·秘法·a面的残响：三阶段 Boss，默认 3 阶
         put("lensouls:wen_jing", 3);
+        // N公司2级员工：重制双阶段 Boss，3 阶
+        put("lensouls:level2_staff_boss", 3);
 
         // Tier 4 — 红色
         put("legendary_monsters:shulker_mimic", 4);

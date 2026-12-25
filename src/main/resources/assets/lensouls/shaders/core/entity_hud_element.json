@@ -1,0 +1,17 @@
+{
+    "vertex": "lensouls:entity_hud_quad",
+    "fragment": "lensouls:entity_hud_element",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "HudTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HudBoxSize", "type": "float", "count": 2, "values": [ 36.0, 36.0 ] },
+        { "name": "HudActCount", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "HudWeakCount", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "HudActElems", "type": "float", "count": 4, "values": [ 0.0, 1.0, 2.0, 3.0 ] },
+        { "name": "HudWeakElems", "type": "float", "count": 4, "values": [ 0.0, 1.0, 2.0, 3.0 ] },
+        { "name": "HudAlpha", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

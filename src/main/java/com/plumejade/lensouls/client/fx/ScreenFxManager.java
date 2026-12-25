@@ -61,7 +61,7 @@ public final class ScreenFxManager {
     private static com.mojang.blaze3d.shaders.Uniform uScreenSize, uTime, uWarp, uWarpCenter, uChroma, uStreak,
             uShard, uShardPhase, uShardRestore, uPrism, uRgb, uBlurH, uViewfinder, uViewfinderOpen,
             uFlash, uFlashColor, uTint, uRipple, uRippleColor, uMask, uMaskEdge, uMaskSoft,
-            uMaskAlpha, uMaskRadius, uMaskCenter;
+            uMaskAlpha, uMaskRadius, uMaskCenter, uNauseaWarp, uGlitch, uFadeBlur;
 
     public static void clear() {
         EFFECTS.clear();
@@ -211,6 +211,9 @@ public final class ScreenFxManager {
         if (uMaskAlpha != null) uMaskAlpha.set(state.maskAlpha);
         if (uMaskRadius != null) uMaskRadius.set(state.maskRadiusU, state.maskRadiusV);
         if (uMaskCenter != null) uMaskCenter.set(state.maskCenterX, state.maskCenterY);
+        if (uNauseaWarp != null) uNauseaWarp.set(state.nauseaWarp);
+        if (uGlitch != null) uGlitch.set(state.glitch);
+        if (uFadeBlur != null) uFadeBlur.set(state.fadeBlur);
 
         BufferBuilder buffer = Tesselator.getInstance()
                 .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -277,6 +280,9 @@ public final class ScreenFxManager {
         uMaskAlpha = shader.getUniform("FxMaskAlpha");
         uMaskRadius = shader.getUniform("FxMaskRadius");
         uMaskCenter = shader.getUniform("FxMaskCenter");
+        uNauseaWarp = shader.getUniform("FxNauseaWarp");
+        uGlitch = shader.getUniform("FxGlitch");
+        uFadeBlur = shader.getUniform("FxFadeBlur");
     }
 
     // =====================================================================
@@ -312,6 +318,9 @@ public final class ScreenFxManager {
         public float maskRadiusV = 0.74F;
         public float maskCenterX = 0.5F;
         public float maskCenterY = 0.5F;
+        public float nauseaWarp;
+        public float glitch;
+        public float fadeBlur;
 
         void reset() {
             warp = 0.0F;
@@ -340,12 +349,16 @@ public final class ScreenFxManager {
             maskRadiusV = 0.74F;
             maskCenterX = 0.5F;
             maskCenterY = 0.5F;
+            nauseaWarp = 0.0F;
+            glitch = 0.0F;
+            fadeBlur = 0.0F;
         }
 
         public boolean isEmpty() {
             return warp <= 0.001F && chroma <= 0.001F && streak <= 0.001F && shard <= 0.001F
                     && flash <= 0.001F && tintA <= 0.001F && rippleStrength <= 0.001F
-                    && blurH <= 0.001F && viewfinder <= 0.001F && rgb <= 0.001F;
+                    && blurH <= 0.001F && viewfinder <= 0.001F && rgb <= 0.001F
+                    && nauseaWarp <= 0.001F && glitch <= 0.001F && fadeBlur <= 0.001F;
         }
 
         /** 多个特效同时写染色时取较大者，避免互相覆盖。 */

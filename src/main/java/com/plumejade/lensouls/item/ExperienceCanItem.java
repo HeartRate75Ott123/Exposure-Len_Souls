@@ -2,9 +2,12 @@ package com.plumejade.lensouls.item;
 
 import com.plumejade.lensouls.entity.Level2StaffBossEntity;
 import com.plumejade.lensouls.entity.ModEntities;
+import com.plumejade.lensouls.ncorp.labyrinth.Labyrinth;
+import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthServer;
 import com.plumejade.lensouls.sound.ModSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -17,23 +20,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * 经验罐头：手持右键播放开罐音、消耗 1 个，并召唤一只 N公司2级员工（{@code level2_staff_boss}）。
- * <p>
- * 召唤位点与下面这条命令**逐字对齐**（用户指定）：
- * <pre>
- * /execute as @p at @s anchored feet positioned ~ ~ ~ rotated ~ 0 run summon lensouls:level2_staff_boss ^ ^ ^2
- * </pre>
- * 即：以玩家<b>脚部</b>坐标为原点、用「仅偏航（俯仰压成 0）」的水平朝向向前 **2 格**，
- * 实体偏航与玩家一致（{@code rotated ~ 0} 的 summon 就是取源头朝向，不额外转身）。
- * 刻意<b>不做</b>「卡墙就换近一点的位置」的兜底搜索——那会和命令结果不一致；墙里/一格缝隙里
- * 也照样按命令生成（和命令一样，可能卡在方块里）。
- * <p>
- * 开罐音走客户端本地播放：自定义音效在服务端 {@code playSound} 不可靠是既有踩坑，
- * 项目惯例（次元瓶等）都是在 {@code use} 的客户端分支里播。
- * <p>
- * 同一分支里再调 {@link com.plumejade.lensouls.client.fx.CameraShake#trigger(boolean)
- * CameraShake.trigger(false)}：与<b>普通削韧命中</b>那一档手感一致（抖相机角度 0.26s、
- * 幅度 1.0/0.7/0.45 度），不带任何全屏后处理——正是削韧普通档的原样反馈。
+ * 经验罐头：
+ * <ul>
+ *   <li><b>普通右键</b>：播放开罐音 + 拍摄取景框特效 + 渐强模糊，短暂后传送进入独立维度「镜像迷宫」挑战重制版 N公司2级员工，消耗 1 个；</li>
+ *   <li><b>Shift+右键</b>：保留原地 {@code ^ ^ ^2} 直刷逻辑，方便测试与拍照。</li>
+ * </ul>
  */
 public class ExperienceCanItem extends Item {
 
@@ -48,20 +39,34 @@ public class ExperienceCanItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        // Shift+右键：保留原地直刷
+        if (player.isShiftKeyDown()) {
+            if (level.isClientSide) {
+                player.playSound(ModSounds.EXPERIENCE_CAN_OPEN.get(), 1.0F, 1.0F);
+                com.plumejade.lensouls.client.fx.CameraShake.trigger(false);
+                return InteractionResultHolder.success(stack);
+            }
+            if (!summon((ServerLevel) level, player)) {
+                return InteractionResultHolder.fail(stack);
+            }
+            stack.shrink(1);
+            return InteractionResultHolder.consume(stack);
+        }
+
+        // 普通右键：进入「镜像迷宫」维度
+        if (Labyrinth.in(level)) {
+            return InteractionResultHolder.fail(stack);
+        }
         if (level.isClientSide) {
-            // 开罐音（客户端本地，避免服务端播自定义音效丢音）
             player.playSound(ModSounds.EXPERIENCE_CAN_OPEN.get(), 1.0F, 1.0F);
-            // 屏幕抖动：与「普通削韧命中」同一档（0.26s、幅度 1.0/0.7/0.45 度），
-            // 只抖相机角度、不加任何全屏后处理（普通削韧的后处理本来就是空的）
             com.plumejade.lensouls.client.fx.CameraShake.trigger(false);
             return InteractionResultHolder.success(stack);
         }
-
-        if (!summon((ServerLevel) level, player)) {
-            return InteractionResultHolder.fail(stack);
+        if (player instanceof ServerPlayer sp && LabyrinthServer.requestEnter(sp)) {
+            stack.shrink(1);
+            return InteractionResultHolder.consume(stack);
         }
-        stack.shrink(1);
-        return InteractionResultHolder.consume(stack);
+        return InteractionResultHolder.fail(stack);
     }
 
     /** 按 {@code ^ ^ ^2} 的口径召唤一只 N公司2级员工；实体创建失败才返回 false */
@@ -69,7 +74,6 @@ public class ExperienceCanItem extends Item {
         Level2StaffBossEntity boss = ModEntities.LEVEL2_STAFF_BOSS.get().create(level);
         if (boss == null) return false;
 
-        // anchored feet（玩家 position() 就是脚部）+ rotated ~ 0（只取偏航，俯仰压平）→ 水平前进 2 格
         Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
         Vec3 pos = player.position().add(forward.scale(SUMMON_DISTANCE));
         boss.moveTo(pos.x, pos.y, pos.z, player.getYRot(), 0.0F);

@@ -57,6 +57,9 @@ public class LenSoulsClient {
         com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.init(modEventBus);
         // ---- 文镜·机誓·秘法·a面的残响 ----
         com.plumejade.lensouls.wenjing.client.WenJingClientEvents.init(modEventBus);
+        // ---- N公司2级员工：「镜像迷宫」客户端 + 故障血条着色器 ----
+        com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.init(modEventBus);
+        modEventBus.addListener(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay::registerShader);
         modEventBus.addListener(LenSoulsClient::registerLayerDefinitions);
         modEventBus.addListener(LenSoulsClient::registerLayers);
         modEventBus.addListener(LenSoulsClient::registerShaders);
@@ -94,6 +97,8 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.ScreenFxManager.clear();
             com.plumejade.lensouls.client.fx.WorldFxBursts.clear();
             com.plumejade.lensouls.client.fx.Level2StaffFx.clear();
+            com.plumejade.lensouls.ncorp.client.NCorpAudioChain.clear();
+            com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay.clear();
             com.plumejade.lensouls.client.fx.ToughnessImpactScreenFx.reset();
             com.plumejade.lensouls.client.feather.FeatherToast.clear();
             com.plumejade.lensouls.client.fx.WorldFxPass.reset();
@@ -117,8 +122,11 @@ public class LenSoulsClient {
             com.plumejade.lensouls.boss.StunGlintRenderTypes.clearCache();
             com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
             com.plumejade.lensouls.client.VirtualHandCache.clear();
+            com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.reset();
         });
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
+        // 特化版实体信息显示区 HUD（方案 A：折角战术玻璃 + 液态血条 + 4 元素着色器 + 两栏药水滚动）
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.class);
         // ⑦ e5「誓约·封库」：检测到精妙背包 / 维度网络界面就自动关闭（ScreenEvent + ClientTick）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.curse.LibrarySealScreenHandler.class);
         // 断线清空诅咒镜像（含「是否装着」的 activeMask），避免跨存档 / 跨服务器残留
@@ -159,6 +167,8 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onEntityLeave);
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.ncorp.client.NCorpAudioChain::onClientTick);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay.class);
         // 照片图鉴生物模型：主线程空闲分批预热（登录 30 tick 后推进，避免抢占进档首帧）
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -238,6 +248,8 @@ public class LenSoulsClient {
         // N公司2级员工（GeckoLib，运行时 geckolib 由 mod 提供）
         event.registerEntityRenderer(ModEntities.LEVEL2_STAFF_BOSS.get(),
                 com.plumejade.lensouls.client.render.Level2StaffBossRenderer::new);
+        event.registerEntityRenderer(ModEntities.LEVEL2_STAFF_CLONE.get(),
+                com.plumejade.lensouls.ncorp.client.render.Level2StaffCloneRenderer::new);
         // 虚影残像（悬浮托管容器；自定义渲染器整体放大，便于远处辨识）
         event.registerEntityRenderer(ModEntities.PHANTOM_REMNANT.get(),
                 com.plumejade.lensouls.client.render.PhantomRemnantRenderer::new);
@@ -400,6 +412,7 @@ public class LenSoulsClient {
         }
 
         // 能力取景框色晕（椭圆羽化蒙版；画在 GuiGraphics.flush() 之后 ⇒ 盖在 Exposure 取景框之上）
+        com.plumejade.lensouls.client.hud.EntityHudShaders.register(event);
         try {
             event.registerShader(
                     new ShaderInstance(provider,

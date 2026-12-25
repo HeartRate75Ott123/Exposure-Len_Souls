@@ -81,6 +81,50 @@ public class ModSounds {
             SOUNDS.register("level2_staff.bgm", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.bgm")));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_LABYRINTH_BGM =
+            SOUNDS.register("level2_staff.labyrinth_bgm", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.labyrinth_bgm")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_CHARGE =
+            SOUNDS.register("level2_staff.camera_charge", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_charge")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_CHARGE_COMBAT =
+            SOUNDS.register("level2_staff.camera_charge_combat", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_charge_combat")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_CHARGE_ENTRY =
+            SOUNDS.register("level2_staff.camera_charge_entry", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_charge_entry")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_SHOT =
+            SOUNDS.register("level2_staff.camera_shot", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_shot")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_COIN_HEADS =
+            SOUNDS.register("level2_staff.coin_heads", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.coin_heads")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_STEEL_SLAM_1 =
+            SOUNDS.register("level2_staff.steel_slam_1", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.steel_slam_1")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_STEEL_SLAM_2 =
+            SOUNDS.register("level2_staff.steel_slam_2", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.steel_slam_2")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_FOCUS_1 =
+            SOUNDS.register("level2_staff.focus_1", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.focus_1")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_FOCUS_3 =
+            SOUNDS.register("level2_staff.focus_3", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.focus_3")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_PASSIVE =
+            SOUNDS.register("level2_staff.passive", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.passive")));
+
     public static void register(IEventBus modEventBus) {
         SOUNDS.register(modEventBus);
     }

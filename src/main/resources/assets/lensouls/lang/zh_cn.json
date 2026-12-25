@@ -269,7 +269,7 @@
   "item.lensouls.experience_can": "§e经验罐头",
   "item.lensouls.experience_can.desc1": "§5奇怪的造物，可疑而令人困惑",
   "item.lensouls.experience_can.desc2": "§7听说吃下它可以获得一份经验？",
-  "item.lensouls.experience_can.desc3": "§e手持物品右键：会消耗并生成一个 N公司2级员工",
+  "item.lensouls.experience_can.desc3": "§e手持右键：进入「镜像迷宫」；§7Shift+右键：原地直刷",
   "item.lensouls.experience_can.desc4": "§8此为对边狱巴士的致敬",
   "item.lensouls.copy_soul": "§b复制之魂",
   "item.lensouls.copy_soul.desc": "§a在工作台与物品合成：消耗本物品，输出原物品的完整副本（附魔/组件/NBT 全保留）",
@@ -899,5 +899,11 @@
   "mirage.lensouls.retry": "直接重战",
   "mirage.lensouls.you": "你",
   "command.lensouls.mirage.reset": "你的文镜幻境进度已重置。下次进入时将从悔悟之路开始。",
-  "command.lensouls.mirage.restart": "你的文镜幻境进度已重置，正在返回悔悟之路起点。"
+  "command.lensouls.mirage.restart": "你的文镜幻境进度已重置，正在返回悔悟之路起点。",
+  "dimension.lensouls.mirror_labyrinth": "镜像迷宫",
+  "entity.lensouls.level2_staff_clone": "N公司2级员工",
+  "entity.lensouls.labyrinth_guide": "N公司2级员工",
+  "labyrinth.lensouls.mystery_title": "？？？",
+  "labyrinth.lensouls.dialogue_line": "....这不是我的经验....",
+  "command.lensouls.labyrinth.reset": "你的镜像迷宫状态已重置，若身处维度内将返回原世界。"
 }

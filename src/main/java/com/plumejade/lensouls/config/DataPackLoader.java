@@ -151,8 +151,12 @@ public class DataPackLoader extends SimpleJsonResourceReloadListener {
         // 用 HashMap 会把顺序打散，最终退化成「按元素枚举顺序取」，表现就是「全部记录成火」。
         Map<ElementDamage, Float> result = new LinkedHashMap<>();
         for (String key : obj.keySet()) {
+            // 弹射物弱点已移除：旧版数据包中的 "projectile" 静默跳过，不报警告、不入表
+            if ("projectile".equalsIgnoreCase(key)) {
+                continue;
+            }
             ElementDamage element = ElementDamage.byName(key);
-            if (element == null) {
+            if (element == null || element == ElementDamage.PROJECTILE) {
                 LOGGER.warn("未知元素 '{}' (文件: {}), 跳过", key, sourceFile);
                 continue;
             }

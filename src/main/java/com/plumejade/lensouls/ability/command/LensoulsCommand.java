@@ -92,6 +92,14 @@ public class LensoulsCommand {
                             return 1;
                         })))
 
+                .then(Commands.literal("labyrinth").requires(OP)
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            com.plumejade.lensouls.ncorp.labyrinth.LabyrinthServer.reset(player);
+                            ctx.getSource().sendSuccess(() -> Component.translatable("command.lensouls.labyrinth.reset"), false);
+                            return 1;
+                        })))
+
                 // 五指悬庭调试/超平坦测试命令：/lensouls arena <place|anchor|clear|core|dawn|reset>
                 .then(Commands.literal("arena").requires(OP)
                         .then(Commands.literal("place").executes(ctx -> {

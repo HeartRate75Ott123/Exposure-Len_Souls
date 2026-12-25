@@ -57,14 +57,23 @@ public class ModEntities {
                     .clientTrackingRange(8)
                     .build("twitcher"));
 
-    /** N公司2级员工（GeckoLib Boss，测试中） */
+    /** N公司2级员工（重制版双阶段 GeckoLib Boss） */
     public static final DeferredHolder<EntityType<?>, EntityType<Level2StaffBossEntity>> LEVEL2_STAFF_BOSS =
             ENTITIES.register("level2_staff_boss", () -> EntityType.Builder.<Level2StaffBossEntity>of(
                             Level2StaffBossEntity::new, MobCategory.MONSTER)
                     .sized(0.8f, 2.0f)
-                    .clientTrackingRange(16)
+                    .clientTrackingRange(24)
                     .updateInterval(2)
                     .build("level2_staff_boss"));
+
+    /** N公司2级员工二阶段假身（同模型贴图，不进 bosses.json，无独立血条） */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity>> LEVEL2_STAFF_CLONE =
+            ENTITIES.register("level2_staff_clone", () -> EntityType.Builder.<com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity>of(
+                            com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 2.0f)
+                    .clientTrackingRange(24)
+                    .updateInterval(2)
+                    .build("level2_staff_clone"));
 
     /** 虚影残像：死亡掉落托管容器（永存的 ItemEntity 子类，仅所有者可拾取） */
     public static final DeferredHolder<EntityType<?>, EntityType<PhantomRemnantEntity>> PHANTOM_REMNANT =
@@ -84,12 +93,21 @@ public class ModEntities {
     private static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(TWITCHER.get(), Zombie.createAttributes().build());
         event.put(LEVEL2_STAFF_BOSS.get(), Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 300.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.32D)
+                .add(Attributes.MAX_HEALTH, 520.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.36D)
+                .add(Attributes.ATTACK_DAMAGE, 10.0D)
+                .add(Attributes.FOLLOW_RANGE, 40.0D)
+                .add(Attributes.ARMOR, 10.0D)
+                .add(Attributes.ARMOR_TOUGHNESS, 5.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.65D)
+                .build());
+        event.put(LEVEL2_STAFF_CLONE.get(), Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 145.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.36D)
                 .add(Attributes.ATTACK_DAMAGE, 8.0D)
-                .add(Attributes.FOLLOW_RANGE, 32.0D)
+                .add(Attributes.FOLLOW_RANGE, 40.0D)
                 .add(Attributes.ARMOR, 6.0D)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 0.8D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.50D)
                 .build());
     }
 }

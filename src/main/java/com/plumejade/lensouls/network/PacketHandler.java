@@ -43,6 +43,12 @@ public class PacketHandler {
         com.plumejade.lensouls.jicanggui.registry.JicangguiPackets.register(registrar);
         // ---- 文镜·机誓·秘法·a面的残响（体素特效 / 骨骼残影 / 客户端音效）----
         com.plumejade.lensouls.wenjing.registry.WenJingPackets.register(registrar);
+        // ---- N公司2级员工重制：镜像迷宫协议 + 战斗视听同步包 ----
+        com.plumejade.lensouls.ncorp.labyrinth.LabyrinthWire.register(registrar);
+        registrar.playToClient(
+                com.plumejade.lensouls.ncorp.network.NCorpVfxPacket.TYPE,
+                com.plumejade.lensouls.ncorp.network.NCorpVfxPacket.STREAM_CODEC,
+                com.plumejade.lensouls.ncorp.network.NCorpVfxPacket::handle);
 
         registrar.playToClient(
                 com.plumejade.lensouls.ability.network.GravityTetherSyncPacket.TYPE,
@@ -450,6 +456,17 @@ public class PacketHandler {
                 PhotoGalleryActionPacket.TYPE,
                 PhotoGalleryActionPacket.STREAM_CODEC,
                 PhotoGalleryActionPacket::handle
+        );
+        // ---- 特化实体信息 HUD：按需订阅 C2S + 单目标快照同步 S2C ----
+        registrar.playToServer(
+                TargetHudSubscribePacket.TYPE,
+                TargetHudSubscribePacket.STREAM_CODEC,
+                TargetHudSubscribePacket::handle
+        );
+        registrar.playToClient(
+                TargetHudSyncPacket.TYPE,
+                TargetHudSyncPacket.STREAM_CODEC,
+                TargetHudSyncPacket::handle
         );
         // ---- 照片图鉴：快捷功能 C2S（清空装备照片 / 剔除重复） ----
         registrar.playToServer(

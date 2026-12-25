@@ -50,28 +50,27 @@ public final class MirageCamera {
         { 3.25,  3.15, 1.28, -13.65, 0.52, 1.26}, // Close Side-3/4 Combo A clash (inch-punch -> jab -> spin-elbow)
         { 4.05,  0.00, 2.30,  -9.90, 0.50, 1.28}, // High rear-over-WenJing arc crossing cleanly from +X to -X!
         { 4.68, -3.15, 1.42, -13.80, 0.50, 1.30}, // Opposite -X flank Parry Counter OTS (breaks single-side monotony!)
-        { 5.35,  0.00, 1.95, -17.15, 0.50, 1.32}, // Smooth rear-over-player return arc setting up Roundhouse dive
-        { 5.90,  3.35, 0.66, -14.45, 0.50, 1.44}, // Dramatic worm's-eye low dive for soaring Roundhouse!
+        { 5.08, -3.15, 1.42, -13.85, 0.50, 1.30}, // Hold -X flank cleanly until 5.10s right-arm backfist finishes!
+        { 5.55,  0.25, 2.38, -16.10, 0.50, 1.32}, // Gentle rear-over-player return arc clearing player head smoothly!
+        { 6.02,  3.35, 0.66, -14.45, 0.50, 1.44}, // Dramatic worm's-eye low dive for soaring Roundhouse!
         { 7.35,  3.55, 0.64, -15.55, 0.44, 1.16}, // Razor-low side framing for crisp backward jump over Low Sweep!
         { 8.18,  3.10, 0.96, -16.05, 0.50, 1.24}, // Tight close-in Flying Knee -> Twin-Palm impact!
         { 9.35,  5.95, 1.85, -18.55, 0.54, 1.16}, // Dramatic wide pull-back releasing Twin-Palm skid & thruster retreat
         {11.35,  5.85, 1.78, -18.60, 0.50, 1.14}, // Elevated Steadicam Gun Burst #1 (player strictly lateral at z=-18.80)
         {12.50,  5.25, 1.60, -17.50, 0.58, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
-        {13.35,  4.10, 1.65, -14.50, 0.84, 1.38}, // Continuous aerial hover & ground sigil bloom (direct spellcasting)
-        {14.10,  0.40, 2.55, -14.30, 0.78, 1.32}, // Continuous high-arc sweep across front-mid for book summon & flip
-        {14.80, -4.95, 3.10, -15.40, 0.66, 1.24}, // Wide elevated right-shoulder tracking Wave 0 barrage
-        {15.65, -5.45, 3.30, -19.20, 0.46, 1.18}, // Wide continuous pull-back along -X flank
-        {16.65, -0.45, 3.05, -22.10, 0.50, 1.16}, // Continuous rear-over-player sweep
-        {17.60,  2.20, 2.25, -21.40, 0.34, 1.16}, // Shifting focus onto player as Wave 1 concludes & WenJing swoops
+        {13.25,  4.35, 1.55, -14.60, 0.88, 1.40}, // Original 1.8.320 aerial hover & sigil bloom
+        {14.00,  0.45, 2.38, -14.40, 0.80, 1.34}, // Original 1.8.320 continuous rise & arc across front-mid
+        {14.78, -5.15, 3.15, -15.40, 0.68, 1.24}, // Original 1.8.320 wide elevated right-shoulder tracking Wave 0
+        {15.62, -5.65, 3.38, -19.20, 0.46, 1.18}, // Original 1.8.320 wide continuous pull-back along -X flank
+        {16.58, -0.55, 3.15, -22.20, 0.50, 1.16}, // Original 1.8.320 continuous rear-over-player sweep
+        {17.55,  0.40, 2.55, -21.90, 0.36, 1.16}, // Smooth mid-rear transition shifting focus onto player before flash-step
         {18.18, -1.65, 1.48, -21.85, 0.22, 1.10}, // Swinging behind player onto -X side as 3-shot fan & flash-step launch!
         {18.68, -5.15, 1.05, -20.40, 0.26, 1.06}, // Low -X player-focused tracking through full lateral flash-step & grapple!
-        {19.18, -0.90, 3.65, -16.10, 0.62, 1.35}, // High sweeping crane lift over grapple pull & WenJing's aerial vault!
-        {19.62,  3.20, 2.15, -19.60, 0.56, 1.18}, // Rotating onto +X flank into WenJing-right / player-left standoff framing!
-        {20.05,  3.55, 1.18, -18.80, 0.44, 0.96}, // Low +X WenJing-right / player-left framing for red execution beam!
-        {20.82,  3.15, 1.28, -13.50, 0.54, 1.06}, // Tight tense framing for behind-the-back warp ambush!
-        {21.22,  3.25, 1.05, -13.65, 0.36, 1.02}, // Punchy low side framing on explosive behind-the-back flying kick!
-        {22.45,  3.05, 0.62, -18.10, 0.34, 1.04}, // Razor-low mirror-floor reverse skid tracking!
-        {23.15,  2.15, 1.38, -19.85, 0.44, 1.28}, // Smooth outer rear arc AROUND player (zero torso clipping!)
+        {19.35, -0.80, 2.40, -24.80, 0.56, 1.24}, // Wide outer rear arc behind WenJing landing back to +X (no overhead flip!)
+        {20.25,  4.20, 1.10, -16.80, 0.38, 0.82}, // Original +X low knockdown framing (exact 1.8.320 alignment)
+        {21.25,  3.85, 1.12, -13.60, 0.34, 1.04}, // Original +X behind-the-back flying kick (exact 1.8.320 alignment)
+        {22.45,  3.35, 0.75, -18.20, 0.34, 1.04}, // Original +X razor-low mirror-floor reverse skid tracking!
+        {23.15,  2.15, 1.38, -19.85, 0.44, 1.28}, // Original +X smooth outer rear arc AROUND player (zero torso clipping!)
         {23.85,  0.00, 1.90, -20.00, 0.50, 1.50}, // Dynamically bound to exact vanilla 1st/3rd-person camera!
     };
 
@@ -806,28 +805,20 @@ public final class MirageCamera {
         return amp * env * rebound;
     }
 
-    /** Bounded Dutch Angle / Roll (<= ±7.0°) combining macro expressive bank + micro impact jolt, zeroed cleanly before handoff. */
+    /** Bounded Dutch Angle / Roll (<= ±3.5° impact jolt), zeroed cleanly before handoff. */
     private static double dutchRollDeg(double t) {
-        double macro =
-                2.8 * bell(t, 1.42, 2.04)     // jetpack pursuit banking
-              - 2.6 * bell(t, 4.22, 5.30)     // -X Parry Counter counter-tilt
-              + 3.8 * bell(t, 5.70, 6.28)     // worm's-eye Roundhouse bank
-              - 4.5 * bell(t, 18.18, 18.88)   // -X flash-step lean
-              + 4.2 * bell(t, 19.00, 19.72)   // high crane sweep & vault rotation bank
-              + 3.2 * bell(t, 19.80, 20.42)   // red execution beam tilt
-              - 3.8 * bell(t, 21.12, 22.20);  // final kick & razor-low skid bank
         double micro =
-                kickDecay(t, 0.26, 0.30,  3.0)
+                kickDecay(t, 0.26, 0.30,  2.8)
               + kickDecay(t, 2.45, 0.20, -1.8)
               + kickDecay(t, 3.18, 0.24,  2.2)
-              + kickDecay(t, 5.92, 0.30,  3.2)
-              + kickDecay(t, 8.12, 0.24, -2.4)
-              + kickDecay(t, 8.50, 0.32,  3.2)
-              + kickDecay(t, 18.82, 0.24, -2.4)
-              + kickDecay(t, 19.80, 0.32,  3.4)
-              + kickDecay(t, 21.15, 0.36, -3.8);
+              + kickDecay(t, 5.92, 0.30,  3.0)
+              + kickDecay(t, 8.12, 0.24, -2.2)
+              + kickDecay(t, 8.50, 0.32,  3.0)
+              + kickDecay(t, 18.82, 0.24, -2.2)
+              + kickDecay(t, 19.80, 0.32,  3.0)
+              + kickDecay(t, 21.15, 0.36, -3.4);
         double fade = 1.0 - smooth(22.00, 22.60, t);
-        return Mth.clamp((macro + micro) * fade, -7.0, 7.0);
+        return Mth.clamp(micro * fade, -3.5, 3.5);
     }
 
     /** Smooth C1 sine-squared bell on [a, b]. */

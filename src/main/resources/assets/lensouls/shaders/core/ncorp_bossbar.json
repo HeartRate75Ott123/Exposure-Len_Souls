@@ -1,0 +1,18 @@
+{
+    "vertex": "lensouls:ncorp_bossbar",
+    "fragment": "lensouls:ncorp_bossbar",
+    "attributes": [
+        "Position",
+        "UV0",
+        "Color"
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 ] },
+        { "name": "BarTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarHp", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "BarGhost", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "BarPhase", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "BarHurt", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

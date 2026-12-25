@@ -48,6 +48,13 @@ public abstract class ArenaCutsceneCameraMixin {
             this.setRotation(mirage.yaw(), mirage.pitch());
             return;
         }
+        var lab = com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.frame((Camera) (Object) this);
+        if (lab != null) {
+            this.detached = true;
+            this.setPosition(lab.pos().x, lab.pos().y, lab.pos().z);
+            this.setRotation(lab.yaw(), lab.pitch());
+            return;
+        }
         if (!ArenaCutsceneClient.isCutsceneActive()) return;
         float eyeHeightInterp = Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight);
         ArenaCutsceneClient.CameraFrame frame = ArenaCutsceneClient.computeCameraFrame(

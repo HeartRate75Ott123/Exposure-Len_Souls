@@ -72,6 +72,8 @@ public class LenSouls {
         com.plumejade.lensouls.wenjing.registry.WenJingEntities.register(modEventBus);
         com.plumejade.lensouls.wenjing.registry.WenJingSounds.register(modEventBus);
         com.plumejade.lensouls.wenjing.mirage.Mirage.register(modEventBus);
+        // ---- N公司2级员工：「镜像迷宫」维度与引导体 ----
+        com.plumejade.lensouls.ncorp.labyrinth.Labyrinth.register(modEventBus);
         com.plumejade.lensouls.recipe.DimensionalGunRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.CopySoulRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.PotionGlassPaneRecipes.register(modEventBus);
@@ -203,6 +205,8 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.StunResistanceCleanupHandler.class);
         // 文镜转阶段锁血溢出截断
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.wenjing.entity.WenJingEntity.class);
+        // 特化实体信息 HUD：服务端按需目标同步
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.TargetHudServerTracker.class);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -238,6 +242,8 @@ public class LenSouls {
         com.plumejade.lensouls.handler.curse.ZeroforgeCurse.clearAll();
         // ElementActivityAdjustMixin 的节流日志缓存已随 ElementActivityMath.clearAll() 一并清空
         com.plumejade.lensouls.effect.SoulDotEffect.clearAll();
+        com.plumejade.lensouls.handler.TargetHudServerTracker.clearAll();
+        com.plumejade.lensouls.ncorp.combat.NCorpPinningNailState.clearAll();
     }
 
     /**

@@ -143,7 +143,7 @@
     "sounds": [
       {
         "name": "lensouls:level2_staff/bgm",
-        "stream": false
+        "stream": true
       }
     ]
   },
@@ -647,53 +647,456 @@
       }
     ]
   },
-  "mirage.memory": {"sounds":[{"name":"lensouls:wenjing/mirage/memory","stream":true}]},
-  "mirage.overture": {"sounds":[{"name":"lensouls:wenjing/mirage/overture","stream":true}]},
-  "mirage.duel": {"sounds":[{"name":"lensouls:wenjing/mirage/duel","stream":true}]},
-  "mirage.poem": {"sounds":[{"name":"lensouls:wenjing/mirage/poem","stream":true}]},
-  "mirage.sfx_pack_lock": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_pack_lock","stream":false}]},
-  "mirage.sfx_warp_blink": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_warp_blink","stream":false}]},
-  "mirage.sfx_whoosh": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_whoosh","stream":false}]},
-  "mirage.sfx_martial_block": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_martial_block","stream":false}]},
-  "mirage.sfx_martial_hit": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_martial_hit","stream":false}]},
-  "mirage.sfx_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_palm_blast","stream":false}]},
-  "mirage.sfx_floor_skid": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_floor_skid","stream":false}]},
-  "mirage.sfx_barrage_cast": {"sounds":[{"name":"lensouls:wenjing/mirage/sfx_barrage_cast","stream":false}]},
-  "mirage.sfx_gun_draw": {"sounds":[{"name":"lensouls:gun/modechange1","stream":false}]},
-  "mirage.sfx_time_freeze": {"sounds":[{"name":"lensouls:time_freeze","stream":false}]},
-  "mirage.sfx_grapple_snap": {"sounds":[{"name":"lensouls:wenjing/arc_zizzle","stream":false,"pitch":1.15}]},
-  "mirage.sfx_leap": {"sounds":[{"name":"lensouls:jicanggui/leap","stream":false}]},
-  "mirage.reel_pack_lock": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_pack_lock","stream":false}]},
-  "mirage.reel_martial_slam": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_martial_block","stream":false}]},
-  "mirage.reel_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_palm_blast","stream":false}]},
-  "mirage.reel_book_chime": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_book_chime","stream":false}]},
-  "mirage.reel_grapple_vault": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_kick_skid","stream":false}]},
-  "mirage.reel_rapid_finisher": {"sounds":[{"name":"lensouls:wenjing/mirage/reel/reel_grapple_exec","stream":false}]},
-  "mirage.cqc_hit_palm": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_palm","stream":false}]},
-  "mirage.cqc_hit_parry": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_parry","stream":false}]},
-  "mirage.cqc_hit_block": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_block","stream":false}]},
-  "mirage.cqc_hit_heavy_block": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_heavy_block","stream":false}]},
-  "mirage.cqc_hit_knee": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hit_knee","stream":false}]},
-  "mirage.cqc_dodge_lean": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_lean","stream":false}]},
-  "mirage.cqc_dodge_duck": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_duck","stream":false}]},
-  "mirage.cqc_dodge_leap": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_leap","stream":false}]},
-  "mirage.cqc_dodge_slide_r": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_slide_r","stream":false}]},
-  "mirage.cqc_dodge_slide_l": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/dodge_slide_l","stream":false}]},
-  "mirage.cqc_fast_punch_1": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_1","stream":false}]},
-  "mirage.cqc_fast_punch_2": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_2","stream":false}]},
-  "mirage.cqc_fast_punch_3": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_punch_3","stream":false}]},
-  "mirage.cqc_short_jet": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/short_jet","stream":false}]},
-  "mirage.cqc_barrage_volley": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/barrage_volley","stream":false}]},
-  "mirage.cqc_em_burst": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/em_burst","stream":false}]},
-  "mirage.cqc_roundhouse_kick": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/roundhouse_kick","stream":false}]},
-  "mirage.cqc_palm_blast": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/palm_blast","stream":false}]},
-  "mirage.cqc_fast_martial_1": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/fast_martial_1","stream":false}]},
-  "mirage.cqc_hand_kungfu": {"sounds":[{"name":"lensouls:wenjing/mirage/cqc/hand_kungfu","stream":false}]},
+  "mirage.memory": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/memory",
+        "stream": true
+      }
+    ]
+  },
+  "mirage.overture": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/overture",
+        "stream": true
+      }
+    ]
+  },
+  "mirage.duel": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/duel",
+        "stream": true
+      }
+    ]
+  },
+  "mirage.poem": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/poem",
+        "stream": true
+      }
+    ]
+  },
+  "mirage.sfx_pack_lock": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_pack_lock",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_warp_blink": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_warp_blink",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_whoosh": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_whoosh",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_martial_block": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_martial_block",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_martial_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_martial_hit",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_palm_blast": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_palm_blast",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_floor_skid": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_floor_skid",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_barrage_cast": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/sfx_barrage_cast",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_gun_draw": {
+    "sounds": [
+      {
+        "name": "lensouls:gun/modechange1",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_time_freeze": {
+    "sounds": [
+      {
+        "name": "lensouls:time_freeze",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.sfx_grapple_snap": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/arc_zizzle",
+        "stream": false,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "mirage.sfx_leap": {
+    "sounds": [
+      {
+        "name": "lensouls:jicanggui/leap",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_pack_lock": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_pack_lock",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_martial_slam": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_martial_block",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_palm_blast": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_palm_blast",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_book_chime": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_book_chime",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_grapple_vault": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_kick_skid",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.reel_rapid_finisher": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/reel/reel_grapple_exec",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hit_palm": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hit_palm",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hit_parry": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hit_parry",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hit_block": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hit_block",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hit_heavy_block": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hit_heavy_block",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hit_knee": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hit_knee",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_dodge_lean": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/dodge_lean",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_dodge_duck": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/dodge_duck",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_dodge_leap": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/dodge_leap",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_dodge_slide_r": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/dodge_slide_r",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_dodge_slide_l": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/dodge_slide_l",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_fast_punch_1": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/fast_punch_1",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_fast_punch_2": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/fast_punch_2",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_fast_punch_3": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/fast_punch_3",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_short_jet": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/short_jet",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_barrage_volley": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/barrage_volley",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_em_burst": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/em_burst",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_roundhouse_kick": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/roundhouse_kick",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_palm_blast": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/palm_blast",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_fast_martial_1": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/fast_martial_1",
+        "stream": false
+      }
+    ]
+  },
+  "mirage.cqc_hand_kungfu": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/mirage/cqc/hand_kungfu",
+        "stream": false
+      }
+    ]
+  },
   "wen_jing.bgm_boss": {
     "sounds": [
       {
         "name": "lensouls:wenjing/bgm_boss",
         "stream": true
+      }
+    ]
+  },
+  "level2_staff.labyrinth_bgm": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/labyrinth_bgm",
+        "stream": true
+      }
+    ]
+  },
+  "level2_staff.camera_charge": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/camera_charge",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.camera_charge_combat": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/camera_charge_combat",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.camera_charge_entry": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/camera_charge_entry",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.camera_shot": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/camera_shot",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.coin_heads": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/coin_heads_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/coin_heads_2",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/coin_heads_3",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.steel_slam_1": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/steel_slam_1",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.steel_slam_2": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/steel_slam_2",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.focus_1": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/focus_recompose_1_a",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/focus_recompose_1_b",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/focus_recompose_1_c",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.focus_3": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/focus_recompose_3",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.passive": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/passive_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/passive_2",
+        "stream": false
       }
     ]
   }

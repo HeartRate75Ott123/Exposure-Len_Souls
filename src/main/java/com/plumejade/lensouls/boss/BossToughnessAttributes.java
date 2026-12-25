@@ -32,6 +32,8 @@ public class BossToughnessAttributes {
         put("lensouls:twilight_harbinger", new ToughnessConfig(10, 240, 80));
         // 文镜·机誓·秘法·a面的残响：三阶段 650 血（10 刀削韧）
         put("lensouls:wen_jing", new ToughnessConfig(10, 200, 60));
+        // N公司2级员工：重制双阶段 520 血（10 刀削韧）
+        put("lensouls:level2_staff_boss", new ToughnessConfig(10, 200, 60));
         put("cataclysm:scylla", new ToughnessConfig(9, 200, 60));
         put("cataclysm:ancient_remnant", new ToughnessConfig(9, 200, 60));
         put("cataclysm:the_harbinger", new ToughnessConfig(9, 200, 60));

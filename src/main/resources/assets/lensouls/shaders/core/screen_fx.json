@@ -223,6 +223,30 @@
                 0.5,
                 0.5
             ]
+        },
+        {
+            "name": "FxNauseaWarp",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "FxGlitch",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "FxFadeBlur",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
         }
     ]
 }

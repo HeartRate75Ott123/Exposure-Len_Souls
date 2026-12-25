@@ -31,6 +31,7 @@ public abstract class EntityBossOutlineMixin {
 
     @Inject(method = "isCurrentlyGlowing", at = @At("RETURN"), cancellable = true)
     private void lensouls$bossGlow(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) return;
         LivingEntity le = lensouls$outlineOwner((Entity) (Object) this);
         if (le != null && !lensouls$freezeTakesOver(le)) {
             StatusGlintBufferSource.State state = StatusGlintBufferSource.resolveState(le);

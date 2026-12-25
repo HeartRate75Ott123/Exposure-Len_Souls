@@ -52,6 +52,10 @@ public class ToughnessBarRenderer {
     public static void setUseDebug(boolean u) { useDebug = u; }
     public static float getDebugProgress() { return debugProgress; }
 
+    public static void clear() {
+        smoothPos.clear();
+    }
+
     @SubscribeEvent public static void onLevelLoad(LevelEvent.Load e) {
         if (e.getLevel().isClientSide()) smoothPos.clear();
     }
@@ -63,6 +67,7 @@ public class ToughnessBarRenderer {
         if (mc.player == null || mc.level == null || mc.options.hideGui
                 || com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()
                 || com.plumejade.lensouls.wenjing.mirage.client.MirageClient.isCinematicHudHidden()) return;
+        if (!useDebug && BossToughnessClientCache.getEntries().isEmpty()) return;
         Camera cam = mc.gameRenderer.getMainCamera();
         var src = mc.renderBuffers().bufferSource();
         VertexConsumer vc = src.getBuffer(getP());

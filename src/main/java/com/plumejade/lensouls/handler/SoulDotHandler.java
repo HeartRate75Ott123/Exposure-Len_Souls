@@ -80,7 +80,11 @@ public class SoulDotHandler {
                                long nextTickGameTime, int jumpsLeft, UUID attackerId) {}
 
     /** 目标实体 → 元素 → DoT 实例队列（插入序 = 施加序，最老在前；各元素独立封顶，互不挤占） */
-    private static final Map<LivingEntity, Map<ElementDamage, List<DotInstance>>> DOTS = new HashMap<>();
+    private static final class DotQueue {
+        final Map<ElementDamage, List<DotInstance>> layers = new EnumMap<>(ElementDamage.class);
+        long earliest = Long.MAX_VALUE;
+    }
+    private static final Map<LivingEntity, DotQueue> DOTS = new HashMap<>();
 
     /** 防递归护栏：本系统结算伤害期间不再触发新增 */
     private static boolean applyingDot = false;
@@ -121,9 +125,10 @@ public class SoulDotHandler {
 
     /** 添加实例到该元素的队列，队列长度不超过 cap（满时顶掉最老实例）；不同元素互不挤占 */
     private static void addDot(LivingEntity target, DotInstance dot, int cap) {
-        Map<ElementDamage, List<DotInstance>> byElement =
-                DOTS.computeIfAbsent(target, k -> new EnumMap<>(ElementDamage.class));
-        List<DotInstance> list = byElement.computeIfAbsent(dot.element(), k -> new ArrayList<>());
+        DotQueue queue = DOTS.computeIfAbsent(target, k -> new DotQueue());
+        // 顶掉最老层可能令下次检查提前，但不会延迟剩余层。
+        queue.earliest = Math.min(queue.earliest, dot.nextTickGameTime());
+        List<DotInstance> list = queue.layers.computeIfAbsent(dot.element(), k -> new ArrayList<>());
         while (list.size() >= Math.max(1, cap)) {
             list.remove(0);
         }
@@ -143,19 +148,27 @@ public class SoulDotHandler {
                 continue;
             }
             long now = target.level().getGameTime();
-            Map<ElementDamage, List<DotInstance>> byElement = entry.getValue();
+            DotQueue queue = entry.getValue();
+            if (now < queue.earliest) continue;
+            queue.earliest = Long.MAX_VALUE;
+            Map<ElementDamage, List<DotInstance>> byElement = queue.layers;
             for (var elIt = byElement.values().iterator(); elIt.hasNext(); ) {
                 List<DotInstance> list = elIt.next();
-                var listIt = list.listIterator();
-                while (listIt.hasNext()) {
-                    DotInstance dot = listIt.next();
-                    if (now < dot.nextTickGameTime()) continue;
+                // 活跃队列是 ArrayList。多数刻还未到期，按索引访问，不创建每层迭代器。
+                for (int i = 0; i < list.size(); i++) {
+                    DotInstance dot = list.get(i);
+                    if (now < dot.nextTickGameTime()) {
+                        queue.earliest = Math.min(queue.earliest, dot.nextTickGameTime());
+                        continue;
+                    }
                     applyDotTick(target, dot);
                     if (dot.jumpsLeft() - 1 <= 0) {
-                        listIt.remove();
+                        list.remove(i--);
                     } else {
-                        listIt.set(new DotInstance(dot.element(), dot.damagePerTick(),
-                                dot.nextTickGameTime() + TICK_INTERVAL, dot.jumpsLeft() - 1, dot.attackerId()));
+                        long next = dot.nextTickGameTime() + TICK_INTERVAL;
+                        queue.earliest = Math.min(queue.earliest, next);
+                        list.set(i, new DotInstance(dot.element(), dot.damagePerTick(),
+                                next, dot.jumpsLeft() - 1, dot.attackerId()));
                     }
                 }
                 if (list.isEmpty()) elIt.remove();
@@ -164,6 +177,11 @@ public class SoulDotHandler {
                 it.remove();
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        DOTS.clear();
     }
 
     /** 结算一跳：清无敌帧后按元素伤害类型施伤（攻击者记为来源） */

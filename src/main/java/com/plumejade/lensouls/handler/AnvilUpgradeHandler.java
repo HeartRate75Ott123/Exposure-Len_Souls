@@ -69,7 +69,7 @@ public class AnvilUpgradeHandler {
         if (!(stack.getItem() instanceof LensoulItem soul)) return 1;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data != null) {
-            CompoundTag tag = data.copyTag();
+            CompoundTag tag = data.getUnsafe();
             if (tag.contains("SoulLevel")) {
                 return tag.getInt("SoulLevel");
             }

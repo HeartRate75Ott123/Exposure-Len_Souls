@@ -190,6 +190,14 @@ public class TimeFreezeManager {
         broadcast(false);
     }
 
+    public void resetOnServerStopped() {
+        frozenEntities.clear();
+        accumulatedDamage.clear();
+        server = null;
+        sourcePlayerId = null;
+        remainingTicks = 0;
+    }
+
     private void broadcast(boolean frozen) {
         PacketDistributor.sendToAllPlayers(new FreezeSyncPacket(frozen,
                 frozen ? frozenEntities.toIntArray() : new int[0],

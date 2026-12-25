@@ -19,7 +19,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -139,9 +138,11 @@ public class WenJingBoltEntity extends Entity {
             double r = getBoltKind() == KIND_EXECUTION ? 0.48D : 0.32D;
             AABB box = new AABB(cur, next).inflate(r);
             LivingEntity owner = resolveOwner();
-            List<LivingEntity> targets = sl.getEntitiesOfClass(LivingEntity.class, box,
-                    t -> t.isAlive() && !t.isSpectator() && isHostileTarget(owner, t));
-            for (LivingEntity t : targets) {
+            var targets = new java.util.ArrayList<LivingEntity>(1);
+            sl.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class), box,
+                    t -> t.isAlive() && !t.isSpectator() && isHostileTarget(owner, t), targets, 1);
+            if (!targets.isEmpty()) {
+                LivingEntity t = targets.getFirst();
                 boolean brokeShield = false;
                 boolean dealt;
                 if (owner != null) {

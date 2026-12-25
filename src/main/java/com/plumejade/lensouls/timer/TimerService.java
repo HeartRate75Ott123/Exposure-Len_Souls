@@ -27,6 +27,11 @@ public class TimerService {
         return INSTANCE;
     }
 
+    public void clear() {
+        playerTimers.clear();
+        currentTick = 0;
+    }
+
     // ========== 公开 API ==========
 
     /**

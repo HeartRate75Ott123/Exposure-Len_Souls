@@ -90,31 +90,49 @@ public class CaptureState {
 
     /** 单个待提交的 mask 顶点条目。 */
     public static final class MaskVertexEntry {
-        final RenderType maskType;
-        /** null = 3 参 addVertex（走 RenderSystem 全局矩阵）；非 null = 矩阵版（深拷贝，防渲染后矩阵被改）。 */
-        final Matrix4f matrix;
-        final float x, y, z;
+        RenderType maskType;
+        private Matrix4f storage;
+        Matrix4f matrix;
+        float x, y, z;
         float u, v;
         int uv1U, uv1V;
         int uv2U, uv2V;
         float nx, ny, nz;
 
-        MaskVertexEntry(RenderType maskType, Matrix4f matrix, float x, float y, float z) {
+        void reset(RenderType maskType, Matrix4f matrix, float x, float y, float z) {
             this.maskType = maskType;
-            this.matrix = matrix != null ? new Matrix4f(matrix) : null;
+            // 保留矩阵快照。顶点格式可能不提供所有属性，复用时必须恢复默认值。
+            if (matrix != null) {
+                if (storage == null) storage = new Matrix4f(matrix);
+                else storage.set(matrix);
+                this.matrix = storage;
+            } else {
+                this.matrix = null;
+            }
             this.x = x;
             this.y = y;
             this.z = z;
+            u = v = nx = ny = nz = 0;
+            uv1U = uv1V = uv2U = uv2V = 0;
         }
     }
 
+    // 仅缓存本次批处理用过的前 4096 个条目。超出部分仍全部绘制。
+    private static final MaskVertexEntry[] SCRATCH = new MaskVertexEntry[4096];
     private static final List<MaskVertexEntry> PENDING_MASK_VERTICES = new ArrayList<>();
     private static MaskVertexEntry currentMaskVertex;
 
     /** 开始一个新 mask 顶点（隐式结束上一个）。 */
     public static void startMaskVertex(RenderType maskType, Matrix4f matrix, float x, float y, float z) {
         endMaskVertex();
-        currentMaskVertex = new MaskVertexEntry(maskType, matrix, x, y, z);
+        int index = PENDING_MASK_VERTICES.size();
+        MaskVertexEntry entry = index < SCRATCH.length ? SCRATCH[index] : null;
+        if (entry == null) {
+            entry = new MaskVertexEntry();
+            if (index < SCRATCH.length) SCRATCH[index] = entry;
+        }
+        entry.reset(maskType, matrix, x, y, z);
+        currentMaskVertex = entry;
         recordMaskVertex(x, y, z);
     }
 
@@ -159,28 +177,32 @@ public class CaptureState {
     private static void commitMaskVertices() {
         if (PENDING_MASK_VERTICES.isEmpty()) return;
         MultiBufferSource.BufferSource source = getMaskBufferSource();
-        VertexConsumer consumer = null;
-        for (MaskVertexEntry e : PENDING_MASK_VERTICES) {
-            if (consumer == null || e.maskType != consumerType) {
-                consumerType = e.maskType;
-                consumer = source.getBuffer(e.maskType);
+        RenderType consumerType = null;
+        try {
+            VertexConsumer consumer = null;
+            for (MaskVertexEntry e : PENDING_MASK_VERTICES) {
+                if (consumer == null || e.maskType != consumerType) {
+                    consumerType = e.maskType;
+                    consumer = source.getBuffer(e.maskType);
+                }
+                if (e.matrix != null) {
+                    consumer.addVertex(e.matrix, e.x, e.y, e.z);
+                } else {
+                    consumer.addVertex(e.x, e.y, e.z);
+                }
+                consumer.setColor(255, 255, 255, 255);
+                consumer.setUv(e.u, e.v);
+                consumer.setUv1(e.uv1U, e.uv1V);
+                consumer.setUv2(e.uv2U, e.uv2V);
+                consumer.setNormal(e.nx, e.ny, e.nz);
             }
-            if (e.matrix != null) {
-                consumer.addVertex(e.matrix, e.x, e.y, e.z);
-            } else {
-                consumer.addVertex(e.x, e.y, e.z);
-            }
-            consumer.setColor(255, 255, 255, 255);
-            consumer.setUv(e.u, e.v);
-            consumer.setUv1(e.uv1U, e.uv1V);
-            consumer.setUv2(e.uv2U, e.uv2V);
-            consumer.setNormal(e.nx, e.ny, e.nz);
+            source.endBatch();
+        } finally {
+            int cached = Math.min(SCRATCH.length, PENDING_MASK_VERTICES.size());
+            for (int i = 0; i < cached; i++) SCRATCH[i].maskType = null;
+            PENDING_MASK_VERTICES.clear();
         }
-        source.endBatch();
-        PENDING_MASK_VERTICES.clear();
     }
-
-    private static RenderType consumerType;
 
     private static void resetMaskStats() {
         maskVertexCount = 0;
@@ -192,21 +214,27 @@ public class CaptureState {
     /**
      * 尝试捕获实体。如果该实体在本帧已经被捕获过（光影阴影 pass 重复渲染），返回 false。
      */
+    private static boolean captureActive = false;
+
     public static boolean tryStartCapture(int entityId) {
         if (!capturedThisFrame.add(entityId)) return false;
         captureEntityId.set(entityId);
+        captureActive = true;
         return true;
     }
 
     public static int getCaptureEntityId() {
-        return captureEntityId.get();
+        return captureActive ? captureEntityId.get() : -1;
     }
 
     public static void setCaptureEntityId(int id) {
         captureEntityId.set(id);
+        captureActive = id != -1;
     }
 
     public static void endCapture() {
+        if (!captureActive) return;
+        captureActive = false;
         captureEntityId.remove();
     }
 
@@ -216,6 +244,7 @@ public class CaptureState {
     }
 
     public static void flushMask() {
+        if (currentMaskVertex == null && PENDING_MASK_VERTICES.isEmpty() && maskVertexCount == 0) return;
         endMaskVertex();
         commitMaskVertices();
         resetMaskStats();
@@ -235,6 +264,11 @@ public class CaptureState {
     public static ShaderInstance glintEntityShader;
 
     private static final Map<RenderType, Integer> TEXTURE_ID_CACHE = new IdentityHashMap<>();
+
+    public static void clearCaches() {
+        TEXTURE_ID_CACHE.clear();
+        TEXTURE_LOC_CACHE.clear();
+    }
     private static DynamicTexture whitePixelTexture;
     /** [FrozenMask] 汇总计数：反射失败的 RenderType 数量 */
     private static int frozenMaskFailCount = 0;

@@ -241,6 +241,7 @@ public class FeatherTwitcherHandler {
      * 受伤侧统一乘区（{@link CurseTakenDamage}）：本款只报 e1 / e2 的加数，不自己乘。
      */
     public static void collectTaken(ServerPlayer player, CurseTakenDamage.Pool pool) {
+        if (!CurseManager.isActive(player, D)) return;
         // e1 外伤：+100%（诅咒）/ -25%（反转）
         if (CurseManager.on(player, D, 0)) {
             pool.add(E1_TAKEN_BONUS);
@@ -481,12 +482,11 @@ public class FeatherTwitcherHandler {
 
     /** 反射检测死亡点半径内是否存在持有可见 BOSS 血条的实体（复用 CopySoulDropHandler 判定） */
     private static boolean hasBossNearby(ServerPlayer player, int range) {
-        for (LivingEntity entity : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(range))) {
-            if (entity == player) continue;
-            if (CopySoulDropHandler.hasBossBar(entity)) return true;
-        }
-        return false;
+        var matches = new java.util.ArrayList<LivingEntity>(1);
+        player.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class),
+                player.getBoundingBox().inflate(range),
+                e -> !e.isSpectator() && e != player && CopySoulDropHandler.hasBossBar(e), matches, 1);
+        return !matches.isEmpty();
     }
 
     /** 生成扭曲者：死亡点 3~8 格随机位置，属性按玩家状态配置 */

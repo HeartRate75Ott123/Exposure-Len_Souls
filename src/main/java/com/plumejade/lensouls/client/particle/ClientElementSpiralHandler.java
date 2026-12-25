@@ -29,9 +29,8 @@ public class ClientElementSpiralHandler {
 
         ElementDamage element = null;
         if (!weaknessLens) {
-            ElementDamage[] elements = ElementDamage.values();
-            if (elementOrdinal >= 0 && elementOrdinal < elements.length)
-                element = elements[elementOrdinal];
+            if (elementOrdinal >= 0 && elementOrdinal < ElementDamage.ALL.size())
+                element = ElementDamage.ALL.get(elementOrdinal);
         }
 
         SimpleParticleType type = getParticleType(element, weaknessLens);
@@ -43,9 +42,10 @@ public class ClientElementSpiralHandler {
             double phi = random.nextDouble() * Math.PI;
             double speed = 0.15 + random.nextDouble() * 0.25;
 
-            double vx = Math.sin(phi) * Math.cos(theta) * speed;
+            double sinPhi = Math.sin(phi);
+            double vx = sinPhi * Math.cos(theta) * speed;
             double vy = Math.cos(phi) * speed * 0.6;
-            double vz = Math.sin(phi) * Math.sin(theta) * speed;
+            double vz = sinPhi * Math.sin(theta) * speed;
 
             level.addParticle(type, cx, cy, cz, vx, vy, vz);
         }

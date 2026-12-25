@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * 同时缓存空间扭曲球心坐标，用于客户端侧提前判断交互是否有效。
  */
 public class ClientAbilityCache {
+    private static final AbilityType[] TYPES = AbilityType.values();
 
     private static AbilityType currentEnabled;
     private static long unlockedMask = 0L;
@@ -27,7 +28,7 @@ public class ClientAbilityCache {
 
     public static void set(long unlockedMask, int[] unlockOrder, int[] displayOrder, boolean swActive,
                             double warpX, double warpY, double warpZ, String warpDimension) {
-        AbilityType[] values = AbilityType.values();
+        AbilityType[] values = TYPES;
         spatialWarpActive = swActive;
         ClientAbilityCache.unlockedMask = unlockedMask;
         ClientAbilityCache.unlockOrder = new java.util.ArrayList<>();
@@ -53,7 +54,7 @@ public class ClientAbilityCache {
      * 或客户端换机时本地播种）。-1 表示未选中。
      */
     public static void setHeldCameraSelected(int ordinal) {
-        AbilityType[] values = AbilityType.values();
+        AbilityType[] values = TYPES;
         if (ordinal == -1) {
             currentEnabled = null;
         } else if (ordinal >= 0 && ordinal < values.length) {
@@ -76,12 +77,8 @@ public class ClientAbilityCache {
         warpDimension = "";
     }
 
-    /** 客户端登出事件（切档/退出到标题时触发）。
-     *  仅当登出的是本地玩家才清缓存——局域网主机同进程内，他人（客机）登出的
-     *  PlayerLoggedOutEvent 也会广播到此，若不区分会把主机自己的能力缓存误清。 */
-    public static void onClientLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        var local = Minecraft.getInstance().player;
-        if (event.getEntity() != local) return;
+    /** 客户端登出事件（切档/退出到标题时触发）。 */
+    public static void onClientLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         reset();
     }
 
@@ -126,7 +123,7 @@ public class ClientAbilityCache {
                 if (type != null && !copy.contains(type)) copy.add(type);
             }
         }
-        for (AbilityType type : AbilityType.values()) {
+        for (AbilityType type : TYPES) {
             if (!copy.contains(type)) copy.add(type);
         }
         displayOrder = copy;
@@ -148,7 +145,7 @@ public class ClientAbilityCache {
             AbilityType type = unlockOrder.get(i);
             if (isUnlocked(type) && !order.contains(type)) order.add(type);
         }
-        for (AbilityType type : AbilityType.values()) {
+        for (AbilityType type : TYPES) {
             if (!order.contains(type)) order.add(type);
         }
         return order;

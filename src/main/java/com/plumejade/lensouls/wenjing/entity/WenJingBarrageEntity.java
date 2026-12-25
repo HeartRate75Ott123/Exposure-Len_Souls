@@ -80,6 +80,12 @@ public class WenJingBarrageEntity extends Entity {
         public double prevX, prevY, prevZ;
     }
 
+    // 与原公式逐龄对应，只有青色花瓣使用，正常寿命 96 刻。
+    private static final double[] BREATHING = new double[97];
+    static {
+        for (int i = 0; i < BREATHING.length; i++) BREATHING[i] = 0.72D + 0.40D * Math.cos(i * 0.14D);
+    }
+
     private final List<Bullet> bullets = new ArrayList<>(320);
 
     @Nullable
@@ -135,16 +141,14 @@ public class WenJingBarrageEntity extends Entity {
 
     public void clearBulletsInRadius(Vec3 center, double radius) {
         double r2 = radius * radius;
-        int cleared = 0;
-        for (int i = bullets.size() - 1; i >= 0; i--) {
-            Bullet b = bullets.get(i);
+        int before = bullets.size();
+        bullets.removeIf(b -> {
             double dx = b.x - center.x, dy = b.y - center.y, dz = b.z - center.z;
-            if (dx * dx + dy * dy + dz * dz <= r2) {
-                b.alive = false;
-                bullets.remove(i);
-                cleared++;
-            }
-        }
+            if (!(dx * dx + dy * dy + dz * dz <= r2)) return false;
+            b.alive = false;
+            return true;
+        });
+        int cleared = before - bullets.size();
         if (cleared > 0 && level() instanceof ServerLevel sl) {
             WenJingEntity.broadcastVfx(sl, WenJingVfxKind.PHASE_BURST, center, Vec3.ZERO,
                     (float) Math.min(4.2D, radius * 0.48D), 0xFFD426, 12, 0);
@@ -218,6 +222,8 @@ public class WenJingBarrageEntity extends Entity {
             }
         }
 
+        // 仅作排除测试。少量弹幕直接走原查询，避免反而扫描更大区域。
+        PlayerWindow window = isServer && bullets.size() >= 16 ? playerWindow() : null;
         boolean anyAlive = false;
         List<Bullet> splitSpawns = null;
 
@@ -238,7 +244,8 @@ public class WenJingBarrageEntity extends Entity {
             }
 
             if (mode == MODE_DUAL_HELIX_PETAL) {
-                double spdMul = b.breathingSpeed ? (0.72D + 0.40D * Math.cos(b.age * 0.14D)) : 1.0D;
+                double spdMul = !b.breathingSpeed ? 1.0D : b.age < BREATHING.length
+                        ? BREATHING[b.age] : 0.72D + 0.40D * Math.cos(b.age * 0.14D);
                 if (b.canSplit && !b.hasSplit) {
                     if (b.age >= 26 && b.age < 33) {
                         spdMul = 0.12D;
@@ -317,13 +324,10 @@ public class WenJingBarrageEntity extends Entity {
             // 服务端统一碰撞检测（擦弹判定半径 = 56%）+ 专属擦弹音效
             if (isServer && b.age >= 3 && (mode != MODE_DOGLEG_LANCES || (b.age - b.lanceDelay) >= 12)) {
                 double hitR = b.visualRadius * 0.56D;
-                AABB box = new AABB(
-                        Math.min(b.prevX, b.x) - hitR, Math.min(b.prevY, b.y) - hitR, Math.min(b.prevZ, b.z) - hitR,
-                        Math.max(b.prevX, b.x) + hitR, Math.max(b.prevY, b.y) + hitR, Math.max(b.prevZ, b.z) + hitR);
-                List<LivingEntity> hits = level().getEntitiesOfClass(LivingEntity.class, box,
-                        e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e));
-                if (!hits.isEmpty()) {
-                    LivingEntity hit = hits.get(0);
+                LivingEntity hit = firstHit(owner, window, b, hitR);
+                if (hit != null) {
+                    // hurt 可同步引发死亡、换目标、传送或召唤。余下弹幕按原顺序实时查世界。
+                    window = null;
                     boolean dealt;
                     if (owner != null) {
                         dealt = hit.hurt(level().damageSources().mobAttack(owner), damage);
@@ -661,6 +665,50 @@ public class WenJingBarrageEntity extends Entity {
             high.shape = SHAPE_PETAL;
             bullets.add(high);
         }
+    }
+
+    private record PlayerWindow(AABB bounds, List<Player> players) {
+        boolean mayHit(double x0, double y0, double z0, double x1, double y1, double z1) {
+            if (x0 < bounds.minX || y0 < bounds.minY || z0 < bounds.minZ
+                    || x1 > bounds.maxX || y1 > bounds.maxY || z1 > bounds.maxZ) return true;
+            for (int i = 0; i < players.size(); i++) {
+                if (players.get(i).getBoundingBox().intersects(x0, y0, z0, x1, y1, z1)) return true;
+            }
+            return false;
+        }
+    }
+
+    private PlayerWindow playerWindow() {
+        Bullet first = bullets.get(0);
+        double x0 = first.x, y0 = first.y, z0 = first.z, x1 = x0, y1 = y0, z1 = z0;
+        for (int i = 1; i < bullets.size(); i++) {
+            Bullet b = bullets.get(i);
+            x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); z0 = Math.min(z0, b.z);
+            x1 = Math.max(x1, b.x); y1 = Math.max(y1, b.y); z1 = Math.max(z1, b.z);
+        }
+        // 传送可能令阵列跨度突增。限制预查范围，超出时仍逐弹判定。
+        if (x1 - x0 > 128 || y1 - y0 > 64 || z1 - z0 > 128) return null;
+        AABB area = new AABB(x0, y0, z0, x1, y1, z1).inflate(2.0D);
+        return new PlayerWindow(area, level().getEntitiesOfClass(Player.class, area, p -> true));
+    }
+
+    @Nullable
+    private LivingEntity firstHit(@Nullable LivingEntity owner, @Nullable PlayerWindow window,
+                                  Bullet b, double hitR) {
+        double x0 = Math.min(b.prevX, b.x) - hitR, x1 = Math.max(b.prevX, b.x) + hitR;
+        double y0 = Math.min(b.prevY, b.y) - hitR, y1 = Math.max(b.prevY, b.y) + hitR;
+        double z0 = Math.min(b.prevZ, b.z) - hitR, z1 = Math.max(b.prevZ, b.z) + hitR;
+        if (window != null && !window.mayHit(x0, y0, z0, x1, y1, z1)) {
+            // 与 isHostileTarget 同步：除玩家之外只可能命中文镜此刻的攻击目标。
+            LivingEntity other = owner instanceof WenJingEntity wj ? wj.getTarget() : null;
+            if (other == null || !other.getBoundingBox().intersects(x0, y0, z0, x1, y1, z1)) return null;
+        }
+        // 多人重叠时，由原版空间索引决定第一个命中者，绝不按候选列表顺序选人。
+        var hits = new ArrayList<LivingEntity>(1);
+        level().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class),
+                new AABB(x0, y0, z0, x1, y1, z1),
+                e -> e.isAlive() && !e.isSpectator() && isHostileTarget(owner, e), hits, 1);
+        return hits.isEmpty() ? null : hits.getFirst();
     }
 
     private boolean isHostileTarget(@Nullable LivingEntity owner, LivingEntity candidate) {

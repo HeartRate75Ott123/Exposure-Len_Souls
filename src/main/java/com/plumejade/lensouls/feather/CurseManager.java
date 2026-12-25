@@ -4,7 +4,6 @@ import com.plumejade.lensouls.network.CurseSyncPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
@@ -31,6 +30,10 @@ public final class CurseManager {
      */
     private static final Map<UUID, Integer> LAST_ACTIVE = new ConcurrentHashMap<>();
 
+    public static void clearAll() {
+        LAST_ACTIVE.clear();
+    }
+
     private CurseManager() {
     }
 
@@ -43,8 +46,7 @@ public final class CurseManager {
         if (player == null || def == null) return false;
         FeatherSlotData slots = FeatherAttachments.get(player);
         for (int i = 0; i < FeatherSlotData.SLOTS; i++) {
-            ItemStack stack = slots.get(i);
-            if (!stack.isEmpty() && CurseDefs.byItem(stack.getItem()) == def) return true;
+            if (slots.curseAt(i) == def) return true;
         }
         return false;
     }
@@ -118,12 +120,12 @@ public final class CurseManager {
             int active = activeMask(player);
             if (active == 0) {
                 if (LAST_ACTIVE.remove(player.getUUID()) != null) {
-                    CurseSyncPacket.send(player);   // 从佩戴变未佩戴：补一次，清掉客户端镜像
+                    CurseSyncPacket.send(player, active);   // 从佩戴变未佩戴：补一次，清掉客户端镜像
                 }
                 continue;
             }
             LAST_ACTIVE.put(player.getUUID(), active);
-            CurseSyncPacket.send(player);
+            CurseSyncPacket.send(player, active);
         }
     }
 
@@ -132,7 +134,7 @@ public final class CurseManager {
         if (player == null) return false;
         FeatherSlotData slots = FeatherAttachments.get(player);
         for (int i = 0; i < FeatherSlotData.SLOTS; i++) {
-            if (!slots.get(i).isEmpty() && CurseDefs.byItem(slots.get(i).getItem()) != null) return true;
+            if (slots.curseAt(i) != null) return true;
         }
         return false;
     }
@@ -148,9 +150,7 @@ public final class CurseManager {
         FeatherSlotData slots = FeatherAttachments.get(player);
         int mask = 0;
         for (int i = 0; i < FeatherSlotData.SLOTS; i++) {
-            ItemStack stack = slots.get(i);
-            if (stack.isEmpty()) continue;
-            CurseDef def = CurseDefs.byItem(stack.getItem());
+            CurseDef def = slots.curseAt(i);
             if (def == null) continue;
             int which = CurseDefs.ALL.indexOf(def);
             if (which >= 0) mask |= (1 << which);

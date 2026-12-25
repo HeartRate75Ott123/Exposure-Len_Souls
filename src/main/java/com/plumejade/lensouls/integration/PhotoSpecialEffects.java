@@ -61,7 +61,9 @@ public class PhotoSpecialEffects {
     private static final String FLIGHT_TAG = "lensouls:flight_photo";
     private static final ResourceLocation MOD_BASE = ResourceLocation.parse("lensouls:attr_");
     /** 玩家已集中施加的照片属性修饰符（按 UUID 追踪，用于精准回收） */
-    private static final Map<UUID, Multimap<Holder<Attribute>, AttributeModifier>> APPLIED_ATTRS = new ConcurrentHashMap<>();
+    private record AppliedPhotos(List<String> gear, Object weaknesses,
+            Multimap<Holder<Attribute>, AttributeModifier> modifiers) {}
+    private static final Map<UUID, AppliedPhotos> APPLIED_ATTRS = new ConcurrentHashMap<>();
 
     /** 弱属性照片组 → 额外照片栏位数（越弱给越多，1~3，无上限叠加） */
     public static final Map<String, Integer> WEAK_SLOT_BONUS = Map.ofEntries(
@@ -88,7 +90,7 @@ public class PhotoSpecialEffects {
     public static int getWeakSlotBonus(String entityId) {
         return WEAK_SLOT_BONUS.getOrDefault(entityId, 0);
     }
-    private static final String SLOT_MOD_ID = "lensouls:photo_slot_bonus";
+    private static final ResourceLocation SLOT_MOD_ID = ResourceLocation.parse("lensouls:photo_slot_bonus");
     private static final String SLOT_TAG = "lensouls:extra_photo_slots";
 
     // ── 收到的伤害减免/元素弱点：kind 或 DamageType 匹配 → multiplier（>1 为弱点） ──
@@ -838,7 +840,7 @@ public class PhotoSpecialEffects {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        List<String> gearEntities = collectGearEntities(player);
+        List<String> gearEntities = PhotoSetEffects.getGear(player);
         reconcilePhotoAttributes(player, gearEntities);
 
         boolean hasFlightPhoto = false;
@@ -846,7 +848,8 @@ public class PhotoSpecialEffects {
             if (FLYING_ENTITIES.contains(id)) { hasFlightPhoto = true; break; }
         }
         if (hasFlightPhoto) {
-            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)) {
+            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)
+                    && !player.getAbilities().mayfly) {
                 player.getAbilities().mayfly = true;
                 player.onUpdateAbilities();
             }
@@ -865,31 +868,27 @@ public class PhotoSpecialEffects {
 
         // 末影人：周围末影人不主动攻击
         if (player.tickCount % 10 == 0 && gearEntities.contains("minecraft:enderman")) {
-            player.level().getEntities(player, player.getBoundingBox().inflate(16.0),
-                            e -> e instanceof EnderMan)
-                    .forEach(e -> {
-                        EnderMan em = (EnderMan) e;
+            player.level().getEntitiesOfClass(EnderMan.class, player.getBoundingBox().inflate(16.0), em -> true)
+                    .forEach(em -> {
                         if (em.getTarget() == player) em.setTarget(null);
                     });
         }
 
         // 猫：驱散周围爬行者/幻翼
         if (player.tickCount % 20 == 0 && gearEntities.contains("minecraft:cat")) {
-            player.level().getEntities(player, player.getBoundingBox().inflate(8.0),
+            player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                            player.getBoundingBox().inflate(8.0),
                             e -> e.getType() == net.minecraft.world.entity.EntityType.CREEPER
                                     || e.getType() == net.minecraft.world.entity.EntityType.PHANTOM)
-                    .forEach(e -> {
-                        if (e instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player) {
-                            mob.setTarget(null);
-                        }
+                    .forEach(mob -> {
+                        if (mob.getTarget() == player) mob.setTarget(null);
                     });
         }
 
         // allay：掉落物磁吸
         if (gearEntities.contains("minecraft:allay")) {
-            player.level().getEntities(player, player.getBoundingBox().inflate(8.0),
-                            e -> e instanceof net.minecraft.world.entity.item.ItemEntity ie
-                                    && !ie.hasPickUpDelay())
+            player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            player.getBoundingBox().inflate(8.0), ie -> !ie.hasPickUpDelay())
                     .forEach(e -> {
                         e.setDeltaMovement(player.position().subtract(e.position()).normalize().scale(0.15));
                     });
@@ -904,15 +903,12 @@ public class PhotoSpecialEffects {
         // 幻术师：幻翼/幻术师 靠近 6 格即现形 3 秒（反制隐袭）。
         // 与上面「猫：驱散周围幻翼」是两条不同机制：那条是让它们放弃你，这条是把它们照出来。
         if (player.tickCount % 10 == 0 && gearEntities.contains("minecraft:illusioner")) {
-            player.level().getEntities(player, player.getBoundingBox().inflate(6.0),
-                    e -> e instanceof net.minecraft.world.entity.monster.Phantom
-                            || e.getType() == net.minecraft.world.entity.EntityType.ILLUSIONER)
-                    .forEach(e -> {
-                        if (e instanceof LivingEntity le) {
-                            le.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                                    net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false, false));
-                        }
-                    });
+            player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                            player.getBoundingBox().inflate(6.0),
+                            e -> e instanceof net.minecraft.world.entity.monster.Phantom
+                                    || e.getType() == net.minecraft.world.entity.EntityType.ILLUSIONER)
+                    .forEach(le -> le.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false, false)));
         }
 
         // 应用照片效果（药水 + 元素活性灌注）
@@ -930,6 +926,7 @@ public class PhotoSpecialEffects {
      */
     public static void refreshPhotoSlots(ServerPlayer player) {
         if (player == null) return;
+        PhotoSetEffects.invalidateGear(player.getUUID());
         player.getPersistentData().remove(SLOT_TAG);
         updatePhotoSlots(player, collectGearEntities(player));
     }
@@ -947,16 +944,16 @@ public class PhotoSpecialEffects {
         // 标记位还在、修饰符却已经没了，于是永远不再重写（照片栏位就永久少一截）。
         // 必须同时核对玩家身上该修饰符的现值。
         if (cur == extra && CurioSlotBonuses.slotModifierAmount(player, "photograph",
-                ResourceLocation.parse(SLOT_MOD_ID)) == extra) {
+                SLOT_MOD_ID) == extra) {
             return;
         }
 
         final int targetExtra = extra;
         CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
             // 无条件撤：原来只在 cur > 0 时才撤，会留下「标记位是 0、修饰符却还挂着」的脏状态
-            handler.removeSlotModifier("photograph", ResourceLocation.parse(SLOT_MOD_ID));
+            handler.removeSlotModifier("photograph", SLOT_MOD_ID);
             if (targetExtra > 0) {
-                handler.addTransientSlotModifier("photograph", ResourceLocation.parse(SLOT_MOD_ID),
+                handler.addTransientSlotModifier("photograph", SLOT_MOD_ID,
                         targetExtra, AttributeModifier.Operation.ADD_VALUE);
             }
 
@@ -985,6 +982,7 @@ public class PhotoSpecialEffects {
                         new SPacketSyncModifiers(player.getId(), updates));
                 updates.clear();
             }
+            PhotoSetEffects.invalidateGear(player.getUUID());
         });
         player.getPersistentData().putInt(SLOT_TAG, extra);
     }
@@ -992,26 +990,30 @@ public class PhotoSpecialEffects {
     /** 收集佩戴的照片实体 ID（仅照片栏位内物品生效；相册展开其内照片，背包中的相册不生效） */
     public static List<String> collectGearEntities(ServerPlayer player) {
         List<String> ids = new ArrayList<>();
-        CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
-            for (var stacksHandler : handler.getCurios().values()) {
-                IDynamicStackHandler stackHandler = stacksHandler.getStacks();
-                for (int i = 0; i < stackHandler.getSlots(); i++) {
-                    ItemStack stack = stackHandler.getStackInSlot(i);
-                    if (stack.isEmpty()) continue;
-                    if (stack.getItem() instanceof PhotoAlbumItem) {
-                        // 相册：等效装备其内全部照片（去重 + 边界安全）
-                        ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-                        for (ItemStack photo : contents.nonEmptyItems()) {
-                            var pe = PhotographEffectRegistry.readPhotoEntity(photo);   // 单次 copyTag
-                            if (pe != null && !ids.contains(pe.id())) ids.add(pe.id());
-                        }
-                        continue;
+        Set<String> seen = null;
+        var handler = CuriosApi.getCuriosInventory(player).orElse(null);
+        if (handler == null) return ids;
+        for (var stacksHandler : handler.getCurios().values()) {
+            IDynamicStackHandler stacks = stacksHandler.getStacks();
+            for (int i = 0; i < stacks.getSlots(); i++) {
+                ItemStack stack = stacks.getStackInSlot(i);
+                if (stack.isEmpty()) continue;
+                if (stack.getItem() instanceof PhotoAlbumItem) {
+                    var contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+                    for (ItemStack photo : contents.nonEmptyItems()) {
+                        String id = PhotographEffectRegistry.getPhotoEntity(photo);
+                        if (id == null) continue;
+                        if (seen == null && ids.size() >= 8) seen = new HashSet<>(ids);
+                        if (seen == null ? !ids.contains(id) : seen.add(id)) ids.add(id);
                     }
-                    var pe = PhotographEffectRegistry.readPhotoEntity(stack);       // 单次 copyTag
-                    if (pe != null && !ids.contains(pe.id())) ids.add(pe.id());
+                } else {
+                    String id = PhotographEffectRegistry.getPhotoEntity(stack);
+                    if (id == null) continue;
+                    if (seen == null && ids.size() >= 8) seen = new HashSet<>(ids);
+                    if (seen == null ? !ids.contains(id) : seen.add(id)) ids.add(id);
                 }
             }
-        });
+        }
         return ids;
     }
 
@@ -1108,30 +1110,17 @@ public class PhotoSpecialEffects {
 
         boolean beneficial = inst.getEffect().value().isBeneficial();
         String effectId = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(inst.getEffect().value()).toString();
+        boolean canWitch = !handlingWitch && !beneficial && inst.getDuration() > 1;
+        boolean darkness = effectId.equals("minecraft:darkness");
+        boolean poison = effectId.equals("minecraft:poison");
+        boolean hunger = effectId.equals("minecraft:hunger");
+        boolean curse = CURSE_EFFECTS.contains(effectId);
+        if (!canWitch && !darkness && !poison && !hunger && !curse) return;
         List<String> gearEntities = collectGearEntities(player);
-        boolean witch = gearEntities.contains("minecraft:witch");
-
-        if (gearEntities.contains("minecraft:illusioner") && effectId.equals("minecraft:darkness")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("minecraft:warden") && effectId.equals("minecraft:darkness")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("minecraft:cave_spider") && effectId.equals("minecraft:poison")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("minecraft:bogged") && effectId.equals("minecraft:poison")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("minecraft:husk") && effectId.equals("minecraft:hunger")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-        if (gearEntities.contains("cataclysm:maledictus") && CURSE_EFFECTS.contains(effectId)) {
+        if ((darkness && (gearEntities.contains("minecraft:illusioner") || gearEntities.contains("minecraft:warden")))
+                || (poison && (gearEntities.contains("minecraft:cave_spider") || gearEntities.contains("minecraft:bogged")))
+                || (hunger && gearEntities.contains("minecraft:husk"))
+                || (curse && gearEntities.contains("cataclysm:maledictus"))) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             return;
         }
@@ -1139,7 +1128,7 @@ public class PhotoSpecialEffects {
         // 「凋朽轮回 / 凋零连锁 / 余烬亡魂」三套要求「获得凋零时转化为治疗」，
         // 而这三套的成员几乎都写着免疫凋零——若在效果层拒掉，套装语义就自相矛盾
         // （2026-11-26 用户定案：不需要免疫效果，只用免疫伤害）。
-        if (!handlingWitch && witch && !beneficial && inst.getDuration() > 1) {
+        if (canWitch && gearEntities.contains("minecraft:witch")) {
             handlingWitch = true;
             try {
                 event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
@@ -1476,23 +1465,36 @@ public class PhotoSpecialEffects {
     // ========== 属性集中对账（按去重实体集合统一施加/回收，避免 Curios 按共享 UUID 在部分移除时误删）==========
 
     private static void reconcilePhotoAttributes(ServerPlayer player, List<String> gear) {
-        Multimap<Holder<Attribute>, AttributeModifier> desired = HashMultimap.create();
-        for (String id : gear) desired.putAll(buildAttributeModifiers(id));
-
-        Multimap<Holder<Attribute>, AttributeModifier> prev =
-                APPLIED_ATTRS.getOrDefault(player.getUUID(), HashMultimap.create());
+        var weaknesses = DataPackLoader.allWeaknesses();
+        AppliedPhotos previous = APPLIED_ATTRS.get(player.getUUID());
+        Multimap<Holder<Attribute>, AttributeModifier> desired;
+        boolean rebuild = previous == null || previous.weaknesses() != weaknesses || !previous.gear().equals(gear);
+        if (rebuild) {
+            desired = HashMultimap.create();
+            for (String id : gear) desired.putAll(buildAttributeModifiers(id));
+        } else {
+            desired = previous.modifiers();
+        }
+        // 即使装备没变，也要恢复被外部清除的属性。
 
         for (var e : desired.entries()) {
             AttributeInstance inst = player.getAttribute(e.getKey());
             if (inst != null && inst.getModifier(e.getValue().id()) == null) inst.addTransientModifier(e.getValue());
         }
-        for (var e : prev.entries()) {
-            if (!desired.containsEntry(e.getKey(), e.getValue())) {
-                AttributeInstance inst = player.getAttribute(e.getKey());
-                if (inst != null) inst.removeModifier(e.getValue().id());
+        if (!rebuild) return;
+        if (previous != null) {
+            for (var e : previous.modifiers().entries()) {
+                if (!desired.containsEntry(e.getKey(), e.getValue())) {
+                    AttributeInstance inst = player.getAttribute(e.getKey());
+                    if (inst != null) inst.removeModifier(e.getValue().id());
+                }
             }
         }
-        APPLIED_ATTRS.put(player.getUUID(), desired);
+        APPLIED_ATTRS.put(player.getUUID(), new AppliedPhotos(List.copyOf(gear), weaknesses, desired));
+    }
+
+    public static void clearAll() {
+        APPLIED_ATTRS.clear();
     }
 
     @SubscribeEvent
@@ -1500,9 +1502,9 @@ public class PhotoSpecialEffects {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // 顺带清掉 PhotoSetEffects 为这个玩家缓存的装备列表/套装计划（那两个 map 自己不会缩）
         PhotoSetEffects.evictPlayer(player.getUUID());
-        Multimap<Holder<Attribute>, AttributeModifier> prev = APPLIED_ATTRS.remove(player.getUUID());
+        AppliedPhotos prev = APPLIED_ATTRS.remove(player.getUUID());
         if (prev != null) {
-            for (var e : prev.entries()) {
+            for (var e : prev.modifiers().entries()) {
                 AttributeInstance inst = player.getAttribute(e.getKey());
                 if (inst != null) inst.removeModifier(e.getValue().id());
             }

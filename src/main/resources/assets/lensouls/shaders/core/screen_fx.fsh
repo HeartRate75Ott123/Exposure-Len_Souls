@@ -248,12 +248,14 @@ void main() {
 
     // ---- 径向速度线（弱化：只做极细的辅助动感） ----
     if (FxStreak > 0.001) {
-        float ang = atan(d.y, d.x);
-        float n1 = sin(ang * 74.0 + FxTime * 9.0) * 0.5 + 0.5;
-        float n2 = sin(ang * 29.0 - FxTime * 5.0 + 1.7) * 0.5 + 0.5;
-        float streak = pow(n1, 9.0) * 0.55 + pow(n2, 11.0) * 0.35;
         float mask = smoothstep(0.12, 0.55, r) * (1.0 - smoothstep(0.72, 1.05, r));
-        col += vec3(0.62, 0.88, 1.00) * streak * mask * FxStreak * 0.32;
+        if (mask > 0.0) {
+            float ang = atan(d.y, d.x);
+            float n1 = sin(ang * 74.0 + FxTime * 9.0) * 0.5 + 0.5;
+            float n2 = sin(ang * 29.0 - FxTime * 5.0 + 1.7) * 0.5 + 0.5;
+            float streak = pow(n1, 9.0) * 0.55 + pow(n2, 11.0) * 0.35;
+            col += vec3(0.62, 0.88, 1.00) * streak * mask * FxStreak * 0.32;
+        }
     }
 
     // ---- 扩散圆环（可切彩虹棱镜色） ----
@@ -302,15 +304,10 @@ void main() {
         // 1) 四角臂（视觉主角：相机取景器的"括号"）
         float armLen = 0.090;
         float cw = 0.0017;
-        float arms = 0.0;
-        for (int i = 0; i < 4; i++) {
-            float sx = (i == 0 || i == 2) ? 1.0 : -1.0;
-            float sy = (i < 2) ? 1.0 : -1.0;
-            vec2 d = p - vec2(sx * bx, sy * by);
-            float ax = vfLine(d.y, cw) * vfSpan(d.x * sx, armLen);
-            float ay = vfLine(d.x, cw) * vfSpan(d.y * sy, armLen);
-            arms = max(arms, max(ax, ay));
-        }
+        // Each arm reaches at most 0.0935; both half-extents are >= 0.10.
+        vec2 vfCornerDelta = abs(p) - vec2(bx, by);
+        float arms = max(vfLine(vfCornerDelta.y, cw) * vfSpan(vfCornerDelta.x, armLen),
+                         vfLine(vfCornerDelta.x, cw) * vfSpan(vfCornerDelta.y, armLen));
 
         // 2) 细画幅边框（很淡，只把"画幅"交代清楚）
         float insideX = 1.0 - smoothstep(bx - 0.004, bx + 0.004, abs(p.x));

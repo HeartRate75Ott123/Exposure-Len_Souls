@@ -48,6 +48,7 @@ public class CameraRadialScreen extends Screen {
     private final List<CameraEquipHandler.Entry> items;
     private final long openedAtMs = Util.getMillis();
     private final SliceAnim anim = new SliceAnim();
+    private final Component wheelHint = Component.translatable("gui.lensouls.camera.wheel_hint");
 
     private int hovered = -1;
 
@@ -139,14 +140,14 @@ public class CameraRadialScreen extends Screen {
             text = items.get(hovered).stack().getHoverName();
             color = 0xFFFFFFFF;
         } else {
-            text = Component.translatable("gui.lensouls.camera.wheel_title");
+            text = this.title;
             color = 0xFFDDDDDD;
         }
         int alpha = (int) (Math.min(1f, fade) * 255f);
         g.drawCenteredString(this.font, text, cx, cy - 6, (alpha << 24) | (color & 0x00FFFFFF));
 
         int hintAlpha = (int) (Math.min(1f, fade) * 170f);
-        g.drawCenteredString(this.font, Component.translatable("gui.lensouls.camera.wheel_hint"),
+        g.drawCenteredString(this.font, wheelHint,
                 cx, cy + 5, (hintAlpha << 24) | 0x00AAAAAA);
     }
 

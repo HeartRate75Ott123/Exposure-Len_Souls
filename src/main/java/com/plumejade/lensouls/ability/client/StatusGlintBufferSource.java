@@ -56,9 +56,10 @@ public class StatusGlintBufferSource implements MultiBufferSource {
     public static State resolveState(Entity entity) {
         if (entity == null) return State.NONE;
         int id = entity.getId();
-        if (BossToughnessClientCache.isStunned(id)) return State.STUNNED;
+        var entry = BossToughnessClientCache.find(id);
+        if (entry != null && entry.broken()) return State.STUNNED;
         if (ClientFreezeCache.isFrozen(id)) return State.FROZEN;
-        if (BossToughnessClientCache.isInvincible(id)) return State.INVINCIBLE;
+        if (entry != null && entry.invincible()) return State.INVINCIBLE;
         return State.NONE;
     }
 

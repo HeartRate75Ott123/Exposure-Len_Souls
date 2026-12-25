@@ -830,6 +830,7 @@
   "gui.lensouls.photos.locked.set": "未解锁",
   "gui.lensouls.photos.locked.hint": "用相机（能力窃取）拍到它即可解锁",
   "gui.lensouls.photos.tooltip.worn": "§7佩戴时：",
+  "gui.lensouls.photos.tooltip.shift_hint": "§7按住 §eShift §7查看详情",
   "gui.lensouls.photos.set.prog.need": "集齐 %s 照片",
   "gui.lensouls.photos.set.prog.boss": "%s 张首领",
   "gui.lensouls.photos.set.prog.more": "等 %s 只",

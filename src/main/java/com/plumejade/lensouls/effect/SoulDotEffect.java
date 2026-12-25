@@ -135,7 +135,7 @@ public class SoulDotEffect extends MobEffect {
         SoulSource water = activeSource(player, ElementDamage.WATER);
         if (water != null && water.slowness()) return true;
         // 兜底：其它元素上的减速标记也算（未来若有非水元素的减速镜魂）
-        for (ElementDamage el : ElementDamage.values()) {
+        for (ElementDamage el : ElementDamage.ALL) {
             if (el == ElementDamage.WATER || el == ElementDamage.PROJECTILE) continue;
             SoulSource src = activeSource(player, el);
             if (src != null && src.slowness()) return true;
@@ -143,9 +143,13 @@ public class SoulDotEffect extends MobEffect {
         return false;
     }
 
-    /** 清理该玩家的全部临时数据（登录时调用；仍有 DoT 的元素会在下次读取时从 NBT 恢复） */
+    /** 清理该玩家的全部临时数据（登录/登出时调用；仍有 DoT 的元素会在下次读取时从 NBT 恢复） */
     public static void cleanupPlayer(Player player) {
         PLAYER_SOURCES.remove(player.getUUID());
+    }
+
+    public static void clearAll() {
+        PLAYER_SOURCES.clear();
     }
 
     /** 该实体是否激活着指定元素的镜魂 DoT 增益（DamageHandler 用于抑制该元素的 up 螺旋） */

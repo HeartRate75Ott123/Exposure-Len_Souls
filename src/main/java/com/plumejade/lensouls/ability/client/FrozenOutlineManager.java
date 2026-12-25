@@ -15,7 +15,6 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class FrozenOutlineManager {
 
     private static RenderTarget maskTarget;
@@ -66,19 +65,16 @@ public class FrozenOutlineManager {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            ensureTarget();
-            var mc = Minecraft.getInstance();
-            var main = mc.getMainRenderTarget();
-            maskTarget.bindWrite(true);
-            maskTarget.setClearColor(0, 0, 0, 0);
-            maskTarget.clear(Minecraft.ON_OSX);
-            main.bindWrite(false);
             maskClearedInFrame = false;
-CaptureState.clearFrameCaptures();
+            // 冻结对象全在视野外也必须清空，避免合成上帧轮廓。
+            if (ClientFreezeCache.isTestMode() || ClientFreezeCache.hasAnyFrozen()) {
+                ensureMaskCleared();
+            }
+            CaptureState.clearFrameCaptures();
             CaptureState.setMainPassActive(true);
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             CaptureState.setMainPassActive(false);
-            if (goldOutlineShader != null && maskTarget != null
+            if (maskClearedInFrame && goldOutlineShader != null && maskTarget != null
                     && (ClientFreezeCache.isTestMode() || ClientFreezeCache.hasAnyFrozen())) {
                 needsComposite = true;
             }
@@ -145,6 +141,21 @@ CaptureState.clearFrameCaptures();
         } else if (maskTarget.width != main.width || maskTarget.height != main.height) {
             maskTarget.resize(main.width, main.height, Minecraft.ON_OSX);
             maskTarget.setFilterMode(GL11.GL_NEAREST);
+        }
+    }
+
+    public static void clear() {
+        prevTarget = null;
+        needsComposite = false;
+        maskClearedInFrame = false;
+        RenderTarget target = maskTarget;
+        maskTarget = null;
+        if (target != null) {
+            if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) {
+                target.destroyBuffers();
+            } else {
+                com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(target::destroyBuffers);
+            }
         }
     }
 }

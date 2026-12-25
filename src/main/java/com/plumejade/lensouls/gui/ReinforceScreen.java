@@ -264,13 +264,15 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
         Set<String> query = ReinforceSearchContext.matches(this.searchBox == null ? "" : this.searchBox.getValue());
         ItemStack target = this.reinforceMenu.getSelectedStack();
         List<ReinforceMaterial> materials = ReinforceClientData.materials();
+        Set<String> usedIds = target.isEmpty() ? Set.of()
+                : new java.util.HashSet<>(ReinforceHelper.getUsedMaterialIds(target));
 
         for (int i = 0; i < materials.size(); i++) {
             ReinforceMaterial material = materials.get(i);
             if (query != null && !query.contains(material.id().toString())) continue;
             Item item = ReinforceClientData.itemOf(material.id());
             if (item == null) continue;   // 数据包里有、当前环境没注册的物品不显示
-            boolean used = !target.isEmpty() && ReinforceHelper.isUsed(target, material.id());
+            boolean used = usedIds.contains(material.id().toString());
             if (used && !ReinforceClientPrefs.showReinforced()) continue;
             boolean favorite = ReinforceClientPrefs.isFavorite(material.id());
             if (ReinforceClientPrefs.favoritesOnly() && !favorite) continue;
@@ -397,14 +399,14 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
         graphics.enableScissor(l.gridX(), l.gridY(), l.gridX() + l.gridW(), l.gridY() + l.gridH());
 
         int rows = totalRows();
-        outer:
-        for (int row = 0; row < rows; row++) {
+        int first = Math.max(0, ((int) this.scrollOffset - cell) / rowPitch());
+        for (int row = first; row < rows; row++) {
+            int y = cellY(row);
+            if (y + cell < l.gridY()) continue;
+            if (y > l.gridY() + l.gridH()) break;
             for (int col = 0; col < COLS; col++) {
                 int index = row * COLS + col;
                 int x = cellX(col);
-                int y = cellY(row);
-                if (y + cell < l.gridY()) continue;
-                if (y > l.gridY() + l.gridH()) break outer;
 
                 Entry entry = index < this.visible.size() ? this.visible.get(index) : null;
                 boolean hovered = entry != null && isOverCell(mouseX, mouseY, x, y);
@@ -529,12 +531,13 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
     }
 
     private Entry entryAt(double mouseX, double mouseY) {
-        for (int row = 0; row < totalRows(); row++) {
-            for (int col = 0; col < COLS; col++) {
-                int index = row * COLS + col;
-                if (index >= this.visible.size()) return null;
-                if (isOverCell(mouseX, mouseY, cellX(col), cellY(row))) return this.visible.get(index);
-            }
+        int row = (int) Math.floor((mouseY - cellY(0)) / rowPitch());
+        if (row < 0 || row >= totalRows()) return null;
+        int y = cellY(row);
+        for (int col = 0; col < COLS; col++) {
+            int index = row * COLS + col;
+            if (index >= this.visible.size()) return null;
+            if (isOverCell(mouseX, mouseY, cellX(col), y)) return this.visible.get(index);
         }
         return null;
     }

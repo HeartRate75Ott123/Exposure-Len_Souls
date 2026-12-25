@@ -79,6 +79,15 @@ public class FeatherElementRiseHandler {
     /** 高频日志节流（元素附加伤害达标提示） */
     private static final Map<UUID, Long> LAST_BONUS_LOG = new HashMap<>();
 
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) LAST_BONUS_LOG.remove(event.getEntity().getUUID());
+    }
+
+    public static void clearAll() {
+        LAST_BONUS_LOG.clear();
+    }
+
     /**
      * 佩戴检测：{@link FeatherEquip#has}（只认本模组羽毛栏的 7 个槽位）。
      */
@@ -102,11 +111,12 @@ public class FeatherElementRiseHandler {
      * e1 两态都是「易伤」，只是每级系数不同（2.6% / 2%），所以都进加算池。
      */
     public static void collectTaken(ServerPlayer player, CurseTakenDamage.Pool pool) {
+        if (!CurseManager.isActive(player, D)) return;
         int level = activityLevel(player);
         if (level <= 0) return;
-        if (CurseManager.on(player, D, 0)) {
+        if (!CurseManager.isReversed(player, D, 0)) {
             pool.add(E1_TAKEN_PER_LEVEL_CURSE * level);
-        } else if (CurseManager.rev(player, D, 0)) {
+        } else {
             pool.add(E1_TAKEN_PER_LEVEL_REVERSED * level);
         }
     }
@@ -139,14 +149,13 @@ public class FeatherElementRiseHandler {
         // ⇒ 升/降级后剩余时间立刻按新间隔重算，不沿用旧值，也不需要比例折算。
         // 间隔用**名义 Σ**：取「身上实际活性之和」与「步数」的较大者，
         // 否则效果还没上身时 Σ=0 ⇒ 间隔退化成 0 ⇒ 狂涨。
-        int curLevel = Math.max(1, Math.max(ElementActivityMath.currentSum(player), steps));
         if (steps <= 0) {
-            steps = 1;                       // 初次佩戴直接起步 1 级（0 级会让 (4 × L²) 秒退化成 0）
-            lastUp = now;
-        } else if (lastUp <= 0L || now - lastUp >= intervalTicks(curLevel)) {
+            steps = 1;
+        } else {
+            if (lastUp > 0L && now - lastUp < intervalTicks(Math.max(ElementActivityMath.currentSum(player), steps))) return;
             steps++;
-            lastUp = now;
         }
+        lastUp = now;
 
         tag.putInt(KEY_STEPS, steps);
         tag.putLong(KEY_LAST_UP, lastUp);
@@ -224,9 +233,8 @@ public class FeatherElementRiseHandler {
      */
     public static float dotMultiplier(ServerPlayer attacker, LivingEntity target) {
         if (attacker == null || target == null) return 1.0f;
-        boolean curse = CurseManager.on(attacker, D, 1);
-        boolean reversed = CurseManager.rev(attacker, D, 1);
-        if (!curse && !reversed) return 1.0f;
+        if (!CurseManager.isActive(attacker, D)) return 1.0f;
+        boolean reversed = CurseManager.isReversed(attacker, D, 1);
 
         float maxHealth = target.getMaxHealth();
         float frac = maxHealth > 0f ? Math.max(0f, Math.min(1f, target.getHealth() / maxHealth)) : 0f;

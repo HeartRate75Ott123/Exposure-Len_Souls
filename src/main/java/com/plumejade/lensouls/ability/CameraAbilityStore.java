@@ -28,6 +28,7 @@ import java.util.List;
 public final class CameraAbilityStore {
 
     private static final String KEY = "lensouls:selected_ability";
+    private static final AbilityType[] TYPES = AbilityType.values();
 
     private CameraAbilityStore() {
     }
@@ -42,11 +43,11 @@ public final class CameraAbilityStore {
         if (!com.plumejade.lensouls.ability.CameraStacks.isCamera(cam)) return null;
         CustomData data = cam.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = data.getUnsafe();
         if (!tag.contains(KEY)) return null;
         int ord = tag.getInt(KEY);
-        if (ord < 0 || ord >= AbilityType.values().length) return null;
-        return AbilityType.values()[ord];
+        if (ord < 0 || ord >= TYPES.length) return null;
+        return TYPES[ord];
     }
 
     /** 读取玩家手持相机（主手优先，其次副手）的选中能力（校验解锁，未解锁/非相机返回 null）。服务端激活消费用。 */

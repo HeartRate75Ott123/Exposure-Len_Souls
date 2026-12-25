@@ -494,7 +494,7 @@ public final class WeaknessLensPhoto {
         if (weapon == null || weapon.isEmpty()) return null;
         CustomData data = weapon.get(DataComponents.CUSTOM_DATA);
         if (data == null || !data.contains(WEAPON_PHOTO)) return null;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = data.getUnsafe(); // 仅 inspect 读取标量，禁止修改或向外传递
         return tag.contains(WEAPON_PHOTO, Tag.TAG_COMPOUND) ? tag : null;
     }
 

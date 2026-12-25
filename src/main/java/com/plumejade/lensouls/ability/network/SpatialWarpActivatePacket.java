@@ -53,12 +53,12 @@ public class SpatialWarpActivatePacket implements CustomPacketPayload {
 
             // 未激活 → 从手持照片读取坐标 + 维度激活，不消耗照片
             ItemStack held = sp.getMainHandItem();
-            CompoundTag tag = held.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            CompoundTag tag = held.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
             if (!tag.contains(AbilityBehavior.TAG_WARP_POS)) {
                 // 主手没有则扫背包找第一张
                 for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                     ItemStack stack = sp.getInventory().getItem(i);
-                    CompoundTag t = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+                    CompoundTag t = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
                     if (t.contains(AbilityBehavior.TAG_WARP_POS)) {
                         tag = t;
                         break;

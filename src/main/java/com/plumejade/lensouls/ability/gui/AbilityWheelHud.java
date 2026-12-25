@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -124,7 +124,7 @@ public class AbilityWheelHud {
      * 导致 ClientAbilityCache.currentEnabled 停留在登出时的 null，HUD 误显「未选中」。
      */
     @SubscribeEvent
-    public static void onClientLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+    public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         lastHeldCameraId = null;
     }
 

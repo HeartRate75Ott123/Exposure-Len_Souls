@@ -15,6 +15,8 @@ public enum ElementDamage {
     ENDER("ender"),
     PROJECTILE("projectile");
 
+    public static final java.util.List<ElementDamage> ALL = java.util.List.of(values());
+
     private final String serializedName;
 
     ElementDamage(String serializedName) {
@@ -35,7 +37,7 @@ public enum ElementDamage {
      * @return 对应的枚举值，若无法识别返回 null
      */
     public static ElementDamage byName(String name) {
-        for (ElementDamage element : values()) {
+        for (ElementDamage element : ALL) {
             if (element.serializedName.equalsIgnoreCase(name)) {
                 return element;
             }

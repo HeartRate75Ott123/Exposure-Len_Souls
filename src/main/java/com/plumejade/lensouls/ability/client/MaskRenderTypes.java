@@ -75,6 +75,10 @@ public class MaskRenderTypes extends RenderStateShard {
     // ---- per-纹理实体蒙版（每层绑定自己的实体纹理，alpha==0 剔除） ----
     private static final Map<Integer, RenderType> MASK_TYPE_BY_TEXTURE = new HashMap<>();
 
+    public static void clearCache() {
+        MASK_TYPE_BY_TEXTURE.clear();
+    }
+
     /** 占位纹理（仅满足 TextureStateShard 构造的 requireNonNull，setup 被覆写不走父类）。 */
     private static final ResourceLocation DUMMY_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/misc/unknown.png");

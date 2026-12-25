@@ -313,25 +313,19 @@ public class BossPhantomManager {
         // 第一轮：找 BOSS 级目标（血量 > 200）
         LivingEntity boss = null;
         double bossDist = Double.MAX_VALUE;
+        LivingEntity nearest = null;
+        double nearestDist = Double.MAX_VALUE;
         for (LivingEntity e : candidates) {
             if (isNotEnemyOf(viewer, e)) continue;
             if (e.getMaxHealth() > 200) {
                 double d = e.distanceToSqr(x, y, z);
                 if (d < bossDist) { bossDist = d; boss = e; }
+            } else if (boss == null) {
+                double d = e.distanceToSqr(x, y, z);
+                if (d < nearestDist) { nearestDist = d; nearest = e; }
             }
         }
-
-        if (boss != null) return boss;
-
-        // 第二轮：普通敌对
-        LivingEntity nearest = null;
-        double nearestDist = Double.MAX_VALUE;
-        for (LivingEntity e : candidates) {
-            if (isNotEnemyOf(viewer, e)) continue;
-            double d = e.distanceToSqr(x, y, z);
-            if (d < nearestDist) { nearestDist = d; nearest = e; }
-        }
-        return nearest;
+        return boss != null ? boss : nearest;
     }
 
     /** 该目标对幻灵阵营而言「不是敌人」（死掉 / 自己 / 友方 / 其他幻灵） */
@@ -344,6 +338,13 @@ public class BossPhantomManager {
         return viewer != null && com.plumejade.lensouls.util.AllyFilter.isFriendly(viewer, candidate);
     }
 
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        PLAYER_LAST_ATTACK_TARGET.clear();
+        KNIGHT_SQUAD.clear();
+        INSTANCE.activePhantoms.clear();
+        INSTANCE.originalGameTypes.clear();
+    }
     /** 玩家对生物造成实际伤害时，记录其最近攻击目标（供幻灵优先锁定；覆盖近战/弹射物/枪/照片） */
     @SubscribeEvent
     public static void onLivingDamageTrackTarget(LivingDamageEvent.Post event) {
@@ -353,7 +354,10 @@ public class BossPhantomManager {
         // 打自己人（玩家/驯宠/自家召唤物/幻灵/辅助单位/同乘）不记录 —— 否则幻灵会跟着去咬它。
         // 统一口径见 AllyFilter（此前这里手写了三条，漏掉第三方辅助单位等类别）。
         if (com.plumejade.lensouls.util.AllyFilter.isFriendly(player, victim)) return;
-        PLAYER_LAST_ATTACK_TARGET.put(player.getUUID(), new java.lang.ref.WeakReference<>(victim));
+        var previous = PLAYER_LAST_ATTACK_TARGET.get(player.getUUID());
+        if (previous == null || previous.get() != victim) {
+            PLAYER_LAST_ATTACK_TARGET.put(player.getUUID(), new java.lang.ref.WeakReference<>(victim));
+        }
     }
 
     /** 取玩家最近攻击且仍合法存活（同维度、非友方）的目标，无则 null */
@@ -1110,6 +1114,8 @@ public class BossPhantomManager {
                 }
             }
             mgr.originalGameTypes.remove(pid);
+            PLAYER_LAST_ATTACK_TARGET.remove(pid);
+            com.plumejade.lensouls.effect.SoulDotEffect.cleanupPlayer(player);
         }
     }
 

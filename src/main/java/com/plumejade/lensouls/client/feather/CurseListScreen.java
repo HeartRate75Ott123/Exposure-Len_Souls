@@ -48,7 +48,8 @@ public class CurseListScreen extends Screen {
 
     /** 固定 7 款 */
     private final List<CurseDef> rows = new ArrayList<>();
-
+    private record RowDisplay(ItemStack icon, Component name, Component motto) {}
+    private final java.util.Map<CurseDef, RowDisplay> displays = new java.util.IdentityHashMap<>();
     private int scroll;
     private int listX;
     private int listY;
@@ -66,6 +67,12 @@ public class CurseListScreen extends Screen {
         super.init();
         rows.clear();
         rows.addAll(CurseDefs.ALL);
+        displays.clear();
+        for (CurseDef def : rows) {
+            String key = "item.lensouls." + def.id();
+            displays.put(def, new RowDisplay(CurseDefs.stackOf(def), Component.translatable(key),
+                    Component.translatable(key + ".motto")));
+        }
         this.listH = ROW_H * Math.min(rows.size(), VISIBLE_ROWS);
         this.listX = (this.width - LIST_W) / 2;
         this.listY = (this.height - listH) / 2;
@@ -105,7 +112,6 @@ public class CurseListScreen extends Screen {
         this.renderTransparentBackground(graphics);
         graphics.fill(0, 0, this.width, this.height, 0xC0080C12);
 
-        Component title = Component.translatable("gui.lensouls.curse.list_title", targetSlot + 1);
         graphics.drawString(this.font, title, (this.width - this.font.width(title)) / 2,
                 listY - 26, 0xF2F6FF, true);
 
@@ -114,9 +120,8 @@ public class CurseListScreen extends Screen {
 
         int hovered = rowAt(mouseX, mouseY);
         graphics.enableScissor(listX - 4, listY - 4, listX + LIST_W + 4, listY + listH + 4);
-        for (int i = 0; i < rows.size(); i++) {
+        for (int i = scroll, end = Math.min(rows.size(), scroll + VISIBLE_ROWS); i < end; i++) {
             int visible = i - scroll;
-            if (visible < 0 || visible >= VISIBLE_ROWS) continue;
             renderRow(graphics, rows.get(i), rowY(visible), i == hovered);
         }
         graphics.disableScissor();
@@ -138,7 +143,7 @@ public class CurseListScreen extends Screen {
 
         // 悬停 ⇒ 该款道具的完整 tooltip（常显 + Shift 两段）。必须画在 scissor 之外，否则被裁掉。
         if (hovered >= 0) {
-            ItemStack stack = CurseDefs.stackOf(rows.get(hovered));
+            ItemStack stack = displays.get(rows.get(hovered)).icon();
             if (!stack.isEmpty()) {
                 graphics.renderTooltip(this.font, stack, mouseX, mouseY);
             }
@@ -166,14 +171,15 @@ public class CurseListScreen extends Screen {
             RoundedRect.roundedOutline(graphics, listX, y, LIST_W, ROW_H - 2, 4.0F, 0xE6FFC24D, 1.5F);
         }
 
-        ItemStack icon = CurseDefs.stackOf(def);
+        RowDisplay display = displays.get(def);
+        ItemStack icon = display.icon();
         int iconY = y + (ROW_H - 2 - ICON) / 2;
         if (!icon.isEmpty()) {
             graphics.renderItem(icon, listX + PAD, iconY);
         }
 
-        String name = Component.translatable("item.lensouls." + def.id()).getString();
-        String motto = Component.translatable("item.lensouls." + def.id() + ".motto").getString();
+        String name = display.name().getString();
+        String motto = display.motto().getString();
         // 双段款（⑦）：两个独立计数「反转 x/7 · 祝福 y/7」；其余 6 款维持「已反转 x / N」
         String status;
         int statusColor;

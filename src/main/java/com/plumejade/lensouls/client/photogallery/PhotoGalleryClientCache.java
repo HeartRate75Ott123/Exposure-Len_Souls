@@ -58,6 +58,7 @@ public final class PhotoGalleryClientCache {
 
     /** 断线 / 切世界：清空镜像（注册在客户端事件总线上） */
     public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        PhotoGalleryEntityCache.clear();
         clear();
     }
 

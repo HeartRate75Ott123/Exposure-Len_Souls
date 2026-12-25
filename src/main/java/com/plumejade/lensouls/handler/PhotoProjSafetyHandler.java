@@ -34,17 +34,18 @@ public class PhotoProjSafetyHandler {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.isCanceled()) return;
         Entity victim = event.getEntity();
-        if (PhotoProjMarker.isSelfHit(event.getSource(), victim)) {
-            event.setCanceled(true);
-            return;
+        var source = event.getSource();
+        // 非照片伤害不再额外查询归属、宠物与友军。自身保护仍只认直接来源。
+        Entity direct = source.getDirectEntity();
+        boolean marked = PhotoProjMarker.isBarrage(direct);
+        if (!marked) {
+            Entity causer = source.getEntity();
+            if (causer == direct || causer instanceof net.minecraft.world.entity.player.Player
+                    || !PhotoProjMarker.isBarrage(causer)) return;
         }
-        // 统一大过滤：类别（玩家/任意驯服宠物/自家召唤物/任意辅助单位）+ 同乘，
-        // 视角 = 弹幕发射者（被反弹后 getEntity 可能已是别人，故用 ownerOf 解析投影物 owner）。
-        // 玩家**一律**免伤（不分组队），见 AllyFilter#isFriendly 的类注释。
-        if (AllyFilter.isFriendly(PhotoProjMarker.ownerOf(event.getSource()), victim)) {
-            if (PhotoProjMarker.isBarrageDamage(event.getSource())) {
-                event.setCanceled(true);
-            }
+        Entity owner = PhotoProjMarker.ownerOf(source);
+        if ((marked && owner == victim) || AllyFilter.isFriendly(owner, victim)) {
+            event.setCanceled(true);
         }
     }
 

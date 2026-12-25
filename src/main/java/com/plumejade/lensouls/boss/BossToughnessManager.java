@@ -49,6 +49,15 @@ public class BossToughnessManager {
     /** 上次广播的签名 + tick：内容未变时跳过广播（每 20 tick 仍强制一次，保证新玩家能收到） */
     private long lastBroadcastSignature = Long.MIN_VALUE;
     private long lastBroadcastTick = Long.MIN_VALUE;
+    private List<ToughnessEntry> previousEntries = List.of();
+
+    @SubscribeEvent
+    public void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        dataMap.clear();
+        lastHitTick.clear();
+        previousEntries = List.of();
+        lastBroadcastSignature = lastBroadcastTick = Long.MIN_VALUE;
+    }
 
     public static BossToughnessManager getInstance() { return INSTANCE; }
 
@@ -64,11 +73,13 @@ public class BossToughnessManager {
 
     /** 获取实体的韧性数据，没有则返回 null */
     public BossToughnessData get(LivingEntity entity) {
+        if (dataMap.isEmpty()) return null;
         return dataMap.get(entity.getUUID());
     }
 
     /** 实体是否有韧性数据 */
     public boolean has(LivingEntity entity) {
+        if (dataMap.isEmpty()) return false;
         return dataMap.containsKey(entity.getUUID());
     }
 
@@ -299,8 +310,8 @@ public class BossToughnessManager {
             }
         }
 
-        List<UUID> pendingStunEnd = new ArrayList<>();
-        List<UUID> pendingResetSound = new ArrayList<>();
+        List<UUID> pendingStunEnd = null;
+        List<UUID> pendingResetSound = null;
 
         for (Map.Entry<UUID, BossToughnessData> entry : dataMap.entrySet()) {
             BossToughnessData data = entry.getValue();
@@ -313,17 +324,19 @@ public class BossToughnessManager {
 
             // 韧性恢复完成（非破防状态下 recoveryTicks 归零 → reset 被调用）
             if (!prevBroken && prevRecoveryTicks > 0 && data.getRecoveryTicks() <= 0) {
+                if (pendingResetSound == null) pendingResetSound = new ArrayList<>();
                 pendingResetSound.add(entry.getKey());
             }
 
             // 定身解除候选：倒计时到期、或生命已降到 1 以下（后者的实体上下文在下面统一取）
             if (data.isBroken()) {
+                if (pendingStunEnd == null) pendingStunEnd = new ArrayList<>();
                 pendingStunEnd.add(entry.getKey());
             }
         }
 
         // 韧性恢复完成音效（不在破防状态下恢复韧性）
-        if (!pendingResetSound.isEmpty()) {
+        if (pendingResetSound != null) {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
                 for (UUID uuid : pendingResetSound) {
@@ -344,7 +357,7 @@ public class BossToughnessManager {
         //   ② 生命降到 1 以下 —— 适配「死了之后定身还在持续，迟迟不结算死亡」的 BOSS：
         //      例如 block_factorys_bosses 的 AbstractStateBossEntity#maybeCancelDeath 会把血量压到 0.1
         //      并取消死亡（阶段/剧情流程），若此时仍被定身压制，那个流程会一直卡着不结算。
-        if (!pendingStunEnd.isEmpty()) {
+        if (pendingStunEnd != null) {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
                 for (UUID uuid : pendingStunEnd) {
@@ -356,7 +369,8 @@ public class BossToughnessManager {
                         boolean expired = data == null || data.getStunRemainingTicks() <= 0;
                         boolean dying = le.getHealth() < 1.0f;
                         if (expired || dying) {
-                            if (dying && !expired && le.getHealth() > 0.0f) {
+                            if (dying && !expired && le.getHealth() > 0.0f
+                                    && com.plumejade.lensouls.LenSouls.LOGGER.isDebugEnabled()) {
                                 com.plumejade.lensouls.LenSouls.LOGGER.debug(
                                         "[Toughness] 生命 {} < 1，提前解除定身：{}",
                                         le.getHealth(), le.getName().getString());
@@ -394,23 +408,39 @@ public class BossToughnessManager {
         if (playerList == null) return;
 
         // 收集所有在线实体的韧性数据
-        List<ToughnessEntry> allEntries = new ArrayList<>();
+        // 始终重新确认实体存活与维度。遇到第一个变化才复制前缀，旧包持有的列表不可改写。
+        List<ToughnessEntry> previous = previousEntries;
+        List<ToughnessEntry> changed = null;
+        int count = 0;
         for (Map.Entry<UUID, BossToughnessData> entry : dataMap.entrySet()) {
             BossToughnessData data = entry.getValue();
-            // 查找实体所在的维度
             for (ServerLevel sl : server.getAllLevels()) {
                 Entity entity = sl.getEntity(entry.getKey());
-                if (entity instanceof LivingEntity le && le.isAlive()) {
-                    allEntries.add(new ToughnessEntry(le.getId(), data.getProgress(), data.isBroken(), data.isInvincible(), data.getRequiredHits()));
-                    break;
+                if (!(entity instanceof LivingEntity le) || !le.isAlive()) continue;
+                ToughnessEntry old = count < previous.size() ? previous.get(count) : null;
+                float progress = data.getProgress();
+                if (old == null || old.entityId() != le.getId() || Float.compare(old.progress(), progress) != 0
+                        || old.broken() != data.isBroken() || old.invincible() != data.isInvincible()
+                        || old.requiredHits() != data.getRequiredHits()) {
+                    if (changed == null) changed = new ArrayList<>(previous.subList(0, count));
+                    changed.add(new ToughnessEntry(le.getId(), progress, data.isBroken(), data.isInvincible(), data.getRequiredHits()));
+                } else if (changed != null) {
+                    changed.add(old);
                 }
+                count++;
+                break;
             }
         }
+        if (changed != null) previousEntries = List.copyOf(changed);
+        else if (count < previous.size()) previousEntries = List.copyOf(previous.subList(0, count));
+        List<ToughnessEntry> allEntries = previousEntries;
 
         // 内容未变 + 距上次广播不到 20 tick → 跳过：Boss 发呆时省掉每 tick 一次的全量包，
         // 而 20 tick（1 秒）的兜底重发保证中途加入的玩家一定能收到。
         long now = server.getTickCount();
-        long signature = allEntries.hashCode() * 31L + allEntries.size();
+        // 未重建列表时，上一份不可变列表的签名仍有效。首次空表仍须正常广播。
+        long signature = allEntries == previous && lastBroadcastTick != Long.MIN_VALUE
+                ? lastBroadcastSignature : allEntries.hashCode() * 31L + allEntries.size();
         if (signature == lastBroadcastSignature && now - lastBroadcastTick < 20L) return;
         lastBroadcastSignature = signature;
         lastBroadcastTick = now;

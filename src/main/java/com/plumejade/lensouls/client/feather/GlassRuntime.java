@@ -53,6 +53,8 @@ public final class GlassRuntime {
     private int uboSamplerInfo = -1;
     private int uboConfigX = -1;
     private int uboConfigY = -1;
+    private int configuredRadius = -1;
+    private int samplerWidth, samplerHeight;
 
     private int quadVao = -1;
     private int quadVbo = -1;
@@ -75,18 +77,16 @@ public final class GlassRuntime {
 
     /** 执行两趟高斯（逐项保存/恢复 GL 状态，不改变任何可观察渲染状态） */
     public void run() {
-        initProgram();
-        initUbos();
-        initQuad();
+        run(0, 0, Float.MAX_VALUE, Float.MAX_VALUE);
+    }
 
+    /** 面板边界用物理像素，左下角为原点。视口与两趟纹理尺寸始终保持全分辨率。 */
+    void run(float left, float bottom, float right, float top) {
         var mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
         int w = main.width;
         int h = main.height;
         if (w <= 0 || h <= 0) return;
-
-        ensureTempFb(w, h);
-        uploadSamplerInfo(w, h);
 
         int max = requestedRadii.size();
         if (max == 0) {
@@ -104,48 +104,94 @@ public final class GlassRuntime {
         boolean depthWasOn = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean blendWasOn = GL11.glIsEnabled(GL11.GL_BLEND);
 
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_BLEND);
-
-        GL20.glUseProgram(program);
-        GL20.glUniform1i(uSampler, 0); // DiffuseSampler = texture unit 0
-        GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, SI_BINDING, uboSamplerInfo);
-
-        for (int k = 0; k < max; k++) {
-            int radius = requestedRadii.get(k);
-            if (radius <= 0) continue;
-
-            ensureOutputFb(w, h, radius);
-
-            // Pass 1：水平模糊（主画面 → temp）
-            uploadConfig(uboConfigX, 1.0F, 0.0F, radius);
-            GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, CFG_BINDING, uboConfigX);
-            tempFb.bindWrite(true);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, main.getColorTextureId());
-            GL30.glBindVertexArray(quadVao);
-            GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
-
-            // Pass 2：垂直模糊（temp → output[radius]）
-            uploadConfig(uboConfigY, 0.0F, 1.0F, radius);
-            GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, CFG_BINDING, uboConfigY);
-            RenderTarget output = outputByRadius.get(radius);
-            output.bindWrite(true);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, tempFb.getColorTextureId());
-            GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+        int prevRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        // 合成着色器在面板外 1px 处完全使用原色，再为双线性过滤及取整留余量。
+        int x0 = (int) Math.max(0, Math.floor(left) - 3);
+        int x1 = (int) Math.min(w, Math.ceil(right) + 3);
+        int y0 = (int) Math.max(0, Math.floor(bottom) - 3);
+        int y1 = (int) Math.min(h, Math.ceil(top) + 3);
+        boolean crop = x0 < x1 && y0 < y1 && (x1 - x0 < w || y1 - y0 < h)
+                && !GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        int[] oldBox = null;
+        if (crop) {
+            oldBox = new int[4];
+            GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, oldBox);
         }
+        int[] oldViewport = new int[4];
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, oldViewport);
+        try {
+            initProgram();
+            initUbos();
+            initQuad();
+            // 创建与 resize 也会改写当前 FBO，必须在保存状态之后做。
+            ensureTempFb(w, h);
+            if (w != samplerWidth || h != samplerHeight) {
+                uploadSamplerInfo(w, h);
+                samplerWidth = w;
+                samplerHeight = h;
+            }
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glDisable(GL11.GL_BLEND);
 
-        GL30.glBindVertexArray(prevVao);
+            GL20.glUseProgram(program);
+            GL20.glUniform1i(uSampler, 0); // DiffuseSampler = texture unit 0
+            GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, SI_BINDING, uboSamplerInfo);
 
-        // ── 恢复 GL 状态 ─────────────────────────────────────────
-        GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTexture0);
-        GL13.glActiveTexture(prevActiveTexture);
-        GL20.glUseProgram(prevProgram);
-        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo);
-        if (depthWasOn) GL11.glEnable(GL11.GL_DEPTH_TEST);
-        if (blendWasOn) GL11.glEnable(GL11.GL_BLEND);
+            for (int k = 0; k < max; k++) {
+                int radius = requestedRadii.get(k);
+                if (radius <= 0) continue;
+
+                ensureOutputFb(w, h, radius);
+
+                // Pass 1：水平模糊（主画面 → temp）
+                if (radius != configuredRadius) {
+                    float[] weights = gaussian(radius);
+                    uploadConfig(uboConfigX, 1.0F, 0.0F, radius, weights);
+                    uploadConfig(uboConfigY, 0.0F, 1.0F, radius, weights);
+                    configuredRadius = radius;
+                }
+                GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, CFG_BINDING, uboConfigX);
+                tempFb.bindWrite(true);
+                GL13.glActiveTexture(GL13.GL_TEXTURE0);
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, main.getColorTextureId());
+                GL30.glBindVertexArray(quadVao);
+                if (crop) {
+                    // 第二趟沿 Y 轴读取邻行，第一趟必须把这些行也写全。
+                    int pad = Math.min(radius, MAX_RADIUS) + 2;
+                    int low = Math.max(0, y0 - pad);
+                    GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                    GL11.glScissor(x0, low, x1 - x0, Math.min(h, y1 + pad) - low);
+                }
+                GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+
+                // Pass 2：垂直模糊（temp → output[radius]）
+                GL31.glBindBufferBase(GL31.GL_UNIFORM_BUFFER, CFG_BINDING, uboConfigY);
+                RenderTarget output = outputByRadius.get(radius);
+                output.bindWrite(true);
+                GL13.glActiveTexture(GL13.GL_TEXTURE0);
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, tempFb.getColorTextureId());
+                if (crop) GL11.glScissor(x0, y0, x1 - x0, y1 - y0);
+                GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+                if (crop) GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            }
+        } finally {
+            if (crop) {
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                GL11.glScissor(oldBox[0], oldBox[1], oldBox[2], oldBox[3]);
+            }
+            GL30.glBindVertexArray(prevVao);
+
+            // ── 恢复 GL 状态 ─────────────────────────────────────────
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTexture0);
+            GL13.glActiveTexture(prevActiveTexture);
+            GL20.glUseProgram(prevProgram);
+            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo);
+            if (depthWasOn) GL11.glEnable(GL11.GL_DEPTH_TEST);
+            if (blendWasOn) GL11.glEnable(GL11.GL_BLEND);
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevRead);
+            GL11.glViewport(oldViewport[0], oldViewport[1], oldViewport[2], oldViewport[3]);
+        }
     }
 
     /** 取某个 radius 的模糊纹理；未算过的返回 -1 */
@@ -317,9 +363,8 @@ public final class GlassRuntime {
         }
     }
 
-    private void uploadConfig(int ubo, float dx, float dy, int radius) {
+    private void uploadConfig(int ubo, float dx, float dy, int radius, float[] weights) {
         radius = Math.max(0, Math.min(radius, MAX_RADIUS));
-        float[] weights = gaussian(radius);
 
         int size = 16 + (MAX_RADIUS + 1) * 16;
         try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
@@ -341,5 +386,24 @@ public final class GlassRuntime {
             GL30.glBufferSubData(GL31.GL_UNIFORM_BUFFER, 0, buf);
             GL30.glBindBuffer(GL31.GL_UNIFORM_BUFFER, 0);
         }
+    }
+
+    public static void destroyFramebuffers() {
+        GlassRuntime rt = INSTANCE;
+        if (rt == null) return;
+        Runnable action = () -> {
+            if (rt.tempFb != null) {
+                rt.tempFb.destroyBuffers();
+                rt.tempFb = null;
+            }
+            for (RenderTarget fb : rt.outputByRadius.values()) {
+                fb.destroyBuffers();
+            }
+            rt.outputByRadius.clear();
+            rt.samplerWidth = 0;
+            rt.samplerHeight = 0;
+        };
+        if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) action.run();
+        else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(action::run);
     }
 }

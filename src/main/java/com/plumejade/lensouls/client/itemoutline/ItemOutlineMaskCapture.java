@@ -163,6 +163,21 @@ final class ItemOutlineMaskCapture {
                 }
             }
         }
+
+        void closeBuffers() {
+            builders.clear();
+            for (ByteBufferBuilder raw : buffers.values()) {
+                raw.close();
+            }
+            buffers.clear();
+            minX = Float.POSITIVE_INFINITY;
+            minY = Float.POSITIVE_INFINITY;
+            minZ = Float.POSITIVE_INFINITY;
+            maxX = Float.NEGATIVE_INFINITY;
+            maxY = Float.NEGATIVE_INFINITY;
+            maxZ = Float.NEGATIVE_INFINITY;
+            hasBounds = false;
+        }
     }
 
     /**

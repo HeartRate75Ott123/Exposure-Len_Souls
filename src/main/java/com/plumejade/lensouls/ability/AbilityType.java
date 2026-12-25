@@ -23,10 +23,18 @@ public enum AbilityType {
     /** 见微知著：拍照记录画面中的生物 → 解锁图鉴条目，并赋予随机持久属性增益 */
     WILD_GLIMPSE("wild_glimpse");
 
+    private static final AbilityType[] ORDERED = values();
     private final String id;
+    private final String nameKey, descriptionKey, detailKey;
+    private final ResourceLocation icon;
 
     AbilityType(String id) {
         this.id = id;
+        String prefix = "ability.lensouls." + id;
+        nameKey = prefix + ".name";
+        descriptionKey = prefix + ".description";
+        detailKey = prefix + ".detail";
+        icon = ResourceLocation.fromNamespaceAndPath("lensouls", id + "_ball");
     }
 
     public String getId() {
@@ -35,29 +43,29 @@ public enum AbilityType {
 
     /** 能力显示名翻译键：ability.lensouls.{id}.name */
     public String getNameKey() {
-        return "ability.lensouls." + id + ".name";
+        return nameKey;
     }
 
     /** 能力简介翻译键（首次解锁播报/卡片简介用） */
     public String getDescriptionKey() {
-        return "ability.lensouls." + id + ".description";
+        return descriptionKey;
     }
 
     /** 能力长文案翻译键（GUI 详情介绍框用） */
     public String getDetailKey() {
-        return "ability.lensouls." + id + ".detail";
+        return detailKey;
     }
 
     /** 能力图标（占位用能力球物品）：lensouls:{id}_ball */
     public ResourceLocation getIconItemId() {
-        return ResourceLocation.fromNamespaceAndPath("lensouls", id + "_ball");
+        return icon;
     }
 
     /**
      * 按 ID 查找能力（大小写不敏感）。
      */
     public static AbilityType byId(String id) {
-        for (AbilityType type : values()) {
+        for (AbilityType type : ORDERED) {
             if (type.id.equalsIgnoreCase(id)) return type;
         }
         return null;

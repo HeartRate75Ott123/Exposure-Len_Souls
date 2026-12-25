@@ -84,10 +84,15 @@ public final class IgnisBrandHandler {
         for (var it = BRANDED.entrySet().iterator(); it.hasNext(); ) {
             var entry = it.next();
             LivingEntity entity = entry.getKey();
-            if (!entity.isAlive() || entity.level().getGameTime() >= entry.getValue()) {
+            if (!entity.isAlive() || entity.isRemoved() || entity.level().getGameTime() >= entry.getValue()) {
                 clear(entity);
                 it.remove();
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        BRANDED.clear();
     }
 }

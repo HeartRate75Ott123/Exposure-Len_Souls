@@ -122,28 +122,49 @@ public class ToughnessDamageHandler {
      * </ul>
      * 例：白名单=all + 黑名单=[x] → 除 x 外全部触发；黑名单=all + 白名单=[x] → 仅 x 触发。
      */
+    private record ListCache(
+            java.util.List<? extends String> wlRef,
+            java.util.List<? extends String> blRef,
+            java.util.Set<String> wlSet,
+            java.util.Set<String> blSet,
+            boolean hasAllWL,
+            boolean hasAllBL) {}
+
+    private static volatile ListCache listCache;
+
+    private static ListCache lists() {
+        var wl = Config.TOUGHNESS_WHITELIST.get();
+        var bl = Config.TOUGHNESS_BLACKLIST.get();
+        ListCache c = listCache;
+        if (c != null && c.wlRef == wl && c.blRef == bl) return c;
+        java.util.Set<String> wlSet = new java.util.HashSet<>(wl);
+        java.util.Set<String> blSet = new java.util.HashSet<>(bl);
+        c = new ListCache(wl, bl, wlSet, blSet, wlSet.contains("all"), blSet.contains("all"));
+        listCache = c;
+        return c;
+    }
+
     public static boolean isBoss(LivingEntity entity) {
         if (entity == null || entity.getType() == null) return false;
         // 幻灵（借体 BOSS 及其召唤物）一律不注册韧性：玩家对幻灵不造成削韧伤害
         if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(entity)) return false;
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         if (id == null) return false; // 未注册类型：不注册韧性（原实现在此处空指针）
-        String idStr = id.toString();
-        var wl = Config.TOUGHNESS_WHITELIST.get();
-        var bl = Config.TOUGHNESS_BLACKLIST.get();
-        boolean hasAllWL = wl.contains("all");
-        boolean hasAllBL = bl.contains("all");
+        ListCache c = lists();
 
         // 默认基准：白名单 all → 全包含；黑名单 all → 全排除；否则按 200 血阈值
         boolean result;
-        if (hasAllWL && hasAllBL) result = false;       // 冲突：黑名单 all 优先（全排除）
-        else if (hasAllWL) result = true;               // 默认全包含
-        else if (hasAllBL) result = false;              // 默认全排除
+        if (c.hasAllWL && c.hasAllBL) result = false;       // 冲突：黑名单 all 优先（全排除）
+        else if (c.hasAllWL) result = true;                 // 默认全包含
+        else if (c.hasAllBL) result = false;                // 默认全排除
         else result = entity.getMaxHealth() >= GENERIC_BOSS_HP_THRESHOLD;
 
         // 具体条目覆盖（黑名单优先于白名单）
-        if (wl.contains(idStr)) result = true;
-        if (bl.contains(idStr)) result = false;
+        if (!c.wlSet.isEmpty() || !c.blSet.isEmpty()) {
+            String idStr = id.toString();
+            if (c.wlSet.contains(idStr)) result = true;
+            if (c.blSet.contains(idStr)) result = false;
+        }
         return result;
     }
 }

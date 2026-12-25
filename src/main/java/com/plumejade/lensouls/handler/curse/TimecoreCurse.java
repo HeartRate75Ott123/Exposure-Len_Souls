@@ -96,6 +96,7 @@ public final class TimecoreCurse {
      * 实测表现为卡顿甚至崩溃。改成记下来、下一 tick 由 {@link #runPendingFieldRevenge} 结算。
      */
     private static final Map<UUID, PendingRevenge> PENDING_FIELD_REVENGE = new HashMap<>();
+    private static final java.util.Set<UUID> ACTIVE_SEEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** 字面反击的寿命（tick）：超过就作废（玩家换维度/目标已死等） */
     private static final int REVENGE_EXPIRE_TICKS = 40;
 
@@ -139,6 +140,33 @@ public final class TimecoreCurse {
         runPendingFieldRevenge(player);
 
         boolean active = CurseManager.isActive(player, D);
+        UUID pid = player.getUUID();
+        if (!active) {
+            boolean wasActive = ACTIVE_SEEN.remove(pid);
+            if (!wasActive
+                    && LAST_FOOD.get(pid) == null
+                    && LAST_POS.get(pid) == null
+                    && STARVE_TICKS.get(pid) == null
+                    && NO_HEAL_TICKS.get(pid) == null
+                    && CurseManager.progress(player, D, 1) == 0L) {
+                return;
+            }
+            LAST_FOOD.remove(pid);
+            LAST_POS.remove(pid);
+            STARVE_TICKS.remove(pid);
+            NO_HEAL_TICKS.remove(pid);
+            if (CurseManager.progress(player, D, 1) != 0L) {
+                CurseManager.setProgress(player, D, 1, 0L);
+            }
+            var armor = player.getAttribute(Attributes.ARMOR);
+            if (armor != null && armor.getModifier(ARMOR_MOD) != null) armor.removeModifier(ARMOR_MOD);
+            var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null && speed.getModifier(WEIGHT_MOD) != null) speed.removeModifier(WEIGHT_MOD);
+            updatePhotoSlots(player);
+            applyGrand(player, false);
+            return;
+        }
+        ACTIVE_SEEN.add(pid);
 
         // e10 夺佑：抗性提升无效（持续清除）
         if (CurseManager.on(player, D, 9)) {
@@ -207,12 +235,14 @@ public final class TimecoreCurse {
             double amount = 0.0;
             if (on) {
                 int count = 0;
-                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                var inventory = player.getInventory();
+                for (int i = 0; i < inventory.getContainerSize(); i++) {
                     // 按**堆叠数量**累计（64 个方块算 64 件），不是按占用的槽位数——
                     // 41 个槽位 × -0.5% 最多只有 -20.5%，文案写的「上限 -70%」需要 140 件，
                     // 只有把堆叠数量算进来那条上限才有意义（140 件 = 比如 3 组铁 + 若干）。
                     // 时间口径仍是「当前背包」，丢掉物品立刻回落（属性修饰符每 tick 重算）。
-                    count += player.getInventory().getItem(i).getCount();
+                    count += inventory.getItem(i).getCount();
+                    if (count >= 140) break; // 已达到 -70% 上限，后续槽位不再影响结果
                 }
                 amount = Math.max(-0.70, -0.005 * count);
             }
@@ -520,7 +550,7 @@ public final class TimecoreCurse {
 
         // 累计承伤类条件（e5 满血 / e10 低移速 / e11 低护甲）排查用：
         // 一眼看出「是不是压根没进诅咒态、血量算不算满血、移速属性值多少、d 是多少」。
-        AttackDiag.log("⑤受击 血={}/{} 移速={} d={} e5诅咒={} e5反转={} e10诅咒={} e11诅咒={} 护甲={}",
+        if (AttackDiag.enabled()) AttackDiag.log("⑤受击 血={}/{} 移速={} d={} e5诅咒={} e5反转={} e10诅咒={} e11诅咒={} 护甲={}",
                 player.getHealth(), player.getMaxHealth(),
                 moveSpeedOf(player), d,
                 CurseManager.on(player, D, 4), CurseManager.rev(player, D, 4),
@@ -581,7 +611,7 @@ public final class TimecoreCurse {
             float dealt = event.getNewDamage();
             if (!Float.isFinite(dealt) || dealt <= 0.0f) return;
             counter.invulnerableTime = 0;   // 清无敌帧（Entity 上的公开字段），让这一下真的打进去
-            AttackDiag.log("⑤e23 反转反击 target={} dmg={}", counter.getType(), dealt * 0.5f);
+            if (AttackDiag.enabled()) AttackDiag.log("⑤e23 反转反击 target={} dmg={}", counter.getType(), dealt * 0.5f);
             // 只放特效、不跑技能引擎（引擎会设 noPhysics/noGravity 并位移，等于强制瞬移玩家）
             SuperDogCounterCompat.playCounterFx(player, counter);
             hurtGuarded(counter, player.damageSources().playerAttack(player), Math.max(1.0f, dealt * 0.5f));
@@ -619,17 +649,18 @@ public final class TimecoreCurse {
      * 易伤（+X%）进加算池，减伤（−X%）进连乘链 —— 两者分开的理由见 {@link CurseTakenDamage} 类注释。
      */
     public static void collectTaken(ServerPlayer player, CurseTakenDamage.Pool pool) {
+        if (!CurseManager.isActive(player, D)) return;
         // e5 盈伤：生命 >50% 时 +50%（诅咒）/ -25%（反转）
         if (player.getHealth() > player.getMaxHealth() * 0.5f) {
-            if (CurseManager.on(player, D, 4)) {
+            if (!CurseManager.isReversed(player, D, 4)) {
                 pool.add(E5_TAKEN_BONUS);
-            } else if (CurseManager.rev(player, D, 4)) {
+            } else {
                 pool.multiply(1.0f - E5_TAKEN_REDUCTION);
             }
         }
 
         // e6 坠渊：摔落 +500%（诅咒）；反转态的免疫由 onIncoming 直接取消，这里不加不减
-        if (pool.source().is(DamageTypeTags.IS_FALL) && CurseManager.on(player, D, 5)) {
+        if (pool.source().is(DamageTypeTags.IS_FALL) && !CurseManager.isReversed(player, D, 5)) {
             pool.add(E6_FALL_TAKEN_BONUS);
         }
 
@@ -637,15 +668,15 @@ public final class TimecoreCurse {
         // 「大击」的判定（真实扣血 > 40% 最大生命）与 30 次计数都在 DamageIntake 结算后做
         Long fearUntil = FEAR_UNTIL.get(player.getUUID());
         if (fearUntil != null && player.level().getGameTime() <= fearUntil) {
-            if (CurseManager.on(player, D, 12)) {
+            if (!CurseManager.isReversed(player, D, 12)) {
                 pool.add(E13_TAKEN_BONUS);
-            } else if (CurseManager.rev(player, D, 12)) {
+            } else {
                 pool.multiply(1.0f - E13_TAKEN_REDUCTION);
             }
         }
 
         // ⑤ 大成：23 条全部反转 → 受到伤害 -25%
-        if (grandActive(player)) {
+        if (CurseManager.state(player).reversedCount(D) >= 23) {
             pool.multiply(1.0f - GRAND_TAKEN_REDUCTION);
         }
     }
@@ -666,7 +697,7 @@ public final class TimecoreCurse {
         // e5 盈伤：打前满血 ⇒ 这一下的真实扣血全部计入（不看谁打来的，自伤也算）
         if (wasFull && CurseManager.on(player, D, 4)) {
             long now = CurseManager.tick(player, D, 4, points, 3000L);
-            AttackDiag.log("⑤e5 满血真实扣血 +{} → 累计 {}", points, now);
+            if (AttackDiag.enabled()) AttackDiag.log("⑤e5 满血真实扣血 +{} → 累计 {}", points, now);
         }
 
         // e10 夺佑：移速属性值 <0.05 时累计承受 5000 点伤害（死亡不清零，跨掉线保留）。
@@ -981,7 +1012,7 @@ public final class TimecoreCurse {
         if (SuperDogCounterCompat.tryCounter(target, player,
                 FIELD_COUNTER_DASHES, FIELD_COUNTER_DASH_FRACTION, FIELD_COUNTER_PATH_FRACTION,
                 FIELD_COUNTER_COOLDOWN_TICKS)) {
-            AttackDiag.log("⑤e23 诅咒反击 superdog target={}", target.getType());
+            if (AttackDiag.enabled()) AttackDiag.log("⑤e23 诅咒反击 superdog target={}", target.getType());
             PENDING_FIELD_REVENGE.remove(player.getUUID());
             return;
         }
@@ -998,7 +1029,7 @@ public final class TimecoreCurse {
         if (!CurseManager.on(player, D, 22)) return;
         net.minecraft.world.entity.Entity entity = player.level().getEntity(revenge.targetId());
         if (!(entity instanceof LivingEntity target) || !target.isAlive()) return;
-        AttackDiag.log("⑤e23 诅咒反击 字面 target={} amount={}", target.getType(), revenge.amount());
+        if (AttackDiag.enabled()) AttackDiag.log("⑤e23 诅咒反击 字面 target={} amount={}", target.getType(), revenge.amount());
         hurtGuarded(player, player.damageSources().mobAttack(target), revenge.amount());
     }
 
@@ -1259,9 +1290,27 @@ public final class TimecoreCurse {
         MOVE_CARRY.remove(id);
         FEAR_UNTIL.remove(id);
         LAST_FIELD_TICK.remove(id);
+        PENDING_FIELD_REVENGE.remove(id);
+        TOTEM_LOG_AT.remove(id);
+        ACTIVE_SEEN.remove(id);
         CurseHandDrop.clear(id);
         // e4「待吞掉落」按**方块坐标**记账（见 SWALLOW_POS），且每服务器 tick 清空一次，
         // 与玩家 UUID 无关，这里不再需要清理。
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        NO_HEAL_TICKS.clear();
+        STARVE_TICKS.clear();
+        LAST_FOOD.clear();
+        LAST_POS.clear();
+        MOVE_CARRY.clear();
+        FEAR_UNTIL.clear();
+        LAST_FIELD_TICK.clear();
+        PENDING_FIELD_REVENGE.clear();
+        TOTEM_LOG_AT.clear();
+        ACTIVE_SEEN.clear();
+        CurseHandDrop.clearAll();
     }
 
     /**

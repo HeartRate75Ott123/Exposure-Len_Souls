@@ -37,6 +37,18 @@ public final class CameraEquipHandler {
     /** 上一次广播出去的「虚拟手持」显示态（true = 现在客户端看到这人拿着相机）。 */
     private static final Map<UUID, Boolean> LAST_HAND = new HashMap<>();
 
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        LAST_SYNCED.remove(player.getUUID());
+        LAST_HAND.remove(player.getUUID());
+    }
+
+    public static void clearAll() {
+        LAST_SYNCED.clear();
+        LAST_HAND.clear();
+    }
+
     private CameraEquipHandler() {
     }
 
@@ -47,8 +59,18 @@ public final class CameraEquipHandler {
     /** 收集身上所有饰品槽里的相机（主手/副手不在此列）。 */
     public static List<Entry> collect(Player player) {
         List<Entry> out = new ArrayList<>();
+        visitCameras(player, (slot, index, stack) -> out.add(new Entry(slot, index, stack)));
+        return out;
+    }
+
+    @FunctionalInterface
+    private interface CameraVisitor {
+        void accept(String slot, int index, ItemStack stack);
+    }
+
+    private static void visitCameras(Player player, CameraVisitor visitor) {
         ICuriosItemHandler handler = CuriosApi.getCuriosInventory(player).orElse(null);
-        if (handler == null) return out;
+        if (handler == null) return;
         for (Map.Entry<String, top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler> e
                 : handler.getCurios().entrySet()) {
             var stacks = e.getValue().getStacks();
@@ -56,10 +78,9 @@ public final class CameraEquipHandler {
             for (int i = 0; i < slots; i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
                 if (stack.isEmpty() || !com.plumejade.lensouls.ability.CameraStacks.isCamera(stack)) continue;
-                out.add(new Entry(e.getKey(), i, stack));
+                visitor.accept(e.getKey(), i, stack);
             }
         }
-        return out;
     }
 
     public static ItemStack stackAt(Player player, String slotId, int index) {
@@ -112,15 +133,20 @@ public final class CameraEquipHandler {
      */
     @SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        // 先完整收集再 tick，避免快门回调改变本次饰品遍历。只复用本轮临时空间。
+        List<ItemStack> cameras = new ArrayList<>();
+        CameraVisitor snapshot = (slot, index, stack) -> cameras.add(stack);
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            cameras.clear();
+            visitCameras(player, snapshot);
             // ---- 让饰品槽里的相机像拿在手上一样逐 tick 跑 ----
             // 原版相机的快门/定时器/投影全部挂在 Item#inventoryTick → CameraItem.tick 上，
             // 而饰品槽里的物品**不会**收到 inventoryTick。缺了这一下：
             //   快门永远关不上 ⇒ 不出片、不进冷却（用户实测「两种相机都拍不了」就是这个）。
-            for (Entry entry : collect(player)) {
-                if (entry.stack().getItem() instanceof CameraItem cameraItem) {
-                    cameraItem.tick((io.github.mortuusars.exposure.world.entity.CameraHolder) player,
-                            entry.stack());
+            for (int i = 0; i < cameras.size(); i++) {
+                ItemStack stack = cameras.get(i);
+                if (stack.getItem() instanceof CameraItem cameraItem) {
+                    cameraItem.tick((io.github.mortuusars.exposure.world.entity.CameraHolder) player, stack);
                 }
             }
 
@@ -134,8 +160,9 @@ public final class CameraEquipHandler {
             }
             ItemStack current = curio.getItemStack();
             if (current.isEmpty()) continue;
-            ItemStack previous = LAST_SYNCED.put(player.getUUID(), current.copy());
+            ItemStack previous = LAST_SYNCED.get(player.getUUID());
             if (previous != null && ItemStack.matches(previous, current)) continue;
+            LAST_SYNCED.put(player.getUUID(), current.copy());
             CuriosApi.getCuriosInventory(player).ifPresent(handler ->
                     handler.setEquippedCurio(curio.slotId(), curio.index(), current.copy()));
             // 相机设置（自拍模式/变焦/胶卷数）就地改在这根栈上，而客户端渲染虚拟手持用的是

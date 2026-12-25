@@ -39,7 +39,7 @@ public final class PhotoGalleryRules {
         if (data == null) return false;
         if (data.contains("lensouls:stolen_entity")) return true;
         return data.contains("lensouls:photograph_curio")
-                && data.copyTag().getBoolean("lensouls:photograph_curio");
+                && data.getUnsafe().getBoolean("lensouls:photograph_curio");
     }
 
     /** 能力窃取照片记录的实体 id（非能力窃取照片/普通物品 → null） */

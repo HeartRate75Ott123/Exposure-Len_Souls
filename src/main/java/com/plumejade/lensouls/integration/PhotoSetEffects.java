@@ -3,6 +3,7 @@ package com.plumejade.lensouls.integration;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.config.AttackerElementLoader;
 import com.plumejade.lensouls.config.PhotoSetDefs;
+import com.plumejade.lensouls.config.PhotoSetLoader;
 import com.plumejade.lensouls.damage.ElementDamage;
 import com.plumejade.lensouls.effect.ModEffects;
 import com.plumejade.lensouls.integration.PhotoSpecialEffects;
@@ -75,12 +76,81 @@ public class PhotoSetEffects {
 
     /** 缓存结构（参照 L2Artifacts：重算仅在装备变动时发生，不在每 tick 重解析） */
     private record ElementActivity(ElementDamage el, int lvl) {}
-    private record Plan(List<PhotoSetDefs.Tier> tiers) {}
-    private record GearCache(long tick, List<String> gear) {}
-    private record PlanCache(long tick, String sig, Plan plan) {}
+    // 每条规则各位置的数值类型固定。只记成功解析的值，坏配置仍在原分支、原顺序报错。
+    private static final class Fields {
+        final String[] tokens;
+        private Number[] numbers;
+
+        Fields(String source) { tokens = source.split(":"); }
+
+        private Number[] numbers() {
+            if (numbers == null) numbers = new Number[tokens.length];
+            return numbers;
+        }
+
+        int integer(int index) {
+            Number[] values = numbers();
+            if (values[index] == null) values[index] = Integer.parseInt(tokens[index]);
+            return values[index].intValue();
+        }
+
+        double decimal(int index) {
+            Number[] values = numbers();
+            if (values[index] == null) values[index] = Double.parseDouble(tokens[index]);
+            return values[index].doubleValue();
+        }
+
+        float scalar(int index) {
+            Number[] values = numbers();
+            if (values[index] == null) values[index] = Float.parseFloat(tokens[index]);
+            return values[index].floatValue();
+        }
+    }
+
+    private record Rule(Fields condition, String inner, Fields fields) {}
+    private record TierRules(Fields when, List<Rule> rules) {}
+    private record Plan(List<TierRules> tiers, Map<String, Fields> hitRules) {}
+    private record PlanCache(List<String> gear, String signature, Object definitions, Object membership, Plan plan) {}
+
+    /** 复用原有的同刻装备快照。只在命中时计算，保留 EnumMap 顺序和逐项浮点加法。 */
+    private static final class GearCache {
+        long tick;
+        final List<String> gear;
+        private Object mappings;
+        private Map<ElementDamage, Float> bonuses = Map.of();
+        private Map<ElementDamage, Integer> suppression = Map.of();
+
+        GearCache(long tick, List<String> gear) {
+            this.tick = tick;
+            this.gear = List.copyOf(gear);
+        }
+
+        void resolveElements() {
+            if (gear.isEmpty() || mappings == AttackerElementLoader.allMappings()) return;
+            EnumMap<ElementDamage, Float> sums = new EnumMap<>(ElementDamage.class);
+            EnumMap<ElementDamage, Integer> counts = new EnumMap<>(ElementDamage.class);
+            for (String id : gear) {
+                ResourceLocation rl = ResourceLocation.tryParse(id);
+                if (rl == null) continue;
+                var levels = AttackerElementLoader.getLevels(rl);
+                for (ElementDamage el : ElementDamage.ALL) {
+                    int level = levels.getOrDefault(el, 0);
+                    if (level <= 0) continue;
+                    counts.merge(el, 1, Integer::sum);
+                    if (el != ElementDamage.PROJECTILE) sums.merge(el, level * 0.03f, Float::sum);
+                }
+            }
+            counts.values().removeIf(count -> count < 2);
+            counts.replaceAll((el, count) -> count / 2);
+            bonuses = Collections.unmodifiableMap(sums);
+            suppression = counts;
+            mappings = AttackerElementLoader.allMappings();
+        }
+    }
 
     private static final Map<UUID, GearCache> GEAR_CACHE = new ConcurrentHashMap<>();
     private static final Map<UUID, PlanCache> PLAN_CACHE = new ConcurrentHashMap<>();
+    private static final Set<UUID> LAST_PLAN_EMPTY = ConcurrentHashMap.newKeySet();
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -88,19 +158,35 @@ public class PhotoSetEffects {
         applyPlan(player, getPlan(player));
     }
 
-    /**
-     * 本 tick 的装备实体集合：同 tick 内复用，避免每次伤害事件都重算。
-     * <p>
-     * <b>这里是「已装备照片实体集合」的唯一 tick 级缓存</b>——{@link PhotoSpecialEffects} 不再另建一份，
-     * 否则同一 tick 内两处遍历 Curios 又各自 copyTag 一遍照片 NBT。
-     */
+    public static void invalidateGear(UUID uuid) {
+        if (uuid != null) GEAR_CACHE.remove(uuid);
+    }
+
+    public static void clearAll() {
+        GEAR_CACHE.clear();
+        PLAN_CACHE.clear();
+        APPLIED.clear();
+        LAST_PLAN_EMPTY.clear();
+    }
+
+    private static GearCache gearCache(ServerPlayer player) {
+        long tick = player.level().getGameTime();
+        GearCache cache = GEAR_CACHE.get(player.getUUID());
+        if (cache == null || cache.tick != tick) {
+            List<String> fresh = PhotoSpecialEffects.collectGearEntities(player);
+            if (cache != null && cache.gear.equals(fresh)) {
+                // 仍逐刻读取装备。只有有序内容相同时才保留解析结果，resolveElements 另检数据版本。
+                cache.tick = tick;
+            } else {
+                cache = new GearCache(tick, fresh);
+                GEAR_CACHE.put(player.getUUID(), cache);
+            }
+        }
+        return cache;
+    }
+
     public static List<String> getGear(ServerPlayer player) {
-        long t = player.level().getGameTime();
-        GearCache c = GEAR_CACHE.get(player.getUUID());
-        if (c != null && c.tick == t) return c.gear;
-        List<String> gear = PhotoSpecialEffects.collectGearEntities(player);
-        GEAR_CACHE.put(player.getUUID(), new GearCache(t, gear));
-        return gear;
+        return gearCache(player).gear;
     }
 
     /**
@@ -116,23 +202,9 @@ public class PhotoSetEffects {
      * 把这张表当成「无条件加成」直接加总，会改变逐元素独立的特性。
      */
     public static Map<ElementDamage, Float> computeElementBonuses(ServerPlayer player) {
-        List<String> gear = getGear(player);
-        if (gear.isEmpty()) return Map.of();
-        EnumMap<ElementDamage, Float> bonuses = new EnumMap<>(ElementDamage.class);
-        for (String id : gear) {
-            ResourceLocation rl;
-            try {
-                rl = ResourceLocation.parse(id);
-            } catch (Exception ignored) {
-                continue;
-            }
-            for (ElementDamage el : ElementDamage.values()) {
-                if (el == ElementDamage.PROJECTILE) continue;
-                int lvl = AttackerElementLoader.getLevel(rl, el);
-                if (lvl > 0) bonuses.merge(el, lvl * 0.03f, Float::sum);
-            }
-        }
-        return bonuses.isEmpty() ? Map.of() : bonuses;
+        GearCache cache = gearCache(player);
+        cache.resolveElements();
+        return cache.bonuses;
     }
 
     /**
@@ -146,58 +218,89 @@ public class PhotoSetEffects {
         if (uuid == null) return;
         GEAR_CACHE.remove(uuid);
         PLAN_CACHE.remove(uuid);
+        APPLIED.remove(uuid);
+        LAST_PLAN_EMPTY.remove(uuid);
         com.plumejade.lensouls.handler.ElementActivityMath.clearSetBonus(uuid);
     }
 
     /** 取激活套装计划；仅当装备签名变化时重新解析描述符 */
     private static Plan getPlan(ServerPlayer player) {
-        long t = player.level().getGameTime();
         List<String> gear = getGear(player);
-        String sig = String.join(",", new TreeSet<>(gear));
-        PlanCache c = PLAN_CACHE.get(player.getUUID());
-        if (c != null && c.sig.equals(sig)) {
-            if (c.tick != t) PLAN_CACHE.put(player.getUUID(), new PlanCache(t, sig, c.plan));
-            return c.plan;
+        var definitions = PhotoSetDefs.allMap();
+        var membership = PhotoSetLoader.getAll();
+        PlanCache cached = PLAN_CACHE.get(player.getUUID());
+        if (cached != null && cached.definitions == definitions && cached.membership == membership
+                && cached.gear.equals(gear)) return cached.plan;
+
+        // 顺序改变时仍遵循原本的去重签名；稳定装备无需每刻排序、拼字符串。
+        String signature = String.join(",", new TreeSet<>(gear));
+        Plan plan;
+        if (cached != null && cached.definitions == definitions && cached.membership == membership
+                && cached.signature.equals(signature)) {
+            plan = cached.plan;
+        } else {
+            plan = buildPlan(player, gear, PhotoSpecialEffects.countBossPhotos(player));
         }
-        int bossCount = PhotoSpecialEffects.countBossPhotos(player);
-        Plan plan = buildPlan(player, gear, bossCount);
-        PLAN_CACHE.put(player.getUUID(), new PlanCache(t, sig, plan));
+        PLAN_CACHE.put(player.getUUID(), new PlanCache(gear, signature, definitions, membership, plan));
         return plan;
     }
 
     private static Plan buildPlan(ServerPlayer player, List<String> gear, int bossCount) {
-        List<PhotoSetDefs.Tier> tiers = PhotoSetRegistry.getActiveTiers(player, gear, bossCount);
-        return new Plan(tiers);
+        List<TierRules> tiers = new ArrayList<>();
+        Map<String, Fields> hitRules = new HashMap<>();
+        for (PhotoSetDefs.Tier tier : PhotoSetRegistry.getActiveTiers(player, gear, bossCount)) {
+            List<Rule> rules = new ArrayList<>();
+            for (String eff : tier.effects()) {
+                Fields condition = null;
+                String inner = eff;
+                if (eff.startsWith("cond:")) {
+                    int bar = eff.indexOf('|');
+                    if (bar < 5) continue;
+                    condition = new Fields(eff.substring(5, bar));
+                    inner = eff.substring(bar + 1);
+                }
+                Fields fields = new Fields(inner);
+                rules.add(new Rule(condition, inner, fields));
+                if (inner.startsWith("on_hit_effect:") || inner.startsWith("on_hit_suppress:")) {
+                    hitRules.put(inner, fields);
+                }
+            }
+            tiers.add(new TierRules(tier.when() == null ? null : new Fields(tier.when()), rules));
+        }
+        return new Plan(tiers, Map.copyOf(hitRules));
     }
 
     private static void applyPlan(ServerPlayer player, Plan plan) {
-        Set<ResourceLocation> desired = new HashSet<>();
+        boolean empty = plan.tiers().isEmpty();
+        UUID pid = player.getUUID();
+        if (empty && LAST_PLAN_EMPTY.contains(pid)
+                && APPLIED.get(pid) == null
+                && !player.getPersistentData().getBoolean("lensouls:set_flight")) {
+            return;
+        }
+        if (!empty) {
+            LAST_PLAN_EMPTY.remove(pid);
+        }
+        Set<ResourceLocation> desired = empty ? Set.of() : new HashSet<>();
         double maxhp = 0, speed = 0, armor = 0, kb = 0, dodge = 0;
-        List<ElementActivity> elems = new ArrayList<>();
-        Set<String> envs = new HashSet<>();
+        List<ElementActivity> elems = empty ? List.of() : new ArrayList<>();
+        Set<String> envs = empty ? Set.of() : new HashSet<>();
         int deathCharges = 0, deathCd = 0;
-        Set<String> onHit = new HashSet<>();
+        Set<String> onHit = empty ? Set.of() : new HashSet<>();
         CompoundTag flags = new CompoundTag();
         int infusionBoost = 0;
         double speedMult = 1.0;
         // 转化类：from → 转化目标 / 转化回血 / 转化临时增伤（乘数,秒）
-        Map<String, String> convertTo = new HashMap<>();
-        Map<String, Double> convertHeal = new HashMap<>();
-        Map<String, double[]> convertBuff = new HashMap<>();
+        Map<String, String> convertTo = empty ? Map.of() : new HashMap<>();
+        Map<String, Double> convertHeal = empty ? Map.of() : new HashMap<>();
+        Map<String, double[]> convertBuff = empty ? Map.of() : new HashMap<>();
 
-        for (PhotoSetDefs.Tier tier : plan.tiers()) {
+        for (TierRules tier : plan.tiers()) {
             if (tier.when() != null && !condMet(tier.when(), player)) continue;
-            for (String eff : tier.effects()) {
-                String cond = null;
-                String inner = eff;
-                if (eff.startsWith("cond:")) {
-                    int bar = eff.indexOf('|');
-                    if (bar < 0) continue;
-                    cond = eff.substring(5, bar);
-                    inner = eff.substring(bar + 1);
-                }
-                if (cond != null && !condMet(cond, player)) continue;
-                String[] p = inner.split(":");
+            for (Rule rule : tier.rules()) {
+                if (rule.condition() != null && !condMet(rule.condition(), player)) continue;
+                String inner = rule.inner();
+                String[] p = rule.fields().tokens;
                 if (p.length == 0) continue;
                 // 兼容 defs 里 immune_fire / immune_explosion（无冒号）写法
                 if (p[0].startsWith("immune_")) {
@@ -206,14 +309,14 @@ public class PhotoSetEffects {
                 }
                 try {
                     switch (p[0]) {
-                        case "maxhp" -> maxhp += Double.parseDouble(p[1]);
-                        case "speed" -> speed += Double.parseDouble(p[1]);
+                        case "maxhp" -> maxhp += rule.fields().decimal(1);
+                        case "speed" -> speed += rule.fields().decimal(1);
                         // 护甲：数据里写的是「比例」（0.15 = 护甲值 +15%），运算见下方 applyAttr 处
-                        case "armor" -> armor += Double.parseDouble(p[1]);
-                        case "kb_resist" -> kb += Double.parseDouble(p[1]);
+                        case "armor" -> armor += rule.fields().decimal(1);
+                        case "kb_resist" -> kb += rule.fields().decimal(1);
                         case "elem_activity" -> {
                             ElementDamage el = ElementDamage.byName(p[1]);
-                            int lvl = Integer.parseInt(p[2]);
+                            int lvl = rule.fields().integer(2);
                             elems.add(new ElementActivity(el, lvl));
                         }
                         case "immune" -> flags.putBoolean("immune_" + p[1], true);
@@ -222,28 +325,28 @@ public class PhotoSetEffects {
                             flags.putBoolean("env_" + p[1], true);
                         }
                         case "death_revive" -> {
-                            deathCharges = Math.max(deathCharges, Integer.parseInt(p[1]));
-                            deathCd = Math.max(deathCd, Integer.parseInt(p[2]));
+                            deathCharges = Math.max(deathCharges, rule.fields().integer(1));
+                            deathCd = Math.max(deathCd, rule.fields().integer(2));
                         }
-                        case "dodge" -> dodge += Double.parseDouble(p[1]);
+                        case "dodge" -> dodge += rule.fields().decimal(1);
                         case "on_hit_effect", "on_hit_suppress" -> onHit.add(inner);
                         case "dmg_mod" -> flags.putString("dmg_mod_" + p[1], p[2]);
                         case "dmg_taken" -> flags.putString("dmg_taken_" + p[1], p[2]);
                         // 玩家造成的 火焰/冰冻/凋零/中毒 伤害 ×p[2]（同类取最高）
                         case "dmg_element" -> flags.putFloat("dmg_element_" + p[1],
-                                Math.max(flags.getFloat("dmg_element_" + p[1]), Float.parseFloat(p[2])));
+                                Math.max(flags.getFloat("dmg_element_" + p[1]), rule.fields().scalar(2)));
                         // 元素 DoT（火焰/流水/大地/末影）×p[2]（同类取最高）
                         case "dot_mult" -> flags.putFloat("dot_mult_" + p[1],
-                                Math.max(flags.getFloat("dot_mult_" + p[1]), Float.parseFloat(p[2])));
+                                Math.max(flags.getFloat("dot_mult_" + p[1]), rule.fields().scalar(2)));
                         // 移速乘区：多套装叠乘（x1.7 → 1.7 倍）
-                        case "speed_mult" -> speedMult *= Double.parseDouble(p[1]);
-                        case "infusion_boost" -> infusionBoost += Integer.parseInt(p[1]);
+                        case "speed_mult" -> speedMult *= rule.fields().decimal(1);
+                        case "infusion_boost" -> infusionBoost += rule.fields().integer(1);
                         case "convert_eff" -> convertTo.put("minecraft:" + p[1], p[2]);
-                        case "convert_heal" -> convertHeal.merge("minecraft:" + p[1], Double.parseDouble(p[2]), Double::sum);
+                        case "convert_heal" -> convertHeal.merge("minecraft:" + p[1], rule.fields().decimal(2), Double::sum);
                         case "convert_buff" -> {
                             String from = "minecraft:" + p[1];
-                            double mult = 1.0 + Double.parseDouble(p[2]);
-                            int secs = Integer.parseInt(p[3]);
+                            double mult = 1.0 + rule.fields().decimal(2);
+                            int secs = rule.fields().integer(3);
                             double[] prev = convertBuff.get(from);
                             if (prev == null) {
                                 convertBuff.put(from, new double[]{mult, secs});
@@ -252,8 +355,8 @@ public class PhotoSetEffects {
                                 prev[1] = Math.max(prev[1], secs);
                             }
                         }
-                        case "barrage_trigger" -> flags.putInt("barrage_trigger", Math.max(flags.getInt("barrage_trigger"), Integer.parseInt(p[1])));
-                        case "barrage_dmg" -> flags.putFloat("barrage_dmg", Math.max(flags.getFloat("barrage_dmg"), Float.parseFloat(p[1])));
+                        case "barrage_trigger" -> flags.putInt("barrage_trigger", Math.max(flags.getInt("barrage_trigger"), rule.fields().integer(1)));
+                        case "barrage_dmg" -> flags.putFloat("barrage_dmg", Math.max(flags.getFloat("barrage_dmg"), rule.fields().scalar(1)));
                         default -> LenSouls.LOGGER.warn("[PhotoSet] 套装定义含未知效果类型 '{}': {}", p[0], inner);
                     }
                 } catch (Exception ex) {
@@ -287,7 +390,7 @@ public class PhotoSetEffects {
 
         // 活性加成并入活性层（不再自己 addEffect 灌注）：
         // 变成「我们自己那份」的加项，与 ③ 的 boost 并列 ⇒ 同一元素出现第二来源时不会互相每 tick 抢写。
-        int[] setBonus = new int[4];
+        int[] setBonus = elems.isEmpty() ? null : new int[4];
         for (ElementActivity ea : elems) {
             int idx = infusionIndex(ea.el());
             if (idx < 0) continue;
@@ -301,7 +404,8 @@ public class PhotoSetEffects {
         boolean wantFly = envs.contains("flight");
         boolean hadFly = player.getPersistentData().getBoolean("lensouls:set_flight");
         if (wantFly) {
-            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)) {
+            if (!com.plumejade.lensouls.wenjing.entity.WenJingEntity.isFlightSuppressed(player)
+                    && !player.getAbilities().mayfly) {
                 player.getAbilities().mayfly = true;
                 player.onUpdateAbilities();
             }
@@ -314,15 +418,17 @@ public class PhotoSetEffects {
         player.getPersistentData().putBoolean("lensouls:set_flight", wantFly);
 
         ListTag conv = new ListTag();
-        Set<String> convertFroms = new LinkedHashSet<>();
-        convertFroms.addAll(convertTo.keySet());
-        convertFroms.addAll(convertHeal.keySet());
-        convertFroms.addAll(convertBuff.keySet());
-        for (String from : convertFroms) {
-            double[] buff = convertBuff.getOrDefault(from, new double[]{1.0, 0});
-            conv.add(StringTag.valueOf(from + "|" + convertTo.getOrDefault(from, "")
-                    + "|" + convertHeal.getOrDefault(from, 0.0)
-                    + "|" + buff[0] + "|" + (int) buff[1]));
+        if (!convertTo.isEmpty() || !convertHeal.isEmpty() || !convertBuff.isEmpty()) {
+            Set<String> convertFroms = new LinkedHashSet<>();
+            convertFroms.addAll(convertTo.keySet());
+            convertFroms.addAll(convertHeal.keySet());
+            convertFroms.addAll(convertBuff.keySet());
+            for (String from : convertFroms) {
+                double[] buff = convertBuff.get(from);
+                conv.add(StringTag.valueOf(from + "|" + convertTo.getOrDefault(from, "")
+                        + "|" + convertHeal.getOrDefault(from, 0.0)
+                        + "|" + (buff == null ? 1.0 : buff[0]) + "|" + (buff == null ? 0 : (int) buff[1])));
+            }
         }
         flags.put("convert", conv);
         player.getPersistentData().put(FLAGS, flags);
@@ -354,19 +460,22 @@ public class PhotoSetEffects {
         }
         dr.putInt("cd", deathCd);
         player.getPersistentData().put(DEATH, dr);
+        if (empty) {
+            LAST_PLAN_EMPTY.add(pid);
+        }
     }
 
     /** 条件求值：night/day/water/fire/flying/armor_gt:N/hp_gt:N/has_eff:<id> */
-    private static boolean condMet(String c, ServerPlayer p) {
-        String[] kv = c.split(":");
+    private static boolean condMet(Fields condition, ServerPlayer p) {
+        String[] kv = condition.tokens;
         switch (kv[0]) {
             case "night" -> { long t = p.level().getDayTime() % 24000; return t >= 12542 && t <= 23458; }
             case "day" -> { long t = p.level().getDayTime() % 24000; return t < 12542 || t > 23458; }
             case "water" -> { return p.isEyeInFluid(FluidTags.WATER) || p.isInWater(); }
             case "fire" -> { return p.isOnFire(); }
             case "flying" -> { return p.getAbilities().flying; }
-            case "armor_gt" -> { return kv.length > 1 && p.getArmorValue() > Integer.parseInt(kv[1]); }
-            case "hp_gt" -> { return kv.length > 1 && p.getHealth() > Double.parseDouble(kv[1]); }
+            case "armor_gt" -> { return kv.length > 1 && p.getArmorValue() > condition.integer(1); }
+            case "hp_gt" -> { return kv.length > 1 && p.getHealth() > condition.decimal(1); }
             case "has_eff" -> {
                 if (kv.length <= 1) return false;
                 ResourceLocation rl = ResourceLocation.tryParse(kv[1]);
@@ -383,7 +492,10 @@ public class PhotoSetEffects {
         if (value == 0) return;
         AttributeInstance ai = player.getAttribute(attr);
         if (ai == null) return;
-        ai.addOrUpdateTransientModifier(new AttributeModifier(id, value, op));
+        AttributeModifier current = ai.getModifier(id);
+        if (current == null || current.operation() != op || Double.compare(current.amount(), value) != 0) {
+            ai.addOrUpdateTransientModifier(new AttributeModifier(id, value, op));
+        }
         desired.add(id);
     }
 
@@ -399,7 +511,11 @@ public class PhotoSetEffects {
                 }
             }
         }
-        APPLIED.put(player.getUUID(), desired);
+        if (desired.isEmpty()) {
+            if (!prev.isEmpty()) APPLIED.remove(player.getUUID());
+        } else if (!desired.equals(prev)) {
+            APPLIED.put(player.getUUID(), desired);
+        }
     }
 
     /** 元素 → 活性层下标（与 ElementActivityMath.INFUSIONS 对齐）；−1 = 该元素不提供活性 */
@@ -437,9 +553,9 @@ public class PhotoSetEffects {
         // ── 玩家造成伤害 ──
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
             LivingEntity target = event.getEntity();
-            List<String> gear = getGear(player);
-
-            applyGenericSuppress(player, target, gear);
+            GearCache cache = gearCache(player);
+            cache.resolveElements();
+            applyGenericSuppress(player, target, cache.suppression);
             applySetOnHit(player, target);
             applySetDealtDamage(player, target, event);
         }
@@ -451,8 +567,8 @@ public class PhotoSetEffects {
     }
 
     /** 通用元素抑制（组件驱动）：按去重装备实体统计各元素等级，玩家攻击时每种元素独立 3% 平行掷骰施加抑制 */
-    private static void applyGenericSuppress(ServerPlayer player, LivingEntity target, List<String> gear) {
-        Map<ElementDamage, Integer> levels = PhotographEffectRegistry.countElementLevels(gear);
+    private static void applyGenericSuppress(ServerPlayer player, LivingEntity target,
+                                             Map<ElementDamage, Integer> levels) {
         if (levels.isEmpty()) return;
         for (Map.Entry<ElementDamage, Integer> e : levels.entrySet()) {
             if (player.level().random.nextFloat() >= 0.03f) continue;
@@ -477,19 +593,24 @@ public class PhotoSetEffects {
         CompoundTag onhit = player.getPersistentData().getCompound(ONHIT);
         if (!onhit.contains("list", Tag.TAG_LIST)) return;
         ListTag list = onhit.getList("list", Tag.TAG_STRING);
+        // NBT 决定当前生效的词条与次序，只复用和原字符串完全相同的解析结果。
+        PlanCache cached = PLAN_CACHE.get(player.getUUID());
         for (int i = 0; i < list.size(); i++) {
-            String[] p = list.getString(i).split(":");
+            String row = list.getString(i);
+            Fields fields = cached == null ? null : cached.plan().hitRules().get(row);
+            if (fields == null) fields = new Fields(row);
+            String[] p = fields.tokens;
             if (p.length < 1) continue;
             if ("on_hit_effect".equals(p[0]) && p.length >= 5) {
-                float prob = Float.parseFloat(p[2]);
+                float prob = fields.scalar(2);
                 if (player.level().random.nextFloat() >= prob) continue;
                 Holder<MobEffect> effect = onHitEffect(p[1]);
                 if (effect == null) continue;
-                int dur = Integer.parseInt(p[3]);
-                int amp = Integer.parseInt(p[4]);
+                int dur = fields.integer(3);
+                int amp = fields.integer(4);
                 target.addEffect(new MobEffectInstance(effect, dur, amp, false, false, true));
             } else if ("on_hit_suppress".equals(p[0]) && p.length >= 4) {
-                float prob = Float.parseFloat(p[2]);
+                float prob = fields.scalar(2);
                 if (player.level().random.nextFloat() >= prob) continue;
                 ElementDamage el = ElementDamage.byName(p[1]);
                 Holder<MobEffect> sup = switch (el) {
@@ -500,7 +621,7 @@ public class PhotoSetEffects {
                     default -> null;
                 };
                 if (sup == null) continue;
-                int dur = Integer.parseInt(p[3]);
+                int dur = fields.integer(3);
                 // 同上：非玩家播法印，玩家不播。
                 boolean applied = target.addEffect(new MobEffectInstance(sup, dur, 0, false, true, true));
                 if (applied && !(target instanceof net.minecraft.world.entity.player.Player)) {
@@ -649,9 +770,10 @@ public class PhotoSetEffects {
             ListTag conv = flags.getList("convert", Tag.TAG_STRING);
             for (int i = 0; i < conv.size(); i++) {
                 // 格式：from|to|heal|dmgMult|seconds（to 可为空）
-                String[] kv = conv.getString(i).split("\\|", -1);
+                String row = conv.getString(i);
+                if (!row.startsWith(effectId) || row.indexOf('|') != effectId.length()) continue;
+                String[] kv = row.split("\\|", -1);
                 if (kv.length < 5) continue;
-                if (!kv[0].equals(effectId)) continue;
 
                 event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
 

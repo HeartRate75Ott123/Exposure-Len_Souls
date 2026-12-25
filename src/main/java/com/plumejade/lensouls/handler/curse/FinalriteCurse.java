@@ -173,10 +173,13 @@ public final class FinalriteCurse {
     }
 
     /** 已装备的人形护甲件数（头盔 / 胸甲 / 护腿 / 靴子，0~4） */
+    private static final EquipmentSlot[] ARMOR_SLOTS = java.util.Arrays.stream(EquipmentSlot.values())
+            .filter(slot -> slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR)
+            .toArray(EquipmentSlot[]::new);
     private static int armorPieceCount(ServerPlayer player) {
         int n = 0;
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !player.getItemBySlot(slot).isEmpty()) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            if (!player.getItemBySlot(slot).isEmpty()) {
                 n++;
             }
         }
@@ -261,12 +264,13 @@ public final class FinalriteCurse {
      * 受伤侧统一乘区（{@link CurseTakenDamage}）：本款只报 e6 献祭的加数 / 减伤系数。
      */
     public static void collectTaken(ServerPlayer player, CurseTakenDamage.Pool pool) {
-        if (CurseManager.on(player, D, 5)) {
+        if (!CurseManager.isActive(player, D)) return;
+        if (!CurseManager.isReversed(player, D, 5)) {
             // e6 献祭 诅咒态：满血时受到伤害 +70%
             if (player.getHealth() >= player.getMaxHealth() - EPS) {
                 pool.add(FULL_HEALTH_TAKEN_BONUS);
             }
-        } else if (CurseManager.rev(player, D, 5)) {
+        } else {
             // e6 献祭 反转态：每损失 1% 最大生命，受到伤害 -0.5%（最多 -50%）
             float lostRatio = 1.0f - player.getHealth() / player.getMaxHealth();
             if (lostRatio > 0.0f) {
@@ -491,5 +495,10 @@ public final class FinalriteCurse {
     @SubscribeEvent
     public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null) clear(event.getEntity().getUUID());
+    }
+
+    public static void clearAll() {
+        LAST_DEALT.clear();
+        LAST_ONESHOT_DIAG.clear();
     }
 }

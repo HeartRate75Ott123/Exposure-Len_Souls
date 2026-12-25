@@ -131,7 +131,9 @@ public final class GravityTetherManager {
         Vec3 step = pull.scale(1.0 / segments);
 
         for (int s = 0; s < segments; s++) {
-            if (targetBox.move(step.scale(s + 1)).intersects(safePlayerBox)) {
+            double dx = step.x * (s + 1), dy = step.y * (s + 1), dz = step.z * (s + 1);
+            if (safePlayerBox.intersects(targetBox.minX + dx, targetBox.minY + dy, targetBox.minZ + dz,
+                    targetBox.maxX + dx, targetBox.maxY + dy, targetBox.maxZ + dz)) {
                 target.setDeltaMovement(s > 0 ? step.scale(s) : Vec3.ZERO);
                 target.hurtMarked = true;
                 return;
@@ -143,6 +145,7 @@ public final class GravityTetherManager {
 
     /** 把当前关系全量推给该维度的玩家（关系变化时才调用）。 */
     private static void broadcast(ServerLevel level) {
+        if (level.players().isEmpty()) return;
         Map<Integer, Integer> snapshot = new LinkedHashMap<>();
         for (Link l : LINKS.values()) {
             if (l.level() == level) snapshot.put(l.targetId(), l.ownerId());

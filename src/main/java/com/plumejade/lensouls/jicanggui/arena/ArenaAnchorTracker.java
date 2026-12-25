@@ -77,6 +77,11 @@ public final class ArenaAnchorTracker {
         LAST_SENT.remove(event.getEntity().getUUID());
     }
 
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        LAST_SENT.clear();
+    }
+
     /** 供命令修改锚点后立即同步该维度所有玩家。 */
     public static void forceSyncDimension(ServerLevel level) {
         for (ServerPlayer sp : level.players()) {
@@ -127,26 +132,27 @@ public final class ArenaAnchorTracker {
             }
         }
 
-        // 2. 再查已加载区块中的 twilightforest:final_castle 结构（仅查已加载区块，绝不触发区块生成）
-        Registry<Structure> structureRegistry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        Structure finalCastle = structureRegistry.get(FINAL_CASTLE_ID);
-        if (finalCastle != null) {
-            ChunkPos centerChunk = new ChunkPos(playerPos);
-            for (int dx = -SEARCH_CHUNK_RADIUS; dx <= SEARCH_CHUNK_RADIUS; dx++) {
-                for (int dz = -SEARCH_CHUNK_RADIUS; dz <= SEARCH_CHUNK_RADIUS; dz++) {
-                    int cx = centerChunk.x + dx;
-                    int cz = centerChunk.z + dz;
-                    if (!level.hasChunk(cx, cz)) continue;
-                    ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.STRUCTURE_REFERENCES, false);
-                    if (chunk == null) continue;
-                    StructureStart start = chunk.getStartForStructure(finalCastle);
-                    if (start != null && start.isValid()) {
-                        BlockPos center = extractPlazaCenter(start);
-                        if (skipCleansed && data.isCleansed(center)) continue;
-                        double dSq = horizDistSq(playerPos, center);
-                        if (dSq < bestSq) {
-                            bestSq = dSq;
-                            best = center;
+        // 2. 再查已加载区块中的 twilightforest:final_castle 结构（仅查暮色森林已加载区块，绝不触发区块生成）
+        if (TwilightDawnSavedData.isTwilightForest(level)) {
+            Registry<Structure> structureRegistry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+            Structure finalCastle = structureRegistry.get(FINAL_CASTLE_ID);
+            if (finalCastle != null) {
+                ChunkPos centerChunk = new ChunkPos(playerPos);
+                for (int dx = -SEARCH_CHUNK_RADIUS; dx <= SEARCH_CHUNK_RADIUS; dx++) {
+                    for (int dz = -SEARCH_CHUNK_RADIUS; dz <= SEARCH_CHUNK_RADIUS; dz++) {
+                        int cx = centerChunk.x + dx;
+                        int cz = centerChunk.z + dz;
+                        ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.STRUCTURE_REFERENCES, false);
+                        if (chunk == null) continue;
+                        StructureStart start = chunk.getStartForStructure(finalCastle);
+                        if (start != null && start.isValid()) {
+                            BlockPos center = extractPlazaCenter(start);
+                            if (skipCleansed && data.isCleansed(center)) continue;
+                            double dSq = horizDistSq(playerPos, center);
+                            if (dSq < bestSq) {
+                                bestSq = dSq;
+                                best = center;
+                            }
                         }
                     }
                 }

@@ -116,11 +116,7 @@ public class PhotoSetRegistry {
 
     /** 反查某套装包含的实体 id 列表（tooltip 表头用） */
     public static List<String> getMembers(String setId) {
-        List<String> out = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, List<String>> e : PhotoSetLoader.getAll().entrySet()) {
-            if (e.getValue().contains(setId)) out.add(e.getKey().toString());
-        }
-        return out;
+        return new ArrayList<>(PhotoSetLoader.members(setId));
     }
 
     /**

@@ -46,6 +46,9 @@ float mrWash(vec2 p){
 float mrLine(float d, float w){
     return 1.0 - smoothstep(w, w + max(0.0005, fwidth(d) * 1.25), abs(d));
 }
+float mrLineFw(float d, float w, float fw){
+    return 1.0 - smoothstep(w, w + max(0.0005, fw * 1.25), abs(d));
+}
 
 // Fast 3x3 Voronoi crystalline edge distance for AAA silver-ice micro-fractures
 float mrIceCrack(vec2 p){
@@ -142,53 +145,59 @@ vec3 mrWater(vec2 p, float t){
     vec3 V = normalize(-mrRay);
     float fres = pow(clamp(1.0 - max(V.y, 0.0), 0.0, 1.0), 2.8);
     float camDist = length(mrRay);
-
+    // Keep fwidth(d) above both per-fragment exits; fwidth(d - c) == fwidth(d).
+    float fwD = fwidth(d);
+    vec3 fogCol = mix(mrPaper, mrAbyssHoriz, dark);
+    if (camDist >= 148.0) return fogCol;
     // --- Act 1: Rice-Paper Mirror Floor with SEAMLESS, FLOWING WATERCOLOR INK WASH bleeding inward from both sides ---
-    float bankSign = sign(p.x);
-    float bankPhase = bankSign * 1.15; // desync left & right banks so they never breathe symmetrically
-    float flowA = mrWash(vec2(p.x * 0.20, p.y * 0.34 - t * 0.13) + vec2(sin(t * 0.21 + bankPhase) * 0.20, 0.0));
-    float flowB = mrWash(vec2(p.x * 0.32 + flowA * 0.62, p.y * 0.22 + t * 0.08) + vec2(bankPhase, 0.0));
-    float slowWave = mix(flowA, flowB, 0.5);
-    float paperCloud = mrWash(vec2(p.x * 0.09 + sin(t * 0.12 + p.y * 0.035) * 0.18, p.y * 0.085 - t * 0.055) + slowWave * 0.28);
-    float inkTendril = mrWash(vec2(p.x * 0.44 + cos(t * 0.24 + p.y * 0.09 + bankPhase) * 0.24, p.y * 0.24 - t * 0.15) + vec2(paperCloud * 1.45, flowB * 0.72));
-    float halfW = mix(7.5, 6.5, smoothstep(178.0, 195.0, p.y));
-    float boundary = abs(p.x) - halfW;
+    vec3 dayFloor = vec3(0.0);
+    if (dark < 1.0 || p.y < 235.0) {
+        float bankSign = sign(p.x);
+        float bankPhase = bankSign * 1.15; // desync left & right banks so they never breathe symmetrically
+        float flowA = mrWash(vec2(p.x * 0.20, p.y * 0.34 - t * 0.13) + vec2(sin(t * 0.21 + bankPhase) * 0.20, 0.0));
+        float flowB = mrWash(vec2(p.x * 0.32 + flowA * 0.62, p.y * 0.22 + t * 0.08) + vec2(bankPhase, 0.0));
+        float slowWave = mix(flowA, flowB, 0.5);
+        float paperCloud = mrWash(vec2(p.x * 0.09 + sin(t * 0.12 + p.y * 0.035) * 0.18, p.y * 0.085 - t * 0.055) + slowWave * 0.28);
+        float inkTendril = mrWash(vec2(p.x * 0.44 + cos(t * 0.24 + p.y * 0.09 + bankPhase) * 0.24, p.y * 0.24 - t * 0.15) + vec2(paperCloud * 1.45, flowB * 0.72));
+        float halfW = mix(7.5, 6.5, smoothstep(178.0, 195.0, p.y));
+        float boundary = abs(p.x) - halfW;
 
-    vec3 dayFloor = mix(mrPaper, vec3(0.88, 0.93, 0.95), 0.05 + slowWave * 0.09 + paperCloud * 0.07);
+        dayFloor = mix(mrPaper, vec3(0.88, 0.93, 0.95), 0.05 + slowWave * 0.09 + paperCloud * 0.07);
 
-    // Continuous seamless watercolor bank: deep slate-ink outside -> feathering smoothly across boundary -> wispy inward tide!
-    // ZERO hard ruler line, ZERO detached snake ribbon!
-    float tide = sin(t * 0.62 + p.y * 0.14 + bankPhase + flowA * 2.4) * 0.58
-               + sin(t * 1.02 - p.y * 0.24 + flowB * 2.9) * 0.30;
-    float edgeReach = halfW - (2.15 + inkTendril * 2.20 + (paperCloud - 0.5) * 1.05 + tide);
-    float outerReach = halfW + 2.8 - paperCloud * 1.6;
-    // Broad continuous watercolor gradient from outside corridor inward (no gap at boundary!)
-    float bankWash = smoothstep(edgeReach, outerReach, abs(p.x));
-    float deepBank = smoothstep(halfW - 0.95 + (flowA - 0.5) * 0.9, halfW + 2.4, abs(p.x));
-    // Secondary softer misty bleed extending gently further inward
-    float mistReach = edgeReach - (1.05 + 0.45 * sin(t * 0.48 + p.y * 0.10 - bankPhase) + flowB * 0.75);
-    float innerMist = smoothstep(mistReach, halfW + 0.4, abs(p.x)) * (0.42 + 0.58 * inkTendril);
+        // Continuous seamless watercolor bank: deep slate-ink outside -> feathering smoothly across boundary -> wispy inward tide!
+        // ZERO hard ruler line, ZERO detached snake ribbon!
+        float tide = sin(t * 0.62 + p.y * 0.14 + bankPhase + flowA * 2.4) * 0.58
+                   + sin(t * 1.02 - p.y * 0.24 + flowB * 2.9) * 0.30;
+        float edgeReach = halfW - (2.15 + inkTendril * 2.20 + (paperCloud - 0.5) * 1.05 + tide);
+        float outerReach = halfW + 2.8 - paperCloud * 1.6;
+        // Broad continuous watercolor gradient from outside corridor inward (no gap at boundary!)
+        float bankWash = smoothstep(edgeReach, outerReach, abs(p.x));
+        float deepBank = smoothstep(halfW - 0.95 + (flowA - 0.5) * 0.9, halfW + 2.4, abs(p.x));
+        // Secondary softer misty bleed extending gently further inward
+        float mistReach = edgeReach - (1.05 + 0.45 * sin(t * 0.48 + p.y * 0.10 - bankPhase) + flowB * 0.75);
+        float innerMist = smoothstep(mistReach, halfW + 0.4, abs(p.x)) * (0.42 + 0.58 * inkTendril);
 
-    vec3 mistTint = vec3(0.73, 0.84, 0.88);
-    vec3 washTint = mix(vec3(0.56, 0.72, 0.79), mrDayInk * 1.15, smoothstep(0.28, 0.82, inkTendril));
-    vec3 deepTint = mix(mrDayInk * 0.96, vec3(0.32, 0.50, 0.58), paperCloud * 0.65);
+        vec3 mistTint = vec3(0.73, 0.84, 0.88);
+        vec3 washTint = mix(vec3(0.56, 0.72, 0.79), mrDayInk * 1.15, smoothstep(0.28, 0.82, inkTendril));
+        vec3 deepTint = mix(mrDayInk * 0.96, vec3(0.32, 0.50, 0.58), paperCloud * 0.65);
 
-    dayFloor = mix(dayFloor, mistTint, clamp(innerMist * 0.26, 0.0, 0.28));
-    dayFloor = mix(dayFloor, washTint, clamp(bankWash * (0.28 + 0.24 * slowWave), 0.0, 0.48));
-    dayFloor = mix(dayFloor, deepTint, clamp(deepBank * (0.22 + 0.20 * flowA), 0.0, 0.40));
+        dayFloor = mix(dayFloor, mistTint, clamp(innerMist * 0.26, 0.0, 0.28));
+        dayFloor = mix(dayFloor, washTint, clamp(bankWash * (0.28 + 0.24 * slowWave), 0.0, 0.48));
+        dayFloor = mix(dayFloor, deepTint, clamp(deepBank * (0.22 + 0.20 * flowA), 0.0, 0.40));
 
-    // Ultra-delicate dissolving painterly edge shimmer (only wakes warmly when player walks close to boundary!)
-    float edgeBreath = 0.25 + 0.75 * smoothstep(0.30, 0.78, slowWave);
-    float softDatum = exp(-abs(boundary) * 3.8) * 0.09 * edgeBreath;
-    float edgeGlow = exp(-abs(boundary) * 1.1) * (0.03 + 0.28 * MirageScene.w);
-    dayFloor = mix(dayFloor, mrDayInk, softDatum);
-    dayFloor = mix(dayFloor, mrIceCyan * 0.65, edgeGlow);
+        // Ultra-delicate dissolving painterly edge shimmer (only wakes warmly when player walks close to boundary!)
+        float edgeBreath = 0.25 + 0.75 * smoothstep(0.30, 0.78, slowWave);
+        float softDatum = exp(-abs(boundary) * 3.8) * 0.09 * edgeBreath;
+        float edgeGlow = exp(-abs(boundary) * 1.1) * (0.03 + 0.28 * MirageScene.w);
+        dayFloor = mix(dayFloor, mrDayInk, softDatum);
+        dayFloor = mix(dayFloor, mrIceCyan * 0.65, edgeGlow);
 
-    // Subtle flowing ink guide path down the center
-    float ribbon = abs(p.x + 0.26 * sin(p.y * 0.17 - t * 0.20));
-    float track = exp(-abs(ribbon - 0.44) * 14.0) * 0.09 * (0.6 + 0.4 * paperCloud);
-    dayFloor = mix(dayFloor, mrDayInk, track);
-
+        // Subtle flowing ink guide path down the center
+        float ribbon = abs(p.x + 0.26 * sin(p.y * 0.17 - t * 0.20));
+        float track = exp(-abs(ribbon - 0.44) * 14.0) * 0.09 * (0.6 + 0.4 * paperCloud);
+        dayFloor = mix(dayFloor, mrDayInk, track);
+    }
+    if (p.y <= 155.0) return mix(dayFloor, fogCol, smoothstep(54.0, 148.0, camDist));
     // --- Act 3: AAA Obsidian Silver-Ice Mirror Floor with Voronoi Micro-Fractures & Endfield Perimeter Ring ---
     float r1 = mrNoise(p * vec2(0.95, 1.35) + vec2(t * 0.11, -t * 0.18));
     float r2 = mrNoise(p * vec2(2.40, 1.95) - vec2(t * 0.15, t * 0.09));
@@ -223,11 +232,13 @@ vec3 mrWater(vec2 p, float t){
     darkFloor = mix(darkFloor, vec3(0.008, 0.020, 0.042), smoothstep(0.36, 0.76, deepInk) * 0.36);
 
     // Endfield Precision Circular Perimeter Calibration Ring (NO transition floor ticks!)
-    float ang = atan(p.y - 280.0, p.x);
-    float outerRing = mrLine(d - 47.6, 0.075) * 0.72 + mrLine(d - 46.1, 0.024) * 0.35;
-    float fineTicks = mrLine(d - 46.85, 0.48) * smoothstep(0.84, 0.95, sin(ang * 36.0)) * 0.34;
-    float majorTicks = mrLine(d - 46.65, 0.95) * smoothstep(0.96, 0.995, sin(ang * 6.0)) * 0.48;
-    darkFloor += mix(mrIceCyan, mrSilver, 0.42) * (outerRing + fineTicks + majorTicks) * dark;
+    if (dark > 0.001 && abs(d - 47.0) < 2.5 + fwD * 2.0) {
+        float ang = atan(p.y - 280.0, p.x);
+        float outerRing = mrLineFw(d - 47.6, 0.075, fwD) * 0.72 + mrLineFw(d - 46.1, 0.024, fwD) * 0.35;
+        float fineTicks = mrLineFw(d - 46.85, 0.48, fwD) * smoothstep(0.84, 0.95, sin(ang * 36.0)) * 0.34;
+        float majorTicks = mrLineFw(d - 46.65, 0.95, fwD) * smoothstep(0.96, 0.995, sin(ang * 6.0)) * 0.48;
+        darkFloor += mix(mrIceCyan, mrSilver, 0.42) * (outerRing + fineTicks + majorTicks) * dark;
+    }
     darkFloor += mrIceCyan * exp(-abs(d - 47.8) * 0.95) * (0.14 + 0.48 * MirageScene.w) * dark;
 
     // Gentle center guiding silver-cyan stream through Act 2 corridor (NO rectangular corrTicks!)
@@ -253,7 +264,6 @@ vec3 mrWater(vec2 p, float t){
     col = mix(col, mrDayInk * 0.65, frontSeam * 0.35);
     col += mrIceCyan * frontSeam * (0.20 + crackGlow * 1.45);
 
-    vec3 fogCol = mix(mrPaper, mrAbyssHoriz, dark);
     return mix(col, fogCol, smoothstep(54.0, 148.0, camDist));
 }
 

@@ -27,6 +27,10 @@ public class FrozenBlueGlintRenderTypes {
 
     private static final Map<Integer, RenderType> BODY_GLINT_BY_TEXTURE = new HashMap<>();
 
+    public static void clearCache() {
+        BODY_GLINT_BY_TEXTURE.clear();
+    }
+
     /** 无纹理调试版（白像素兜底，不剔除任何面）。 */
     public static RenderType bodyGlint() {
         return bodyGlint(CaptureState.whitePixelTextureId());

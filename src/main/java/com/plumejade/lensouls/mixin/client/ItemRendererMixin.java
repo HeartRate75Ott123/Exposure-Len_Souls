@@ -44,10 +44,10 @@ public abstract class ItemRendererMixin {
     private void lensouls$overlayPhotoBadge(ItemStack itemStackIn, ItemDisplayContext itemDisplayContext,
             boolean leftHand, PoseStack poseStackIn, MultiBufferSource bufferIn, int combinedLightIn,
             int combinedOverlayIn, BakedModel modelIn, CallbackInfo ci) {
-        if (itemDisplayContext != ItemDisplayContext.GUI) return;
+        if (rendering || itemDisplayContext != ItemDisplayContext.GUI) return;
         CustomData cd = itemStackIn.get(DataComponents.CUSTOM_DATA);
         if (cd == null) return;
-        CompoundTag tag = cd.copyTag();
+        CompoundTag tag = cd.getUnsafe();
         ItemStack badge;
         if (tag.contains(STOLEN_KEY)) {
             ResourceLocation id = ResourceLocation.tryParse(tag.getString(STOLEN_KEY));
@@ -57,7 +57,6 @@ public abstract class ItemRendererMixin {
             badge = PhotoBadgeIcon.getAbilityBadge(tag.getString(ABILITY_KEY));
         }
         if (badge == null || badge.isEmpty()) return;
-        if (rendering) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;

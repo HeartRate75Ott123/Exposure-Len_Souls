@@ -93,6 +93,7 @@ public final class CurseTakenDamage {
         try {
             float d = event.getNewDamage();
             if (!Float.isFinite(d) || d <= 0.0f) return;
+            if (com.plumejade.lensouls.feather.CurseManager.activeMask(player) == 0L) return;
 
             Pool pool = new Pool(event.getSource());
             TimecoreCurse.collectTaken(player, pool);
@@ -110,7 +111,7 @@ public final class CurseTakenDamage {
                 event.setNewDamage(Math.max(0.0f, d * factor));
             }
 
-            AttackDiag.log("受伤乘区 易伤Σ={} 减伤={} → 总倍率={} dmg {}→{}",
+            if (AttackDiag.enabled()) AttackDiag.log("受伤乘区 易伤Σ={} 减伤={} → 总倍率={} dmg {}→{}",
                     pool.vulnerability, pool.reduction, factor, d, event.getNewDamage());
 
             // ④ e12 恶意 反转：反推「元素附加伤害」要用本次受伤的诅咒总倍率

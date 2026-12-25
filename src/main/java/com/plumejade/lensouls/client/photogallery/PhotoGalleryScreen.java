@@ -438,7 +438,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             lastSeenRevision = PhotoGalleryClientCache.revision();
             repopulate();
         }
-        // 模型还在后台建（首屏常见）：每帧催一次，建完自然就有模型
+        // 模型在主线程按预算创建：先确保队列已入队
         if (PhotoGalleryEntityCache.isLoading() || PhotoGalleryEntityCache.readyCount() == 0) {
             PhotoGalleryCatalog.warmUp();
         }
@@ -466,17 +466,31 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         //   GuiGraphics 的 scissor 是**栈式并自动求交**（javap 核实：enableScissor push / disableScissor pop），
         //   所以这里套一层网格 scissor，里面每格自己的 scissor 再求交即可。
         graphics.enableScissor(gridX, gridY, gridX + gridW, gridY + gridH);
-        renderGridBackgrounds(graphics, mouseX, mouseY);
+        // 用与命中测试完全相同的取整规则找首尾，三层共用区间。
+        int first = firstCellAtY(gridY - cellH + 1);
+        int end = firstCellAtY(gridY + gridH);
+        if (PhotoGalleryEntityCache.isLoading() && !entries.isEmpty()) {
+            int pStart = Math.max(0, first - COLS);
+            int pEnd = Math.min(entries.size(), end + 2 * COLS);
+            List<String> priorityIds = new ArrayList<>(pEnd - pStart);
+            for (int i = pStart; i < pEnd; i++) {
+                GalleryEntry entry = entries.get(i);
+                if (!entry.isSet()) {
+                    priorityIds.add(entry.id());
+                }
+            }
+            PhotoGalleryEntityCache.prioritize(priorityIds);
+            PhotoGalleryEntityCache.step(3_000_000L, 8);
+        }
+        renderGridBackgrounds(graphics, first, end);
 
         // 格子底走立即模式（RoundedRect），模型渲染内部会 flush：这里先冲一次，
         // 保证「格子底 → 模型」的先后关系不受延迟批处理影响。
         graphics.flush();
 
         // 模型（每格 scissor 与网格 scissor 求交，并做崩溃兜底）
-        for (int i = 0; i < entries.size(); i++) {
-            int[] cell = cellRect(i);
-            if (cell == null) continue;
-            renderCellModel(graphics, entries.get(i), cell[0], cell[1]);
+        for (int i = first; i < end; i++) {
+            renderCellModel(graphics, entries.get(i), cellX(i), cellY(i));
         }
         graphics.disableScissor();
 
@@ -488,7 +502,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
         // 遮罩/名称条同样限制在网格区内（半露格子不会盖到搜索条）
         graphics.enableScissor(gridX, gridY, gridX + gridW, gridY + gridH);
-        renderCellOverlays(graphics, mouseX, mouseY);
+        renderCellOverlays(graphics, first, end);
         graphics.disableScissor();
         renderEmptyHint(graphics);
 
@@ -579,13 +593,22 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
     // ========== 网格 ==========
 
-    private int[] cellRect(int index) {
-        int row = index / COLS;
-        int col = index % COLS;
-        int x = gridX + col * colPitch;
-        int y = Math.round(gridY + row * (float) rowPitch - scroll);
-        if (y + cellH <= gridY || y >= gridY + gridH) return null;   // 不在可视区
-        return new int[]{x, y};
+    private int cellX(int index) {
+        return gridX + (index % COLS) * colPitch;
+    }
+
+    private int cellY(int index) {
+        return Math.round(gridY + (index / COLS) * (float) rowPitch - scroll);
+    }
+
+    private int firstCellAtY(int y) {
+        int lo = 0, hi = totalRows();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (cellY(mid * COLS) < y) lo = mid + 1;
+            else hi = mid;
+        }
+        return Math.min(lo * COLS, entries.size());
     }
 
     private int indexAt(int mouseX, int mouseY) {
@@ -597,20 +620,18 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         if (row < 0) return -1;
         int index = row * COLS + col;
         if (index < 0 || index >= entries.size()) return -1;
-        int[] cell = cellRect(index);
-        if (cell == null) return -1;
-        int withinX = mouseX - cell[0];
-        int withinY = mouseY - cell[1];
+        int y = cellY(index);
+        if (y + cellH <= gridY || y >= gridY + gridH) return -1;
+        int withinX = mouseX - cellX(index);
+        int withinY = mouseY - y;
         if (withinX < 0 || withinX >= cellW || withinY < 0 || withinY >= cellH) return -1;
         return index;
     }
 
-    private void renderGridBackgrounds(GuiGraphics graphics, int mouseX, int mouseY) {
-        for (int i = 0; i < entries.size(); i++) {
-            int[] cell = cellRect(i);
-            if (cell == null) continue;
+    private void renderGridBackgrounds(GuiGraphics graphics, int first, int end) {
+        for (int i = first; i < end; i++) {
             boolean hover = i == hoveredIndex;
-            RoundedRect.roundedRect(graphics, cell[0], cell[1], cellW, cellH, radiusCell(),
+            RoundedRect.roundedRect(graphics, cellX(i), cellY(i), cellW, cellH, radiusCell(),
                     hover ? 0xE61B2330 : 0xCC0E141C,
                     hover ? 0xE6151C27 : 0xCC0A0F16,
                     hover ? 0x88FFFFFF : 0x33FFFFFF, 1.0F);
@@ -703,13 +724,11 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         return x < p[0] + p[2] && x + w > p[0] && y < p[1] + p[3] && y + h > p[1];
     }
 
-    private void renderCellOverlays(GuiGraphics graphics, int mouseX, int mouseY) {
-        for (int i = 0; i < entries.size(); i++) {
-            int[] cell = cellRect(i);
-            if (cell == null) continue;
+    private void renderCellOverlays(GuiGraphics graphics, int first, int end) {
+        for (int i = first; i < end; i++) {
             GalleryEntry entry = entries.get(i);
-            int x = cell[0];
-            int y = cell[1];
+            int x = cellX(i);
+            int y = cellY(i);
             if (coveredByPopup(x, y, cellW, cellH)) continue;   // 被补全列表压住 → 整格浮层跳过
 
             if (entry.isSet()) {
@@ -867,6 +886,14 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         }
         if (hoveredIndex >= 0 && hoveredIndex < entries.size()) {
             GalleryEntry entry = entries.get(hoveredIndex);
+            if (!Screen.hasShiftDown()) {
+                List<Component> lines = List.of(
+                        entry.name(),
+                        Component.translatable("gui.lensouls.photos.tooltip.shift_hint")
+                );
+                graphics.renderTooltip(this.font, lines, java.util.Optional.empty(), mouseX, mouseY);
+                return;
+            }
             if (entry.isSet()) {
                 graphics.renderTooltip(this.font, PhotoGalleryCatalog.setTooltip(entry),
                         java.util.Optional.empty(), mouseX, mouseY);
@@ -1019,9 +1046,8 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         // 网格格子
         int index = indexAt((int) mouseX, (int) mouseY);
         if (index >= 0) {
-            int[] cell = cellRect(index);
             GalleryEntry entry = entries.get(index);
-            if (cell != null && isOverStar(mouseX, mouseY, cell[0], cell[1])) {
+            if (isOverStar(mouseX, mouseY, cellX(index), cellY(index))) {
                 PacketDistributor.sendToServer(PhotoGalleryActionPacket.toggleFavorite(entry.favoriteKey()));
                 return true;
             }

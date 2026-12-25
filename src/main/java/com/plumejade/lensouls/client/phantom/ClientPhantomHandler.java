@@ -47,8 +47,9 @@ public class ClientPhantomHandler {
      */
     public static boolean isPhantomEntity(Entity entity) {
         if (entity == null) return false;
-        return PHANTOM_ENTITY_IDS.contains(entity.getId())
-                || entity.getPersistentData().getBoolean(com.plumejade.lensouls.util.AllyFilter.PHANTOM_TAG);
+        if (!PHANTOM_ENTITY_IDS.isEmpty() && PHANTOM_ENTITY_IDS.contains(entity.getId())) return true;
+        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(entity);
+        return pd != null && pd.getBoolean(com.plumejade.lensouls.util.AllyFilter.PHANTOM_TAG);
     }
 
     /** 注册幻灵（由 LenSoulsClient 的 packet handler 调用） */
@@ -158,10 +159,8 @@ public class ClientPhantomHandler {
      * 客户端断线时清理幻灵状态（重置幻灵标志和实体 ID 集合）。
      * 由 LenSoulsClient 注册到 NeoForge.EVENT_BUS。
      */
-    public static void onClientLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity().level().isClientSide) {
-            INSTANCE.reset();
-        }
+    public static void onClientLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        INSTANCE.reset();
     }
 
     // =================================================================

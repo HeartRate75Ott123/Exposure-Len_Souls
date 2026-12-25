@@ -29,7 +29,7 @@ public class TrophyModifierHandler {
     public static TrophyMod getModifier(ItemStack stack) {
         var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        var tag = data.copyTag();
+        var tag = data.getUnsafe();
         if (!tag.contains(TAG)) return null;
         var mt = tag.getCompound(TAG);
         String type = mt.getString("type");
@@ -54,8 +54,12 @@ public class TrophyModifierHandler {
     /** 是否为暮色森林的战利品头饰（8 只 BOSS 头颅，均已登记进 `data/curios/tags/item/head.json`） */
     public static boolean isTwilightTrophy(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        String regName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return regName.contains("twilightforest") && regName.contains("trophy");
+        ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id == null) return false;
+        String ns = id.getNamespace();
+        String path = id.getPath();
+        return (ns.contains("twilightforest") || path.contains("twilightforest"))
+                && (path.contains("trophy") || ns.contains("trophy"));
     }
 
     /** 每 20 tick 检查：首次装备时生成修饰符（一次性逻辑，低频轮询足够） */
@@ -85,45 +89,42 @@ public class TrophyModifierHandler {
 
     public record TrophyMod(String type, float value) {}
 
-    private static java.util.List<ItemStack> getTrophyStacks(ServerPlayer player) {
-        java.util.List<ItemStack> list = new java.util.ArrayList<>();
+    private static void forEachTrophyMod(ServerPlayer player, java.util.function.Consumer<TrophyMod> consumer) {
         CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
             for (var sh : handler.getCurios().values()) {
                 var stacks = sh.getStacks();
                 for (int i = 0; i < stacks.getSlots(); i++) {
                     ItemStack stack = stacks.getStackInSlot(i);
-                    if (!stack.isEmpty() && getModifier(stack) != null) list.add(stack);
+                    if (stack.isEmpty()) continue;
+                    TrophyMod m = getModifier(stack);
+                    if (m != null) consumer.accept(m);
                 }
             }
         });
-        return list;
     }
 
     public static float applyHitsModifier(ServerPlayer player, float baseHits) {
-        float total = baseHits;
-        for (ItemStack stack : getTrophyStacks(player)) {
-            TrophyMod m = getModifier(stack);
-            if (m != null && "toughness_bonus".equals(m.type)) total += m.value;
-        }
-        return total;
+        float[] total = {baseHits};
+        forEachTrophyMod(player, m -> {
+            if ("toughness_bonus".equals(m.type)) total[0] += m.value;
+        });
+        return total[0];
     }
 
     public static int applyStunModifier(ServerPlayer player, int baseStun) {
-        float sumBonus = 0f;
-        for (ItemStack stack : getTrophyStacks(player)) {
-            TrophyMod m = getModifier(stack);
-            if (m != null && "stun_extend".equals(m.type)) sumBonus += (m.value - 1f);
-        }
-        return (int) (baseStun * (1f + sumBonus));
+        float[] sumBonus = {0f};
+        forEachTrophyMod(player, m -> {
+            if ("stun_extend".equals(m.type)) sumBonus[0] += (m.value - 1f);
+        });
+        return (int) (baseStun * (1f + sumBonus[0]));
     }
 
     public static int applyInvincibleModifier(ServerPlayer player, int baseInvincible) {
-        float sumBonus = 0f;
-        for (ItemStack stack : getTrophyStacks(player)) {
-            TrophyMod m = getModifier(stack);
-            if (m != null && "invincible_shorten".equals(m.type)) sumBonus += (m.value - 1f);
-        }
-        return Math.max(1, (int) (baseInvincible * (1f + sumBonus)));
+        float[] sumBonus = {0f};
+        forEachTrophyMod(player, m -> {
+            if ("invincible_shorten".equals(m.type)) sumBonus[0] += (m.value - 1f);
+        });
+        return Math.max(1, (int) (baseInvincible * (1f + sumBonus[0])));
     }
 
     @SubscribeEvent

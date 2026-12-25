@@ -122,7 +122,7 @@ public final class JicangguiBossBarOverlay {
         if (freshBar) {
             // 新建 LerpingBossEvent（重生/传送/重新进入范围）或中断后再出现时直接对齐真实血量与阶段，不播放虚假扣血过渡
             state.initialized = true;
-            state.barRef = new WeakReference<>(bar);
+            if (state.barRef == null || state.barRef.get() != bar) state.barRef = new WeakReference<>(bar);
             state.lastHp = hp;
             state.ghostHp = hp;
             state.hurtFlash = 0.0F;
@@ -209,7 +209,7 @@ public final class JicangguiBossBarOverlay {
     @Nullable
     private static JicangguiEntity findBossForBar(Minecraft mc, UUID barId) {
         if (mc.level == null) return null;
-        for (Entity e : mc.level.entitiesForRendering()) {
+        for (Entity e : com.plumejade.lensouls.client.fx.FrameEntitiesIndex.bosses(mc.level)) {
             if (e instanceof JicangguiEntity boss && barId.equals(boss.getBossBarId())) {
                 return boss;
             }

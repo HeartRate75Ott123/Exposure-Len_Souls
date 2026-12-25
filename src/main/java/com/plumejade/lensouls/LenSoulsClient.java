@@ -64,6 +64,18 @@ public class LenSoulsClient {
         com.plumejade.lensouls.client.feather.FeatherShaders.register(modEventBus);
         modEventBus.addListener(LenSoulsClient::registerParticleProviders);
         modEventBus.addListener(LenSoulsClient::registerItemDecorations);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
+                event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+                    com.plumejade.lensouls.ability.client.CaptureState.clearCaches();
+                    com.plumejade.lensouls.ability.client.MaskRenderTypes.clearCache();
+                    com.plumejade.lensouls.ability.client.FrozenBlueGlintRenderTypes.clearCache();
+                    com.plumejade.lensouls.boss.InvincibleGlintRenderTypes.clearCache();
+                    com.plumejade.lensouls.boss.StunGlintRenderTypes.clearCache();
+                    com.plumejade.lensouls.jicanggui.client.arena.ArenaActorStencilFade.reset();
+                    com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.onResourceReload();
+                    com.plumejade.lensouls.client.photogallery.PhotoGalleryCatalog.onResourceReload();
+                    com.plumejade.lensouls.client.photogallery.PhotoGalleryNameIndex.invalidate();
+                }));
 
         // 客户端游戏事件（RenderLevelStageEvent）
         NeoForge.EVENT_BUS.register(FrozenOutlineManager.class);
@@ -90,6 +102,21 @@ public class LenSoulsClient {
             com.plumejade.lensouls.ability.client.ClientTetherCache.clear();
             com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.reset();
             com.plumejade.lensouls.wenjing.client.WenJingClientEvents.reset();
+            com.plumejade.lensouls.ability.client.ClientFreezeCache.clear();
+            com.plumejade.lensouls.client.phantom.SwarmPhantomClient.clear();
+            com.plumejade.lensouls.ability.client.FrozenOutlineManager.clear();
+            com.plumejade.lensouls.client.itemoutline.ItemOutlinePostProcessor.clear();
+            com.plumejade.lensouls.client.feather.GlassRuntime.destroyFramebuffers();
+            com.plumejade.lensouls.client.feather.GlassPanel.destroyBuffers();
+            com.plumejade.lensouls.boss.ToughnessBarRenderer.clear();
+            com.plumejade.lensouls.ability.gui.AbilityGuiHolder.clearSessions();
+            com.plumejade.lensouls.ability.client.CaptureState.clearCaches();
+            com.plumejade.lensouls.ability.client.MaskRenderTypes.clearCache();
+            com.plumejade.lensouls.ability.client.FrozenBlueGlintRenderTypes.clearCache();
+            com.plumejade.lensouls.boss.InvincibleGlintRenderTypes.clearCache();
+            com.plumejade.lensouls.boss.StunGlintRenderTypes.clearCache();
+            com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
+            com.plumejade.lensouls.client.VirtualHandCache.clear();
         });
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
         // ⑦ e5「誓约·封库」：检测到精妙背包 / 维度网络界面就自动关闭（ScreenEvent + ClientTick）
@@ -115,15 +142,36 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.phantom.ClientPhantomHandler::onClientLogout);
         // 客户端断线时清空能力缓存，防止切换存档跨档污染
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.ability.client.ClientAbilityCache::onClientLogout);
+        NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                        com.plumejade.lensouls.boss.BossToughnessClientCache.clear());
         // 照片图鉴的客户端镜像：进/出世界都清空（跨存档污染防护）
         NeoForge.EVENT_BUS.addListener(
                 com.plumejade.lensouls.client.photogallery.PhotoGalleryClientCache::onClientLogout);
         NeoForge.EVENT_BUS.addListener(
+                com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(
                 com.plumejade.lensouls.client.photogallery.PhotoGalleryClientCache::onClientLogin);
         // 客户端元素螺旋粒子 Tick 驱动
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.particle.ClientElementSpiralHandler::onClientTick);
-        // N公司2级员工 BGM 距离控制（客户端 tick）
+        // N公司2级员工 BGM 距离控制（客户端实体表 + 客户端 tick）
+        NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onEntityJoin);
+        NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onEntityLeave);
+        NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::onClientTick);
+        // 照片图鉴生物模型：主线程空闲分批预热（登录 30 tick 后推进，避免抢占进档首帧）
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level == null || mc.player == null || mc.screen != null) return;
+            if (mc.player.tickCount < 30) return;
+            if (com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.readyCount() == 0
+                    && !com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.isLoading()) {
+                com.plumejade.lensouls.client.photogallery.PhotoGalleryCatalog.warmUp();
+            }
+            if (com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.isLoading()) {
+                com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.step(1_500_000L, 4);
+            }
+        });
         // 客户端断线停止 BGM（幻灵已在上方注册）
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.sound.Level2StaffBossBgmHandler::reset);
         NeoForge.EVENT_BUS.addListener(LenSoulsClient::onGatherEffectTooltips);

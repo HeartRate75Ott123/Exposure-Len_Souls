@@ -17,6 +17,7 @@
     "PlayerSwingMixin",
     "EntitiesInFrameMixin",
     "EntityInvulnerableTimeAccessor",
+    "EntityPersistentDataAccessor",
     "LivingEntityDeadAccessor",
     "RegenerationHealMarkMixin",
     "FoodDataMixin",

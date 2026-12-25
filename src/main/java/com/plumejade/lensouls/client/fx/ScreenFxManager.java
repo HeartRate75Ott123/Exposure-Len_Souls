@@ -56,8 +56,25 @@ public final class ScreenFxManager {
         if (effect != null) EFFECTS.add(effect);
     }
 
+    private static final State FRAME_STATE = new State();
+    private static ShaderInstance cachedUniformShader;
+    private static com.mojang.blaze3d.shaders.Uniform uScreenSize, uTime, uWarp, uWarpCenter, uChroma, uStreak,
+            uShard, uShardPhase, uShardRestore, uPrism, uRgb, uBlurH, uViewfinder, uViewfinderOpen,
+            uFlash, uFlashColor, uTint, uRipple, uRippleColor, uMask, uMaskEdge, uMaskSoft,
+            uMaskAlpha, uMaskRadius, uMaskCenter;
+
     public static void clear() {
         EFFECTS.clear();
+        RenderTarget target = colorCopy;
+        colorCopy = null;
+        if (target != null) {
+            if (RenderSystem.isOnRenderThread()) {
+                target.destroyBuffers();
+            } else {
+                RenderSystem.recordRenderCall(target::destroyBuffers);
+            }
+        }
+        cachedUniformShader = null;
         lastNanos = 0L;
         loggedPass = false;
         drawnThisFrame = false;
@@ -123,7 +140,8 @@ public final class ScreenFxManager {
 
         if (EFFECTS.isEmpty()) return;
 
-        State state = new State();
+        FRAME_STATE.reset();
+        State state = FRAME_STATE;
         Iterator<ScreenFxEffect> it = EFFECTS.iterator();
         while (it.hasNext()) {
             ScreenFxEffect effect = it.next();
@@ -166,32 +184,33 @@ public final class ScreenFxManager {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(() -> shader);
 
+        ensureUniforms();
         shader.setSampler("DiffuseSampler", colorCopy.getColorTextureId());
-        set2f("FxScreenSize", main.width, main.height);
-        set1f("FxTime", time);
-        set1f("FxWarp", state.warp);
-        set2f("FxWarpCenter", state.warpCenterX, state.warpCenterY);
-        set1f("FxChroma", state.chroma);
-        set1f("FxStreak", state.streak);
-        set1f("FxShard", state.shard);
-        set1f("FxShardPhase", state.shardPhase);
-        set1f("FxShardRestore", state.shardRestore);
-        set1f("FxPrism", state.prism);
-        set1f("FxRgb", state.rgb);
-        set1f("FxBlurH", state.blurH);
-        set1f("FxViewfinder", state.viewfinder);
-        set1f("FxViewfinderOpen", state.viewfinderOpen);
-        set1f("FxFlash", state.flash);
-        set3f("FxFlashColor", state.flashR, state.flashG, state.flashB);
-        set4f("FxTint", state.tintR, state.tintG, state.tintB, state.tintA);
-        set4f("FxRipple", state.rippleX, state.rippleY, state.rippleRadius, state.rippleStrength);
-        set3f("FxRippleColor", state.rippleR, state.rippleG, state.rippleB);
-        set1f("FxMask", state.mask);
-        set1f("FxMaskEdge", state.maskEdge);
-        set1f("FxMaskSoft", state.maskSoft);
-        set1f("FxMaskAlpha", state.maskAlpha);
-        set2f("FxMaskRadius", state.maskRadiusU, state.maskRadiusV);
-        set2f("FxMaskCenter", state.maskCenterX, state.maskCenterY);
+        if (uScreenSize != null) uScreenSize.set((float) main.width, (float) main.height);
+        if (uTime != null) uTime.set(time);
+        if (uWarp != null) uWarp.set(state.warp);
+        if (uWarpCenter != null) uWarpCenter.set(state.warpCenterX, state.warpCenterY);
+        if (uChroma != null) uChroma.set(state.chroma);
+        if (uStreak != null) uStreak.set(state.streak);
+        if (uShard != null) uShard.set(state.shard);
+        if (uShardPhase != null) uShardPhase.set(state.shardPhase);
+        if (uShardRestore != null) uShardRestore.set(state.shardRestore);
+        if (uPrism != null) uPrism.set(state.prism);
+        if (uRgb != null) uRgb.set(state.rgb);
+        if (uBlurH != null) uBlurH.set(state.blurH);
+        if (uViewfinder != null) uViewfinder.set(state.viewfinder);
+        if (uViewfinderOpen != null) uViewfinderOpen.set(state.viewfinderOpen);
+        if (uFlash != null) uFlash.set(state.flash);
+        if (uFlashColor != null) uFlashColor.set(state.flashR, state.flashG, state.flashB);
+        if (uTint != null) uTint.set(state.tintR, state.tintG, state.tintB, state.tintA);
+        if (uRipple != null) uRipple.set(state.rippleX, state.rippleY, state.rippleRadius, state.rippleStrength);
+        if (uRippleColor != null) uRippleColor.set(state.rippleR, state.rippleG, state.rippleB);
+        if (uMask != null) uMask.set(state.mask);
+        if (uMaskEdge != null) uMaskEdge.set(state.maskEdge);
+        if (uMaskSoft != null) uMaskSoft.set(state.maskSoft);
+        if (uMaskAlpha != null) uMaskAlpha.set(state.maskAlpha);
+        if (uMaskRadius != null) uMaskRadius.set(state.maskRadiusU, state.maskRadiusV);
+        if (uMaskCenter != null) uMaskCenter.set(state.maskCenterX, state.maskCenterY);
 
         BufferBuilder buffer = Tesselator.getInstance()
                 .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -230,24 +249,34 @@ public final class ScreenFxManager {
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDraw);
     }
 
-    private static void set1f(String name, float v) {
-        var u = shader.getUniform(name);
-        if (u != null) u.set(v);
-    }
-
-    private static void set2f(String name, float a, float b) {
-        var u = shader.getUniform(name);
-        if (u != null) u.set(a, b);
-    }
-
-    private static void set3f(String name, float a, float b, float c) {
-        var u = shader.getUniform(name);
-        if (u != null) u.set(a, b, c);
-    }
-
-    private static void set4f(String name, float a, float b, float c, float d) {
-        var u = shader.getUniform(name);
-        if (u != null) u.set(a, b, c, d);
+    private static void ensureUniforms() {
+        if (cachedUniformShader == shader) return;
+        cachedUniformShader = shader;
+        uScreenSize = shader.getUniform("FxScreenSize");
+        uTime = shader.getUniform("FxTime");
+        uWarp = shader.getUniform("FxWarp");
+        uWarpCenter = shader.getUniform("FxWarpCenter");
+        uChroma = shader.getUniform("FxChroma");
+        uStreak = shader.getUniform("FxStreak");
+        uShard = shader.getUniform("FxShard");
+        uShardPhase = shader.getUniform("FxShardPhase");
+        uShardRestore = shader.getUniform("FxShardRestore");
+        uPrism = shader.getUniform("FxPrism");
+        uRgb = shader.getUniform("FxRgb");
+        uBlurH = shader.getUniform("FxBlurH");
+        uViewfinder = shader.getUniform("FxViewfinder");
+        uViewfinderOpen = shader.getUniform("FxViewfinderOpen");
+        uFlash = shader.getUniform("FxFlash");
+        uFlashColor = shader.getUniform("FxFlashColor");
+        uTint = shader.getUniform("FxTint");
+        uRipple = shader.getUniform("FxRipple");
+        uRippleColor = shader.getUniform("FxRippleColor");
+        uMask = shader.getUniform("FxMask");
+        uMaskEdge = shader.getUniform("FxMaskEdge");
+        uMaskSoft = shader.getUniform("FxMaskSoft");
+        uMaskAlpha = shader.getUniform("FxMaskAlpha");
+        uMaskRadius = shader.getUniform("FxMaskRadius");
+        uMaskCenter = shader.getUniform("FxMaskCenter");
     }
 
     // =====================================================================
@@ -275,32 +304,43 @@ public final class ScreenFxManager {
         public float tintR, tintG, tintB, tintA;
         public float rippleX = 0.5F, rippleY = 0.5F, rippleRadius, rippleStrength;
         public float rippleR = 1.0F, rippleG = 1.0F, rippleB = 1.0F;
-
-        /**
-         * 椭圆羽化蒙版：0 = 不加蒙版（整屏都吃特效，与旧行为一致）；1 = 按椭圆区域裁切特效。
-         * <p>
-         * 蒙版把上面所有子效果的输出与<b>未处理的原画面</b>按羽化权重混合，
-         * 权重 = {@code smoothstep(edge - soft, edge + soft, 椭圆归一化半径)}：
-         * 前沿 {@link #maskEdge} 小 → 只剩外圈有特效；前沿大 → 连外圈也退干净。
-         * 所以「前沿由大到小」= 从四周向中心覆盖，「前沿由小到大」= 中心先褪、逐圈向外退。
-         * 闪光画在蒙版之后，白场始终整屏（负责盖住传送那一帧）。
-         */
         public float mask;
-        /**
-         * 蒙版内特效的整体不透明度（0 = 全透明、只剩原画面；1 = 全实）。
-         * 与前沿是两件事：前沿管"盖到哪一圈"，这个管"盖到的地方有多实"，
-         * 叠起来才是「由外向内 + 由淡到浓」的慢入场。默认 1（不启用蒙版的旧路径完全不受影响）。
-         */
         public float maskAlpha = 1.0F;
-        /** 羽化带中心处的椭圆归一化半径（0 = 屏心，1 = 椭圆边界） */
         public float maskEdge = 1.28F;
-        /** 羽化带半宽（以椭圆归一化半径为单位） */
         public float maskSoft = 0.16F;
-        /** 椭圆半轴（uv 归一化，0.5 = 半屏） */
         public float maskRadiusU = 0.62F;
         public float maskRadiusV = 0.74F;
         public float maskCenterX = 0.5F;
         public float maskCenterY = 0.5F;
+
+        void reset() {
+            warp = 0.0F;
+            warpCenterX = 0.5F;
+            warpCenterY = 0.5F;
+            chroma = 0.0F;
+            streak = 0.0F;
+            shard = 0.0F;
+            shardPhase = 0.0F;
+            shardRestore = 0.0F;
+            prism = 0.0F;
+            rgb = 0.0F;
+            blurH = 0.0F;
+            viewfinder = 0.0F;
+            viewfinderOpen = 0.0F;
+            flash = 0.0F;
+            flashR = 1.0F; flashG = 1.0F; flashB = 1.0F;
+            tintR = 0.0F; tintG = 0.0F; tintB = 0.0F; tintA = 0.0F;
+            rippleX = 0.5F; rippleY = 0.5F; rippleRadius = 0.0F; rippleStrength = 0.0F;
+            rippleR = 1.0F; rippleG = 1.0F; rippleB = 1.0F;
+            mask = 0.0F;
+            maskAlpha = 1.0F;
+            maskEdge = 1.28F;
+            maskSoft = 0.16F;
+            maskRadiusU = 0.62F;
+            maskRadiusV = 0.74F;
+            maskCenterX = 0.5F;
+            maskCenterY = 0.5F;
+        }
 
         public boolean isEmpty() {
             return warp <= 0.001F && chroma <= 0.001F && streak <= 0.001F && shard <= 0.001F

@@ -68,7 +68,18 @@ public final class PhotoGalleryCatalog {
         List<PhotoGalleryNameIndex.SetEntry> setEntries = setEntries();
         PhotoGalleryNameIndex.ensureLoadedAsync(ids, setIds(setEntries), version());
         PhotoGalleryNameIndex.indexSets(setEntries);
-        PhotoGalleryEntityCache.ensureLoadedAsync(ids, version());
+        PhotoGalleryEntityCache.enqueueAll(ids, version());
+    }
+
+    public static void onResourceReload() {
+        PHOTO_TOOLTIP_TEXT.clear();
+        SET_TOOLTIP_TEXT.clear();
+        setEntriesCache = List.of();
+        textCacheStamp = null;
+        setDefsStamp = null;
+        setMembershipStamp = null;
+        lastWarmUpNanos = 0L;
+        version = Math.max(1, version) + 1;
     }
 
     private static volatile long lastWarmUpNanos;
@@ -80,6 +91,7 @@ public final class PhotoGalleryCatalog {
     }
 
     public static List<PhotoGalleryNameIndex.SetEntry> setEntries() {
+        refreshTextCacheIfReloaded();
         List<PhotoGalleryNameIndex.SetEntry> cached = setEntriesCache;
         if (!cached.isEmpty()) return cached;
         List<PhotoGalleryNameIndex.SetEntry> out = new ArrayList<>();
@@ -177,20 +189,25 @@ public final class PhotoGalleryCatalog {
         return text;
     }
 
-    /** 上一次建文本缓存时看到的弱点表实例（数据包 /reload 会整体换 map → 身份变化即可当「戳」） */
+    /** 上一次建文本缓存时看到的弱点表/套装定义实例（数据包 /reload 会整体换 map） */
     private static Map<?, ?> textCacheStamp;
+    private static Map<?, ?> setDefsStamp;
+    private static Map<?, ?> setMembershipStamp;
 
     /**
-     * 数据包热重载后作废检索文本缓存。
-     * <p>
-     * 属性词条里含**元素弱点**那几行（{@code entity_weakness} 数据包），/reload 改完若还读旧缓存，
-     * 搜「火」会给出改之前的答案。用 map 实例身份比对，代价只是一次引用比较。
+     * 数据包热重载后作废检索文本缓存与套装列表缓存。
      */
     private static void refreshTextCacheIfReloaded() {
-        Map<?, ?> stamp = DataPackLoader.allWeaknesses();
-        if (stamp == textCacheStamp) return;
-        textCacheStamp = stamp;
+        Map<?, ?> weakStamp = DataPackLoader.allWeaknesses();
+        Map<?, ?> defsStamp = PhotoSetDefs.allMap();
+        Map<?, ?> memberStamp = com.plumejade.lensouls.config.PhotoSetLoader.getAll();
+        if (weakStamp == textCacheStamp && defsStamp == setDefsStamp && memberStamp == setMembershipStamp) return;
+        textCacheStamp = weakStamp;
+        setDefsStamp = defsStamp;
+        setMembershipStamp = memberStamp;
         PHOTO_TOOLTIP_TEXT.clear();
+        SET_TOOLTIP_TEXT.clear();
+        setEntriesCache = List.of();
     }
 
     private static final Comparator<GalleryEntry> PHOTO_ORDER = (a, b) -> {

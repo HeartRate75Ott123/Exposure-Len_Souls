@@ -154,6 +154,6 @@ public class TemporalSnapshot {
     /** 判断物品是否为时空回溯照片 */
     public static boolean hasSnapshot(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.copyTag().contains("lensouls:snapshot", Tag.TAG_COMPOUND);
+        return data != null && data.getUnsafe().contains("lensouls:snapshot", Tag.TAG_COMPOUND);
     }
 }

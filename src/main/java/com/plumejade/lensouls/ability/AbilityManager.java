@@ -205,8 +205,10 @@ public class AbilityManager {
 
     private PlayerAbilityData get(Player player) {
         PlayerAbilityData data = cache.computeIfAbsent(player.getUUID(), uuid -> load(player));
-        LenSouls.LOGGER.trace("[AbilityManager] get: player={}, cacheHit={}", player.getName().getString(),
-                cache.containsKey(player.getUUID()));
+        if (LenSouls.LOGGER.isTraceEnabled()) {
+            LenSouls.LOGGER.trace("[AbilityManager] get: player={}, cacheHit={}", player.getName().getString(),
+                    cache.containsKey(player.getUUID()));
+        }
         return data;
     }
 
@@ -223,7 +225,7 @@ public class AbilityManager {
 
     private void save(Player player, PlayerAbilityData data) {
         player.getPersistentData().put(NBT_KEY, data.serialize());
-        LenSouls.LOGGER.trace("[AbilityManager] save: player={}", player.getName().getString());
+        if (LenSouls.LOGGER.isTraceEnabled()) LenSouls.LOGGER.trace("[AbilityManager] save: player={}", player.getName().getString());
     }
 
     public void unload(Player player) {

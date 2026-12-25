@@ -33,6 +33,20 @@ public class FeatherSlotData implements INBTSerializable<CompoundTag> {
 
     private final ItemStack[] items = new ItemStack[SLOTS];
     private final boolean[] locked = new boolean[SLOTS];
+    // 只缓存物品身份到定义的查询。每次仍读实际堆叠，兼容原地清空、反序列化和同刻换羽。
+    private final Item[] resolvedItems = new Item[SLOTS];
+    private final CurseDef[] resolvedCurses = new CurseDef[SLOTS];
+
+    CurseDef curseAt(int slot) {
+        ItemStack stack = items[slot];
+        if (stack.isEmpty()) return null;
+        Item item = stack.getItem();
+        if (resolvedItems[slot] != item) {
+            resolvedCurses[slot] = CurseDefs.byItem(item);
+            resolvedItems[slot] = item;
+        }
+        return resolvedCurses[slot];
+    }
 
     public FeatherSlotData() {
         for (int i = 0; i < SLOTS; i++) items[i] = ItemStack.EMPTY;

@@ -149,6 +149,13 @@ public final class CurseHandDrop {
         DROPPING.remove(id);
     }
 
+    public static void clearAll() {
+        LAST_DROP.clear();
+        LOG_AT.clear();
+        PENDING.clear();
+        DROPPING.clear();
+    }
+
     /** 仅供调试：忘掉节流 */
     public static void forget(UUID id) {
         clear(id);

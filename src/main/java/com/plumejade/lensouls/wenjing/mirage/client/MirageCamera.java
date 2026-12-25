@@ -37,34 +37,34 @@ public final class MirageCamera {
     static final double[] CQC_DASHES = {4.22, 5.14, 7.52};
     // True cross-arena WARP_RIFT spatial warps (Gun flanks + Behind-the-back ambush!)
     static final double[] WARPS      = {10.85, 12.00, 20.78};
-    // Exact pistol shot timestamps synced to `gun_burst` keyframes (+0.15s, +0.30s, +0.50s) for bursts at 10.95s & 12.10s
-    static final double[] SHOTS      = {11.10, 11.25, 11.45, 12.25, 12.40, 12.60};
+    // Exact pistol shot timestamps synced to smooth `gun_burst` (0.10s blend + 0.10s raise + 0.15/0.30/0.50s recoil)
+    static final double[] SHOTS      = {11.20, 11.35, 11.55, 12.35, 12.50, 12.70};
 
     /** Single-Take 23.85s One-Shot Spline Keyframes: {t, dx, dy, dz, bossWeight, lookOffY}. */
     private static final double[][] CAM_SPLINE = {
         { 0.00,  0.00, 1.50,  -2.15, 0.85, 1.38}, // Dynamically bound to talkExitSnapshot at runtime!
-        { 0.32,  3.45, 1.26,  -1.85, 0.55, 1.24}, // Side-wide catching 0.26s opening kick launching player 14m!
+        { 0.32,  3.45, 1.26,  -1.85, 0.55, 1.24}, // Side-wide catching 0.26s opening kick launching player 11m!
         { 0.95,  2.05, 1.10,   2.10, 0.92, 1.24}, // Sweeps behind WenJing: backpack lock-in + distant skidding player!
-        { 1.42,  2.70, 1.18,   0.85, 0.86, 1.24}, // Dual thruster ignite ready for 14m pursuit!
-        { 2.05,  3.75, 1.52, -16.85, 0.50, 1.32}, // High-speed mirror-skim tracking 14m jetpack pursuit into CQC!
-        { 3.25,  3.95, 1.38, -16.65, 0.50, 1.28}, // Side-3/4 Combo A clash
-        { 4.55,  3.90, 1.55, -15.35, 0.50, 1.30}, // Parry Counter high-angle OTS (safe distance!)
-        { 5.85,  4.05, 0.72, -16.95, 0.50, 1.48}, // Dramatic worm's-eye dive for soaring Roundhouse!
-        { 7.35,  4.00, 0.56, -18.10, 0.50, 1.12}, // Ultra-low mirror-water floor skim for Low Sweep!
-        { 8.35,  3.75, 1.05, -18.40, 0.50, 1.24}, // Tight Flying Knee -> Twin-Palm impact
-        { 9.45,  6.40, 1.88, -20.40, 0.54, 1.16}, // Wide pull framing Twin-Palm skid & recoil
-        {11.35,  6.10, 1.72, -19.20, 0.54, 1.14}, // Elevated Steadicam Gun Burst #1
-        {12.50,  5.40, 1.48, -16.80, 0.65, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
-        {13.25,  4.25, 1.48, -13.10, 0.92, 1.40}, // "吾名文镜" commanding low-angle upward hero shot
-        {14.00,  0.35, 2.35, -12.60, 0.82, 1.34}, // Smooth continuous rise & arc across front-mid (pre-solved >= 3.5m clearance!)
-        {14.78, -5.05, 3.15, -13.10, 0.72, 1.24}, // Wide elevated right-shoulder tracking Wave 0 (zero backpack crowding!)
-        {15.62, -5.55, 3.40, -16.85, 0.48, 1.18}, // Wide continuous pull-back along right flank (zero stutter!)
-        {16.58, -0.45, 3.20, -19.65, 0.52, 1.16}, // Continuous rear-over-player sweep
-        {17.60,  3.95, 2.42, -17.75, 0.56, 1.16}, // Emerging cleanly onto +X flank framing Wave 1 -> Grapple
-        {18.65,  5.40, 1.35, -12.60, 0.58, 1.14}, // Low Grapple Lock
-        {19.35,  5.10, 2.55, -13.80, 0.72, 1.20}, // High Vault Tilt following over-the-top flip
-        {20.25,  4.35, 1.05, -14.85, 0.36, 0.78}, // Red-beam knockdown dramatic low framing
-        {21.25,  3.85, 1.12, -11.90, 0.34, 1.04}, // Explosive behind-the-back flying kick!
+        { 1.42,  2.70, 1.18,   0.85, 0.86, 1.24}, // Dual thruster ignite ready for jetpack pursuit!
+        { 2.05,  3.85, 1.50, -13.65, 0.50, 1.32}, // High-speed mirror-skim tracking jetpack pursuit into CQC!
+        { 3.25,  4.00, 1.38, -13.70, 0.50, 1.28}, // Side-3/4 Combo A clash
+        { 4.55,  3.95, 1.52, -13.60, 0.50, 1.30}, // Parry Counter high-angle OTS (safe distance!)
+        { 5.85,  4.10, 0.78, -14.30, 0.50, 1.42}, // Dramatic worm's-eye dive for soaring Roundhouse!
+        { 7.35,  4.25, 0.72, -15.40, 0.46, 1.18}, // Low-angle side framing for crisp backward jump over Low Sweep!
+        { 8.35,  3.85, 1.08, -16.10, 0.50, 1.24}, // Tight Flying Knee -> Twin-Palm impact after WenJing pursues!
+        { 9.45,  6.20, 1.88, -18.50, 0.54, 1.16}, // Wide pull framing Twin-Palm skid & recoil
+        {11.35,  6.20, 1.82, -18.60, 0.50, 1.14}, // Elevated Steadicam Gun Burst #1 (player strictly lateral at z=-18.80)
+        {12.50,  5.55, 1.62, -17.60, 0.58, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
+        {13.25,  4.35, 1.55, -14.60, 0.88, 1.40}, // "吾名文镜" commanding low-angle upward hero shot
+        {14.00,  0.45, 2.38, -14.40, 0.80, 1.34}, // Smooth continuous rise & arc across front-mid (pre-solved >= 3.5m clearance!)
+        {14.78, -5.15, 3.15, -15.40, 0.68, 1.24}, // Wide elevated right-shoulder tracking Wave 0
+        {15.62, -5.65, 3.38, -19.20, 0.46, 1.18}, // Wide continuous pull-back along right flank
+        {16.58, -0.55, 3.15, -22.20, 0.50, 1.16}, // Continuous rear-over-player sweep
+        {17.60,  3.95, 2.42, -21.20, 0.54, 1.16}, // Emerging cleanly onto +X flank framing Wave 1 -> Flash-Step
+        {18.55,  4.65, 1.85, -19.60, 0.46, 1.14}, // Steady wide +X 3/4 framing full 2.85m -X flash-step + 3-shot fan!
+        {19.35,  4.85, 2.55, -17.40, 0.68, 1.25}, // Smooth lift following grapple yank & over-the-top vault flip
+        {20.25,  4.20, 1.10, -16.80, 0.38, 0.82}, // Red-beam knockdown dramatic low framing
+        {21.25,  3.85, 1.12, -13.60, 0.34, 1.04}, // Explosive behind-the-back flying kick!
         {22.45,  3.35, 0.75, -18.20, 0.34, 1.04}, // Razor-low mirror-floor reverse skid tracking!
         {23.15,  2.15, 1.38, -19.85, 0.44, 1.28}, // Smooth outer rear arc AROUND player (zero torso clipping!)
         {23.85,  0.00, 1.90, -20.00, 0.50, 1.50}, // Dynamically bound to exact vanilla 1st/3rd-person camera!
@@ -189,8 +189,8 @@ public final class MirageCamera {
         if (t < 12.10) return new MirageGuide.AnimCue(16, MirageGuide.BLINK_Z);                    // Cross-arena Gun Warp #2
         if (t < 13.05) return new MirageGuide.AnimCue(17, MirageGuide.GUN_BURST);                  // Real combat Gun Burst #2 (12.10 -> 12.90)
         if (t < 13.72) return new MirageGuide.AnimCue(18, MirageGuide.MOVE_HOVER);                 // "吾名文镜" poised hover as grimoire floats to center!
-        if (t < 18.12) return new MirageGuide.AnimCue(19, MirageGuide.CAST_BARRAGE);               // Smooth blend straight into front-floating grimoire barrage!
-        if (t < 20.65) return new MirageGuide.AnimCue(20, MirageGuide.GRAPPLE_VAULT);              // Real combat electric grapple + over-the-top flip!
+        if (t < 18.02) return new MirageGuide.AnimCue(19, MirageGuide.CAST_BARRAGE);               // Smooth blend straight into front-floating grimoire barrage!
+        if (t < 20.65) return new MirageGuide.AnimCue(20, MirageGuide.GRAPPLE_VAULT);              // Smooth 0.10s blend + 0.10s raise -> 3 shots + grapple + flip!
         if (t < 20.88) return new MirageGuide.AnimCue(21, MirageGuide.BLINK_Z);                    // Blink behind player!
         if (t < 22.05) return new MirageGuide.AnimCue(22, MirageGuide.CUTSCENE_KICK);              // Explosive flying thrust kick!
         return new MirageGuide.AnimCue(23, MirageGuide.CUTSCENE_TO_COMBAT);                        // Smooth settle into exact `idle_p1` pose!
@@ -212,72 +212,72 @@ public final class MirageCamera {
         v = v.lerp(at(0.0, 0.08, -1.05), smooth(0.04, 0.24, t));
         v = v.lerp(at(0.0, 0.00, -0.25), smooth(0.32, 0.56, t));
 
-        // 1.42 -> 2.04s: Full-afterburner 14-block jetpack pursuit right into CQC striking range (-15.35)!
+        // 1.42 -> 2.04s: Full-afterburner jetpack pursuit right into CQC striking range (-12.15)!
         if (t >= 1.42 && t < 2.04) {
             double u = smoothSnap(1.42, 2.04, t);
             double arcY = Math.sin(Mth.clamp((t - 1.42) / 0.62, 0.0, 1.0) * Math.PI) * 0.36;
-            return at(Mth.lerp(u, 0.0, 0.10), arcY, Mth.lerp(u, -0.25, -15.35));
+            return at(Mth.lerp(u, 0.0, 0.10), arcY, Mth.lerp(u, -0.25, -12.15));
         } else if (t < 1.42) {
             return v;
         }
 
-        v = at(0.10, 0.0, -15.35);
-        // Combo A: TRUE Minecraft melee contact reach (1.12 - 1.16 blocks center-to-center — zero air punching!)
-        v = v.lerp(at(-0.08, 0.0, -15.72), smooth(2.06, 2.42, t));
-        v = v.lerp(at( 0.14, 0.0, -16.08), smooth(2.48, 2.84, t));
-        v = v.lerp(at(-0.12, 0.0, -16.14), smooth(2.88, 3.16, t));
+        v = at(0.10, 0.0, -12.15);
+        // Combo A: TRUE Minecraft melee contact reach (player retreats to -13.60 -> -14.02 -> -14.42)
+        v = v.lerp(at(-0.08, 0.0, -12.52), smooth(2.06, 2.42, t));
+        v = v.lerp(at( 0.14, 0.0, -12.88), smooth(2.48, 2.84, t));
+        v = v.lerp(at(-0.12, 0.0, -13.24), smooth(2.88, 3.16, t));
         // Standoff reset step back (3.24 - 3.72)
-        v = v.lerp(at( 0.05, 0.0, -15.20), smooth(3.24, 3.72, t));
+        v = v.lerp(at( 0.05, 0.0, -12.30), smooth(3.24, 3.72, t));
         // 4.22s: Smooth 0.16s CQC afterimage dash #1 (no portal!)
-        v = v.lerp(at(-0.88, 0.0, -16.05), smooth(4.22, 4.38, t));
-        // Parry Counter: 十字格挡(4.70) -> 反手鞭拳(5.10)
-        v = v.lerp(at(-0.22, 0.0, -16.02), smooth(4.42, 4.92, t));
+        v = v.lerp(at(-0.88, 0.0, -13.25), smooth(4.22, 4.38, t));
+        // Parry Counter: WenJing closes onto stationary player (-14.42 -> -14.56)
+        v = v.lerp(at(-0.22, 0.0, -13.30), smooth(4.42, 4.92, t));
         // 5.14s: Smooth 0.16s CQC afterimage dash #2 to FAR (-X) side away from camera!
-        v = v.lerp(at(-0.55, 0.0, -15.55), smooth(5.14, 5.30, t));
+        v = v.lerp(at(-0.55, 0.0, -12.85), smooth(5.14, 5.30, t));
         // Roundhouse (5.92) & Low Sweep (7.42): WenJing presses forward to close the gap (player never steps in!)
-        v = v.lerp(at( 0.10, 0.0, -16.04), smooth(5.38, 5.90, t));
-        v = v.lerp(at(-0.08, 0.0, -16.64), smooth(6.35, 7.34, t));
-        // 7.52s: Smooth 0.14s CQC afterimage dash #3 into Flying Knee(8.12) — zero weird portal!
-        v = v.lerp(at( 0.16, 0.05, -16.44), smooth(7.52, 7.66, t));
-        v = v.lerp(at( 0.05, 0.00, -16.78), smooth(7.70, 8.12, t));
-        // 8.50s: Twin-Palm step-in follow-up -> 8.52s recoil hover to mid-range!
-        v = v.lerp(at( 0.06, 0.00, -17.12), smooth(8.18, 8.48, t));
-        v = v.lerp(at(-0.45, 0.45, -10.20), smooth(8.52, 9.95, t));
+        v = v.lerp(at( 0.10, 0.0, -13.42), smooth(5.38, 5.90, t));
+        v = v.lerp(at(-0.08, 0.0, -14.00), smooth(6.35, 7.34, t));
+        // 7.52s: CQC afterimage dash #3 pursuing player's backward jump (-15.16 -> -16.56)!
+        v = v.lerp(at( 0.16, 0.05, -15.10), smooth(7.52, 7.66, t));
+        v = v.lerp(at( 0.05, 0.00, -15.42), smooth(7.70, 8.12, t));
+        // 8.50s: Twin-Palm step-in follow-up (1.18m to -16.96) -> 8.52s recoil hover to mid-range!
+        v = v.lerp(at( 0.06, 0.00, -15.78), smooth(8.18, 8.48, t));
+        v = v.lerp(at(-0.45, 0.45, -11.40), smooth(8.52, 9.95, t));
 
         // 10.85s & 12.00s: True long-range Gun Burst Spatial Warps!
-        v = v.lerp(at( 2.85, 0.48, -10.80), smooth(10.85, 10.91, t));
-        v = v.lerp(at( 2.30, 0.45, -10.20), smooth(11.05, 11.88, t));
-        v = v.lerp(at(-2.75, 0.56, -11.20), smooth(12.00, 12.06, t));
-        v = v.lerp(at(-2.15, 0.52, -10.60), smooth(12.20, 12.95, t));
+        v = v.lerp(at( 2.85, 0.48, -12.00), smooth(10.85, 10.91, t));
+        v = v.lerp(at( 2.30, 0.45, -11.60), smooth(11.05, 11.88, t));
+        v = v.lerp(at(-2.75, 0.56, -12.40), smooth(12.00, 12.06, t));
+        v = v.lerp(at(-2.15, 0.52, -12.00), smooth(12.20, 12.95, t));
 
-        // 12.68 -> 13.28s: Heroic aerial hover rise for "吾名文镜"
-        v = v.lerp(at(0.0, 1.85, -9.20), smooth(12.68, 13.28, t));
+        // 12.74 -> 13.28s: Heroic aerial hover rise for "吾名文镜" (starts right after 12.70s final shot)
+        v = v.lerp(at(0.0, 1.85, -10.80), smooth(12.74, 13.28, t));
 
         // 14.15 -> 14.80s: Aerial Spellbook Barrage float
-        v = v.lerp(at(0.0, 2.20, -7.80), smooth(14.15, 14.80, t));
+        v = v.lerp(at(0.0, 2.20, -10.20), smooth(14.15, 14.80, t));
         if (t > 13.30 && t < 18.00) {
             v = v.add(0, Math.sin(t * 3.1) * 0.09, 0);
         }
 
-        // 18.00 -> 18.45s: Swoop down to engage Grapple Vault
-        v = v.lerp(at(0.0, 0.25, -9.80), smooth(18.00, 18.45, t));
+        // 18.00 -> 18.45s: Swoop down to engage Gun Fan + Grapple Vault
+        v = v.lerp(at(0.0, 0.25, -12.40), smooth(18.00, 18.45, t));
 
         // 18.92 -> 19.57s: REAL COMBAT QUADRATIC BEZIER OVER-THE-TOP VAULT FLIP OVER PLAYER!
         if (t >= 18.92 && t <= 19.57) {
             double tNorm = Mth.clamp((t - 18.92) / 0.65, 0.0, 1.0);
             double u = (1.0 - Math.cos(Math.PI * tNorm)) * 0.5;
             double omt = 1.0 - u;
-            Vec3 p0 = at(0.0, 0.25, -9.80);
-            Vec3 p1 = at(0.4, 5.20, -13.40);
-            Vec3 p2 = at(0.65, 0.0, -17.10);
+            Vec3 p0 = at(0.0, 0.25, -12.40);
+            Vec3 p1 = at(-0.4, 5.20, -16.80);
+            Vec3 p2 = at(0.45, 0.0, -21.20);
             v = p0.scale(omt * omt).add(p1.scale(2.0 * omt * u)).add(p2.scale(u * u));
         } else if (t > 19.57) {
-            v = at(0.65, 0.0, -17.10);
-            v = v.lerp(at(0.45, 0.0, -16.70), smooth(19.57, 20.55, t));
+            v = at(0.45, 0.0, -21.20);
+            v = v.lerp(at(0.35, 0.0, -20.60), smooth(19.57, 20.55, t));
             // 20.78s: WARP_RIFT BLINK DIRECTLY BEHIND THE RISING PLAYER!
-            v = v.lerp(at(0.0, 0.05, -9.05), smooth(20.78, 20.84, t));
-            // Kick lunge impact at 21.15s (stops at -9.55, 1.60 blocks behind rising player at -11.15)
-            v = v.lerp(at(0.0, 0.22, -9.55), smooth(20.98, 21.18, t));
+            v = v.lerp(at(0.0, 0.05, -11.10), smooth(20.78, 20.84, t));
+            // Kick lunge impact at 21.15s (stops at -11.60, 1.60 blocks behind rising player at -13.20)
+            v = v.lerp(at(0.0, 0.22, -11.60), smooth(20.98, 21.18, t));
             // 21.65 -> 23.15s: Smooth thruster glide backward to exact arena center `(0, 0, 0)`!
             v = v.lerp(at(0.0, 0.0, 0.0), smooth(21.65, 23.15, t));
         }
@@ -326,71 +326,82 @@ public final class MirageCamera {
         if (t < 0.26) {
             return at(startOff.x, 0.0, startOff.z);
         }
-        // 0.26 -> 1.52s: Blasted 14+ blocks backward by WenJing's opening kick (airborne arc -> heroic mirror-floor braking skid to -16.82!)
+        // 0.26 -> 1.52s: Blasted 11+ blocks backward by WenJing's opening kick (airborne arc -> mirror-floor braking skid to -13.60!)
         if (t < 1.52) {
             double skidU = smooth(0.26, 1.52, t);
             double slideProg = 1.0 - Math.pow(1.0 - skidU, 2.35);
             double xPos = Mth.lerp(slideProg, startOff.x, 0.0);
-            double zPos = Mth.lerp(slideProg, startOff.z, -16.82);
+            double zPos = Mth.lerp(slideProg, startOff.z, -13.60);
             double hopY = (t < 0.74) ? Math.sin(Mth.clamp((t - 0.26) / 0.48, 0.0, 1.0) * Math.PI) * 0.62 : 0.0;
             return at(xPos, hopY, zPos);
         }
 
-        Vec3 v = at(0.0, 0.0, -16.82);
-        // Combo A: stronger attack-assist knockback on 2.45s inch-punch & 3.16s spin-elbow
-        v = v.lerp(at(-0.10, 0, -17.24), smoothSnap(2.44, 2.70, t));
-        v = v.lerp(at( 0.08, 0, -17.64), smoothSnap(3.14, 3.42, t));
-        // Grounded martial standoff brace (3.55-4.45): stay firmly planted!
-        v = v.lerp(at( 0.08, 0, -17.56), smooth(3.55, 4.45, t));
-        // Parry Counter: assertive lunge step into 4.70s thrust jab -> grounded slip right
-        v = v.lerp(at(-0.08, 0, -17.18), smooth(4.52, 4.74, t));
-        v = v.lerp(at( 0.18, 0, -17.34), smooth(5.02, 5.26, t));
-        // Roundhouse (5.92): booming high-block pushes player back a forceful 0.58m!
-        v = v.lerp(at( 0.12, 0, -17.92), smoothSnap(5.92, 6.32, t));
-        // Post-Roundhouse grounded weight settle (stay planted at -17.92 — never step toward WenJing!)
-        v = v.lerp(at( 0.02, 0, -17.92), smooth(6.50, 7.12, t));
-        // Knee(8.12) stagger -> Twin-Palm(8.50) heroic airborne blast & mirror-floor braking skid (-18.30 -> -20.00)!
-        v = v.lerp(at( 0.06, 0, -17.92), smooth(7.68, 8.06, t));
-        v = v.lerp(at( 0.12, 0.0, -18.30), smoothSnap(8.12, 8.40, t));
+        Vec3 v = at(0.0, 0.0, -13.60);
+        // Combo A: knockback only — player NEVER steps toward WenJing!
+        v = v.lerp(at(-0.10, 0, -14.02), smoothSnap(2.44, 2.70, t));
+        v = v.lerp(at( 0.08, 0, -14.42), smoothSnap(3.14, 3.42, t));
+        // Parry Counter: stay planted at -14.42 -> slight defensive slip back to -14.56 (ZERO forward lunge!)
+        v = v.lerp(at(-0.08, 0, -14.42), smooth(4.52, 4.74, t));
+        v = v.lerp(at( 0.18, 0, -14.56), smooth(5.02, 5.26, t));
+        // Roundhouse (5.92): booming high-block pushes player back a forceful 0.60m!
+        v = v.lerp(at( 0.12, 0, -15.16), smoothSnap(5.92, 6.32, t));
+        // Post-Roundhouse grounded weight settle (stay planted at -15.16)
+        v = v.lerp(at( 0.02, 0, -15.16), smooth(6.50, 7.12, t));
+        // 7.22 -> 7.62s: Crisp BACKWARD jump clearing low sweep (-15.16 -> -16.56; Y driven by player_react_sweep root.y!)
+        if (t >= 7.22 && t < 7.62) {
+            double ju = Mth.clamp((t - 7.22) / 0.40, 0.0, 1.0);
+            double backProg = 1.0 - Math.pow(1.0 - ju, 2.05);
+            v = at(Mth.lerp(backProg, 0.02, 0.04), 0.0, Mth.lerp(backProg, -15.16, -16.56));
+        } else if (t >= 7.62) {
+            v = at(0.04, 0.0, -16.56);
+        }
+        // Knee(8.12) stagger (-16.56 -> -16.96) -> Twin-Palm(8.50) airborne blast & braking skid (-16.96 -> -18.80)!
+        v = v.lerp(at( 0.12, 0.0, -16.96), smoothSnap(8.12, 8.40, t));
         if (t >= 8.50 && t < 9.88) {
             double skidU = smooth(8.50, 9.88, t);
             double slideProg = 1.0 - Math.pow(1.0 - skidU, 2.25);
-            double zPos = Mth.lerp(slideProg, -18.30, -20.00);
+            double zPos = Mth.lerp(slideProg, -16.96, -18.80);
             double xPos = Mth.lerp(slideProg, 0.12, 0.0);
             double hopY = (t < 8.88) ? Math.sin(Mth.clamp((t - 8.50) / 0.38, 0.0, 1.0) * Math.PI) * 0.40 : 0.0;
             v = at(xPos, hopY, zPos);
         } else if (t >= 9.88) {
-            v = at(0.0, 0.0, -20.00);
+            v = at(0.0, 0.0, -18.80);
         }
 
-        // 11.09s: Smooth athletic forward-right sprint dodging Gun Burst #1!
-        v = v.lerp(at( 1.72, 0.0, -16.40), smooth(11.06, 11.66, t));
-        // 12.23s: Smooth athletic left counter-sprint dodging Gun Burst #2!
-        v = v.lerp(at(-1.82, 0.0, -15.45), smooth(12.20, 12.78, t));
-        // Recover center stance during crisp "吾名文镜" beat
-        v = v.lerp(at( 0.00, 0.0, -15.00), smooth(12.92, 13.48, t));
+        // 11.06 -> 18.05s: STRICTLY LATERAL dodges at z = -18.80 (ZERO forward approach toward WenJing!)
+        v = v.lerp(at( 1.85, 0.0, -18.80), smooth(11.06, 11.66, t));
+        v = v.lerp(at(-1.90, 0.0, -18.80), smooth(12.20, 12.78, t));
+        v = v.lerp(at( 0.00, 0.0, -18.80), smooth(12.92, 13.48, t));
 
-        // 14.55 -> 18.05s: Synchronized 1:1 with `player_weave_barrage` + Wave 0 & Wave 1!
-        v = v.lerp(at(-1.78, 0.00, -14.55), smooth(14.66, 15.22, t));
+        // 14.55 -> 18.05s: Synchronized 1:1 with `player_weave_barrage` + Wave 0 & Wave 1 (locked at z = -18.80!)
+        v = v.lerp(at(-1.80, 0.00, -18.80), smooth(14.66, 15.22, t));
         if (t >= 15.26 && t < 15.92) {
             double u = Mth.clamp((t - 15.26) / 0.66, 0.0, 1.0);
             double s = smooth(15.26, 15.92, t);
             double hopY = Math.sin(u * Math.PI) * 0.24;
-            v = at(Mth.lerp(s, -1.78, 1.78), hopY, Mth.lerp(s, -14.55, -14.05));
+            v = at(Mth.lerp(s, -1.80, 1.80), hopY, -18.80);
         } else if (t >= 15.92) {
-            v = at(1.78, 0.00, -14.05);
+            v = at(1.80, 0.00, -18.80);
         }
-        v = v.lerp(at(-1.42, 0.00, -13.90), smooth(16.02, 16.64, t));
-        v = v.lerp(at( 1.05, 0.00, -13.55), smooth(16.72, 17.34, t));
-        v = v.lerp(at( 0.00, 0.00, -13.40), smooth(17.38, 18.05, t));
+        v = v.lerp(at(-1.45, 0.00, -18.80), smooth(16.02, 16.64, t));
+        v = v.lerp(at( 1.05, 0.00, -18.80), smooth(16.72, 17.34, t));
+        v = v.lerp(at( 0.00, 0.00, -18.80), smooth(17.38, 18.05, t));
 
-        // 18.16 -> 18.68s: Two unhurried stylish diagonal slips synced to `player_react_grapple`!
-        v = v.lerp(at( 0.44, 0.00, -13.62), smooth(18.16, 18.42, t));
-        v = v.lerp(at( 0.00, 0.00, -13.38), smooth(18.42, 18.68, t));
+        // 18.22 -> 18.60s: JiCangGui-style lateral FLASH-STEP (-X 2.85m, slight backward cut -0.25m, low airy arc!)
+        if (t >= 18.22 && t < 18.60) {
+            double p = Mth.clamp((t - 18.22) / 0.38, 0.0, 1.0);
+            double uX = 1.0 - Math.pow(1.0 - p, 2.45);
+            double hopY = Math.sin(Math.pow(p, 0.80) * Math.PI) * 0.34;
+            v = at(Mth.lerp(uX, 0.00, -2.85), hopY, Mth.lerp(p, -18.80, -19.05));
+        } else if (t >= 18.60) {
+            v = at(-2.85, 0.00, -19.05);
+        }
+        // Low crouch braking skid avoiding shot #3 (18.60 -> 18.78)
+        v = v.lerp(at(-2.95, 0.00, -19.05), smooth(18.60, 18.78, t));
 
-        // 18.82s: Grapple impact brief chest flinch -> yanked forward to z = -12.40!
-        v = v.lerp(at(0.0, 0.0, -13.62), smooth(18.80, 18.92, t));
-        v = v.lerp(at(0.0, 0.0, -12.40), smooth(18.92, 19.24, t));
+        // 18.84s: Grapple impact brief flinch -> diagonally YANKED by cable back to center axis (-0.25, 0, -16.60)!
+        v = v.lerp(at(-2.95, 0.00, -19.15), smooth(18.80, 18.92, t));
+        v = v.lerp(at(-0.25, 0.00, -16.60), smooth(18.92, 19.24, t));
 
         // 19.80s: RED EXECUTION BEAM BLASTS PLAYER OFF THEIR FEET & KNOCKS THEM DOWN!
         if (t >= 19.80 && t < 21.15) {
@@ -398,35 +409,37 @@ public final class MirageCamera {
                 double u = Mth.clamp((t - 19.80) / 0.54, 0.0, 1.0);
                 double p = smoothSnap(19.80, 20.34, t);
                 double arcY = Math.sin(u * Math.PI) * 0.48;
-                v = at(Mth.lerp(p, 0.0, -0.18), arcY, Mth.lerp(p, -12.40, -10.85));
+                v = at(Mth.lerp(p, -0.25, -0.15), arcY, Mth.lerp(p, -16.60, -13.00));
             } else if (t < 20.56) {
-                v = at(-0.18, 0.0, -10.85);
+                v = at(-0.15, 0.0, -13.00);
             } else {
                 double riseU = smooth(20.56, 21.15, t);
-                v = at(Mth.lerp(riseU, -0.18, 0.0), 0.0, Mth.lerp(riseU, -10.85, -11.15));
+                v = at(Mth.lerp(riseU, -0.15, 0.0), 0.0, Mth.lerp(riseU, -13.00, -13.20));
             }
         } else if (t >= 21.15) {
-            // 21.15s: BLINDSIDED MID-RISE BY FLYING KICK! Launched cleanly from -11.15 -> exact combat READY (-16.0)!
+            // 21.15s: BLINDSIDED MID-RISE BY FLYING KICK! Launched cleanly from -13.20 -> exact combat READY (-16.0)!
             double kickT = smooth(21.15, 22.90, t);
             double slideProg = 1.0 - Math.pow(1.0 - kickT, 2.30);
-            double zPos = Mth.lerp(slideProg, -11.15, -16.0);
+            double zPos = Mth.lerp(slideProg, -13.20, -16.0);
             double airArc = (t < 21.62) ? Math.sin(Mth.clamp((t - 21.15) / 0.47, 0.0, 1.0) * Math.PI) * 0.58 : 0.0;
             v = at(0.0, airArc, zPos);
         }
         return v;
     }
 
-    /** Movement-aware body yaw offset during lateral gun-dodges & barrage weaves (eliminates stiff crab-sliding!). */
+    /** Movement-aware body yaw offset during lateral gun-dodges, barrage weaves & 18.5s flash-step. */
     static float playerMoveYawOffset(double t) {
         double moveWeight = window(t, 10.95, 12.88, 0.14)
                           + window(t, 14.50, 17.95, 0.16);
-        if (moveWeight < 0.005) return 0.0f;
+        double flashWeight = window(t, 18.18, 18.68, 0.08);
+        if (moveWeight < 0.005 && flashWeight < 0.005) return 0.0f;
         Vec3 p0 = player(t - 0.08);
         Vec3 p1 = player(t + 0.08);
         double vx = (p1.x - p0.x) / 0.16;
         // Player faces +Z (yaw = 0°); moving right (+X) turns torso left-negative in MC yaw (-atan2(dx, dz))
-        float rawDeg = (float) Mth.clamp(-vx * 11.5, -48.0, 48.0);
-        return (float) (rawDeg * Mth.clamp(moveWeight, 0.0, 1.0));
+        float baseDeg = (float) Mth.clamp(-vx * 11.5, -48.0, 48.0);
+        float flashDeg = (float) Mth.clamp(-vx * 5.2, -34.0, 34.0);
+        return (float) (baseDeg * Mth.clamp(moveWeight, 0.0, 1.0) + flashDeg * flashWeight);
     }
 
     /** Player facing yaw: tracks WenJing cleanly, turning into lateral sprints while head stays locked on WenJing! */
@@ -717,12 +730,12 @@ public final class MirageCamera {
 
     /** Reuses JiCangGui's exact `GeoAfterimageManager.addPlayerDodge` + wind ribbon during player dodges & skids! */
     private static void spawnPlayerDodgeAfterimages(double t, Vec3 pPos) {
-        boolean active = (t >= 0.26 && t <= 0.96)     // Opening 14m kick knockback + skid!
+        boolean active = (t >= 0.26 && t <= 0.96)     // Opening kick knockback + skid!
                 || (t >= 8.50 && t <= 9.12)           // Twin-palm shockwave knockback
                 || (t >= 11.09 && t <= 11.62)         // Gun burst #1 right slide dodge
                 || (t >= 12.23 && t <= 12.78)         // Gun burst #2 left counter-slide
                 || (t >= 14.60 && t <= 17.40)         // Multi-directional 5-beat barrage evasion
-                || (t >= 18.19 && t <= 18.64)         // Rapid 3-shot right-left-duck dodge!
+                || (t >= 18.22 && t <= 18.62)         // JiCangGui-style lateral flash-step dodging 3 gunshots!
                 || (t >= 19.80 && t <= 20.18)         // Red execution shot knockback
                 || (t >= 21.15 && t <= 22.40);        // Flying kick knockback + mirror-floor skid
         if (!active) {
@@ -737,18 +750,22 @@ public final class MirageCamera {
         Vec3 driftBack = moveDir.lengthSqr() > 1.0E-5D ? moveDir.normalize().scale(-1.0D) : new Vec3(0.0D, 0.0D, -1.0D);
 
         if (t < lastDodgeGhostTime) lastDodgeGhostTime = -10.0;
-        double minDist = (t >= 21.15) ? 0.96 : 0.88;
+        boolean isFlashStep = (t >= 18.22 && t <= 18.62);
+        double minDist = isFlashStep ? 0.58 : ((t >= 21.15) ? 0.96 : 0.88);
+        double minDt   = isFlashStep ? 0.068 : 0.115;
         double spdSq = moveDir.lengthSqr();
         boolean moving = spdSq > 0.0005;
         if (moving && lastPlayerPoseSnapshot != null
-                && (lastDodgeGhostPos == null || (lastDodgeGhostPos.distanceToSqr(pos) >= minDist * minDist && t - lastDodgeGhostTime >= 0.115))) {
+                && (lastDodgeGhostPos == null || (lastDodgeGhostPos.distanceToSqr(pos) >= minDist * minDist && t - lastDodgeGhostTime >= minDt))) {
             lastDodgeGhostPos = pos;
             lastDodgeGhostTime = t;
             boolean isKickSkid = t >= 21.15;
             boolean isExec = t >= 19.80 && t <= 20.34;
-            int ghostCol = isExec ? 0xFF8AA8 : (isKickSkid ? 0x8EE8FF : ((t >= 15.18 && t <= 17.28) ? 0x9CF0FF : 0xB8F0FF));
-            float peakA = isKickSkid ? 0.24F : (isExec ? 0.24F : 0.21F);
-            float dur = isKickSkid ? 0.30F : 0.26F;
+            int ghostCol = isExec ? 0xFF8AA8
+                    : (isFlashStep ? (t < 18.42 ? 0x9EE8FF : 0xC8F0FF)
+                    : (isKickSkid ? 0x8EE8FF : ((t >= 15.18 && t <= 17.28) ? 0x9CF0FF : 0xB8F0FF)));
+            float peakA = isFlashStep ? 0.25F : (isKickSkid ? 0.24F : (isExec ? 0.24F : 0.21F));
+            float dur = isFlashStep ? 0.36F : (isKickSkid ? 0.30F : 0.26F);
             float[][] copy = new float[6][6];
             for (int i = 0; i < 6; i++) System.arraycopy(lastPlayerPoseSnapshot[i], 0, copy[i], 0, 6);
             GeoAfterimageManager.addPlayerDodgePosed(

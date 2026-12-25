@@ -128,25 +128,21 @@ public final class WorldFx {
         int n = points.length;
         if (frames == null) return;
 
-        Vector3f[] left = new Vector3f[n];
-        Vector3f[] right = new Vector3f[n];
+        Vector3f left = new Vector3f(), right = new Vector3f(), offset = new Vector3f();
+        Vector3f prevLeft = new Vector3f(), prevRight = new Vector3f();
+        int prev = -1;
         for (int i = 0; i < n; i++) {
             Vector3f f = frames[i];
             if (f == null || !finite(f) || !finite(points[i])) continue;
-            Vector3f offset = new Vector3f(f).mul(halfWidth);
-            left[i] = new Vector3f(points[i]).sub(offset);
-            right[i] = new Vector3f(points[i]).add(offset);
-        }
-
-        int prev = -1;
-        for (int i = 0; i < n; i++) {
-            if (left[i] == null) continue;
+            offset.set(f).mul(halfWidth);
+            left.set(points[i]).sub(offset);
+            right.set(points[i]).add(offset);
             if (prev >= 0) {
-                float u0 = (float) prev / (n - 1);
-                float u1 = (float) i / (n - 1);
-                quad(b, pose, left[prev], right[prev], left[i], right[i], u0, u1,
+                quad(b, pose, prevLeft, prevRight, left, right, (float) prev / (n - 1), (float) i / (n - 1),
                         r, g, bl, alphaOf(a, alphaFactors, prev), alphaOf(a, alphaFactors, i));
             }
+            prevLeft.set(left);
+            prevRight.set(right);
             prev = i;
         }
     }
@@ -156,21 +152,26 @@ public final class WorldFx {
                             Vector3f axisA, Vector3f axisB, float radius, float halfWidth,
                             int r, int g, int bl, int a, int segments) {
         int count = Math.max(8, segments);
-        Vector3f[] inner = new Vector3f[count];
-        Vector3f[] outer = new Vector3f[count];
+        Vector3f firstIn = new Vector3f(), firstOut = new Vector3f();
+        Vector3f prevIn = new Vector3f(), prevOut = new Vector3f();
+        Vector3f inner = new Vector3f(), outer = new Vector3f();
+        Vector3f dir = new Vector3f(), tmp = new Vector3f();
         for (int i = 0; i < count; i++) {
             double t = Math.PI * 2.0 * i / count;
-            Vector3f dir = new Vector3f(axisA).mul((float) Math.cos(t))
-                    .add(new Vector3f(axisB).mul((float) Math.sin(t)));
-            inner[i] = new Vector3f(center).add(new Vector3f(dir).mul(radius - halfWidth));
-            outer[i] = new Vector3f(center).add(new Vector3f(dir).mul(radius + halfWidth));
+            dir.set(axisA).mul((float) Math.cos(t)).add(tmp.set(axisB).mul((float) Math.sin(t)));
+            inner.set(center).add(tmp.set(dir).mul(radius - halfWidth));
+            outer.set(center).add(tmp.set(dir).mul(radius + halfWidth));
+            if (i == 0) {
+                firstIn.set(inner);
+                firstOut.set(outer);
+            } else {
+                quad(b, pose, prevIn, prevOut, inner, outer, (float) (i - 1) / count, (float) i / count, r, g, bl, a, a);
+            }
+            prevIn.set(inner);
+            prevOut.set(outer);
         }
-        for (int i = 0; i < count; i++) {
-            int j = (i + 1) % count;                    // 末段接回首点 → 闭合
-            // 收尾那段的 u 走到 1.0（而不是跳回 0），否则脉冲会在接缝处被拉成一道长拖尾
-            float u1 = (i + 1 == count) ? 1.0F : (float) (i + 1) / count;
-            quad(b, pose, inner[i], outer[i], inner[j], outer[j], (float) i / count, u1, r, g, bl, a, a);
-        }
+        // 精确接回首点，纹理坐标沿原方向走到 1。
+        quad(b, pose, prevIn, prevOut, firstIn, firstOut, (float) (count - 1) / count, 1.0F, r, g, bl, a, a);
     }
 
     /** 单段发光带。 */

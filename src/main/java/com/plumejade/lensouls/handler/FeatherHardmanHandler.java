@@ -214,7 +214,7 @@ public class FeatherHardmanHandler {
      * e3 的 +35% 诅咒态与反转态都保留，所以只判「选中」不判反转。
      */
     public static void collectTaken(ServerPlayer player, CurseTakenDamage.Pool pool) {
-        if (CurseManager.on(player, D, 2) || CurseManager.rev(player, D, 2)) {
+        if (CurseManager.isActive(player, D)) {
             pool.add(E3_TAKEN_BONUS);
         }
     }
@@ -234,7 +234,7 @@ public class FeatherHardmanHandler {
             if (d <= 0f) return;
 
             // e3 蚀峰：造成伤害 -35%（诅咒态与反转态都保留）
-            if (CurseManager.on(player, D, 2) || CurseManager.rev(player, D, 2)) {
+            if (CurseManager.isActive(player, D)) {
                 d *= E3_DEALT_MULTIPLIER;
                 // 附加伤害（真伤）：当前伤害 × 空余照片饰品栏位 × 系数（5% / 反转 6%）
                 int free = freePhotoSlots(player);
@@ -378,10 +378,20 @@ public class FeatherHardmanHandler {
         if (player == null) return 0;
         long now = player.level().getGameTime();
         long[] cached = SLOT_CACHE.get(player.getUUID());
-        if (cached != null && now - cached[0] < 10L) return (int) cached[1];
+        if (cached != null && now >= cached[0] && now - cached[0] < 10L) return (int) cached[1];
         int free = computeFreePhotoSlots(player);
         SLOT_CACHE.put(player.getUUID(), new long[]{now, free});
         return free;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) SLOT_CACHE.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        SLOT_CACHE.clear();
     }
 
     private static int computeFreePhotoSlots(ServerPlayer player) {

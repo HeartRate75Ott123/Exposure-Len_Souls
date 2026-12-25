@@ -58,9 +58,9 @@ public class BroochEffectHandler {
         Entity caster = event.getSource().getEntity();
         if (!(caster instanceof ServerPlayer player)) return;
         if (event.getEntity() == caster) return;             // 自伤/反伤不转化
-        if (!hasBrooch(player)) return;
         if (isMagic(event.getSource())) return;              // 已是魔法源（含我们重打的与弹幕追加的）→ 不再转化
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (!hasBrooch(player)) return;
 
         LivingEntity target = event.getEntity();
         float amount = event.getAmount();
@@ -83,8 +83,8 @@ public class BroochEffectHandler {
         if (!hasBrooch(player)) return;
 
         Entity direct = event.getSource().getDirectEntity();
-        boolean isPhotoProj = direct != null
-                && direct.getPersistentData().getBoolean("lensouls:photo_proj");
+        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(direct);
+        boolean isPhotoProj = pd != null && pd.getBoolean("lensouls:photo_proj");
         if (!isPhotoProj) {
             float cur = event.getNewDamage();
             event.setNewDamage(cur * 0.5f);
@@ -100,11 +100,11 @@ public class BroochEffectHandler {
         Entity caster = event.getSource().getEntity();
         if (!(caster instanceof ServerPlayer player)) return;
         if (event.getEntity() == caster) return;
-        if (!hasBrooch(player)) return;
 
         Entity direct = event.getSource().getDirectEntity();
-        if (direct == null) return;
-        if (!direct.getPersistentData().getBoolean("lensouls:photo_proj")) return;
+        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(direct);
+        if (pd == null || !pd.getBoolean("lensouls:photo_proj")) return;
+        if (!hasBrooch(player)) return;
 
         float finalDamage = event.getNewDamage();
         if (finalDamage <= 0f) return;

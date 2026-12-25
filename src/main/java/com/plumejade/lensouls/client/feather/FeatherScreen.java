@@ -31,6 +31,10 @@ import org.jetbrains.annotations.NotNull;
  * 最终以服务端结算为准。
  */
 public class FeatherScreen extends Screen implements MenuAccess<FeatherSlotMenu> {
+    private final Component slotTitle = Component.translatable("gui.lensouls.feather.title");
+    private final Component slotHint = Component.translatable("gui.lensouls.feather.hint");
+    private final Component lockedSlot = Component.translatable("gui.lensouls.feather.locked");
+    private final Component emptySlot = Component.translatable("gui.lensouls.feather.empty");
 
     /**
      * 背景素材 + 它的**真实像素尺寸**（cover 裁切公式离不开素材尺寸）。
@@ -160,11 +164,11 @@ public class FeatherScreen extends Screen implements MenuAccess<FeatherSlotMenu>
         RoundedRect.roundedOutline(graphics, panelX, panelY, panelW, panelH, PANEL_RADIUS,
                 0x40FFFFFF, 1.0F);
 
-        Component title = Component.translatable("gui.lensouls.feather.title");
+        Component title = slotTitle;
         graphics.drawString(this.font, title,
                 panelX + (panelW - this.font.width(title)) / 2, panelY + TITLE_Y, 0xF2F6FF, true);
 
-        Component hint = Component.translatable("gui.lensouls.feather.hint");
+        Component hint = slotHint;
         graphics.drawString(this.font, hint,
                 panelX + (panelW - this.font.width(hint)) / 2, panelY + HINT_Y, 0xAEB6C4, false);
 
@@ -235,9 +239,7 @@ public class FeatherScreen extends Screen implements MenuAccess<FeatherSlotMenu>
             graphics.renderTooltip(this.font, stack, mouseX, mouseY);
             return;
         }
-        Component tip = this.menu.isLocked(index)
-                ? Component.translatable("gui.lensouls.feather.locked")
-                : Component.translatable("gui.lensouls.feather.empty");
+        Component tip = this.menu.isLocked(index) ? lockedSlot : emptySlot;
         graphics.renderTooltip(this.font, tip, mouseX, mouseY);
     }
 

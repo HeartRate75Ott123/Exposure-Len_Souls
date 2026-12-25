@@ -49,6 +49,15 @@ public final class FalseDeathGuard {
     /** UUID → 已连续观测次数 */
     private static final Map<UUID, Integer> STUCK_STREAK = new ConcurrentHashMap<>();
 
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) STUCK_STREAK.remove(event.getEntity().getUUID());
+    }
+
+    public static void clearAll() {
+        STUCK_STREAK.clear();
+    }
+
     private FalseDeathGuard() {
     }
 

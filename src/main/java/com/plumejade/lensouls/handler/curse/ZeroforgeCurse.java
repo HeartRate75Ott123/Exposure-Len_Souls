@@ -6,8 +6,7 @@ import com.plumejade.lensouls.component.SoulCooldownData;
 import com.plumejade.lensouls.config.DamageTypeElementLoader;
 import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.damage.ElementDamage;
-import com.plumejade.lensouls.effect.ElementInfusionEffect;
-import com.plumejade.lensouls.effect.SoulDotEffect;
+import com.plumejade.lensouls.damage.ElementEffects;
 import com.plumejade.lensouls.entity.GunBulletEntity;
 import com.plumejade.lensouls.feather.CurseDef;
 import com.plumejade.lensouls.feather.CurseDefs;
@@ -482,7 +481,7 @@ public final class ZeroforgeCurse {
             if (!CurseManager.on(player, D, 2)) return;
 
             float roll = player.getRandom().nextFloat();
-            AttackDiag.log("锈契·近战掷骰 roll={} < {} ? {}（目标={}）",
+            if (AttackDiag.enabled()) AttackDiag.log("锈契·近战掷骰 roll={} < {} ? {}（目标={}）",
                     String.format("%.3f", roll), MISS_CHANCE, roll < MISS_CHANCE,
                     event.getTarget().getType());
             if (roll >= MISS_CHANCE) return;
@@ -514,7 +513,7 @@ public final class ZeroforgeCurse {
             if (event.getSource().getDirectEntity() instanceof ServerPlayer) return;  // 近战另算
 
             float roll = player.getRandom().nextFloat();
-            AttackDiag.log("锈契·远程掷骰 roll={} < {} ? {}（目标={}）",
+            if (AttackDiag.enabled()) AttackDiag.log("锈契·远程掷骰 roll={} < {} ? {}（目标={}）",
                     String.format("%.3f", roll), MISS_CHANCE, roll < MISS_CHANCE,
                     event.getEntity().getType());
             if (roll >= MISS_CHANCE) return;
@@ -578,7 +577,7 @@ public final class ZeroforgeCurse {
                 d *= (1.0f + additive);
             }
 
-            AttackDiag.log("造成伤害收口 目标={} 原={} 最终={} 断供={} 饱食={} 加算={}",
+            if (AttackDiag.enabled()) AttackDiag.log("造成伤害收口 目标={} 原={} 最终={} 断供={} 饱食={} 加算={}",
                     target.getType(), event.getNewDamage(), d,
                     CurseManager.on(player, D, 3), player.getFoodData().getFoodLevel(), additive);
             event.setNewDamage(d);
@@ -606,26 +605,14 @@ public final class ZeroforgeCurse {
         }
 
         float sum = 0f;
-        for (ElementDamage element : ElementDamage.values()) {
+        ElementEffects effects = ElementEffects.read(player);
+        for (ElementDamage element : ElementDamage.ALL) {
             if (element == ElementDamage.PROJECTILE) continue;
             int level = ItemElementActivityLoader.getLevel(weaponId, element);
             if (level > 0) sum += ElementDamage.getActivityByLevel(level);
             if (bulletElement == element) sum += 2.0f;
             if (dtId != null) sum += DamageTypeElementLoader.getActivity(dtId, element);
-            for (MobEffectInstance inst : player.getActiveEffects()) {
-                if (inst.getEffect().value() instanceof ElementInfusionEffect effect
-                        && effect.getElement() == element) {
-                    sum += ElementDamage.getActivityByAmplifier(inst.getAmplifier());
-                    break;
-                }
-            }
-            for (MobEffectInstance inst : player.getActiveEffects()) {
-                if (inst.getEffect().value() instanceof SoulDotEffect effect
-                        && effect.getElement() == element) {
-                    sum += ElementDamage.getActivityByAmplifier(inst.getAmplifier());
-                    break;
-                }
-            }
+            sum = effects.addTo(sum, element);
         }
         return sum;
     }
@@ -872,7 +859,7 @@ public final class ZeroforgeCurse {
         snowball.getPersistentData().putBoolean(SNOWBALL_TAG, true);
         level.addFreshEntity(snowball);
         // 2% 才出一次，量很小；`/lensouls curse debug true` 时用来确认触发面真的通了
-        AttackDiag.log("e6 叛主·敌对雪球 佩戴者={} 发射者={} 前移={} 位置=({}, {}, {})",
+        if (AttackDiag.enabled()) AttackDiag.log("e6 叛主·敌对雪球 佩戴者={} 发射者={} 前移={} 位置=({}, {}, {})",
                 player.getGameProfile().getName(), shooter.getType(), travel,
                 snowball.getX(), snowball.getY(), snowball.getZ());
     }
@@ -921,7 +908,7 @@ public final class ZeroforgeCurse {
                     .lensouls$setInvulnerableTime(0);
             player.hurt(player.level().damageSources().magic(), DRONE_SNOWBALL_DAMAGE);
             CurseManager.tick(player, D, 5, 1L, SNOWBALL_HIT_GOAL);
-            AttackDiag.log("e6 叛主·雪球命中 佩戴者={} 伤害={}",
+            if (AttackDiag.enabled()) AttackDiag.log("e6 叛主·雪球命中 佩戴者={} 伤害={}",
                     player.getGameProfile().getName(), DRONE_SNOWBALL_DAMAGE);
         } catch (Throwable t) {
             LenSouls.LOGGER.error("[Curse] ⑦ e6 叛主雪球命中异常", t);
@@ -1152,7 +1139,7 @@ public final class ZeroforgeCurse {
         }
 
         // 效果：把视野内的敌对生物点亮，离场 / 死亡 / 未激活时清掉（只清我们自己点亮的）
-        boolean want = CurseManager.on(player, D, 9) || CurseManager.rev(player, D, 9);
+        boolean want = CurseManager.isActive(player, D);
         Set<UUID> owned = GLOWED.computeIfAbsent(player.getUUID(), k -> ConcurrentHashMap.newKeySet());
         if (!want) {
             clearGlowed(player, owned);
@@ -1164,10 +1151,10 @@ public final class ZeroforgeCurse {
             Vec3 eye = player.getEyePosition();
             Vec3 look = player.getViewVector(1.0f);
             List<LivingEntity> candidates = level.getEntitiesOfClass(
-                    LivingEntity.class, player.getBoundingBox().inflate(GLOW_RANGE));
+                    LivingEntity.class, player.getBoundingBox().inflate(GLOW_RANGE),
+                    e -> !e.isSpectator() && e.isAlive() && isHostile(e));
             for (LivingEntity candidate : CameraVisibility.filterVisible(
                     level, eye, look, GLOW_HALF_ANGLE, GLOW_RANGE, candidates)) {
-                if (!isHostile(candidate)) continue;
                 candidate.setGlowingTag(true);
                 keep.add(candidate.getUUID());
                 owned.add(candidate.getUUID());
@@ -1302,13 +1289,8 @@ public final class ZeroforgeCurse {
 
         var curios = CuriosApi.getCuriosInventory(player).orElse(null);
         if (curios == null) return;
-        AttributeModifier current = null;
-        for (AttributeModifier modifier : curios.getModifiers().get("head")) {
-            if (HEAD_SLOT_MOD.equals(modifier.id())) {
-                current = modifier;
-                break;
-            }
-        }
+        var head = curios.getCurios().get("head");
+        AttributeModifier current = head == null ? null : head.getModifiers().get(HEAD_SLOT_MOD);
         if (want <= 0.0D) {
             if (current != null) curios.removeSlotModifier("head", HEAD_SLOT_MOD);
             return;
@@ -1515,13 +1497,18 @@ public final class ZeroforgeCurse {
             if (player.level().isClientSide) return;
 
             boolean active = active(player);
+            UUID pid = player.getUUID();
             if (!active) {
-                // 摘下即摘掉所有「我们加的点数类修饰符」与发光
-                maintainAttackSpeed(player);
-                maintainHeadSlots(player);
-                clearGlowed(player, GLOWED.computeIfAbsent(player.getUUID(), k -> ConcurrentHashMap.newKeySet()));
+                // 仅在刚摘下或仍有遗留发光时执行清理，避免非佩戴者每 tick 扫描 Curios
+                if (ACTIVE_SEEN.remove(pid) || GLOWED.containsKey(pid)) {
+                    maintainAttackSpeed(player);
+                    maintainHeadSlots(player);
+                    Set<UUID> owned = GLOWED.get(pid);
+                    if (owned != null) clearGlowed(player, owned);
+                }
                 return;
             }
+            ACTIVE_SEEN.add(pid);
             if (player.tickCount % MAINTAIN_INTERVAL != 0) return;
 
             maintainAttackSpeed(player);
@@ -1616,6 +1603,18 @@ public final class ZeroforgeCurse {
         SELF_HURT_UNTIL.remove(id);
         NEXT_SWAP.remove(id);
         LAST_DIMENSION.remove(id);
+        ACTIVE_SEEN.remove(id);
+    }
+
+    private static final Set<UUID> ACTIVE_SEEN = ConcurrentHashMap.newKeySet();
+
+    public static void clearAll() {
+        GLOWED.clear();
+        NO_SOUL_TICKS.clear();
+        SELF_HURT_UNTIL.clear();
+        NEXT_SWAP.clear();
+        LAST_DIMENSION.clear();
+        ACTIVE_SEEN.clear();
     }
 
     // ==================== 对外查询 ====================

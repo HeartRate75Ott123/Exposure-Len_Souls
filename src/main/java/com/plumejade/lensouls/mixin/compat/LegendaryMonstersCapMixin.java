@@ -38,6 +38,12 @@ public abstract class LegendaryMonstersCapMixin {
         ElementBypassHelper.evaluateAndShouldBypassBucket(source, self);
     }
 
+    @Inject(method = "hurt", at = @At("RETURN"), remap = false, require = 0)
+    private void lensouls$clearBypass(DamageSource source, float amount,
+                                      CallbackInfoReturnable<Boolean> cir) {
+        ElementBypassHelper.clearBypass();
+    }
+
     @ModifyArg(
             method = "hurt",
             at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(DD)D"),

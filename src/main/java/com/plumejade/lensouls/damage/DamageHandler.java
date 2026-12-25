@@ -5,7 +5,6 @@ import com.plumejade.lensouls.config.AttackerElementLoader;
 import com.plumejade.lensouls.config.DamageTypeElementLoader;
 import com.plumejade.lensouls.config.DataPackLoader;
 import com.plumejade.lensouls.config.ItemElementActivityLoader;
-import com.plumejade.lensouls.effect.ElementInfusionEffect;
 import com.plumejade.lensouls.effect.SoulDotEffect;
 import com.plumejade.lensouls.handler.FeatherAbyssHandler;
 import com.plumejade.lensouls.handler.SoulDotHandler;
@@ -98,8 +97,10 @@ public class DamageHandler {
         // 减速标记现记录在镜魂 DoT 效果侧（照片活性不携带减速）
         boolean slowness = isPlayer && SoulDotEffect.hasPlayerSlowness(player);
 
-        // ── 统一元素追加：逐元素独立计算 ──
-        for (ElementDamage element : ElementDamage.values()) {
+        // 此次结算独享，嵌套伤害各取自己的状态。
+        ElementEffects attackEffects = ElementEffects.read(attacker);
+        ElementEffects targetEffects = null;
+        for (ElementDamage element : ElementDamage.ALL) {
             if (element == ElementDamage.PROJECTILE) continue;
 
             // 攻击方活性等级（免伤对抗用）：玩家 = 武器等级，实体 = attacker_element 等级
@@ -117,22 +118,7 @@ public class DamageHandler {
             }
 
             // 攻击者药水活性（玩家或实体均可挂灌注；镜魂 DoT 增益同样贡献活性）
-            if (attacker instanceof LivingEntity livingAttacker) {
-                for (MobEffectInstance inst : livingAttacker.getActiveEffects()) {
-                    if (inst.getEffect().value() instanceof ElementInfusionEffect effect
-                            && effect.getElement() == element) {
-                        activitySum += ElementDamage.getActivityByAmplifier(inst.getAmplifier());
-                        break;
-                    }
-                }
-                for (MobEffectInstance inst : livingAttacker.getActiveEffects()) {
-                    if (inst.getEffect().value() instanceof SoulDotEffect effect
-                            && effect.getElement() == element) {
-                        activitySum += ElementDamage.getActivityByAmplifier(inst.getAmplifier());
-                        break;
-                    }
-                }
-            }
+            activitySum = attackEffects.addTo(activitySum, element);
 
             // 次元枪子弹活性（模组内固定 2.0）
             if (bulletElement == element) activitySum += 2.0f;
@@ -146,6 +132,9 @@ public class DamageHandler {
             if (isPlayer) {
                 if (slowness && element == ElementDamage.WATER) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
+                    // 添加药水可同步触发第三方回调，重新读取双方。
+                    targetEffects = null;
+                    attackEffects = ElementEffects.read(attacker);
                 }
             }
 
@@ -162,7 +151,12 @@ public class DamageHandler {
             }
 
             // 免伤对抗：受击方药水等级 ≥ 攻击方等级 → 该元素追加完全免疫
-            if (attackerLevel > 0 && getPotionLevel(target, element) >= attackerLevel) continue;
+            if (attackerLevel > 0) {
+                if (targetEffects == null) {
+                    targetEffects = target == attacker ? attackEffects : ElementEffects.read(target);
+                }
+                if (targetEffects.maximum(element) >= attackerLevel) continue;
+            }
 
             float weakness = DataPackLoader.getWeakness(entityId, element);
 
@@ -182,8 +176,8 @@ public class DamageHandler {
             if (weakness > 0f) {
                 totalBonusMultiplier += activitySum * weakness;
                 // 镜魂 DoT 元素不爆 up 螺旋（仅停粒子，追伤照常）；武器/照片活性等其他来源照常触发
-                if (!(isPlayer && SoulDotEffect.hasActiveDot(player, element))) {
-                    emitSpiralParticle(level, target, element);
+                if (!(isPlayer && attackEffects.hasDot(element))) {
+                    emitSpiralParticle(level, target, entityId, element);
                 }
             }
         }
@@ -196,7 +190,7 @@ public class DamageHandler {
         if (rangedHit) {
             float projWeakness = DataPackLoader.getWeakness(entityId, ElementDamage.PROJECTILE);
             totalBonusMultiplier += projWeakness;
-            if (projWeakness > 0f) emitSpiralParticle(level, target, ElementDamage.PROJECTILE);
+            if (projWeakness > 0f) emitSpiralParticle(level, target, entityId, ElementDamage.PROJECTILE);
         }
 
         // 恶意：折翼沉渊佩戴者受到的元素附加伤害 +12%（相对增幅）
@@ -242,20 +236,15 @@ public class DamageHandler {
                     break;
                 }
             }
-            // gytrinket 无人机/构造体豁免：该模组几种无人机（无人机子弹 / 蜂群电弧 / 光束 / 近战 /
-            // 僚机横扫 / 斩杀）造成的伤害来自它自己的构造体机制，不属于「玩家武器元素不匹配」，
-            // 不吃 ×0.1。注意不能只看攻击者类名：无人机子弹的 causing entity 常常就是**玩家**
-            // （构造体归玩家所有），必须同时看伤害类型命名空间与直接实体。
-            boolean isGytrinket = isGytrinketDamage(event.getSource());
-            // DoT 跳伤豁免：正在结算的 DoT 元素属于目标弱点集 → 不吃武器匹配 ×0.1
-            ElementDamage dotElem = SoulDotHandler.getApplyingDotElement();
-            // 克拉肯船炮豁免：block_factorys_bosses 的克拉肯船炮（kraken_cannon_item 发射的 cannonball）
-            // 属于「场景武器」，不受上面这条武器元素匹配惩罚，伤害照常结算。
-            boolean krakenCannon = isKrakenCannonball(event.getSource());
-            if (needsMatch && !matches && !isGytrinket && !krakenCannon
-                    && !(dotElem != null && weaknesses.containsKey(dotElem))) {
-                float cap = event.getOriginalDamage() * 0.1f;
-                if (event.getNewDamage() > cap) event.setNewDamage(cap);
+            if (needsMatch && !matches) {
+                // gytrinket 无人机/构造体豁免与克拉肯船炮豁免：仅在原本会被 ×0.1 拦截时才检查
+                ElementDamage dotElem = SoulDotHandler.getApplyingDotElement();
+                if (!isGytrinketDamage(event.getSource())
+                        && !isKrakenCannonball(event.getSource())
+                        && !(dotElem != null && weaknesses.containsKey(dotElem))) {
+                    float cap = event.getOriginalDamage() * 0.1f;
+                    if (event.getNewDamage() > cap) event.setNewDamage(cap);
+                }
             }
         }
     }
@@ -284,13 +273,14 @@ public class DamageHandler {
             return true;
         }
 
-        for (Entity e : new Entity[]{source.getDirectEntity(), source.getEntity()}) {
-            if (e == null) continue;
-            if (e.getClass().getName().startsWith("com.gytrinket.")) return true;
-            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            if (id != null && "gytrinket".equals(id.getNamespace())) return true;
-        }
-        return false;
+        return isGytrinketEntity(source.getDirectEntity()) || isGytrinketEntity(source.getEntity());
+    }
+
+    private static boolean isGytrinketEntity(Entity e) {
+        if (e == null) return false;
+        if (e.getClass().getName().startsWith("com.gytrinket.")) return true;
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        return id != null && "gytrinket".equals(id.getNamespace());
     }
 
     /**
@@ -314,36 +304,20 @@ public class DamageHandler {
             }
         }
 
-        for (Entity e : new Entity[]{source.getDirectEntity(), source.getEntity()}) {
-            if (e == null) continue;
-            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            if ("block_factorys_bosses".equals(id.getNamespace())
-                    && ("cannonball".equals(id.getPath()) || "kraken_cannon".equals(id.getPath()))) {
-                return true;
-            }
-        }
-        return false;
+        return isKrakenCannonEntity(source.getDirectEntity()) || isKrakenCannonEntity(source.getEntity());
     }
 
-    /** 获取实体身上指定元素的灌注/镜魂 DoT 药水等级（无 = 0） */
-    private static int getPotionLevel(LivingEntity entity, ElementDamage element) {
-        int level = 0;
-        for (MobEffectInstance inst : entity.getActiveEffects()) {
-            if (inst.getEffect().value() instanceof ElementInfusionEffect effect
-                    && effect.getElement() == element) {
-                level = Math.max(level, inst.getAmplifier() + 1);
-            } else if (inst.getEffect().value() instanceof SoulDotEffect effect
-                    && effect.getElement() == element) {
-                level = Math.max(level, inst.getAmplifier() + 1);
-            }
-        }
-        return level;
+    private static boolean isKrakenCannonEntity(Entity e) {
+        if (e == null) return false;
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        return id != null && "block_factorys_bosses".equals(id.getNamespace())
+                && ("cannonball".equals(id.getPath()) || "kraken_cannon".equals(id.getPath()));
     }
+
 
     /** 发射元素弱点螺旋粒子（仅显式配置的弱点） */
-    private static void emitSpiralParticle(Level level, LivingEntity target, ElementDamage element) {
-        if (!level.isClientSide && DataPackLoader.getAllWeaknesses(
-                BuiltInRegistries.ENTITY_TYPE.getKey(target.getType())).containsKey(element)) {
+    private static void emitSpiralParticle(Level level, LivingEntity target, ResourceLocation entityId, ElementDamage element) {
+        if (!level.isClientSide && DataPackLoader.getAllWeaknesses(entityId).containsKey(element)) {
             PacketDistributor.sendToPlayersTrackingEntity(target,
                     new ElementSpiralPacket(target.getId(), element.ordinal(), false));
         }

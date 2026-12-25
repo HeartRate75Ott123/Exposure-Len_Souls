@@ -34,6 +34,10 @@ public final class GlassPanel {
     private static int cachedTmpTex = -1;
     private static int cachedTmpFbo = -1;
     private static boolean failed;
+    private static final java.util.List<Integer> RADII = java.util.List.of(BLUR_RADIUS);
+    private static int copyWidth, copyHeight;
+    private static int uniformProgram = -1;
+    private static int uSampler0, uSampler1, uRect, uRadiusPx, uTint, uFbSize;
 
     private GlassPanel() {
     }
@@ -59,17 +63,6 @@ public final class GlassPanel {
         if (fbW <= 0 || fbH <= 0) return;
 
         try {
-            // ── 1. 预计算模糊 ─────────────────────────────────────
-            GlassRuntime runtime = GlassRuntime.get();
-            runtime.setRequestedRadii(java.util.List.of(BLUR_RADIUS));
-            runtime.run();
-            int blurredTexId = runtime.getBlurredTextureForRadius(BLUR_RADIUS);
-            if (blurredTexId <= 0) return;
-
-            // ── 2. 合成程序 ──────────────────────────────────────
-            int program = GlassProgram.get();
-            if (program <= 0) return;
-
             // 面板矩形 → 物理像素（GL 原点在左下，y 翻转）
             double guiScale = mc.getWindow().getGuiScale();
             float px0 = (float) (x * guiScale);
@@ -77,6 +70,17 @@ public final class GlassPanel {
             float px1 = (float) ((x + w) * guiScale);
             float py1 = (float) (fbH - y * guiScale);
             float sr = (float) (radiusGui * guiScale);
+
+            // ── 1. 预计算模糊 ─────────────────────────────────────
+            GlassRuntime runtime = GlassRuntime.get();
+            runtime.setRequestedRadii(RADII);
+            runtime.run(px0, py0, px1, py1);
+            int blurredTexId = runtime.getBlurredTextureForRadius(BLUR_RADIUS);
+            if (blurredTexId <= 0) return;
+
+            // ── 2. 合成程序 ──────────────────────────────────────
+            int program = GlassProgram.get();
+            if (program <= 0) return;
 
             // ── 3. 状态保存 ──────────────────────────────────────
             int prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
@@ -93,78 +97,83 @@ public final class GlassPanel {
             boolean scissorWasOn = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
             boolean cullWasOn = GL11.glIsEnabled(GL11.GL_CULL_FACE);
             boolean depthMaskWasOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL11.GL_CULL_FACE);
-
-            // ── 4. 主画面拷贝到 tmpTex（避免读写同一 FBO）─────────
-            if (cachedTmpTex == -1) cachedTmpTex = GL11.glGenTextures();
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, cachedTmpTex);
-            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, fbW, fbH, 0,
-                    GL12.GL_BGRA, GL11.GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-
-            if (cachedTmpFbo == -1) cachedTmpFbo = GL30.glGenFramebuffers();
             int prevReadFbo = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
-            int prevDrawFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-
-            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, cachedTmpFbo);
-            GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0,
-                    GL11.GL_TEXTURE_2D, cachedTmpTex, 0);
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevDrawFbo);
-            GL30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH,
-                    GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDrawFbo);
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevReadFbo);
-
-            // ── 5. 绑定纹理与 uniform ────────────────────────────
-            GL20.glUseProgram(program);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, cachedTmpTex);
-            GL20.glUniform1i(GL20.glGetUniformLocation(program, "Sampler0"), 0);
-
-            GL13.glActiveTexture(GL13.GL_TEXTURE1);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, blurredTexId);
-            GL20.glUniform1i(GL20.glGetUniformLocation(program, "Sampler1"), 1);
-
-            GL20.glUniform4f(GL20.glGetUniformLocation(program, "Rect"), px0, py0, px1, py1);
-            GL20.glUniform1f(GL20.glGetUniformLocation(program, "RadiusPx"), sr);
-            GL20.glUniform4f(GL20.glGetUniformLocation(program, "Tint"),
-                    ((tint >>> 16) & 0xFF) / 255.0F,
-                    ((tint >>> 8) & 0xFF) / 255.0F,
-                    (tint & 0xFF) / 255.0F,
-                    ((tint >>> 24) & 0xFF) / 255.0F);
-            GL20.glUniform2f(GL20.glGetUniformLocation(program, "FbSize"), fbW, fbH);
-
-            // ── 6. 全屏 quad ─────────────────────────────────────
-            if (cachedVao == -1) initQuad();
-            if (cachedVao == -1) {
-                restoreAll(prevProgram, prevFbo, prevVao, prevActiveTexture, prevTextures,
-                        depthWasOn, blendWasOn, scissorWasOn, cullWasOn, depthMaskWasOn);
-                return;
-            }
-
             int[] viewport = new int[4];
             GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
-            GL11.glViewport(0, 0, fbW, fbH);
+            try {
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glDisable(GL11.GL_CULL_FACE);
 
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
-            GL11.glDepthMask(false);
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevDrawFbo); // 写回主画面
+                // ── 4. 主画面拷贝到 tmpTex（避免读写同一 FBO）─────────
+                if (cachedTmpTex == -1) cachedTmpTex = GL11.glGenTextures();
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, cachedTmpTex);
+                if (cachedTmpFbo == -1) cachedTmpFbo = GL30.glGenFramebuffers();
+                GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, cachedTmpFbo);
+                // 只复用存储。场景仍在每帧刷新，不能复用上一帧的像素。
+                if (fbW != copyWidth || fbH != copyHeight) {
+                    GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, fbW, fbH, 0,
+                            GL12.GL_BGRA, GL11.GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
+                    GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+                    GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
+                    GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+                    GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+                    GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0,
+                            GL11.GL_TEXTURE_2D, cachedTmpTex, 0);
+                    copyWidth = fbW;
+                    copyHeight = fbH;
+                }
+                GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevFbo);
+                GL30.glBlitFramebuffer(0, 0, fbW, fbH, 0, 0, fbW, fbH,
+                        GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+                GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevFbo);
+                GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevReadFbo);
 
-            GL30.glBindVertexArray(cachedVao);
-            GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
-            GL30.glBindVertexArray(prevVao);
+                if (uniformProgram != program) {
+                    uSampler0 = GL20.glGetUniformLocation(program, "Sampler0");
+                    uSampler1 = GL20.glGetUniformLocation(program, "Sampler1");
+                    uRect = GL20.glGetUniformLocation(program, "Rect");
+                    uRadiusPx = GL20.glGetUniformLocation(program, "RadiusPx");
+                    uTint = GL20.glGetUniformLocation(program, "Tint");
+                    uFbSize = GL20.glGetUniformLocation(program, "FbSize");
+                    uniformProgram = program;
+                }
+                // ── 5. 绑定纹理与 uniform ────────────────────────────
+                GL20.glUseProgram(program);
+                GL13.glActiveTexture(GL13.GL_TEXTURE0);
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, cachedTmpTex);
+                GL20.glUniform1i(uSampler0, 0);
 
-            GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+                GL13.glActiveTexture(GL13.GL_TEXTURE1);
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D, blurredTexId);
+                GL20.glUniform1i(uSampler1, 1);
 
-            // ── 7. 恢复 ──────────────────────────────────────────
-            restoreAll(prevProgram, prevFbo, prevVao, prevActiveTexture, prevTextures,
-                    depthWasOn, blendWasOn, scissorWasOn, cullWasOn, depthMaskWasOn);
+                GL20.glUniform4f(uRect, px0, py0, px1, py1);
+                GL20.glUniform1f(uRadiusPx, sr);
+                GL20.glUniform4f(uTint,
+                        ((tint >>> 16) & 0xFF) / 255.0F,
+                        ((tint >>> 8) & 0xFF) / 255.0F,
+                        (tint & 0xFF) / 255.0F,
+                        ((tint >>> 24) & 0xFF) / 255.0F);
+                GL20.glUniform2f(uFbSize, fbW, fbH);
+
+                // ── 6. 全屏 quad ─────────────────────────────────────
+                if (cachedVao == -1) initQuad();
+                if (cachedVao == -1) return;
+                GL11.glViewport(0, 0, fbW, fbH);
+
+                GL11.glDisable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthMask(false);
+                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo); // 写回主画面
+
+                GL30.glBindVertexArray(cachedVao);
+                GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+            } finally {
+                GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+                restoreAll(prevProgram, prevFbo, prevVao, prevActiveTexture, prevTextures,
+                        depthWasOn, blendWasOn, scissorWasOn, cullWasOn, depthMaskWasOn);
+                GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevReadFbo);
+            }
         } catch (Throwable t) {
             failed = true;
             LenSouls.LOGGER.error("[Feather] 玻璃合成失败，已停用（面板回退为描边层）", t);
@@ -217,5 +226,22 @@ public final class GlassPanel {
         GL20.glUseProgram(prevProgram);
         GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo);
         GL30.glBindVertexArray(prevVao);
+    }
+
+    public static void destroyBuffers() {
+        Runnable action = () -> {
+            if (cachedTmpTex != -1) {
+                GL11.glDeleteTextures(cachedTmpTex);
+                cachedTmpTex = -1;
+            }
+            if (cachedTmpFbo != -1) {
+                GL30.glDeleteFramebuffers(cachedTmpFbo);
+                cachedTmpFbo = -1;
+            }
+            copyWidth = 0;
+            copyHeight = 0;
+        };
+        if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) action.run();
+        else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(action::run);
     }
 }

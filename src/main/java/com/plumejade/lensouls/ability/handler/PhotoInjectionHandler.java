@@ -225,4 +225,13 @@ public class PhotoInjectionHandler {
         }
         return entity;
     }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        pendingAbilities.clear();
+        stolenEntityCache.clear();
+        bossFlagCache.clear();
+        elementEntityCache.clear();
+        temporalSnapshotCache.clear();
+    }
 }

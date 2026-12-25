@@ -109,7 +109,7 @@ public final class DamageIntake {
             if (points <= 0L) return;
 
             boolean wasFull = preHealth >= maxHealth - FULL_EPS;
-            AttackDiag.log("⑤真实扣血 {}（其中黄心 {}）打前={}/{} 满血={} 计入={}",
+            if (AttackDiag.enabled()) AttackDiag.log("⑤真实扣血 {}（其中黄心 {}）打前={}/{} 满血={} 计入={}",
                     dealt, absorbed, preHealth, maxHealth, wasFull, points);
 
             TimecoreCurse.onDamageTaken(player, src, dealt, points, wasFull);
@@ -122,6 +122,10 @@ public final class DamageIntake {
     @SubscribeEvent
     public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null) PRE.remove(event.getEntity().getUUID());
+    }
+
+    public static void clearAll() {
+        PRE.clear();
     }
 
     private static void warn(String stage, Throwable t) {

@@ -39,9 +39,9 @@ public final class PhotoProjMarker {
         if (percent) tag.putBoolean(PHOTO_PERCENT, true);
         // 客户端可见通道：persistentData 不随实体同步，客户端渲染逻辑（弹幕「立体光束」修正）
         // 必须靠这个同步附件（见 ModAttachments.PHOTO_PROJ）。重复标记不再发一遍同步包。
-        if (!entity.getData(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ)) {
+        // NeoForge 21.1.244 的 setData 已调用 syncData。getData 在缺失时也会写入并同步 false。
+        if (!Boolean.TRUE.equals(entity.getExistingDataOrNull(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ))) {
             entity.setData(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ, true);
-            entity.syncData(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ);
         }
     }
 
@@ -57,7 +57,7 @@ public final class PhotoProjMarker {
      */
     public static boolean isBarrage(Entity entity) {
         if (entity == null) return false;
-        if (entity.getData(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ)) return true;
+        if (Boolean.TRUE.equals(entity.getExistingDataOrNull(com.plumejade.lensouls.boss.ModAttachments.PHOTO_PROJ))) return true;
         // 客户端实体只可能拿到同步附件（persistentData 不下发），提前返回还能省掉每帧一次 NBT 复制
         if (entity.level().isClientSide()) return false;
         CompoundTag tag = entity.getPersistentData();
@@ -72,7 +72,7 @@ public final class PhotoProjMarker {
         if (source == null) return false;
         if (isBarrage(source.getDirectEntity())) return true;
         Entity causer = source.getEntity();
-        return causer != null && !(causer instanceof Player) && isBarrage(causer);
+        return causer != null && causer != source.getDirectEntity() && !(causer instanceof Player) && isBarrage(causer);
     }
 
     /**

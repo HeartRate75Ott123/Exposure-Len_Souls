@@ -270,9 +270,8 @@ public class DatapackSyncPacket implements CustomPacketPayload {
     }
 
     private static ElementDamage elementOf(int ordinal) {
-        ElementDamage[] values = ElementDamage.values();
-        if (ordinal < 0 || ordinal >= values.length) return null;
-        return values[ordinal];
+        if (ordinal < 0 || ordinal >= ElementDamage.ALL.size()) return null;
+        return ElementDamage.ALL.get(ordinal);
     }
 
     @Override

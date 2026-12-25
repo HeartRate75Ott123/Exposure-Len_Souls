@@ -86,7 +86,7 @@ public class ExposureHelper {
         if (!isExposurePhotograph(stack)) return false;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = data.getUnsafe();
         return tag.getBoolean("lensouls:injected");
     }
 
@@ -97,7 +97,7 @@ public class ExposureHelper {
      */
     public static boolean isSwordSlotSuitable(ItemStack stack) {
         if (!hasSoulData(stack)) return false;
-        CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA).copyTag();
+        CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA).getUnsafe();
         String abilityType = tag.getString("lensouls:ability_type");
         // 无 ability_type（旧版兼容）或 weakness_lens 的才可装剑
         return abilityType.isEmpty() || "weakness_lens".equals(abilityType);

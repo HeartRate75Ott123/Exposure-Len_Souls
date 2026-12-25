@@ -15,20 +15,19 @@ import net.minecraft.world.entity.LivingEntity;
 public final class BossGuardHelper {
 
     /** block_factorys_bosses 5 个真 boss 实体 ID（不含剧情/召唤物） */
-    private static final java.util.Set<String> BOSS_IDS = java.util.Set.of(
-            "block_factorys_bosses:yeti",
-            "block_factorys_bosses:underworld_knight",
-            "block_factorys_bosses:infernal_dragon",
-            "block_factorys_bosses:kraken",
-            "block_factorys_bosses:sandworm"
+    private static final java.util.Set<ResourceLocation> BOSS_IDS = java.util.Set.of(
+            ResourceLocation.fromNamespaceAndPath("block_factorys_bosses", "yeti"),
+            ResourceLocation.fromNamespaceAndPath("block_factorys_bosses", "underworld_knight"),
+            ResourceLocation.fromNamespaceAndPath("block_factorys_bosses", "infernal_dragon"),
+            ResourceLocation.fromNamespaceAndPath("block_factorys_bosses", "kraken"),
+            ResourceLocation.fromNamespaceAndPath("block_factorys_bosses", "sandworm")
     );
 
     private BossGuardHelper() {}
 
     /** 是否属于 block_factorys_bosses 的 5 个真 boss（需专属定身兼容分支）。 */
     public static boolean isBlockFactorysBoss(LivingEntity entity) {
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        return BOSS_IDS.contains(key.toString());
+        return BOSS_IDS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
 }
 

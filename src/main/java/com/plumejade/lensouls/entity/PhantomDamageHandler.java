@@ -109,8 +109,8 @@ public class PhantomDamageHandler {
     private static UUID ownerOfChain(Entity start) {
         Entity e = start;
         for (int depth = 0; e != null && depth < 8; depth++) {
-            CompoundTag tag = e.getPersistentData();
-            if (tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG)) {
+            CompoundTag tag = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(e);
+            if (tag != null && (tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG))) {
                 return tag.hasUUID(PHANTOM_OWNER_TAG) ? tag.getUUID(PHANTOM_OWNER_TAG) : null;
             }
             e = e instanceof Projectile proj ? proj.getOwner() : null;

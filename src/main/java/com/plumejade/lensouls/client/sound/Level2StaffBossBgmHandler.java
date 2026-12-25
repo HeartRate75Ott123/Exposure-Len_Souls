@@ -3,13 +3,16 @@ package com.plumejade.lensouls.client.sound;
 import com.plumejade.lensouls.entity.Level2StaffBossEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
-import java.util.List;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 
 /**
  * N公司2级员工 BGM 控制器（客户端）—— 仿 Legendary-Monsters {@code BossMusicPlayer}。
@@ -26,23 +29,54 @@ public class Level2StaffBossBgmHandler {
     private static final double RANGE = 32.0D;
     private static final double FULL_VOLUME_RANGE = 8.0D;
 
+    private static final Set<Level2StaffBossEntity> LIVE_BOSSES =
+            Collections.newSetFromMap(new IdentityHashMap<>());
     private static Level2StaffBgmSound active;
 
     private Level2StaffBossBgmHandler() {}
 
+    public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof Level2StaffBossEntity boss) {
+            LIVE_BOSSES.add(boss);
+        }
+    }
+
+    public static void onEntityLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof Level2StaffBossEntity boss) {
+            LIVE_BOSSES.remove(boss);
+        }
+    }
+
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            LIVE_BOSSES.clear();
+        }
+    }
+
     public static void onClientTick(ClientTickEvent.Post event) {
+        if (LIVE_BOSSES.isEmpty() && active == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
 
         Player player = mc.player;
-        List<Level2StaffBossEntity> bosses = mc.level.getEntitiesOfClass(Level2StaffBossEntity.class,
-                AABB.ofSize(player.position(), RANGE * 2, RANGE * 2, RANGE * 2));
+        double px = player.getX();
+        double py = player.getY();
+        double pz = player.getZ();
 
-        // 最近的 Boss
+        // 最近的 Boss（保留原 AABB.ofSize(pos, 64, 64, 64) 判定）
         Level2StaffBossEntity nearest = null;
         double bestDist = Double.MAX_VALUE;
-        for (Level2StaffBossEntity e : bosses) {
+        var it = LIVE_BOSSES.iterator();
+        while (it.hasNext()) {
+            Level2StaffBossEntity e = it.next();
+            if (e.isRemoved() || e.level() != mc.level) {
+                it.remove();
+                continue;
+            }
             if (!e.isAlive()) continue;
+            if (Math.abs(e.getX() - px) > RANGE || Math.abs(e.getY() - py) > RANGE || Math.abs(e.getZ() - pz) > RANGE) {
+                continue;
+            }
             double d = player.distanceToSqr(e);
             if (d < bestDist) {
                 bestDist = d;
@@ -91,7 +125,8 @@ public class Level2StaffBossBgmHandler {
     }
 
     /** 断线/重进清理 */
-    public static void reset(PlayerEvent.PlayerLoggedOutEvent event) {
+    public static void reset(ClientPlayerNetworkEvent.LoggingOut event) {
+        LIVE_BOSSES.clear();
         Minecraft mc = Minecraft.getInstance();
         if (active != null) {
             if (mc.getSoundManager() != null) mc.getSoundManager().stop(active);

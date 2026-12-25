@@ -72,10 +72,16 @@ public final class CameraVisibility {
      * 采样点是否落在以 {@code lookDir} 为中轴、半角 {@code halfAngleDeg} 的视锥内。
      */
     public static boolean inCone(Vec3 cameraPos, Vec3 lookDir, double halfAngleDeg, Vec3 sample) {
-        Vec3 toSample = sample.subtract(cameraPos);
-        if (toSample.lengthSqr() < 1.0E-8) return true;
-        double cos = Math.cos(Math.toRadians(Math.max(0.0, Math.min(180.0, halfAngleDeg))));
-        return lookDir.normalize().dot(toSample.normalize()) >= cos;
+        return inside(cameraPos, lookDir.normalize(), coneCos(halfAngleDeg), sample);
+    }
+
+    private static double coneCos(double degrees) {
+        return Math.cos(Math.toRadians(Math.max(0.0, Math.min(180.0, degrees))));
+    }
+
+    private static boolean inside(Vec3 origin, Vec3 direction, double cos, Vec3 sample) {
+        Vec3 toSample = sample.subtract(origin);
+        return toSample.lengthSqr() < 1.0E-8 || direction.dot(toSample.normalize()) >= cos;
     }
 
     // ==================== 遮挡 ====================
@@ -123,57 +129,66 @@ public final class CameraVisibility {
     public static boolean isVisible(Level level, Vec3 cameraPos, Vec3 lookDir,
                                     double halfAngleDeg, double maxDistance, Entity target) {
         if (level == null || cameraPos == null || lookDir == null || target == null) return false;
-        // 第三方辅助作战单位（gytrinket 无人机/蜂群/僚机）一律不算拍摄目标。
-        // 分类定义在 AllyFilter（「谁是自己人」的唯一事实来源）；过滤发生在「逐个候选」这一层，
-        // 调用方自然会继续看下一个生物。
-        if (AllyFilter.isAssistConstruct(target)) return false;
-
-        if (isEntityVisible(level, cameraPos, lookDir, halfAngleDeg, maxDistance, target)) {
-            return true;
-        }
-
-        PartEntity<?>[] parts = target.getParts();
-        if (parts != null) {
-            for (PartEntity<?> part : parts) {
-                if (part == null || !part.isAlive()) continue;
-                if (isEntityVisible(level, cameraPos, lookDir, halfAngleDeg, maxDistance, part)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return new View(level, cameraPos, lookDir, halfAngleDeg, maxDistance).visible(target);
     }
 
-    /**
-     * 身体采样比例（相对包围盒高度，从脚到头）。
-     * <p>
-     * <b>脚底优先</b>：生物上半身被方块挡住、只露出脚或下半身时也要能拍到——这正是「拍脚底」的需求。
-     * 整只被墙挡住时所有采样点都不通，依然拍不到（不会退化成透墙）。
-     * 命中即返回：视线通畅的正常情况第一个采样点就通过，只有真被挡时才逐点退让，平均射线数仍接近 1 根。
-     */
-    private static final double[] BODY_SAMPLE_FRACTIONS = {0.08D, 0.28D, 0.5D, 0.72D};
+    /** 仅用于同一次快门或一次探查，不缓存任何实体的判定结果。 */
+    public static final class View {
+        private final Level level;
+        private final Vec3 cameraPos, direction;
+        private final double cos, maxDistance;
+        private Boolean embedded;
 
-    /** 单个实体（或子部件）：射程 → 逐身体采样点（视锥 + 视线）→ 眼睛（补「细高生物只露头」）。 */
-    private static boolean isEntityVisible(Level level, Vec3 cameraPos, Vec3 lookDir, double halfAngleDeg,
-                                           double maxDistance, Entity entity) {
-        if (!inRange(cameraPos, entity, maxDistance)) return false;
-
-        AABB box = entity.getBoundingBox();
-        double cx = (box.minX + box.maxX) * 0.5D;
-        double cz = (box.minZ + box.maxZ) * 0.5D;
-        double height = box.getYsize();
-        for (double fraction : BODY_SAMPLE_FRACTIONS) {
-            Vec3 sample = new Vec3(cx, box.minY + height * fraction, cz);
-            if (!inCone(cameraPos, lookDir, halfAngleDeg, sample)) continue;
-            if (hasClearSightTo(level, cameraPos, entity, sample)) return true;
+        public View(Level level, Vec3 cameraPos, Vec3 lookDir, double halfAngleDeg, double maxDistance) {
+            this.level = level;
+            this.cameraPos = cameraPos;
+            this.direction = lookDir.normalize();
+            this.cos = coneCos(halfAngleDeg);
+            this.maxDistance = maxDistance;
         }
 
-        // 眼睛单独再试一次：细高生物「只露头」时，头部比 0.72 高度更高
-        Vec3 eye = entity.getEyePosition();
-        if (inCone(cameraPos, lookDir, halfAngleDeg, eye) && hasClearSightTo(level, cameraPos, entity, eye)) {
-            return true;
+        public boolean visible(Entity target) {
+            if (target == null || AllyFilter.isAssistConstruct(target)) return false;
+            if (isEntityVisible(target)) return true;
+            PartEntity<?>[] parts = target.getParts();
+            if (parts != null) {
+                for (PartEntity<?> part : parts) {
+                    if (part != null && part.isAlive() && isEntityVisible(part)) return true;
+                }
+            }
+            return false;
         }
-        return false;
+
+        private boolean clear(Entity entity, Vec3 sample) {
+            if (!inside(cameraPos, direction, cos, sample)) return false;
+            if (embedded == null) embedded = !level.noCollision(new AABB(cameraPos, cameraPos).inflate(1.0E-4));
+            return embedded || cameraPos.distanceToSqr(sample) < 1.0E-8
+                    || isRayClear(level, cameraPos, sample, entity);
+        }
+
+        /**
+         * 身体采样比例（相对包围盒高度，从脚到头）。
+         * <p>
+         * <b>脚底优先</b>：生物上半身被方块挡住、只露出脚或下半身时也要能拍到——这正是「拍脚底」的需求。
+         * 整只被墙挡住时所有采样点都不通，依然拍不到（不会退化成透墙）。
+         * 命中即返回：视线通畅的正常情况第一个采样点就通过，只有真被挡时才逐点退让，平均射线数仍接近 1 根。
+         */
+        private static final double[] BODY_SAMPLE_FRACTIONS = {0.08D, 0.28D, 0.5D, 0.72D};
+
+        /** 单个实体（或子部件）：射程 → 逐身体采样点（视锥 + 视线）→ 眼睛（补「细高生物只露头」）。 */
+        private boolean isEntityVisible(Entity entity) {
+            if (!inRange(cameraPos, entity, maxDistance)) return false;
+
+            AABB box = entity.getBoundingBox();
+            double cx = (box.minX + box.maxX) * 0.5D;
+            double cz = (box.minZ + box.maxZ) * 0.5D;
+            double height = box.getYsize();
+            for (double fraction : BODY_SAMPLE_FRACTIONS) {
+                Vec3 sample = new Vec3(cx, box.minY + height * fraction, cz);
+                if (clear(entity, sample)) return true;
+            }
+            return clear(entity, entity.getEyePosition());
+        }
     }
 
     /**
@@ -182,10 +197,11 @@ public final class CameraVisibility {
     public static List<LivingEntity> filterVisible(Level level, Vec3 cameraPos, Vec3 lookDir,
                                                    double halfAngleDeg, double maxDistance, Iterable<LivingEntity> candidates) {
         List<LivingEntity> out = new ArrayList<>();
-        if (candidates == null) return out;
+        if (candidates == null || level == null || cameraPos == null || lookDir == null) return out;
+        View view = new View(level, cameraPos, lookDir, halfAngleDeg, maxDistance);
         for (LivingEntity e : candidates) {
             if (e == null || !e.isAlive()) continue;
-            if (isVisible(level, cameraPos, lookDir, halfAngleDeg, maxDistance, e)) out.add(e);
+            if (view.visible(e)) out.add(e);
         }
         return out;
     }

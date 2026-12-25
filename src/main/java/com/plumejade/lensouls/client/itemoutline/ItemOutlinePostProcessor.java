@@ -175,11 +175,12 @@ public class ItemOutlinePostProcessor {
         float r = ((outlineRgb >> 16) & 0xFF) / 255f;
         float g = ((outlineRgb >> 8) & 0xFF) / 255f;
         float b = (outlineRgb & 0xFF) / 255f;
-        if (shader.getUniform("OutlineColor") != null) shader.getUniform("OutlineColor").set(r, g, b);
-        if (shader.getUniform("OutlineWidth") != null) shader.getUniform("OutlineWidth").set((float) outlineRadius);
-        if (shader.getUniform("ScreenSize") != null) {
-            shader.getUniform("ScreenSize").set((float) main.width, (float) main.height);
-        }
+        var color = shader.getUniform("OutlineColor");
+        var width = shader.getUniform("OutlineWidth");
+        var screenSize = shader.getUniform("ScreenSize");
+        if (color != null) color.set(r, g, b);
+        if (width != null) width.set((float) outlineRadius);
+        if (screenSize != null) screenSize.set((float) main.width, (float) main.height);
 
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(IDENTITY_PROJ, VertexSorting.ORTHOGRAPHIC_Z);
@@ -319,5 +320,21 @@ public class ItemOutlinePostProcessor {
         consumer.addVertex(x1, y0, 0f).setUv(u1, v0);
         consumer.addVertex(x1, y1, 0f).setUv(u1, v1);
         consumer.addVertex(x0, y1, 0f).setUv(u0, v1);
+    }
+
+    public static void clear() {
+        MAIN_HAND.active = false;
+        MAIN_HAND.maskSource.closeBuffers();
+        OFF_HAND.active = false;
+        OFF_HAND.maskSource.closeBuffers();
+        RenderTarget target = maskTarget;
+        maskTarget = null;
+        if (target != null) {
+            if (RenderSystem.isOnRenderThread()) {
+                target.destroyBuffers();
+            } else {
+                RenderSystem.recordRenderCall(target::destroyBuffers);
+            }
+        }
     }
 }

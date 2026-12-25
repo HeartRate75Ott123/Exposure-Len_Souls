@@ -86,9 +86,7 @@ public final class BeyondDimensionsCompat {
     private static Method keyAccessor;
     private static Method amountAccessor;
     private static Method getReadOnlyStack;
-    private static Method hasComponent;
-    private static Method getComponent;
-    private static Method setComponent;
+    private static net.minecraft.core.component.DataComponentType<?> istackSlotsComponent;
     private static java.lang.reflect.Constructor<?> keyAmountConstructor;
     private static java.lang.reflect.Constructor<?> itemStackKeyConstructor;
 
@@ -122,7 +120,7 @@ public final class BeyondDimensionsCompat {
             }
         }
         for (ItemStack stack : carried) {
-            for (Object entry : componentEntries(stack)) {
+            for (Object entry : componentEntriesView(stack)) {
                 if (addKeyAmount(entry, counts, wanted) && counts.size() >= wanted.size()) return;
             }
         }
@@ -278,7 +276,7 @@ public final class BeyondDimensionsCompat {
                 localChanged = true;
             }
             if (localChanged) {
-                invoke(setComponent, holder, replaced);
+                setComponentEntries(holder, replaced);
                 changed = true;
             }
         }
@@ -362,13 +360,20 @@ public final class BeyondDimensionsCompat {
      * 磁铁/馈送器/补货器的同名组件是过滤槽，不是内容物）。
      */
     private static List<Object> componentEntries(ItemStack stack) {
-        if (stack.isEmpty() || hasComponent == null) return List.of();
+        return new ArrayList<>(componentEntriesView(stack));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void setComponentEntries(ItemStack holder, List<Object> entries) {
+        if (istackSlotsComponent == null) return;
+        holder.set((net.minecraft.core.component.DataComponentType<Object>) istackSlotsComponent, entries);
+    }
+
+    private static List<?> componentEntriesView(ItemStack stack) {
+        if (stack.isEmpty() || istackSlotsComponent == null) return List.of();
         if (!isMatterBall(stack)) return List.of();
-        Object present = invoke(hasComponent, stack);
-        if (!(present instanceof Boolean flag) || !flag) return List.of();
-        Object value = invoke(getComponent, stack);
-        if (value instanceof List<?> list) return new ArrayList<>(list);
-        return List.of();
+        Object value = stack.get(istackSlotsComponent);
+        return value instanceof List<?> list ? list : List.of();
     }
 
     /** 是否是超越维度的「物质压缩球」（唯一以 {@code ISTACK_SLOTS} 作为内容物的物品）。 */
@@ -419,7 +424,7 @@ public final class BeyondDimensionsCompat {
             replaced.add(entry);
         }
         if (!consumed) return false;
-        invoke(setComponent, holder, replaced);
+        setComponentEntries(holder, replaced);
         return true;
     }
 
@@ -480,7 +485,6 @@ public final class BeyondDimensionsCompat {
                 Class<?> itemKeyClass = Class.forName(ITEM_KEY_CLASS);
                 Class<?> stackKeyClass = Class.forName(I_STACK_KEY_CLASS);
                 Class<?> componentsClass = Class.forName(COMPONENTS_CLASS);
-                Class<?> componentTypeClass = Class.forName("net.minecraft.core.component.DataComponentType");
 
                 getPrimaryNetFromPlayer = netClass.getMethod("getPrimaryNetFromPlayer", Player.class);
                 getUnifiedStorage = netClass.getMethod("getUnifiedStorage");
@@ -507,16 +511,11 @@ public final class BeyondDimensionsCompat {
 
                 Object holder = componentsClass.getField("ISTACK_SLOTS").get(null);
                 Object type = holder.getClass().getMethod("get").invoke(holder);
-                hasComponent = net.minecraft.world.item.ItemStack.class
-                        .getMethod("has", componentTypeClass);
-                getComponent = net.minecraft.world.item.ItemStack.class
-                        .getMethod("get", componentTypeClass);
-                setComponent = net.minecraft.world.item.ItemStack.class
-                        .getMethod("set", componentTypeClass, Object.class);
-                if (type == null) {
+                if (!(type instanceof net.minecraft.core.component.DataComponentType<?> componentType)) {
                     available = false;
                     return false;
                 }
+                istackSlotsComponent = componentType;
                 available = true;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 available = false;

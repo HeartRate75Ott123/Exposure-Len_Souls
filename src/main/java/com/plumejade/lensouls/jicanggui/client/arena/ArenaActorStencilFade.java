@@ -112,6 +112,8 @@ public final class ArenaActorStencilFade {
     private static int dummyVao = 0;
     private static int stencilWriteFbo = 0;
     private static int attachedDepthTex = -1;
+    private static boolean fboComplete = false;
+    private static final int[] PREV_VIEWPORT = new int[4];
 
     private static final Map<RenderType, RenderType> IRIS_WRAPPER_CACHE = new IdentityHashMap<>();
     private static final Map<RenderType, RenderType> VANILLA_WRAPPER_CACHE = new IdentityHashMap<>();
@@ -233,7 +235,7 @@ public final class ArenaActorStencilFade {
         int prevReadFbo = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
-        int[] prevViewport = new int[4];
+        int[] prevViewport = PREV_VIEWPORT;
         GL11.glGetIntegerv(GL11.GL_VIEWPORT, prevViewport);
         boolean prevScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
         boolean prevStencilTest = GL11.glIsEnabled(GL11.GL_STENCIL_TEST);
@@ -256,11 +258,13 @@ public final class ArenaActorStencilFade {
                 GL20.glDrawBuffers(GL11.GL_NONE);
                 GL11.glReadBuffer(GL11.GL_NONE);
                 attachedDepthTex = depthTexId;
-            }
-
-            if (GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER) != GL30.GL_FRAMEBUFFER_COMPLETE) {
-                glReady = false;
-                LOGGER.warn("[ArenaStencilFade] 模板写入 FBO 不完整，自动回退硬阈值隐藏");
+                fboComplete = GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER) == GL30.GL_FRAMEBUFFER_COMPLETE;
+                if (!fboComplete) {
+                    glReady = false;
+                    LOGGER.warn("[ArenaStencilFade] 模板写入 FBO 不完整，自动回退硬阈值隐藏");
+                    return;
+                }
+            } else if (!fboComplete) {
                 return;
             }
 

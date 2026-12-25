@@ -294,19 +294,28 @@ public final class ElementActivityMath {
 
     /** 把身上四种活性对齐到当前应有的状态。每 tick 调一次；状态正确时零写入。 */
     public static void push(ServerPlayer p) {
-        int[] src = loadInts(p, KEY_SRC);
-        long[] end = loadLongs(p, KEY_SRC_END);
+        CompoundTag tag = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        // 无外部来源时不分配缺省数组；仅有到期记录时仍要保存完整的清理结果。
+        int[] src = tag.contains(KEY_SRC) ? tag.getIntArray(KEY_SRC) : null;
+        long[] end = tag.contains(KEY_SRC_END) ? tag.getLongArray(KEY_SRC_END) : null;
+        if (end != null && end.length != INFUSIONS.length) end = null;
+        if (src != null && src.length != INFUSIONS.length) src = null;
+        if (end != null && src == null) src = new int[INFUSIONS.length];
         long now = p.level().getGameTime();
         int b = boost(p);
-        int pen = penalty(p);
-        boolean block = blocked(p);
+        boolean hardman = CurseManager.isActive(p, CurseDefs.HARDMAN);
+        boolean reversed = hardman && CurseManager.isReversed(p, CurseDefs.HARDMAN, 0);
+        int pen = reversed ? FeatherHardmanHandler.ACTIVITY_PENALTY : 0;
+        boolean block = hardman && !reversed;
         boolean dirty = false;
+        int[] bonusArr = block ? null : SET_BONUS.get(p.getUUID());
         long[] lastWrite = LAST_WRITE.computeIfAbsent(p.getUUID(), k -> new long[INFUSIONS.length]);
 
         for (int i = 0; i < INFUSIONS.length; i++) {
             // ── 队列：这一元素还有没有外部源的任务 ──
-            boolean task = end[i] != 0 && (end[i] == NEVER || end[i] > now);
-            if (end[i] != 0 && !task) {          // 源自然到期 ⇒ 任务结束，回到第一种模式
+            long until = end == null ? 0L : end[i];
+            boolean task = until != 0 && (until == NEVER || until > now);
+            if (until != 0 && !task) {
                 src[i] = 0;
                 end[i] = 0;
                 dirty = true;
@@ -316,7 +325,8 @@ public final class ElementActivityMath {
             int observed = cur == null ? 0 : cur.getAmplifier() + 1;
 
             // 先算「本该是多少」：task 已退队时 src 必为 0
-            int want = block ? 0 : Math.max(0, src[i] + b + setBonus(p, i) - pen);
+            int bonus = bonusArr == null ? 0 : bonusArr[i];
+            int want = block ? 0 : Math.max(0, (src == null ? 0 : src[i]) + b + bonus - pen);
 
             // ── 外部清除的侦测：源还没到期、我们也没打算清零，效果却没了 ──
             // 只有"外部把它清掉"能满足这一条（/effect clear、牛奶、死亡、别的模组 remove）：
@@ -332,7 +342,7 @@ public final class ElementActivityMath {
                 end[i] = 0;
                 dirty = true;
                 task = false;
-                want = block ? 0 : Math.max(0, b + setBonus(p, i) - pen);
+                want = Math.max(0, b + bonus - pen);
                 logPush(p, i, "外部清除→抛弃缓存", want);
             }
             int target = want;
@@ -397,6 +407,12 @@ public final class ElementActivityMath {
 
     /** push 的诊断日志（同一玩家/元素/动作 2 秒内不重复），只在真的写了效果时打 */
     private static final Map<String, Long> LAST_LOG = new HashMap<>();
+
+    public static void clearAll() {
+        LAST_WRITE.clear();
+        SET_BONUS.clear();
+        LAST_LOG.clear();
+    }
 
     private static void logPush(ServerPlayer p, int i, String what, int target) {
         try {

@@ -270,6 +270,9 @@ public final class JicangguiWorldVfx {
         BURSTS.add(new WorldBurst(kind, pos, yaw, pitch, scale, color, durTicks));
     }
 
+    public static boolean hasSwordTrails() {
+        return !TRAILS.isEmpty();
+    }
     public static void pruneTrails(Set<Integer> aliveIds) {
         TRAILS.keySet().removeIf(id -> !aliveIds.contains(id));
     }
@@ -473,6 +476,8 @@ public final class JicangguiWorldVfx {
         if (TRAILS.isEmpty()) return;
         ShaderInstance shader = JicangguiShaders.slashShader;
 
+        Vec3[] sBase = null, sTip = null;
+        Matrix4f id = new Matrix4f();
         Iterator<Map.Entry<Integer, List<TrailPoint>>> it = TRAILS.entrySet().iterator();
         while (it.hasNext()) {
             List<TrailPoint> pts = it.next().getValue();
@@ -486,9 +491,12 @@ public final class JicangguiWorldVfx {
 
             // Catmull-Rom 细分 4 倍，消除一切低帧折角
             int sub = 4;
-            List<Vec3> sBase = new ArrayList<>(pts.size() * sub);
-            List<Vec3> sTip = new ArrayList<>(pts.size() * sub);
             int n = pts.size();
+            int total = (n - 1) * sub + 1;
+            if (sBase == null || sBase.length < total) {
+                sBase = new Vec3[total];
+                sTip = new Vec3[total];
+            }
             for (int i = 0; i < n - 1; i++) {
                 TrailPoint p0 = pts.get(Math.max(0, i - 1));
                 TrailPoint p1 = pts.get(i);
@@ -496,26 +504,23 @@ public final class JicangguiWorldVfx {
                 TrailPoint p3 = pts.get(Math.min(n - 1, i + 2));
                 for (int s = 0; s < sub; s++) {
                     float t = s / (float) sub;
-                    sBase.add(catmullRom(p0.base, p1.base, p2.base, p3.base, t));
-                    sTip.add(catmullRom(p0.tip, p1.tip, p2.tip, p3.tip, t));
+                    sBase[i * sub + s] = catmullRom(p0.base, p1.base, p2.base, p3.base, t);
+                    sTip[i * sub + s] = catmullRom(p0.tip, p1.tip, p2.tip, p3.tip, t);
                 }
             }
-            sBase.add(pts.get(n - 1).base);
-            sTip.add(pts.get(n - 1).tip);
+            sBase[total - 1] = pts.get(n - 1).base;
+            sTip[total - 1] = pts.get(n - 1).tip;
 
             BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
-            Matrix4f id = new Matrix4f();
-            int total = sBase.size();
+            double extension = phase == 2 ? 1.32D : 1.18D;
+            Vec3 previousTip = sBase[0].lerp(sTip[0], extension);
             for (int i = 0; i < total - 1; i++) {
                 float u0 = i / (float) (total - 1);
                 float u1 = (i + 1) / (float) (total - 1);
-                Vec3 b0 = sBase.get(i);
-                Vec3 t0 = sTip.get(i);
-                Vec3 b1 = sBase.get(i + 1);
-                Vec3 t1 = sTip.get(i + 1);
-                // 外刃略微向外延伸 25% 增强夸张张力
-                Vec3 tipExt0 = b0.lerp(t0, phase == 2 ? 1.32D : 1.18D);
-                Vec3 tipExt1 = b1.lerp(t1, phase == 2 ? 1.32D : 1.18D);
+                Vec3 b0 = sBase[i], b1 = sBase[i + 1];
+                Vec3 tipExt0 = previousTip;
+                Vec3 tipExt1 = b1.lerp(sTip[i + 1], extension);
+                previousTip = tipExt1;
                 quad(buf, id,
                         (float) (b0.x - cam.x), (float) (b0.y - cam.y), (float) (b0.z - cam.z), u0, 0.0F,
                         (float) (tipExt0.x - cam.x), (float) (tipExt0.y - cam.y), (float) (tipExt0.z - cam.z), u0, 1.0F,
@@ -959,6 +964,9 @@ public final class JicangguiWorldVfx {
         Matrix4f id = new Matrix4f();
         boolean any = false;
 
+        // 缓冲只在当前绘制阶段共享，逐条写满有效前缀，避免跨世界引用。
+        Vec3[] splinePos = null, sides = null;
+        float[] envs = null;
         Iterator<Map.Entry<Integer, ProjTrail>> it = PROJ_TRAILS.entrySet().iterator();
         while (it.hasNext()) {
             ProjTrail trail = it.next().getValue();
@@ -983,8 +991,12 @@ public final class JicangguiWorldVfx {
             // Catmull-Rom 3 倍细分，让贝塞尔弧线与高抛穹顶尾迹极致顺滑
             int sub = 3;
             int n = pts.size();
-            List<Vec3> splinePos = new ArrayList<>(n * sub + 1);
-            List<Float> splineLife = new ArrayList<>(n * sub + 1);
+            int total = (n - 1) * sub + 1;
+            if (splinePos == null || splinePos.length < total) {
+                splinePos = new Vec3[total];
+                sides = new Vec3[total];
+                envs = new float[total];
+            }
             for (int i = 0; i < n - 1; i++) {
                 Vec3 p0 = pts.get(Math.max(0, i - 1)).pos;
                 Vec3 p1 = pts.get(i).pos;
@@ -994,30 +1006,26 @@ public final class JicangguiWorldVfx {
                 long t2 = pts.get(i + 1).bornNanos;
                 for (int s = 0; s < sub; s++) {
                     float frac = s / (float) sub;
-                    splinePos.add(catmullRom(p0, p1, p2, p3, frac));
+                    splinePos[i * sub + s] = catmullRom(p0, p1, p2, p3, frac);
                     long born = t1 + (long) ((t2 - t1) * frac);
                     float lifeFade = Math.max(0.0F, Math.min(1.0F, 1.0F - (now - born) / (float) maxAge));
-                    splineLife.add(lifeFade);
+                    envs[i * sub + s] = lifeFade;
                 }
             }
             ProjTrailSample last = pts.get(n - 1);
-            splinePos.add(last.pos);
-            splineLife.add(Math.max(0.0F, Math.min(1.0F, 1.0F - (now - last.bornNanos) / (float) maxAge)));
-
-            int total = splinePos.size();
-            if (total < 2) continue;
-            Vec3[] sides = new Vec3[total];
+            splinePos[total - 1] = last.pos;
+            envs[total - 1] = Math.max(0.0F, Math.min(1.0F, 1.0F - (now - last.bornNanos) / (float) maxAge));
             Vec3 fallbackSide = new Vec3(0.0D, 1.0D, 0.0D);
             for (int i = 0; i < total; i++) {
-                Vec3 prev = splinePos.get(Math.max(0, i - 1));
-                Vec3 next = splinePos.get(Math.min(total - 1, i + 1));
+                Vec3 prev = splinePos[Math.max(0, i - 1)];
+                Vec3 next = splinePos[Math.min(total - 1, i + 1)];
                 Vec3 tan = next.subtract(prev);
                 if (tan.lengthSqr() < 1.0E-8D) {
                     sides[i] = fallbackSide;
                     continue;
                 }
                 tan = tan.normalize();
-                Vec3 toCam = cam.subtract(splinePos.get(i));
+                Vec3 toCam = cam.subtract(splinePos[i]);
                 Vec3 side = tan.cross(toCam);
                 if (side.lengthSqr() < 1.0E-8D) {
                     side = tan.cross(new Vec3(0.0D, 1.0D, 0.0D));
@@ -1034,14 +1042,12 @@ public final class JicangguiWorldVfx {
 
             double outerBaseW = trail.mortar ? 0.44D : 0.26D;
             double innerBaseW = trail.mortar ? 0.18D : 0.11D;
+            for (int i = 0; i < total; i++) {
+                float f = i / (float) (total - 1);
+                float tip = trail.finished ? Math.min(1.0F, (1.0F - f) * 7.5F + 0.18F) : 1.0F;
+                envs[i] = (float) Math.pow(f, 0.72D) * envs[i] * finishFade * tip;
+            }
             if (emissiveBeacon) {
-                float[] envs = new float[total];
-                for (int i = 0; i < total; i++) {
-                    float f = i / (float) (total - 1);
-                    float lf = splineLife.get(i);
-                    float tip = trail.finished ? Math.min(1.0F, (1.0F - f) * 7.5F + 0.18F) : 1.0F;
-                    envs[i] = (float) Math.pow(f, 0.72D) * lf * finishFade * tip;
-                }
                 // 先绘制全部外层橙红烈焰带，再绘制全部内层灼白炽核流带，防止相邻外层覆压炽核
                 for (int i = 0; i < total - 1; i++) {
                     float env0 = envs[i];
@@ -1049,8 +1055,8 @@ public final class JicangguiWorldVfx {
                     if (Math.max(env0, env1) < 0.03F) continue;
                     float f0 = i / (float) (total - 1);
                     float f1 = (i + 1) / (float) (total - 1);
-                    Vec3 c0 = splinePos.get(i);
-                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 c0 = splinePos[i];
+                    Vec3 c1 = splinePos[i + 1];
                     Vec3 s0 = sides[i];
                     Vec3 s1 = sides[i + 1];
 
@@ -1070,8 +1076,8 @@ public final class JicangguiWorldVfx {
                     if (Math.max(env0, env1) < 0.03F) continue;
                     float f0 = i / (float) (total - 1);
                     float f1 = (i + 1) / (float) (total - 1);
-                    Vec3 c0 = splinePos.get(i);
-                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 c0 = splinePos[i];
+                    Vec3 c1 = splinePos[i + 1];
                     Vec3 s0 = sides[i];
                     Vec3 s1 = sides[i + 1];
 
@@ -1089,16 +1095,11 @@ public final class JicangguiWorldVfx {
                 for (int i = 0; i < total - 1; i++) {
                     float f0 = i / (float) (total - 1);
                     float f1 = (i + 1) / (float) (total - 1);
-                    float lf0 = splineLife.get(i);
-                    float lf1 = splineLife.get(i + 1);
-                    // 触地消失后对最前端略做柔和尖缩，消除无火球遮挡时的平头方角
-                    float tip0 = trail.finished ? Math.min(1.0F, (1.0F - f0) * 7.5F + 0.18F) : 1.0F;
-                    float tip1 = trail.finished ? Math.min(1.0F, (1.0F - f1) * 7.5F + 0.18F) : 1.0F;
-                    float env0 = (float) Math.pow(f0, 0.72D) * lf0 * finishFade * tip0;
-                    float env1 = (float) Math.pow(f1, 0.72D) * lf1 * finishFade * tip1;
+                    float env0 = envs[i];
+                    float env1 = envs[i + 1];
 
-                    Vec3 c0 = splinePos.get(i);
-                    Vec3 c1 = splinePos.get(i + 1);
+                    Vec3 c0 = splinePos[i];
+                    Vec3 c1 = splinePos[i + 1];
                     Vec3 s0 = sides[i];
                     Vec3 s1 = sides[i + 1];
 

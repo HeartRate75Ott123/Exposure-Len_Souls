@@ -26,12 +26,20 @@ import java.util.Map;
  */
 public class SuppressHandler {
 
-    private static final Map<Holder<MobEffect>, Holder<MobEffect>> SUPPRESS_TO_INFUSION = Map.of(
-            ModEffects.SUPPRESS_WATER, ModEffects.WATER_INFUSION,
-            ModEffects.SUPPRESS_EARTH, ModEffects.EARTH_INFUSION,
-            ModEffects.SUPPRESS_FIRE, ModEffects.FIRE_INFUSION,
-            ModEffects.SUPPRESS_ENDER, ModEffects.ENDER_INFUSION
-    );
+    @SuppressWarnings("unchecked")
+    private static final Holder<MobEffect>[] SUPPRESS_EFFECTS = new Holder[]{
+            ModEffects.SUPPRESS_WATER,
+            ModEffects.SUPPRESS_EARTH,
+            ModEffects.SUPPRESS_FIRE,
+            ModEffects.SUPPRESS_ENDER
+    };
+    @SuppressWarnings("unchecked")
+    private static final Holder<MobEffect>[] INFUSION_EFFECTS = new Holder[]{
+            ModEffects.WATER_INFUSION,
+            ModEffects.EARTH_INFUSION,
+            ModEffects.FIRE_INFUSION,
+            ModEffects.ENDER_INFUSION
+    };
 
     /**
      * 活性施加前拦截：目标已持有同级或更高级的同元素抑制时，拒绝活性上身。
@@ -41,22 +49,22 @@ public class SuppressHandler {
     @SubscribeEvent
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
+        if (entity.getActiveEffectsMap().isEmpty()) return;
         MobEffectInstance inst = event.getEffectInstance();
         if (inst == null) return;
 
-        for (Map.Entry<Holder<MobEffect>, Holder<MobEffect>> entry : SUPPRESS_TO_INFUSION.entrySet()) {
-            Holder<MobEffect> suppress = entry.getKey();
-            Holder<MobEffect> infusion = entry.getValue();
-            if (infusion != inst.getEffect()) continue;
+        Holder<MobEffect> target = inst.getEffect();
+        for (int i = 0; i < INFUSION_EFFECTS.length; i++) {
+            if (INFUSION_EFFECTS[i] != target) continue;
 
-            var supInst = entity.getEffect(suppress);
-            if (supInst == null) continue;
+            var supInst = entity.getEffect(SUPPRESS_EFFECTS[i]);
+            if (supInst == null) return;
             int suppressLevel = supInst.getAmplifier() + 1;
             int activityLevel = inst.getAmplifier() + 1;
             if (activityLevel <= suppressLevel) {
                 event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-                return;
             }
+            return;
         }
     }
 
@@ -64,14 +72,14 @@ public class SuppressHandler {
     public static void onLivingTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
         if (entity.level().isClientSide()) return;
+        if (entity.getActiveEffectsMap().isEmpty()) return;
 
-        for (Map.Entry<Holder<MobEffect>, Holder<MobEffect>> entry : SUPPRESS_TO_INFUSION.entrySet()) {
-            Holder<MobEffect> suppress = entry.getKey();
-            Holder<MobEffect> infusion = entry.getValue();
-            var supInst = entity.getEffect(suppress);
+        for (int i = 0; i < SUPPRESS_EFFECTS.length; i++) {
+            var supInst = entity.getEffect(SUPPRESS_EFFECTS[i]);
             if (supInst == null) continue;
 
             int suppressLevel = supInst.getAmplifier() + 1;
+            Holder<MobEffect> infusion = INFUSION_EFFECTS[i];
             var infInst = entity.getEffect(infusion);
             if (infInst != null && (infInst.getAmplifier() + 1) <= suppressLevel) {
                 entity.removeEffect(infusion);

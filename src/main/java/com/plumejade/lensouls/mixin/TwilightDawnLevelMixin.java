@@ -31,8 +31,8 @@ public abstract class TwilightDawnLevelMixin {
         if (self.isClientSide && Mirage.in(self)) {
             return TwilightDawnSavedData.computeVanillaTimeOfDay(MirageDaylight.CLIENT.time(partialTick));
         }
-        Float dynamic = TwilightDawnSavedData.resolveDynamicTimeOfDay(self, partialTick);
-        if (dynamic != null) {
+        float dynamic = TwilightDawnSavedData.resolveDynamicTimeOfDayOrNaN(self, partialTick);
+        if (!Float.isNaN(dynamic)) {
             return dynamic;
         }
         return self.dimensionType().timeOfDay(self.dayTime());

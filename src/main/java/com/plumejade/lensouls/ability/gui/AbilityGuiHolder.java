@@ -196,6 +196,10 @@ public class AbilityGuiHolder {
     /** 客户端当前打开的能力界面（服务端构建的树不登记）。同一时刻只会有一个。 */
     private static final List<Session> SESSIONS = new ArrayList<>();
 
+    public static void clearSessions() {
+        SESSIONS.clear();
+    }
+
     /** 一次拖拽的会话状态 */
     private static final class DragSession {
         CardRef source;

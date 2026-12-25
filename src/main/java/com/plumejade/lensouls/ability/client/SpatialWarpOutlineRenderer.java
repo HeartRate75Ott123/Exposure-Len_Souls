@@ -23,6 +23,49 @@ public class SpatialWarpOutlineRenderer {
     private static final int LONGITUDES = 14;
     private static final int LAT_SEGMENTS = 16;
     private static final int LATITUDES = 6;
+    private static final Vector3f[][] MERIDIANS = new Vector3f[LONGITUDES][LAT_SEGMENTS + 1];
+    private static final Vector3f[][] NORMALS = new Vector3f[LONGITUDES][LAT_SEGMENTS + 1];
+    private static final int RING_STEPS = 40;
+    private static final double[] RING_COS = new double[RING_STEPS + 1], RING_SIN = new double[RING_STEPS + 1];
+    private static final Vector3f[][] LAT_UNITS = new Vector3f[LATITUDES][RING_STEPS + 1];
+    private static final Vector3f[][] LAT_NORMALS = new Vector3f[LATITUDES][RING_STEPS + 1];
+
+    static {
+        for (int i = 0; i <= RING_STEPS; i++) {
+            double t = Math.PI * 2.0 * i / RING_STEPS;
+            RING_COS[i] = Math.cos(t);
+            RING_SIN[i] = Math.sin(t);
+        }
+        for (int lon = 0; lon < LONGITUDES; lon++) {
+            float theta = (float) (Math.PI * 2.0 * lon / LONGITUDES);
+            for (int i = 0; i <= LAT_SEGMENTS; i++) {
+                double phi = Math.PI * i / LAT_SEGMENTS;
+                Vector3f unit = new Vector3f(
+                        (float) (Math.sin(phi) * Math.cos(theta)),
+                        (float) Math.cos(phi),
+                        (float) (Math.sin(phi) * Math.sin(theta)));
+                MERIDIANS[lon][i] = unit;
+                Vector3f tangent = new Vector3f(
+                        (float) (Math.cos(phi) * Math.cos(theta)),
+                        (float) -Math.sin(phi),
+                        (float) (Math.cos(phi) * Math.sin(theta)));
+                Vector3f r = tangent.cross(unit);
+                NORMALS[lon][i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
+            }
+        }
+        for (int lat = 1; lat <= LATITUDES; lat++) {
+            double phi = Math.PI * lat / (LATITUDES + 1.0);
+            float unitY = (float) Math.cos(phi);
+            float unitR = (float) Math.sin(phi);
+            for (int i = 0; i <= RING_STEPS; i++) {
+                Vector3f unit = new Vector3f((float) (RING_COS[i] * unitR), unitY, (float) (RING_SIN[i] * unitR));
+                LAT_UNITS[lat - 1][i] = unit;
+                Vector3f tangent = new Vector3f((float) -RING_SIN[i], 0f, (float) RING_COS[i]);
+                Vector3f r = tangent.cross(unit);
+                LAT_NORMALS[lat - 1][i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
+            }
+        }
+    }
 
     private static final float INSIDE_BOOST = 1.45f;
 
@@ -81,45 +124,24 @@ public class SpatialWarpOutlineRenderer {
                                      int alpha, int alphaDim) {
         float halfWidth = Math.max(0.018f, radius * 0.0078f);   // 加粗：细线在远处会断断续续
 
+        Vector3f[] points = new Vector3f[LAT_SEGMENTS + 1];
+        for (int i = 0; i < points.length; i++) points[i] = new Vector3f();
         for (int lon = 0; lon < LONGITUDES; lon++) {
-            float theta = (float) (Math.PI * 2.0 * lon / LONGITUDES);
-            Vector3f[] pts = new Vector3f[LAT_SEGMENTS + 1];
-            Vector3f[] rights = new Vector3f[LAT_SEGMENTS + 1];
             for (int i = 0; i <= LAT_SEGMENTS; i++) {
-                double phi = Math.PI * i / LAT_SEGMENTS;
-                Vector3f unit = new Vector3f(
-                        (float) (Math.sin(phi) * Math.cos(theta)),
-                        (float) Math.cos(phi),
-                        (float) (Math.sin(phi) * Math.sin(theta)));
-                pts[i] = new Vector3f(unit).mul(radius).add(origin);
-                Vector3f tangent = new Vector3f(
-                        (float) (Math.cos(phi) * Math.cos(theta)),
-                        (float) -Math.sin(phi),
-                        (float) (Math.cos(phi) * Math.sin(theta)));
-                Vector3f r = tangent.cross(unit);
-                rights[i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
+                points[i].set(MERIDIANS[lon][i]).mul(radius).add(origin);
             }
-            WorldFx.polyline(b, pose, pts, rights, halfWidth, 255, 198, 92,
+            WorldFx.polyline(b, pose, points, NORMALS[lon], halfWidth, 255, 198, 92,
                     (lon % 2 == 0) ? alpha : alphaDim);
         }
 
+        Vector3f[] pts = new Vector3f[RING_STEPS + 1];
+        for (int i = 0; i <= RING_STEPS; i++) pts[i] = new Vector3f();
         for (int lat = 1; lat <= LATITUDES; lat++) {
-            double phi = Math.PI * lat / (LATITUDES + 1.0);
-            float ringY = (float) (radius * Math.cos(phi));
-            float ringR = (float) (radius * Math.sin(phi));
-            int segments = 40;
-            Vector3f[] pts = new Vector3f[segments + 1];
-            Vector3f[] rights = new Vector3f[segments + 1];
-            for (int i = 0; i <= segments; i++) {
-                double t = Math.PI * 2.0 * i / segments;
-                Vector3f p = new Vector3f((float) (Math.cos(t) * ringR), ringY, (float) (Math.sin(t) * ringR));
-                pts[i] = new Vector3f(p).add(origin);
-                Vector3f tangent = new Vector3f((float) -Math.sin(t), 0f, (float) Math.cos(t));
-                Vector3f unit = p.lengthSquared() < 1.0E-8f ? new Vector3f(0, 1, 0) : new Vector3f(p).normalize();
-                Vector3f r = tangent.cross(unit);
-                rights[i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
+            Vector3f[] units = LAT_UNITS[lat - 1];
+            for (int i = 0; i <= RING_STEPS; i++) {
+                pts[i].set(units[i]).mul(radius).add(origin);
             }
-            WorldFx.polyline(b, pose, pts, rights, halfWidth * 0.92f, 255, 198, 92,
+            WorldFx.polyline(b, pose, pts, LAT_NORMALS[lat - 1], halfWidth * 0.92f, 255, 198, 92,
                     (lat % 2 == 0) ? alpha : alphaDim);
         }
     }

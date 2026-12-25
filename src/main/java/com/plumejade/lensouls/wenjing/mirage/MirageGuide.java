@@ -73,8 +73,10 @@ public final class MirageGuide extends PathfinderMob implements GeoEntity {
             if (cue.cueId() != lastCueId) {
                 lastCueId = cue.cueId();
                 // Smooth 0.35s blend when raising/opening the floating grimoire (cueId 18) or settling into combat (22),
-                // crisp 0.20s blend on martial moves, and ultra-snappy 0.05s snap on blink/combat flips!
+                // snappy 0.10s blend on gun_burst / grapple_vault so first shot aligns strictly to raised pistol muzzle,
+                // crisp 0.20s blend on martial moves, and ultra-snappy 0.05s snap on blink/kick!
                 int blendTicks = (cue.anim() == CAST_BARRAGE || cue.anim() == CUTSCENE_TO_COMBAT) ? 7
+                        : (cue.anim() == GUN_BURST || cue.anim() == GRAPPLE_VAULT) ? 2
                         : (cue.anim() == BLINK_Z || cue.anim() == CUTSCENE_KICK) ? 1 : 4;
                 state.getController().transitionLength(blendTicks);
                 state.getController().forceAnimationReset();

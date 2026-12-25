@@ -221,6 +221,25 @@ public class LenSouls {
     public void onServerStarting(ServerStartingEvent event) {
     }
 
+    @SubscribeEvent
+    public void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        TimeFreezeManager.getInstance().resetOnServerStopped();
+        TimerService.getInstance().clear();
+        com.plumejade.lensouls.integration.PhotoSetEffects.clearAll();
+        com.plumejade.lensouls.integration.PhotoSpecialEffects.clearAll();
+        com.plumejade.lensouls.ability.CameraEquipHandler.clearAll();
+        com.plumejade.lensouls.handler.ElementActivityMath.clearAll();
+        com.plumejade.lensouls.damage.HitChanceHandler.clearAll();
+        com.plumejade.lensouls.handler.FeatherElementRiseHandler.clearAll();
+        com.plumejade.lensouls.handler.FalseDeathGuard.clearAll();
+        com.plumejade.lensouls.handler.curse.DamageIntake.clearAll();
+        com.plumejade.lensouls.handler.curse.FinalriteCurse.clearAll();
+        com.plumejade.lensouls.feather.CurseManager.clearAll();
+        com.plumejade.lensouls.handler.curse.ZeroforgeCurse.clearAll();
+        com.plumejade.lensouls.mixin.ElementActivityAdjustMixin.clearLogCache();
+        com.plumejade.lensouls.effect.SoulDotEffect.clearAll();
+    }
+
     /**
      * 注册数据包重载监听器，支持 {@code /reload} 热加载实体弱点配置。
      */

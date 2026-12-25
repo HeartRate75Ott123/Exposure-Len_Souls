@@ -67,7 +67,7 @@ public class ElementBypassHelper {
             broken = data != null && data.isBroken();
         }
 
-        for (ElementDamage element : ElementDamage.values()) {
+        for (ElementDamage element : ElementDamage.ALL) {
             if (element == ElementDamage.PROJECTILE) continue;
             if (!DataPackLoader.getAllWeaknesses(targetId).containsKey(element)) continue;
 

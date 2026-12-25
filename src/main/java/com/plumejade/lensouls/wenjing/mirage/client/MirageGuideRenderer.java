@@ -336,7 +336,7 @@ final class MirageGuideRenderer extends GeoEntityRenderer<MirageGuide> {
             // - Grimoire glides slowly & majestically into center chest right during "吾名文镜" (13.20..14.35s) -> flows into Barrage!
             // - Grapple gauntlet manifests specifically during Line 8 `grapple_vault` (18.08..20.72s)
             double equip = t < 0.46 ? 0.0 : 1.0;
-            double pistol = (t < 13.50) ? window(t, 10.65, 13.38, 0.22) : smooth(18.02, 18.22, t);
+            double pistol = (t < 13.50) ? window(t, 10.65, 13.38, 0.22) : smooth(17.80, 18.00, t);
             double book = smooth(13.20, 14.35, t);
             double grapple = window(t, 18.08, 20.72, 0.14);
 

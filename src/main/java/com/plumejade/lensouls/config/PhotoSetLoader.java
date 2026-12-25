@@ -31,6 +31,7 @@ public class PhotoSetLoader extends SimpleJsonResourceReloadListener {
     private static Map<ResourceLocation, List<String>> membership = Map.of();
     /** setId → 成员表里登记的实体数；供 {@link PhotoSetDefs} 的「动态 count」使用（随成员表一同重建） */
     private static Map<String, Integer> memberCounts = Map.of();
+    private static Map<String, List<String>> members = Map.of();
 
     public PhotoSetLoader() {
         super(GSON, FOLDER);
@@ -95,12 +96,23 @@ public class PhotoSetLoader extends SimpleJsonResourceReloadListener {
     /** 重建 setId → 成员数（成员表每次加载/客户端同步后调用一次） */
     private static void rebuildMemberCounts() {
         Map<String, Integer> counts = new HashMap<>();
-        for (List<String> sets : membership.values()) {
-            for (String setId : sets) {
+        Map<String, List<String>> index = new HashMap<>();
+        for (var entry : membership.entrySet()) {
+            String id = entry.getKey().toString();
+            for (String setId : entry.getValue()) {
                 counts.merge(setId, 1, Integer::sum);
+                // 原列表按实体遍历，每个实体只加入一次，阈值计数仍按原映射计算。
+                List<String> ids = index.computeIfAbsent(setId, k -> new ArrayList<>());
+                if (ids.isEmpty() || !id.equals(ids.getLast())) ids.add(id);
             }
         }
+        index.replaceAll((key, ids) -> List.copyOf(ids));
+        members = Map.copyOf(index);
         memberCounts = Map.copyOf(counts);
+    }
+
+    public static List<String> members(String setId) {
+        return setId == null ? List.of() : members.getOrDefault(setId, List.of());
     }
 
     /** 全部成员映射（供 tooltip 反查某套装包含哪些实体） */

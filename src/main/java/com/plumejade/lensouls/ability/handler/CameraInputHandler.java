@@ -123,7 +123,7 @@ public class CameraInputHandler {
     private static boolean hasSpatialWarpData(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
-        var tag = data.copyTag();
+        var tag = data.getUnsafe();
         return tag.contains(AbilityBehavior.TAG_WARP_POS);
     }
 }

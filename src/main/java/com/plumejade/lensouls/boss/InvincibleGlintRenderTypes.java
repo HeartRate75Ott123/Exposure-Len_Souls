@@ -26,6 +26,10 @@ public class InvincibleGlintRenderTypes {
 
     private static final Map<Integer, RenderType> BODY_GLINT_BY_TEXTURE = new HashMap<>();
 
+    public static void clearCache() {
+        BODY_GLINT_BY_TEXTURE.clear();
+    }
+
     public static RenderType bodyGlint(int textureId) {
         return BODY_GLINT_BY_TEXTURE.computeIfAbsent(textureId, InvincibleGlintRenderTypes::createBodyGlint);
     }

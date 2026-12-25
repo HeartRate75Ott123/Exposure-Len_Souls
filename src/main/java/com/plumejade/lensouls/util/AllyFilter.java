@@ -106,9 +106,8 @@ public final class AllyFilter {
 
     /** 虚影幻灵：借体 boss 本体或它召出的随从（标记键见 {@link #PHANTOM_TAG}）。 */
     public static boolean isPhantom(Entity e) {
-        if (e == null) return false;
-        var tag = e.getPersistentData();
-        return tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG);
+        var tag = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(e);
+        return tag != null && (tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG));
     }
 
     /**
@@ -123,7 +122,8 @@ public final class AllyFilter {
 
     /** 幻影幻翼：照片能力召唤的自家作战单位（飞在玩家旁边，不能当敌人、也不该被自己定住）。 */
     public static boolean isSwarmPhantom(Entity e) {
-        return e != null && e.getPersistentData().getBoolean(SWARM_PHANTOM_TAG);
+        var tag = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(e);
+        return tag != null && tag.getBoolean(SWARM_PHANTOM_TAG);
     }
 
     /** 自家召唤物：幻灵（含随从）+ 幻影幻翼。新增自家召唤物时<b>只需在这里加一条</b>。 */

@@ -46,7 +46,7 @@ public final class SwarmPhantomClient {
      * （把 cutout 换成 translucent 会改变混合与排序行为）。
      */
     public static Float alphaOrNull(Entity entity) {
-        if (!(entity instanceof Phantom)) return null;
+        if (EXPIRE_AT.isEmpty() || !(entity instanceof Phantom)) return null;
         int id = entity.getId();
         Long expireAt = EXPIRE_AT.get(id);
         if (expireAt == null) return null;
@@ -73,5 +73,6 @@ public final class SwarmPhantomClient {
     /** 断线 / 切档清理 */
     public static void clear() {
         EXPIRE_AT.clear();
+        lastPrune = Long.MIN_VALUE;
     }
 }

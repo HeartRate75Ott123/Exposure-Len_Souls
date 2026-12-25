@@ -139,14 +139,14 @@ public final class TwilightDawnSavedData extends SavedData {
             if (clientCutsceneSunriseActiveSupplier != null && clientCutsceneSunriseActiveSupplier.getAsBoolean()) {
                 return true;
             }
-            return isTwilightForest(level)
-                    && clientDawnRestoredSupplier != null
-                    && clientDawnRestoredSupplier.getAsBoolean();
+            return clientDawnRestoredSupplier != null
+                    && clientDawnRestoredSupplier.getAsBoolean()
+                    && isTwilightForest(level);
         }
-        if (Boolean.TRUE.equals(SERVER_CUTSCENE_SUNRISE.get(level.dimension()))) {
+        if (!SERVER_CUTSCENE_SUNRISE.isEmpty() && Boolean.TRUE.equals(SERVER_CUTSCENE_SUNRISE.get(level.dimension()))) {
             return true;
         }
-        return isTwilightForest(level) && serverDawnRestored;
+        return serverDawnRestored && isTwilightForest(level);
     }
 
     /**
@@ -159,8 +159,14 @@ public final class TwilightDawnSavedData extends SavedData {
      */
     @Nullable
     public static Float resolveDynamicTimeOfDay(@Nullable Level level, float partialTick) {
+        float value = resolveDynamicTimeOfDayOrNaN(level, partialTick);
+        return Float.isNaN(value) ? null : value;
+    }
+
+    /** 无装箱版动态 {@code timeOfDay}：未覆盖时返回 {@link Float#NaN}。 */
+    public static float resolveDynamicTimeOfDayOrNaN(@Nullable Level level, float partialTick) {
         if (level == null) {
-            return null;
+            return Float.NaN;
         }
         if (level.isClientSide) {
             if (clientCutsceneSunriseActiveSupplier != null
@@ -168,24 +174,24 @@ public final class TwilightDawnSavedData extends SavedData {
                     && clientCutsceneSunriseTimeOfDaySupplier != null) {
                 return clientCutsceneSunriseTimeOfDaySupplier.apply(partialTick);
             }
-            if (isTwilightForest(level)
-                    && clientDawnRestoredSupplier != null
-                    && clientDawnRestoredSupplier.getAsBoolean()) {
+            if (clientDawnRestoredSupplier != null
+                    && clientDawnRestoredSupplier.getAsBoolean()
+                    && isTwilightForest(level)) {
                 return computeVanillaTimeOfDay(level.dayTime());
             }
-            return null;
+            return Float.NaN;
         }
-        if (Boolean.TRUE.equals(SERVER_CUTSCENE_SUNRISE.get(level.dimension()))) {
+        if (!SERVER_CUTSCENE_SUNRISE.isEmpty() && Boolean.TRUE.equals(SERVER_CUTSCENE_SUNRISE.get(level.dimension()))) {
             long t = SERVER_CUTSCENE_TIME.getOrDefault(level.dimension(), DEFAULT_TWILIGHT_TIME);
             return computeVanillaTimeOfDay(t);
         }
-        if (isTwilightForest(level) && serverDawnRestored) {
+        if (serverDawnRestored && isTwilightForest(level)) {
             long dayTime = (level instanceof ServerLevel sl)
                     ? sl.getServer().overworld().getDayTime()
                     : level.dayTime();
             return computeVanillaTimeOfDay(dayTime);
         }
-        return null;
+        return Float.NaN;
     }
 
     public boolean isDawnRestored() {

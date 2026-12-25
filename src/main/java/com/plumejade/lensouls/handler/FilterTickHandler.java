@@ -37,6 +37,7 @@ public class FilterTickHandler {
     private static final ResourceLocation DESAT_TGH = ResourceLocation.parse("lensouls:filter_desat_tgh");
 
     private static final Map<UUID, Double> lastBlobsArmor = new HashMap<>();
+    private static final java.util.Set<UUID> HAD_FILTER = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * 登出清理护甲换算残值：跨存档残留会导致换档首几 tick 护甲转伤害按存档 A 的残值错算
@@ -44,37 +45,46 @@ public class FilterTickHandler {
      */
     @SubscribeEvent
     public static void onPlayerLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        lastBlobsArmor.remove(event.getEntity().getUUID());
+        UUID id = event.getEntity().getUUID();
+        lastBlobsArmor.remove(id);
+        HAD_FILTER.remove(id);
     }
 
     /** 服务器停止兜底全表清理 */
     @SubscribeEvent
     public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         lastBlobsArmor.clear();
+        HAD_FILTER.clear();
     }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        UUID pid = player.getUUID();
+        if (player.getActiveEffectsMap().isEmpty() && !HAD_FILTER.contains(pid)) return;
+
+        boolean anyActive = false;
 
         // #1 护甲转伤害（实时）：护甲点转等量攻击伤害，并抵消护甲（失去护甲）
         if (player.hasEffect(ModEffects.FILTER_BLOBS)) {
+            anyActive = true;
             AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
             double current = armor == null ? 0 : armor.getValue();
-            double last = lastBlobsArmor.getOrDefault(player.getUUID(), 0.0);
+            double last = lastBlobsArmor.getOrDefault(pid, 0.0);
             double natural = current + last;
             double n = natural;
             setMod(player, Attributes.ATTACK_DAMAGE, BLOBS_DMG, n, AttributeModifier.Operation.ADD_VALUE);
             setMod(player, Attributes.ARMOR, BLOBS_ARMOR, -n, AttributeModifier.Operation.ADD_VALUE);
-            lastBlobsArmor.put(player.getUUID(), n);
+            lastBlobsArmor.put(pid, n);
         } else {
             removeMod(player, Attributes.ATTACK_DAMAGE, BLOBS_DMG);
             removeMod(player, Attributes.ARMOR, BLOBS_ARMOR);
-            lastBlobsArmor.remove(player.getUUID());
+            lastBlobsArmor.remove(pid);
         }
 
         // #3 血量转攻速（实时）：超出 20 的血量每点 +2% 攻速
         if (player.hasEffect(ModEffects.FILTER_COLOR_CONVOLVE)) {
+            anyActive = true;
             double excess = Math.max(0, player.getHealth() - 20);
             setMod(player, Attributes.ATTACK_SPEED, CC_SPEED, 0.02 * excess, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         } else {
@@ -83,6 +93,7 @@ public class FilterTickHandler {
 
         // #5 每失 10% 血 -7% 移速（伤害加成在 FilterDamageHandler）
         if (player.hasEffect(ModEffects.FILTER_PENCIL)) {
+            anyActive = true;
             float missing = 1f - player.getHealth() / player.getMaxHealth();
             int tiers = (int) (missing / 0.1f);
             setMod(player, Attributes.MOVEMENT_SPEED, PENCIL_SPD, -0.07 * tiers, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -92,6 +103,7 @@ public class FilterTickHandler {
 
         // #8 +10 甲 / -50% 移速
         if (player.hasEffect(ModEffects.FILTER_BUMPY)) {
+            anyActive = true;
             setMod(player, Attributes.ARMOR, BUMPY_ARMOR, 10, AttributeModifier.Operation.ADD_VALUE);
             setMod(player, Attributes.MOVEMENT_SPEED, BUMPY_SPD, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         } else {
@@ -101,6 +113,7 @@ public class FilterTickHandler {
 
         // #9 +8 韧性 / -50% 移速
         if (player.hasEffect(ModEffects.FILTER_FLIP)) {
+            anyActive = true;
             setMod(player, Attributes.ARMOR_TOUGHNESS, FLIP_TGH, 8, AttributeModifier.Operation.ADD_VALUE);
             setMod(player, Attributes.MOVEMENT_SPEED, FLIP_SPD, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         } else {
@@ -110,6 +123,7 @@ public class FilterTickHandler {
 
         // #14 每负面效果 +1 韧性
         if (player.hasEffect(ModEffects.FILTER_DESATURATE)) {
+            anyActive = true;
             int debuffs = countDebuffs(player);
             setMod(player, Attributes.ARMOR_TOUGHNESS, DESAT_TGH, debuffs, AttributeModifier.Operation.ADD_VALUE);
         } else {
@@ -120,18 +134,27 @@ public class FilterTickHandler {
         if (player.hasEffect(ModEffects.FILTER_WOBBLE) && player.isOnFire()) {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 2, false, false, false));
         }
+
+        if (anyActive) HAD_FILTER.add(pid);
+        else HAD_FILTER.remove(pid);
     }
 
     private static void setMod(LivingEntity e, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, ResourceLocation id, double amount, AttributeModifier.Operation op) {
         AttributeInstance ai = e.getAttribute(attr);
         if (ai == null) return;
-        ai.removeModifier(id);
-        if (amount != 0) ai.addTransientModifier(new AttributeModifier(id, amount, op));
+        AttributeModifier existing = ai.getModifier(id);
+        if (amount == 0) {
+            if (existing != null) ai.removeModifier(id);
+            return;
+        }
+        if (existing != null && Double.compare(existing.amount(), amount) == 0 && existing.operation() == op) return;
+        if (existing != null) ai.removeModifier(id);
+        ai.addTransientModifier(new AttributeModifier(id, amount, op));
     }
 
     private static void removeMod(LivingEntity e, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, ResourceLocation id) {
         AttributeInstance ai = e.getAttribute(attr);
-        if (ai != null) ai.removeModifier(id);
+        if (ai != null && ai.getModifier(id) != null) ai.removeModifier(id);
     }
 
     private static int countDebuffs(LivingEntity entity) {

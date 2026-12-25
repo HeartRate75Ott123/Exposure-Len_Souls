@@ -132,7 +132,8 @@ public final class WenJingClientEvents {
             WenJingWorldVfx.discardFrameSubmissions();
             return;
         }
-        if (!WenJingWorldVfx.wantsRender(mc.level)) return;
+        var candidates = com.plumejade.lensouls.client.fx.FrameEntitiesIndex.world(mc.level, event).wenJing();
+        if (!WenJingWorldVfx.wantsRender(candidates)) return;
 
         mc.getMainRenderTarget().bindWrite(true);
         RenderSystem.backupProjectionMatrix();
@@ -145,7 +146,7 @@ public final class WenJingClientEvents {
         RenderSystem.applyModelViewMatrix();
 
         WenJingWorldVfx.renderAll(mc.level, event.getCamera().getPosition(),
-                event.getPartialTick().getGameTimeDeltaPartialTick(true));
+                event.getPartialTick().getGameTimeDeltaPartialTick(true), candidates);
 
         mv.popMatrix();
         RenderSystem.applyModelViewMatrix();

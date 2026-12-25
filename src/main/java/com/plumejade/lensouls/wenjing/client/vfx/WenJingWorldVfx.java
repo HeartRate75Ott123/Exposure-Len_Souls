@@ -32,6 +32,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
+import org.joml.FrustumIntersection;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayDeque;
@@ -63,6 +64,8 @@ public final class WenJingWorldVfx {
         final int extraInt;
         final long bornNanos;
         Vec3 lastTrackedPos;
+        Vec3 lockedBeamOrigin;
+        boolean shellSpawned;
 
         TransientFx(WenJingVfxPayload p) {
             this.kind = p.kind();
@@ -216,6 +219,19 @@ public final class WenJingWorldVfx {
         }
     }
 
+    /** 在首次渲染帧从锁定的真实枪口坐标发射淬金弹壳。 */
+    private static void spawnShellCasing(Vec3 origin, Vec3 endPos, long now) {
+        Vec3 aim = endPos.subtract(origin);
+        Vec3 fwd = aim.lengthSqr() > 1e-4 ? aim.normalize() : new Vec3(0, 0, 1);
+        Vec3 rgt = new Vec3(-fwd.z, 0, fwd.x);
+        double rLen = rgt.length();
+        rgt = rLen > 1e-4 ? rgt.scale(1.0D / rLen) : new Vec3(1, 0, 0);
+        double jitter = ((now & 0xFF) / 255.0D - 0.5D) * 0.45D;
+        Vec3 ejectVel = rgt.scale(2.1D + jitter).add(0.0D, 2.2D + Math.abs(jitter), 0.0D).subtract(fwd.scale(0.6D));
+        if (SHELL_CASINGS.size() > 24) SHELL_CASINGS.remove(0);
+        SHELL_CASINGS.add(new ShellCasing(origin, ejectVel, now, (now % 1000L) * 0.01F));
+    }
+
     /** 精准在接触/摩擦点迸射一簇细长火星（与实战光束烧蚀同源渲染，整体放大并随速度动态拉长）。 */
     public static void emitFineSparks(Vec3 origin, Vec3 sprayDir, int count, float speed, float size, int color, boolean mixGold) {
         long now = System.nanoTime();
@@ -312,6 +328,8 @@ public final class WenJingWorldVfx {
 
     // 挂点缓存改为存相对实体原点的局部偏移，渲染时实时叠加 entity.getPosition(partialTick) -> 零相位错位！
     private static final Map<Integer, Map<String, Vec3>> LOCATOR_OFFSET_CACHE = new HashMap<>();
+    // 记录每个实体最近一次刷新挂点缓存的时间戳，防止 GUN_MUZZLE_TRACER 首帧误锁上一帧旧位置！
+    private static final Map<Integer, Long> LOCATOR_UPDATE_NANOS = new HashMap<>();
     private static final List<WolfMeshSubmission> WOLF_MESH_QUEUE = new ArrayList<>(12);
     private static final List<DroneFadeSubmission> DRONE_FADE_QUEUE = new ArrayList<>(12);
     private static final List<TransientFx> TRANSIENT = new ArrayList<>();
@@ -371,6 +389,40 @@ public final class WenJingWorldVfx {
 
     public static void updateEntityLocators(int entityId, Map<String, Vec3> localOffsets) {
         LOCATOR_OFFSET_CACHE.put(entityId, localOffsets);
+        LOCATOR_UPDATE_NANOS.put(entityId, System.nanoTime());
+    }
+
+    /**
+     * 解析当前帧新鲜的枪口世界坐标：
+     * - 若当帧实体尚未刷新 loc_gun_muzzle（updatedAt < fx.bornNanos），仅返回临时坐标而不锁死、不提前抛壳；
+     * - 一旦拿到新鲜帧，立即锁定出膛点并触发一次抛壳；发射初期（t < 0.30）且未发生跨距瞬移（<=1.5m）时保持紧贴实时枪口。
+     */
+    private static Vec3 resolveFreshMuzzle(ClientLevel level, TransientFx fx, float partialTick, long now, float t) {
+        if (fx.extraInt <= 0) {
+            if (fx.lockedBeamOrigin == null) fx.lockedBeamOrigin = fx.pos;
+            if (!fx.shellSpawned) {
+                fx.shellSpawned = true;
+                spawnShellCasing(fx.lockedBeamOrigin, fx.endPos, now);
+            }
+            return fx.lockedBeamOrigin;
+        }
+        boolean fresh = LOCATOR_UPDATE_NANOS.getOrDefault(fx.extraInt, 0L) >= fx.bornNanos;
+        Vec3 live = getLocatorWorldById(level, fx.extraInt, "loc_gun_muzzle", partialTick, fx.pos);
+        if (!fresh) {
+            return fx.lockedBeamOrigin != null ? fx.lockedBeamOrigin : live;
+        }
+        if (fx.lockedBeamOrigin == null) {
+            fx.lockedBeamOrigin = live;
+            if (!fx.shellSpawned) {
+                fx.shellSpawned = true;
+                spawnShellCasing(live, fx.endPos, now);
+            }
+            return live;
+        }
+        if (t < 0.30F && live.distanceToSqr(fx.lockedBeamOrigin) <= 2.25D) {
+            fx.lockedBeamOrigin = live;
+        }
+        return fx.lockedBeamOrigin;
     }
 
     public static Vec3 getLocatorWorld(Entity entity, String name, float partialTick, Vec3 fallbackWorld) {
@@ -415,21 +467,7 @@ public final class WenJingWorldVfx {
             return;
         }
         long now = System.nanoTime();
-        if (payload.kind() == WenJingVfxKind.GUN_MUZZLE_TRACER || payload.kind() == WenJingVfxKind.EXECUTION_BEAM_RIPPLE) {
-            ClientLevel lvl = Minecraft.getInstance().level;
-            Vec3 origin = (lvl != null && payload.extraInt() > 0)
-                    ? getLocatorWorldById(lvl, payload.extraInt(), "loc_gun_muzzle", 1.0F, payload.pos())
-                    : payload.pos();
-            Vec3 aim = payload.endPos().subtract(origin);
-            Vec3 fwd = aim.lengthSqr() > 1e-4 ? aim.normalize() : new Vec3(0, 0, 1);
-            Vec3 rgt = new Vec3(-fwd.z, 0, fwd.x);
-            double rLen = rgt.length();
-            rgt = rLen > 1e-4 ? rgt.scale(1.0D / rLen) : new Vec3(1, 0, 0);
-            double jitter = ((now & 0xFF) / 255.0D - 0.5D) * 0.45D;
-            Vec3 ejectVel = rgt.scale(2.1D + jitter).add(0.0D, 2.2D + Math.abs(jitter), 0.0D).subtract(fwd.scale(0.6D));
-            if (SHELL_CASINGS.size() > 24) SHELL_CASINGS.remove(0);
-            SHELL_CASINGS.add(new ShellCasing(origin, ejectVel, now, (now % 1000L) * 0.01F));
-        }
+        // 枪口抛壳延迟到首次 AFTER_LEVEL 渲染帧（此时当帧骨骼挂点 loc_gun_muzzle 已刷新）再精确对齐抛出！
 
         // 转阶段无敌护盾偏转火花（extraInt == 2）：同步刷新附近转场文镜护盾受击涟漪
         if (payload.kind() == WenJingVfxKind.BOLT_HIT_SPARK && payload.extraInt() == 2) {
@@ -526,6 +564,7 @@ public final class WenJingWorldVfx {
 
     public static void clear() {
         LOCATOR_OFFSET_CACHE.clear();
+        LOCATOR_UPDATE_NANOS.clear();
         WOLF_MESH_QUEUE.clear();
         DRONE_FADE_QUEUE.clear();
         TRANSIENT.clear();
@@ -639,40 +678,52 @@ public final class WenJingWorldVfx {
         };
     }
 
-    public static boolean wantsRender(ClientLevel level) {
+    public static boolean wantsRender(List<Entity> candidates) {
         if (!WOLF_MESH_QUEUE.isEmpty() || !DRONE_FADE_QUEUE.isEmpty() || !TRANSIENT.isEmpty()
                 || !SHELL_CASINGS.isEmpty() || !SCORCH_SEGMENTS.isEmpty() || !SCORCH_SPARKS.isEmpty()
                 || !WOLF_CHARGE_FX.isEmpty()
                 || activeSweepCannon != null || WenJingAfterimageManager.hasSnapshots()) {
             return true;
         }
-        for (Entity e : level.entitiesForRendering()) {
-            if (e instanceof WenJingBarrageEntity || e instanceof WenJingEntity
-                    || e instanceof WenJingDroneEntity || e instanceof PhantomWolfEntity
-                    || e instanceof WenJingBoltEntity) {
-                return true;
-            }
-        }
-        return false;
+        return !candidates.isEmpty();
     }
 
     // =========================================================================
     //  主渲染管线（全平滑切入切出 + 零顿挫 + Iris 光影 100% 兼容）
     // =========================================================================
 
-    public static void renderAll(ClientLevel level, Vec3 cam, float partialTick) {
+    private static final List<WenJingEntity> SCRATCH_BOSSES = new ArrayList<>(2);
+    private static final List<WenJingEntity> SCRATCH_DYING_BOSSES = new ArrayList<>(2);
+    private static final List<WenJingBarrageEntity> SCRATCH_BARRAGES = new ArrayList<>(8);
+    private static final List<WenJingDroneEntity> SCRATCH_DRONES = new ArrayList<>(12);
+    private static final List<PhantomWolfEntity> SCRATCH_WOLVES = new ArrayList<>(8);
+    private static final List<WenJingBoltEntity> SCRATCH_BOLTS = new ArrayList<>(24);
+    private static final net.minecraft.core.BlockPos.MutableBlockPos SCRATCH_POS = new net.minecraft.core.BlockPos.MutableBlockPos();
+    private static final net.minecraft.core.BlockPos.MutableBlockPos SCRATCH_POS_ABOVE = new net.minecraft.core.BlockPos.MutableBlockPos();
+    private static boolean plumeCacheValid;
+    private static int plumeCacheX, plumeCacheY, plumeCacheZ;
+    private static double plumeCacheResult;
+
+    public static void renderAll(ClientLevel level, Vec3 cam, float partialTick, List<Entity> candidates) {
         long now = System.nanoTime();
         float dt = lastFrameNanos == 0L ? 0.016F : Mth.clamp((now - lastFrameNanos) / 1.0E9F, 0.001F, 0.08F);
         lastFrameNanos = now;
         float timeSec = (now % 1_000_000_000_000L) / 1.0E9F;
 
-        List<WenJingEntity> bosses = new ArrayList<>(2);
-        List<WenJingEntity> dyingConstructBosses = new ArrayList<>(2);
-        List<WenJingBarrageEntity> barrages = new ArrayList<>(8);
-        List<WenJingDroneEntity> drones = new ArrayList<>(12);
-        List<PhantomWolfEntity> wolves = new ArrayList<>(8);
-        List<WenJingBoltEntity> bolts = new ArrayList<>(24);
-        for (Entity e : level.entitiesForRendering()) {
+        List<WenJingEntity> bosses = SCRATCH_BOSSES;
+        List<WenJingEntity> dyingConstructBosses = SCRATCH_DYING_BOSSES;
+        List<WenJingBarrageEntity> barrages = SCRATCH_BARRAGES;
+        List<WenJingDroneEntity> drones = SCRATCH_DRONES;
+        List<PhantomWolfEntity> wolves = SCRATCH_WOLVES;
+        List<WenJingBoltEntity> bolts = SCRATCH_BOLTS;
+        bosses.clear();
+        dyingConstructBosses.clear();
+        barrages.clear();
+        drones.clear();
+        wolves.clear();
+        bolts.clear();
+        plumeCacheValid = false;
+        for (Entity e : candidates) {
             if (e instanceof WenJingEntity b && b.isAlive()) {
                 bosses.add(b);
                 int prevHurt = LAST_HURT_TIME.getOrDefault(b.getId(), 0);
@@ -838,21 +889,32 @@ public final class WenJingWorldVfx {
         renderShieldDomePass(bosses, cam, partialTick, now, timeSec);
 
         // ---- Pass 2: 差异化弹型弹幕（零闪烁零截断 + 出生/消散平滑）+ 抛壳光棱 + 聚能核 ----
-        renderOrbPass(level, bosses, barrages, drones, wolves, bolts, cam, camRight, camUp, partialTick, now, timeSec);
+        // 着色器接收相机相对坐标。使用实际绘制矩阵，包含视角晃动、缩放等变化。
+        FrustumIntersection clip = barrages.isEmpty() && bolts.isEmpty() ? null :
+                new FrustumIntersection(new Matrix4f(RenderSystem.getProjectionMatrix())
+                        .mul(RenderSystem.getModelViewMatrix()), false);
+        renderOrbPass(level, bosses, barrages, drones, wolves, bolts, cam, camRight, camUp, partialTick, now, timeSec, clip);
 
         // ---- Pass 3: 背包双推进器 + 脚下三推进器喷焰 + 144fps 斩舰炮 + 丝滑追踪射线 + 全息打印引导束 + 虹吸弧线 ----
-        renderBeamPass(level, bosses, barrages, drones, bolts, cam, partialTick, now, timeSec);
+        renderBeamPass(level, bosses, barrages, drones, bolts, cam, partialTick, now, timeSec, clip);
 
         // ---- Pass 4: 季沧癸级贴地高光预警框 + 全息打印扫描环 + 齿轮法阵 + 锁敌准星 + 空间裂隙 ----
         renderSigilPass(bosses, dyingConstructBosses, wolves, cam, camRight, camUp, partialTick, now, timeSec);
 
         // ---- Pass 5: 零脱节推进丝带 + 钩锁电弧 + 磁浮肩电弧 + 过载短路电弧 + 3D 光枪/针弹与狼刀弧 ----
-        renderRibbonPass(level, bosses, dyingConstructBosses, barrages, wolves, cam, partialTick, now, timeSec);
+        renderRibbonPass(level, bosses, dyingConstructBosses, barrages, wolves, cam, partialTick, now, timeSec, clip);
 
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
+        bosses.clear();
+        dyingConstructBosses.clear();
+        barrages.clear();
+        drones.clear();
+        wolves.clear();
+        bolts.clear();
+        plumeCacheValid = false;
     }
 
     // -------------------------------------------------------------------------
@@ -937,24 +999,24 @@ public final class WenJingWorldVfx {
             if (quadCount <= 0) continue;
 
             // 单体内部四边面按中心距相机距离由远及近排序，避免禁写深度后多方块叠面穿插
-            Integer[] order = new Integer[quadCount];
-            float[] distSq = new float[quadCount];
+            // 距离平方非负，高位按距离降序，低位用原序号保持等距面的稳定顺序。
+            long[] order = new long[quadCount];
             for (int qi = 0; qi < quadCount; qi++) {
-                order[qi] = qi;
                 int base = qi * stride;
                 float mx = (q.get(base) + q.get(base + 5) + q.get(base + 10) + q.get(base + 15)) * 0.25F - cx;
                 float my = (q.get(base + 1) + q.get(base + 6) + q.get(base + 11) + q.get(base + 16)) * 0.25F - cy;
                 float mz = (q.get(base + 2) + q.get(base + 7) + q.get(base + 12) + q.get(base + 17)) * 0.25F - cz;
-                distSq[qi] = mx * mx + my * my + mz * mz;
+                float distanceSq = mx * mx + my * my + mz * mz;
+                order[qi] = ((long) ~Float.floatToIntBits(distanceSq) << 32) | qi;
             }
-            java.util.Arrays.sort(order, (ia, ib) -> Float.compare(distSq[ib], distSq[ia]));
+            java.util.Arrays.sort(order);
 
             if (sub.bodyAlpha > 0.008F) {
                 RenderSystem.setShaderTexture(0, sub.baseTex);
                 BufferBuilder buf = Tesselator.getInstance().begin(
                         VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int k = 0; k < quadCount; k++) {
-                    int base = order[k] * stride;
+                    int base = (int) order[k] * stride;
                     float x0 = q.get(base) - cx,      y0 = q.get(base + 1) - cy,  z0 = q.get(base + 2) - cz;
                     float u0 = q.get(base + 3),       v0 = q.get(base + 4);
                     float x1 = q.get(base + 5) - cx,  y1 = q.get(base + 6) - cy,  z1 = q.get(base + 7) - cz;
@@ -990,7 +1052,7 @@ public final class WenJingWorldVfx {
                 BufferBuilder buf = Tesselator.getInstance().begin(
                         VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
                 for (int k = 0; k < quadCount; k++) {
-                    int base = order[k] * stride;
+                    int base = (int) order[k] * stride;
                     float x0 = q.get(base) - cx,      y0 = q.get(base + 1) - cy,  z0 = q.get(base + 2) - cz;
                     float u0 = q.get(base + 3),       v0 = q.get(base + 4);
                     float x1 = q.get(base + 5) - cx,  y1 = q.get(base + 6) - cy,  z1 = q.get(base + 7) - cz;
@@ -1056,28 +1118,42 @@ public final class WenJingWorldVfx {
     /** 轻量地表探测：按真实碰撞箱顶面返回暴露地面顶面高度（支持台阶/半砖，拒绝把垂直墙体误判为地面导致火焰爬墙）。 */
     private static double probePlumeGroundY(ClientLevel level, double x, double y, double z) {
         if (level == null) return Double.NaN;
-        net.minecraft.core.BlockPos.MutableBlockPos mp = net.minecraft.core.BlockPos.containing(x, y + 0.20D, z).mutable();
+        int sx = Mth.floor(x);
+        int sy = Mth.floor(y + 0.20D);
+        int sz = Mth.floor(z);
+        if (plumeCacheValid && sx == plumeCacheX && sy == plumeCacheY && sz == plumeCacheZ) {
+            return plumeCacheResult;
+        }
+        double result = Double.NaN;
+        SCRATCH_POS.set(sx, sy, sz);
         for (int i = 0; i < 4; i++) {
-            BlockState st = level.getBlockState(mp);
+            BlockState st = level.getBlockState(SCRATCH_POS);
             if (!st.isAir() && st.blocksMotion()) {
-                var shape = st.getCollisionShape(level, mp);
+                var shape = st.getCollisionShape(level, SCRATCH_POS);
                 if (!shape.isEmpty()) {
                     // 若上方方块同样阻挡移动，说明命中垂直墙体而非暴露地面，直接跳过防爬墙
-                    if (level.getBlockState(mp.above()).blocksMotion()) {
-                        return Double.NaN;
+                    SCRATCH_POS_ABOVE.set(sx, SCRATCH_POS.getY() + 1, sz);
+                    if (!level.getBlockState(SCRATCH_POS_ABOVE).blocksMotion()) {
+                        result = SCRATCH_POS.getY() + shape.max(Direction.Axis.Y);
                     }
-                    return mp.getY() + shape.max(Direction.Axis.Y);
+                    break;
                 }
             }
-            mp.move(0, -1, 0);
+            SCRATCH_POS.move(0, -1, 0);
         }
-        return Double.NaN;
+        plumeCacheValid = true;
+        plumeCacheX = sx;
+        plumeCacheY = sy;
+        plumeCacheZ = sz;
+        plumeCacheResult = result;
+        return result;
     }
 
     /** 单喷口 3D 排气平流 + 柔和贴地缓冲滑流步进：提前偏转防 90° 硬折，保持贴地净空防切地与尾端堆叠。 */
     private static void advectThrusterPlume(ClientLevel level, int key, Vec3 nozzleWorld,
                                             Vec3 jetDir, Vec3 backDir, float exhaustSpeed,
                                             float halfW, float lifeSec, float dt) {
+        plumeCacheValid = false;
         Deque<ThrusterPlumeSample> dq = THRUSTER_TRAILS.computeIfAbsent(key, k -> new ArrayDeque<>(68));
         double damp = Math.exp(-dt * 2.65D);
 
@@ -1460,7 +1536,7 @@ public final class WenJingWorldVfx {
                                       List<PhantomWolfEntity> wolves,
                                       List<WenJingBoltEntity> bolts,
                                       Vec3 cam, Vec3 camRight, Vec3 camUp,
-                                      float partialTick, long now, float timeSec) {
+                                      float partialTick, long now, float timeSec, FrustumIntersection clip) {
         setScreenBlend();
         ShaderInstance shader = WenJingShaders.barrageOrbShader;
 
@@ -1471,7 +1547,6 @@ public final class WenJingWorldVfx {
             for (WenJingBarrageEntity barrage : barrages) {
                 for (WenJingBarrageEntity.Bullet b : barrage.getBullets()) {
                     if (!b.alive || b.shape != shape) continue;
-                    any = true;
                     float ageF = b.age + partialTick;
                     float birthEnv = smoothstep01(0.0F, 4.0F, ageF);
                     float deathEnv = smoothstep01(b.maxAge, Math.max(4.0F, b.maxAge - 8.0F), ageF);
@@ -1481,6 +1556,9 @@ public final class WenJingWorldVfx {
                     double bx = Mth.lerp(partialTick, b.prevX, b.x) - cam.x;
                     double by = Mth.lerp(partialTick, b.prevY, b.y) - cam.y;
                     double bz = Mth.lerp(partialTick, b.prevZ, b.z) - cam.z;
+                    // 覆盖旋转方片的对角线及金环最大脉冲，另给浮点舍入留余量。
+                    if (outside(clip, bx, by, bz, b.visualRadius * 4.0F + 0.125F)) continue;
+                    any = true;
                     float r = ((b.color >> 16) & 0xFF) / 255.0F;
                     float g = ((b.color >> 8) & 0xFF) / 255.0F;
                     float bl = (b.color & 0xFF) / 255.0F;
@@ -1489,10 +1567,10 @@ public final class WenJingWorldVfx {
                         float pulse = (b.canSplit && !b.hasSplit && b.age >= 26)
                                 ? (1.20F + 0.16F * Mth.sin(timeSec * 36.0F))
                                 : 1.0F;
-                        drawBillboardQuad(buf, new Vec3(bx, by, bz), camRight, camUp,
+                        drawBillboardQuad(buf, bx, by, bz, camRight, camUp,
                                 b.visualRadius * 1.85F * pulse * scaleEnv, timeSec * 1.8F + b.age * 0.06F, r, g, bl, 0.92F * env);
                     } else {
-                        drawBillboardQuad(buf, new Vec3(bx, by, bz), camRight, camUp,
+                        drawBillboardQuad(buf, bx, by, bz, camRight, camUp,
                                 b.visualRadius * 1.65F * scaleEnv, timeSec * 3.2F + b.age * 0.18F, r, g, bl, 0.90F * env);
                     }
                 }
@@ -1517,6 +1595,7 @@ public final class WenJingWorldVfx {
 
         for (WenJingBoltEntity bolt : bolts) {
             Vec3 bp = entityRenderPos(bolt, partialTick).subtract(cam);
+            if (outside(clip, bp.x, bp.y, bp.z, 0.65F)) continue;
             int col = bolt.getBoltColor();
             float r = ((col >> 16) & 0xFF) / 255.0F;
             float g = ((col >> 8) & 0xFF) / 255.0F;
@@ -1590,8 +1669,9 @@ public final class WenJingWorldVfx {
                 drawBillboardQuad(buf3, fx.pos.subtract(cam), camRight, camUp, rad, timeSec * 14.0F, r, g, bl, 0.90F * fade);
                 any3 = true;
             } else if (fx.kind == WenJingVfxKind.GUN_MUZZLE_TRACER || fx.kind == WenJingVfxKind.EXECUTION_BEAM_RIPPLE) {
+                Vec3 freshMuzzle = resolveFreshMuzzle(level, fx, partialTick, now, t);
                 if (t < 0.45F) {
-                    Vec3 muzzle = (fx.extraInt > 0 ? getLocatorWorldById(level, fx.extraInt, "loc_gun_muzzle", partialTick, fx.pos) : fx.pos).subtract(cam);
+                    Vec3 muzzle = freshMuzzle.subtract(cam);
                     float mFade = 1.0F - t / 0.45F;
                     float mRad = (fx.kind == WenJingVfxKind.EXECUTION_BEAM_RIPPLE ? 0.52F : 0.26F) * (0.7F + 0.4F * mFade);
                     drawBillboardQuad(buf3, muzzle, camRight, camUp, mRad, timeSec * 16.0F, r, g, bl, 0.90F * mFade);
@@ -1794,7 +1874,7 @@ public final class WenJingWorldVfx {
                                        List<WenJingBarrageEntity> barrages,
                                        List<WenJingDroneEntity> drones,
                                        List<WenJingBoltEntity> bolts,
-                                       Vec3 cam, float partialTick, long now, float timeSec) {
+                                       Vec3 cam, float partialTick, long now, float timeSec, FrustumIntersection clip) {
         setScreenBlend();
         ShaderInstance shader = WenJingShaders.plasmaBeamShader;
 
@@ -1870,8 +1950,12 @@ public final class WenJingWorldVfx {
         }
 
         // 3a0. 纯着色器高速等离子光弹体
+        // 仅合并连续且 uniform 相同的光束，颜色和宽度仍逐束写顶点，不重排透明图元。
+        BufferBuilder boltBuffer = null;
+        float previousMode = -1.0F;
         for (WenJingBoltEntity bolt : bolts) {
             Vec3 pos = entityRenderPos(bolt, partialTick).subtract(cam);
+            if (outside(clip, pos.x, pos.y, pos.z, 2.0F)) continue;
             Vec3 vel = bolt.getDeltaMovement();
             Vec3 dir = vel.lengthSqr() > 1e-6 ? vel.normalize() : new Vec3(0, 0, 1);
             int kind = bolt.getBoltKind();
@@ -1884,9 +1968,16 @@ public final class WenJingWorldVfx {
             float headLen = exec ? 0.36F : 0.22F;
             float halfW = exec ? 0.17F : (kind == WenJingBoltEntity.KIND_DRONE_LASER ? 0.075F : 0.085F);
             float beamMode = exec ? 1.0F : (kind == WenJingBoltEntity.KIND_DRONE_LASER ? 2.0F : 0.0F);
-            drawPlasmaBeamSingle(shader, pos.subtract(dir.scale(tailLen)), pos.add(dir.scale(headLen)),
-                    halfW, timeSec, 0.0F, exec ? 1.08F : 0.95F, beamMode, r, g, bl, 0.92F);
+            Vec3 from = pos.subtract(dir.scale(tailLen)), to = pos.add(dir.scale(headLen));
+            if (from.distanceToSqr(to) < 1e-5) continue;
+            if (boltBuffer == null || previousMode != beamMode) {
+                if (boltBuffer != null) endBeamBatch(boltBuffer);
+                boltBuffer = beginBeamBatch(shader, timeSec, 0.0F, exec ? 1.08F : 0.95F, beamMode);
+                previousMode = beamMode;
+            }
+            emitCrossedBeamPlanes(boltBuffer, from, to, halfW, r, g, bl, 0.92F);
         }
+        if (boltBuffer != null) endBeamBatch(boltBuffer);
 
         // 3a. 144fps 纯本地连续匀速【矩阵斩舰炮】主光束（服务端阻尼俯仰 + 3D 地形真实截断 + 淡出冻结防上抬）
         if (activeSweepCannon != null) {
@@ -1967,11 +2058,11 @@ public final class WenJingWorldVfx {
                     drawPlasmaBeamSingle(shader, p0, p1, 0.026F, timeSec, t * 0.4F, 0.95F, 1.0F, 0.04F, 0.90F, 1.0F, 0.65F * blink * ease);
                 }
                 case EXECUTION_BEAM_RIPPLE -> {
-                    Vec3 realStart = (fx.extraInt > 0 ? getLocatorWorldById(level, fx.extraInt, "loc_gun_muzzle", partialTick, fx.pos) : fx.pos).subtract(cam);
+                    Vec3 realStart = resolveFreshMuzzle(level, fx, partialTick, now, t).subtract(cam);
                     drawPlasmaBeamSingle(shader, realStart, p1, 0.28F * fx.scale, timeSec, t, 1.08F, 1.0F, 1.0F, 0.16F, 0.30F, 0.92F);
                 }
                 case GUN_MUZZLE_TRACER -> {
-                    Vec3 realStart = (fx.extraInt > 0 ? getLocatorWorldById(level, fx.extraInt, "loc_gun_muzzle", partialTick, fx.pos) : fx.pos).subtract(cam);
+                    Vec3 realStart = resolveFreshMuzzle(level, fx, partialTick, now, t).subtract(cam);
                     drawPlasmaBeamSingle(shader, realStart, p1, 0.075F * fx.scale, timeSec, t, 0.96F, 0.0F, 0.02F, 0.88F, 1.0F, 0.86F);
                 }
                 case RUNE_PILLAR_ERUPT -> {
@@ -2060,21 +2151,38 @@ public final class WenJingWorldVfx {
         }
 
         // 3e. 折线光枪折点急停期极细激光瞄准丝
+        BufferBuilder aiming = null;
         for (WenJingBarrageEntity barrage : barrages) {
             if (barrage.getMode() != WenJingBarrageEntity.MODE_DOGLEG_LANCES) continue;
             for (WenJingBarrageEntity.Bullet b : barrage.getBullets()) {
                 if (!b.alive || !b.lanceAiming) continue;
                 Vec3 from = new Vec3(b.x, b.y, b.z).subtract(cam);
                 Vec3 to = new Vec3(b.aimTargetX, b.aimTargetY, b.aimTargetZ).subtract(cam);
-                drawPlasmaBeamSingle(shader, from, to, 0.026F, timeSec, 0.0F, 0.96F, 1.0F, 1.0F, 0.22F, 0.34F, 0.72F);
+                if (from.distanceToSqr(to) < 1e-5) continue;
+                if (aiming == null) aiming = beginBeamBatch(shader, timeSec, 0.0F, 0.96F, 1.0F);
+                emitCrossedBeamPlanes(aiming, from, to, 0.026F, 1.0F, 0.22F, 0.34F, 0.72F);
             }
         }
+        if (aiming != null) endBeamBatch(aiming);
+    }
+
+    private static boolean outside(FrustumIntersection clip, double x, double y, double z, float radius) {
+        if (clip == null || Math.max(Math.abs(x), Math.max(Math.abs(y), Math.abs(z))) > 4096) return false;
+        return !clip.testAab((float)x - radius, (float)y - radius, (float)z - radius,
+                (float)x + radius, (float)y + radius, (float)z + radius);
     }
 
     private static void drawPlasmaBeamSingle(ShaderInstance shader, Vec3 a, Vec3 b, float halfW,
                                              float timeSec, float progress, float intensity, float mode,
                                              float r, float g, float bl, float al) {
         if (a.distanceToSqr(b) < 1e-5 || al <= 0.01F) return;
+        BufferBuilder buf = beginBeamBatch(shader, timeSec, progress, intensity, mode);
+        emitCrossedBeamPlanes(buf, a, b, halfW, r, g, bl, al);
+        endBeamBatch(buf);
+    }
+
+    private static BufferBuilder beginBeamBatch(ShaderInstance shader, float timeSec, float progress,
+                                                float intensity, float mode) {
         if (shader != null) {
             WenJingShaders.setUniform(shader, "Time", timeSec);
             WenJingShaders.setUniform(shader, "Progress", progress);
@@ -2084,8 +2192,10 @@ public final class WenJingWorldVfx {
         } else {
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         }
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
-        emitCrossedBeamPlanes(buf, a, b, halfW, r, g, bl, al);
+        return Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+    }
+
+    private static void endBeamBatch(BufferBuilder buf) {
         MeshData mesh = buf.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);
     }
@@ -2782,7 +2892,7 @@ public final class WenJingWorldVfx {
                                          List<WenJingEntity> dyingConstructBosses,
                                          List<WenJingBarrageEntity> barrages,
                                          List<PhantomWolfEntity> wolves,
-                                         Vec3 cam, float partialTick, long now, float timeSec) {
+                                         Vec3 cam, float partialTick, long now, float timeSec, FrustumIntersection clip) {
         setScreenBlend();
         ShaderInstance shader = WenJingShaders.ribbonTrailShader;
 
@@ -2918,6 +3028,7 @@ public final class WenJingWorldVfx {
                 double bx = Mth.lerp(partialTick, b.prevX, b.x) - cam.x;
                 double by = Mth.lerp(partialTick, b.prevY, b.y) - cam.y;
                 double bz = Mth.lerp(partialTick, b.prevZ, b.z) - cam.z;
+                if (outside(clip, bx, by, bz, b.shape == WenJingBarrageEntity.SHAPE_LANCE ? 3.0F : 1.25F)) continue;
                 Vec3 vel = new Vec3(b.vx, b.vy, b.vz);
                 Vec3 dir = vel.lengthSqr() > 1e-6 ? vel.normalize() : new Vec3(0, 0, 1);
                 float r = ((b.color >> 16) & 0xFF) / 255.0F;
@@ -3263,11 +3374,35 @@ public final class WenJingWorldVfx {
     private static void drawStretchedBillboard(BufferBuilder buf, Vec3 center, Vec3 camRight, Vec3 camUp,
                                                float radX, float radY, float spinRad,
                                                float r, float g, float b, float a) {
-        float c = Mth.cos(spinRad), s = Mth.sin(spinRad);
-        Vec3 u = camRight.scale(c * radX).add(camUp.scale(s * radX));
-        Vec3 v = camRight.scale(-s * radY).add(camUp.scale(c * radY));
-        emitQuadUV(buf, center.subtract(u).subtract(v), center.add(u).subtract(v),
-                center.add(u).add(v), center.subtract(u).add(v), 0, 0, 1, 1, r, g, b, a);
+        drawBillboardQuad(buf, center.x, center.y, center.z, camRight, camUp,
+                radX, radY, spinRad, r, g, b, a);
+    }
+
+    private static void drawBillboardQuad(BufferBuilder buf, double x, double y, double z, Vec3 right, Vec3 up,
+                                           float rad, float spin, float r, float g, float b, float a) {
+        drawBillboardQuad(buf, x, y, z, right, up, rad, rad, spin, r, g, b, a);
+    }
+
+    private static void drawBillboardQuad(BufferBuilder buf, double x, double y, double z, Vec3 right, Vec3 up,
+                                           float radX, float radY, float spin, float r, float g, float b, float a) {
+        float c = Mth.cos(spin), s = Mth.sin(spin);
+        // scale 的参数原本先按 float 相乘，坐标运算保持 double，最后写顶点时才转 float。
+        double ur = c * radX, uu = s * radX, vr = -s * radY, vu = c * radY;
+        double ux = right.x * ur + up.x * uu, uy = right.y * ur + up.y * uu, uz = right.z * ur + up.z * uu;
+        double vx = right.x * vr + up.x * vu, vy = right.y * vr + up.y * vu, vz = right.z * vr + up.z * vu;
+        unitQuad(buf, x-ux-vx, y-uy-vy, z-uz-vz, x+ux-vx, y+uy-vy, z+uz-vz,
+                x+ux+vx, y+uy+vy, z+uz+vz, x-ux+vx, y-uy+vy, z-uz+vz, r, g, b, a);
+    }
+
+    private static void unitQuad(BufferBuilder buf, double x0, double y0, double z0, double x1, double y1, double z1,
+                                 double x2, double y2, double z2, double x3, double y3, double z3,
+                                 float r, float g, float b, float a) {
+        buf.addVertex(ID, (float)x0, (float)y0, (float)z0).setUv(0, 0).setColor(r, g, b, a);
+        buf.addVertex(ID, (float)x1, (float)y1, (float)z1).setUv(1, 0).setColor(r, g, b, a);
+        buf.addVertex(ID, (float)x2, (float)y2, (float)z2).setUv(1, 1).setColor(r, g, b, a);
+        buf.addVertex(ID, (float)x0, (float)y0, (float)z0).setUv(0, 0).setColor(r, g, b, a);
+        buf.addVertex(ID, (float)x2, (float)y2, (float)z2).setUv(1, 1).setColor(r, g, b, a);
+        buf.addVertex(ID, (float)x3, (float)y3, (float)z3).setUv(0, 1).setColor(r, g, b, a);
     }
 
     private static void emitCrossedBeamPlanes(BufferBuilder buf, Vec3 a, Vec3 b, float halfW,
@@ -3282,9 +3417,10 @@ public final class WenJingWorldVfx {
 
         for (int i = 0; i < 3; i++) {
             float ang = i * (Mth.PI / 3.0F);
-            Vec3 side = u0.scale(Mth.cos(ang) * halfW).add(v0.scale(Mth.sin(ang) * halfW));
-            emitQuadUV(buf, a.subtract(side), b.subtract(side), b.add(side), a.add(side),
-                    0.0F, 0.0F, 1.0F, 1.0F, r, g, bl, perPlaneA);
+            double u = Mth.cos(ang) * halfW, v = Mth.sin(ang) * halfW;
+            double x = u0.x * u + v0.x * v, y = u0.y * u + v0.y * v, z = u0.z * u + v0.z * v;
+            unitQuad(buf, a.x-x, a.y-y, a.z-z, b.x-x, b.y-y, b.z-z,
+                    b.x+x, b.y+y, b.z+z, a.x+x, a.y+y, a.z+z, r, g, bl, perPlaneA);
         }
     }
 
@@ -3334,9 +3470,7 @@ public final class WenJingWorldVfx {
                                                 float timeSec, float afterburner, float intensity,
                                                 float r, float g, float bl, float alpha) {
         if (dq.isEmpty()) return;
-        ThrusterPlumeSample[] raw = dq.toArray(new ThrusterPlumeSample[0]);
-        int maxN = raw.length + 1;
-        if (maxN < 2) return;
+        int maxN = dq.size() + 1;
 
         // 1. 从实时喷口 (idx=0, u=0) 到最老尾尖 (idx=n-1, u=1) 过滤微抖重合点与瞬步断尾
         Vec3[] pts = new Vec3[maxN];
@@ -3347,14 +3481,15 @@ public final class WenJingWorldVfx {
         pts[n] = liveHeadWorld.subtract(cam);
         widths[n] = liveHalfW;
         lifeLeft[n] = 1.0F;
-        floorYs[n] = raw[raw.length - 1].floorY;
+        floorYs[n] = dq.getLast().floorY;
         n++;
-        for (int i = raw.length - 1; i >= 0; i--) {
-            ThrusterPlumeSample s = raw[i];
+        var samples = dq.descendingIterator();
+        while (samples.hasNext()) {
+            ThrusterPlumeSample s = samples.next();
             Vec3 p = s.pos.subtract(cam);
             double d2 = p.distanceToSqr(pts[n - 1]);
             if (d2 > 12.25D) break; // 瞬步跳变立刻截断，不留悬空残片
-            double minD2 = (i == 0) ? 4.0E-4D : 0.002025D; // 内点最小步距 0.045 格，消除微抖切线翻转
+            double minD2 = !samples.hasNext() ? 4.0E-4D : 0.002025D; // 内点最小步距 0.045 格，消除微抖切线翻转
             if (d2 < minD2) continue;
             pts[n] = p;
             widths[n] = s.halfW;
@@ -3582,12 +3717,15 @@ public final class WenJingWorldVfx {
                                            long now, long lifeNs, float halfW,
                                            float r, float g, float b, float alpha) {
         if (dq.isEmpty()) return false;
-        TrailSample[] raw = dq.toArray(new TrailSample[0]);
-        int n = raw.length + 1;
+        int n = dq.size() + 1;
         boolean emitted = false;
+        var samples = dq.iterator();
+        TrailSample next = samples.next();
         for (int i = 0; i < n - 1; i++) {
-            Vec3 w0 = raw[i].pos;
-            Vec3 w1 = (i + 1 < raw.length) ? raw[i + 1].pos : liveHeadWorld;
+            TrailSample current = next;
+            next = samples.hasNext() ? samples.next() : null;
+            Vec3 w0 = current.pos;
+            Vec3 w1 = next != null ? next.pos : liveHeadWorld;
             Vec3 p0 = w0.subtract(cam);
             Vec3 p1 = w1.subtract(cam);
             Vec3 seg = p1.subtract(p0);
@@ -3595,8 +3733,8 @@ public final class WenJingWorldVfx {
 
             float u0 = i / (float) (n - 1);
             float u1 = (i + 1) / (float) (n - 1);
-            float age0 = 1.0F - Mth.clamp((now - raw[i].bornNanos) / (float) lifeNs, 0.0F, 1.0F);
-            float age1 = (i + 1 < raw.length) ? (1.0F - Mth.clamp((now - raw[i + 1].bornNanos) / (float) lifeNs, 0.0F, 1.0F)) : 1.0F;
+            float age0 = 1.0F - Mth.clamp((now - current.bornNanos) / (float) lifeNs, 0.0F, 1.0F);
+            float age1 = next != null ? (1.0F - Mth.clamp((now - next.bornNanos) / (float) lifeNs, 0.0F, 1.0F)) : 1.0F;
             float a0 = alpha * age0 * age0;
             float a1 = alpha * age1 * age1;
             if (a0 < 0.01F && a1 < 0.01F) continue;
@@ -3638,12 +3776,13 @@ public final class WenJingWorldVfx {
     private static double probeClientGroundY(double x, double refY, double z) {
         ClientLevel lvl = Minecraft.getInstance().level;
         if (lvl == null) return refY - 1.70D;
-        net.minecraft.core.BlockPos.MutableBlockPos mp = net.minecraft.core.BlockPos.containing(x, refY + 0.5D, z).mutable();
+        SCRATCH_POS.set(Mth.floor(x), Mth.floor(refY + 0.5D), Mth.floor(z));
         for (int i = 0; i < 16; i++) {
-            if (!lvl.getBlockState(mp).isAir() && lvl.getBlockState(mp).blocksMotion()) {
-                return mp.getY() + 1.08D;
+            BlockState st = lvl.getBlockState(SCRATCH_POS);
+            if (!st.isAir() && st.blocksMotion()) {
+                return SCRATCH_POS.getY() + 1.08D;
             }
-            mp.move(0, -1, 0);
+            SCRATCH_POS.move(0, -1, 0);
         }
         return refY - 1.70D;
     }

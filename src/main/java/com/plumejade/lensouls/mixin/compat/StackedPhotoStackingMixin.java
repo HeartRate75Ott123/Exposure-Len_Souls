@@ -36,7 +36,7 @@ public abstract class StackedPhotoStackingMixin {
         if (stack == null || stack.isEmpty()) return null;
         net.minecraft.world.item.component.CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = data.getUnsafe();
         return tag.contains("lensouls:ability_type") ? tag.getString("lensouls:ability_type") : null;
     }
 

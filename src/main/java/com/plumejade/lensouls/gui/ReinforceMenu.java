@@ -54,6 +54,8 @@ public class ReinforceMenu extends AbstractContainerMenu {
     private boolean countsDisabled;
     /** 材料物品集合缓存（按数据包版本失效） */
     private Set<Item> materialItems;
+    private Item[] materialOrder;
+    private int[] countBuffer;
     private int materialVersion = Integer.MIN_VALUE;
     /** 上次下发的数量（相同则不再发包） */
     private int[] lastSentCounts;
@@ -187,11 +189,13 @@ public class ReinforceMenu extends AbstractContainerMenu {
      * 材料集合本身按数据包版本缓存，避免每秒重建。
      */
     private void sendCounts() {
-        List<ReinforceMaterial> materials = ReinforceDataLoader.getMaterials();
         Map<Item, Long> tally = ReinforceInventoryScanner.tally(this.player, materialSet());
-        int[] counts = new int[materials.size()];
-        for (int i = 0; i < materials.size(); i++) {
-            Item item = ReinforceInventoryScanner.itemOf(materials.get(i).id());
+        if (countBuffer == null || countBuffer.length != materialOrder.length) {
+            countBuffer = new int[materialOrder.length];
+        }
+        int[] counts = countBuffer;
+        for (int i = 0; i < counts.length; i++) {
+            Item item = materialOrder[i];
             Long value = item == null ? null : tally.get(item);
             long amount = value == null ? 0L : value;
             counts[i] = (int) Math.min(Integer.MAX_VALUE, amount);
@@ -199,7 +203,9 @@ public class ReinforceMenu extends AbstractContainerMenu {
         if (this.player instanceof ServerPlayer serverPlayer) {
             // 数量没变化就不发包：省掉每秒一次的同步，也省掉客户端重建显示列表
             if (java.util.Arrays.equals(counts, this.lastSentCounts)) return;
+            // 发送后数组归数据包所有，不能再作为下次统计的临时缓冲。
             this.lastSentCounts = counts;
+            this.countBuffer = null;
             PacketDistributor.sendToPlayer(serverPlayer,
                     new com.plumejade.lensouls.network.ReinforceCountsPacket(counts));
         }
@@ -211,8 +217,11 @@ public class ReinforceMenu extends AbstractContainerMenu {
         Set<Item> cached = this.materialItems;
         if (cached != null && this.materialVersion == version) return cached;
         Set<Item> set = new java.util.HashSet<>();
-        for (ReinforceMaterial material : ReinforceDataLoader.getMaterials()) {
-            Item item = ReinforceInventoryScanner.itemOf(material.id());
+        List<ReinforceMaterial> materials = ReinforceDataLoader.getMaterials();
+        materialOrder = new Item[materials.size()];
+        for (int i = 0; i < materials.size(); i++) {
+            Item item = ReinforceInventoryScanner.itemOf(materials.get(i).id());
+            materialOrder[i] = item;
             if (item != null) set.add(item);
         }
         this.materialItems = set;

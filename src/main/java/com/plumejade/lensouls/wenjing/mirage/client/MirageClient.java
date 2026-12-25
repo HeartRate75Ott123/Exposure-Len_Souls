@@ -263,9 +263,17 @@ public final class MirageClient {
             // Heavy Roundhouse: Custom single-track whoosh+impact(5.68 -> onset 5.78, heavy peak 5.95 = +30ms after 5.92!)
             if (fireOnce("rh_kick_sfx", 5.68)) sound(WenJingSounds.MIRAGE_ROUNDHOUSE_KICK.get(), 0.90f, 1.00f);
 
-            // Low Iron Sweep: Early wind-up whoosh(7.05 -> peak 7.45 = +30ms after 7.42 floor graze!) + crisp leap cue(7.26)
+            // Low Iron Sweep: Early wind-up whoosh(7.05 -> peak 7.45 = +30ms after 7.42 floor graze!) + crisp leap cue(7.22)
             if (fireOnce("wh_sweep", 7.05))  sound(WenJingSounds.MIRAGE_WHOOSH.get(),     0.68f, 0.86f);
-            if (fireOnce("dg_leap", 7.26))   sound(WenJingSounds.MIRAGE_DODGE_LEAP.get(), 0.52f, 1.02f);
+            if (fireOnce("dg_leap", 7.22))   sound(WenJingSounds.MIRAGE_DODGE_LEAP.get(), 0.52f, 1.02f);
+            if (fireOnce("sweep_jump_sparks", 7.23)) {
+                Vec3 pJ = playerActual(7.23);
+                WenJingWorldVfx.emitFineSparks(new Vec3(pJ.x, FLOOR + 0.04, pJ.z + 0.16), new Vec3(0.0, 0.42, 0.90), 8, 2.8f, 0.095f, 0x8CEEFF, true);
+            }
+            if (fireOnce("sweep_land_sparks", 7.62)) {
+                Vec3 pL = playerActual(7.62);
+                WenJingWorldVfx.emitFineSparks(new Vec3(pL.x, FLOOR + 0.04, pL.z - 0.18), new Vec3(0.0, 0.36, -0.92), 9, 2.9f, 0.098f, 0x8CEEFF, true);
+            }
 
             // Flying Knee(8.12 -> peak 8.15) -> Twin-Palm Blast(8.36 -> peak 8.53 = +30ms after 8.50, zero premature hurt sound!)
             if (fireOnce("fp_knee", 7.98))   sound(WenJingSounds.MIRAGE_FAST_PUNCH_3.get(), 0.50f, 0.92f);
@@ -345,13 +353,13 @@ public final class MirageClient {
             if (fireOnce("dg_slide_r", 11.09)) {
                 sound(WenJingSounds.MIRAGE_DODGE_SLIDE_R.get(), 0.48f, 1.00f);
             }
-            if (fireOnce("em_burst_1", 11.09)) {
+            if (fireOnce("em_burst_1", 11.19)) {
                 sound(WenJingSounds.MIRAGE_EM_BURST.get(), 0.80f, 1.00f);
             }
             if (fireOnce("dg_slide_l", 12.23)) {
                 sound(WenJingSounds.MIRAGE_DODGE_SLIDE_L.get(), 0.48f, 1.02f);
             }
-            if (fireOnce("em_burst_2", 12.24)) {
+            if (fireOnce("em_burst_2", 12.34)) {
                 sound(WenJingSounds.MIRAGE_EM_BURST.get(), 0.80f, 1.05f);
             }
             for (int i = 0; i < MirageCamera.SHOTS.length; i++) {
@@ -360,7 +368,7 @@ public final class MirageClient {
                     Vec3 from = liveMuzzle(st);
                     Vec3 pAim = MirageCamera.player(st - 0.04).add((i % 2 == 0 ? -0.22 : 0.22), 1.05, 0.0);
                     Vec3 overshoot = pAim.add(pAim.subtract(from).normalize().scale(5.0));
-                    vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.05f, 0x00EEFF, 9, 0);
+                    vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.05f, 0x00EEFF, 9, state != null ? state.actor() : 0);
                 }
             }
             // Crisp boot-friction sparks strictly flush on FLOOR + 0.04 at the trailing planted boot during evasive slides!
@@ -376,8 +384,8 @@ public final class MirageClient {
                 }
             }
 
-            // Line 6 (12.68 - 13.80s): Subtle short-jet rise into aerial hover -> "吾名文镜" crisp pure-music accent beat!
-            if (fireOnce("hover_lift", 12.68)) {
+            // Line 6 (12.74 - 13.80s): Subtle short-jet rise into aerial hover -> "吾名文镜" crisp pure-music accent beat!
+            if (fireOnce("hover_lift", 12.74)) {
                 sound(WenJingSounds.MIRAGE_SHORT_JET.get(), 0.36f, 1.12f);
             }
             if (fireOnce("name_freeze", 13.25)) {
@@ -400,32 +408,44 @@ public final class MirageClient {
                 WenJingWorldVfx.emitFineSparks(pAt, new Vec3(0.22, 0.18, -1.0), 10, 3.6f, 0.115f, 0x4CEBFF, true);
             }
 
-            // Line 8 (18.18 - 20.60s): 3 crisp shots cleanly dodged -> Grapple Lock -> Short-Jet Vault -> Red Beam Knockdown!
-            if (fireOnce("gvdodge_1", 18.19)) {
-                sound(WenJingSounds.MIRAGE_DODGE_LEAN.get(), 0.38f, 1.06f);
+            // Line 8 (18.22 - 20.60s): JiCangGui-style lateral flash-step dodging 3 fan-sweep shots -> Grapple Lock -> Vault -> Red Beam!
+            if (fireOnce("gvdodge_1", 18.22)) {
+                sound(JicangguiSounds.DASH.get(), 0.48f, 1.16f);
             }
-            if (fireOnce("em_burst_3", 18.20)) {
-                sound(WenJingSounds.MIRAGE_EM_BURST.get(), 0.74f, 1.12f);
+            if (fireOnce("em_burst_3", 18.24)) {
+                sound(WenJingSounds.MIRAGE_EM_BURST.get(), 0.76f, 1.08f);
             }
-            double[] gvShots = {18.22, 18.36, 18.50};
-            double[][] gvMissOff = {{-0.72, 1.08, 0.0}, {0.72, 1.06, 0.0}, {0.0, 1.62, 0.0}};
+            // Causal 3-shot fan sweep: #1 pierces ghost #1 at launch spot, #2 cuts mid-trail, #3 grazes over crouched landing shoulder!
+            double[] gvShots = {18.26, 18.40, 18.54};
+            Vec3[] gvTargets = {
+                    MirageCamera.at( 0.00, 1.12, -18.80),
+                    MirageCamera.at(-1.35, 1.10, -18.92),
+                    MirageCamera.at(-2.45, 1.48, -19.00),
+            };
+            int actorId = state != null ? state.actor() : 0;
             for (int i = 0; i < gvShots.length; i++) {
                 double st = gvShots[i];
                 if (fireOnce("gvshot_" + i, st)) {
                     Vec3 from = liveMuzzle(st);
-                    Vec3 nearMiss = playerActual(st).add(gvMissOff[i][0], gvMissOff[i][1], gvMissOff[i][2]);
-                    Vec3 shotDir = nearMiss.subtract(from).normalize();
-                    Vec3 overshoot = nearMiss.add(shotDir.scale(5.2));
-                    vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.00f, 0x00EEFF, 8, 0);
-                    // Emit muzzle flash sparks at the actual gun barrel (NOT floating in empty air beside the dodged player!)
-                    WenJingWorldVfx.emitFineSparks(from, shotDir, 7, 3.4f, 0.105f, 0x7CEEFF, false);
+                    Vec3 targetP = gvTargets[i];
+                    Vec3 shotDir = targetP.subtract(from).normalize();
+                    Vec3 overshoot = targetP.add(shotDir.scale(5.2));
+                    vfx(WenJingVfxKind.GUN_MUZZLE_TRACER, from, overshoot, 1.02f, 0x00EEFF, 6, actorId);
                 }
             }
-            if (fireOnce("grapple_fire", 18.66)) {
+            double[] gvLandSparks = {18.58, 18.68};
+            for (int i = 0; i < gvLandSparks.length; i++) {
+                double lt = gvLandSparks[i];
+                if (fireOnce("gvland_" + i, lt)) {
+                    Vec3 pNow = playerActual(lt);
+                    WenJingWorldVfx.emitFineSparks(new Vec3(pNow.x + 0.14, FLOOR + 0.04, pNow.z), new Vec3(0.92, 0.36, -0.18), 8, 2.8f, 0.105f, 0x8CEEFF, true);
+                }
+            }
+            if (fireOnce("grapple_fire", 18.68)) {
                 sound(WenJingSounds.GRAPPLE_FIRE.get(), 0.68f, 1.05f);
             }
-            if (fireOnce("grapple_hit", 18.82)) {
-                Vec3 pChest = playerActual(18.82).add(0.0, 1.10, 0.22);
+            if (fireOnce("grapple_hit", 18.84)) {
+                Vec3 pChest = playerActual(18.84).add(0.0, 1.10, 0.22);
                 sound(WenJingSounds.GRAPPLE_HIT.get(), 0.72f, 1.06f);
                 sound(SoundEvents.PLAYER_HURT, 0.68f, 1.04f);
                 vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.25f, 0x00EEFF, 14, 0);
@@ -434,7 +454,7 @@ public final class MirageClient {
             }
             if (fireOnce("grapple_vault", 18.96)) {
                 Vec3 p0 = MirageCamera.actor(18.96).add(0, 1.15, 0);
-                Vec3 apex = MirageCamera.at(0.4, 5.20, -13.4);
+                Vec3 apex = MirageCamera.at(-0.4, 5.20, -16.80);
                 sound(WenJingSounds.MIRAGE_SHORT_JET.get(), 0.62f, 1.10f);
                 vfx(WenJingVfxKind.BLINK_BURST, p0, apex, 1.15f, 0x00DCFF, 11, 0);
             }
@@ -456,15 +476,13 @@ public final class MirageClient {
                 Vec3 rgt = new Vec3(-Math.cos(rad), 0.0, -Math.sin(rad));
                 // Exact grapple_vault (1.68s) loc_gun_muzzle offset verified from wen_jing_guide.geo.json + wen_jing.animation.json
                 Vec3 from = bp.add(fwd.scale(1.20)).add(rgt.scale(0.455)).add(0.0, 1.481, 0.0);
-                com.plumejade.lensouls.LenSouls.LOGGER.info("[MirageMuzzle] grapple_exec t={} actor={} yaw={} cachedMuzzle={} exactFrom={}",
-                        String.format("%.3f", time), bp, String.format("%.1f", MirageCamera.actorYaw(19.80)), MirageArt.muzzle, from);
                 // Player has whipped around facing -Z toward WenJing -> beam strikes center chest (-Z front)!
                 Vec3 aim = playerActual(19.80).add(0.0, 1.06, -0.22);
                 Vec3 shotDir = aim.subtract(from).normalize();
                 Vec3 overshoot = aim.add(shotDir.scale(6.5));
                 sound(WenJingSounds.CHARGED_EXECUTION.get(), 0.76f, 1.18f);
                 sound(SoundEvents.PLAYER_HURT, 0.78f, 0.94f);
-                vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.40f, 0xFF1E42, 12, 0);
+                vfx(WenJingVfxKind.EXECUTION_BEAM_RIPPLE, from, overshoot, 1.40f, 0xFF1E42, 12, actorId);
                 vfx(WenJingVfxKind.BOLT_HIT_SPARK, aim, Vec3.ZERO, 1.55f, 0xFF1E42, 11, 1);
                 WenJingWorldVfx.emitFineSparks(aim, shotDir, 24, 5.0f, 0.160f, 0xFF3D64, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, aim, Vec3.ZERO, 0.80f, 0, 11, 0);

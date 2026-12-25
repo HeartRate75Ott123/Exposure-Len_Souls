@@ -81,6 +81,9 @@ public class AbilityRadialScreen extends Screen {
     private final List<AbilityType> items = new ArrayList<>(
             com.plumejade.lensouls.ability.handler.CameraInputHandler.filterHeld(
                     ClientAbilityCache.getUnlockedInDisplayOrder()));
+    private final java.util.EnumMap<AbilityType, ItemStack> icons = new java.util.EnumMap<>(AbilityType.class);
+    private final java.util.EnumMap<AbilityType, Component> labels = new java.util.EnumMap<>(AbilityType.class);
+    private final Component hintText = Component.translatable("gui.lensouls.ability.wheel_hint");
     private final long openedAtMs = Util.getMillis();
     private final SliceAnim anim = new SliceAnim();
 
@@ -190,16 +193,16 @@ public class AbilityRadialScreen extends Screen {
         Component text;
         int color;
         if (hovered >= 0 && hovered < items.size()) {
-            text = Component.translatable(items.get(hovered).getNameKey());
+            text = labels.computeIfAbsent(items.get(hovered), type -> Component.translatable(type.getNameKey()));
             color = 0xFFFFFFFF;
         } else {
-            text = Component.translatable("gui.lensouls.ability.wheel_title");
+            text = this.title;
             color = 0xFFDDDDDD;
         }
         int alpha = (int) (Math.min(1f, fade) * 255f);
         g.drawCenteredString(this.font, text, cx, cy - 6, (alpha << 24) | (color & 0x00FFFFFF));
 
-        Component hint = Component.translatable("gui.lensouls.ability.wheel_hint");
+        Component hint = hintText;
         int hintAlpha = (int) (Math.min(1f, fade) * 170f);
         g.drawCenteredString(this.font, hint, cx, cy + 5, (hintAlpha << 24) | 0x00AAAAAA);
     }
@@ -240,8 +243,8 @@ public class AbilityRadialScreen extends Screen {
         return (idx < 0 || idx >= count) ? -1 : idx;
     }
 
-    private static ItemStack iconOf(AbilityType type) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(type.getIconItemId()));
+    private ItemStack iconOf(AbilityType type) {
+        return icons.computeIfAbsent(type, key -> new ItemStack(BuiltInRegistries.ITEM.get(key.getIconItemId())));
     }
 
     // ========== 逐扇区缓动（对齐 EZActions 的 SliceHoverAnim） ==========

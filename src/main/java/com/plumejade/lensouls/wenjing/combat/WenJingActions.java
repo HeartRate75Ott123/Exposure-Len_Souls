@@ -55,10 +55,23 @@ public final class WenJingActions {
         mgr.register("p3_overclock_meteor", OverclockMeteorAction::new);
     }
 
+    /** 右手瞄准态精确枪口世界坐标（与 wen_jing.geo.json 的 Right Arm / pistol_r / loc_gun_muzzle 对齐）。 */
+    private static Vec3 aimedMuzzlePos(WenJingEntity boss) {
+        float rad = boss.getYRot() * Mth.DEG_TO_RAD;
+        double fwdX = -Mth.sin(rad);
+        double fwdZ = Mth.cos(rad);
+        double rgtX = -Mth.cos(rad);
+        double rgtZ = -Mth.sin(rad);
+        return boss.position().add(fwdX * 0.90D + rgtX * 0.36D, 1.44D, fwdZ * 0.90D + rgtZ * 0.36D);
+    }
+
     /** 受限真实速度预判瞄准（使用服务端真实差分速度 boss.getTrackedTargetVel()，彻底治好马枪！）。 */
     private static Vec3 leadAimDir(WenJingEntity boss, @Nullable LivingEntity target, double boltSpeed, double leadFactor) {
+        return leadAimDir(boss, aimedMuzzlePos(boss), target, boltSpeed, leadFactor);
+    }
+
+    private static Vec3 leadAimDir(WenJingEntity boss, Vec3 from, @Nullable LivingEntity target, double boltSpeed, double leadFactor) {
         if (target != null && target.isAlive()) {
-            Vec3 from = boss.position().add(0, 1.55, 0);
             Vec3 to = target.position().add(0, target.getBbHeight() * 0.55, 0);
             double dist = from.distanceTo(to);
             double flightTicks = Mth.clamp(dist / Math.max(0.5D, boltSpeed), 0.0D, 14.0D);
@@ -111,15 +124,15 @@ public final class WenJingActions {
                 return;
             }
 
-            // ① 三连点射（t=2, 5, 8 逐发精准卡点单发脆响 + 音高递增 + 真实枪口吸附 + 抛壳光棱）
+            // ① 三连点射（t=4, 6, 9：留出 2t 过渡 + 0.10s 平滑抬臂后开火，消除首枪歪到腰胯）
             if (t <= 10) {
                 boss.faceEntity(target, 36.0F);
-                if (t == 2 || t == 5 || t == 8) {
-                    int shotIdx = (t - 2) / 3;
+                if (t == 4 || t == 6 || t == 9) {
+                    int shotIdx = (t == 4 ? 0 : (t == 6 ? 1 : 2));
                     double lead = shotIdx == 0 ? 0.15D : (shotIdx == 1 ? 0.72D : 0.35D);
                     float turnDeg = shotIdx == 0 ? 3.2F : (shotIdx == 1 ? 3.8F : 4.6F);
-                    Vec3 muzzle = boss.position().add(0, 1.45, 0);
-                    Vec3 dir = leadAimDir(boss, target, 2.20D, lead);
+                    Vec3 muzzle = aimedMuzzlePos(boss);
+                    Vec3 dir = leadAimDir(boss, muzzle, target, 2.20D, lead);
                     WenJingBoltEntity.spawn(sl, boss, muzzle, dir.scale(2.20D),
                             WenJingBoltEntity.KIND_PISTOL, 5.5F, 0x00DCFF, false, 0.22F)
                             .setHoming(target, turnDeg, 9 + shotIdx);
@@ -227,8 +240,8 @@ public final class WenJingActions {
             // ⑤ 背身处决（t=34：2.55 格/t 真实速度预判 + 轻追踪破盾重炮 + 命中 6% 吸血）
             if (t == 34) {
                 boss.faceEntity(target, 60.0F);
-                Vec3 muzzle = boss.position().add(0, 1.48, 0);
-                Vec3 dir = leadAimDir(boss, target, 2.55D, 0.55D);
+                Vec3 muzzle = aimedMuzzlePos(boss);
+                Vec3 dir = leadAimDir(boss, muzzle, target, 2.55D, 0.55D);
                 WenJingBoltEntity.spawn(sl, boss, muzzle, dir.scale(2.55D),
                         WenJingBoltEntity.KIND_EXECUTION, 14.0F, 0xFF1E42, true, 0.78F)
                         .setHoming(target, 2.4F, 8);
@@ -325,8 +338,8 @@ public final class WenJingActions {
             }
             if (t == 16) {
                 boss.faceEntity(target, 180.0F);
-                Vec3 muzzle = boss.position().add(0, 1.55, 0);
-                Vec3 d = leadAimDir(boss, target, 1.85D, 0.50D);
+                Vec3 muzzle = aimedMuzzlePos(boss);
+                Vec3 d = leadAimDir(boss, muzzle, target, 1.85D, 0.50D);
                 WenJingBoltEntity.spawn(sl, boss, muzzle, d.scale(1.85D),
                         WenJingBoltEntity.KIND_PISTOL, 6.0F, 0x00DCFF, false, 0.20F);
                 WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(d.scale(11.0)),
@@ -350,7 +363,7 @@ public final class WenJingActions {
     // ------------------------------------------------------------------
     private static final class GunBurstAction extends WenJingAction {
         GunBurstAction() {
-            super("gun_burst", "gun_burst", 16, 34, 3.0D, 36.0D, 20, 1, 2, Category.GUN_MELEE);
+            super("gun_burst", "gun_burst", 18, 34, 3.0D, 36.0D, 20, 1, 2, Category.GUN_MELEE);
         }
 
         @Override
@@ -362,11 +375,11 @@ public final class WenJingActions {
         protected void onTick(WenJingEntity boss, @Nullable LivingEntity target, int t) {
             if (!(boss.level() instanceof ServerLevel sl) || target == null) return;
             boss.faceEntity(target, 40.0F);
-            if (t == 3 || t == 6 || t == 9) {
-                int idx = (t - 3) / 3;
+            if (t == 4 || t == 7 || t == 11) {
+                int idx = (t == 4 ? 0 : (t == 7 ? 1 : 2));
                 double lead = idx == 0 ? 0.55D : (idx == 1 ? 0.85D : 0.25D);
-                Vec3 muzzle = boss.position().add(0, 1.55, 0);
-                Vec3 dir = leadAimDir(boss, target, 2.15D, lead);
+                Vec3 muzzle = aimedMuzzlePos(boss);
+                Vec3 dir = leadAimDir(boss, muzzle, target, 2.15D, lead);
                 WenJingBoltEntity.spawn(sl, boss, muzzle, dir.scale(2.15D),
                         WenJingBoltEntity.KIND_PISTOL, 6.0F, 0x00DCFF, false, 0.18F);
                 WenJingEntity.broadcastVfx(sl, WenJingVfxKind.GUN_MUZZLE_TRACER, muzzle, muzzle.add(dir.scale(12.0)),
@@ -398,8 +411,11 @@ public final class WenJingActions {
                 WenJingEntity.broadcastSound(sl, boss.position(), WenJingSounds.BOOK_FLIP.getId().getPath(), 1.05F, 0.95F);
             }
             if (t == 14) {
-                List<WenJingDroneEntity> existing = sl.getEntitiesOfClass(WenJingDroneEntity.class, boss.getBoundingBox().inflate(36.0D),
-                        d -> d.isAlive() && !d.isDeconstructing() && (d.getVariant() == WenJingDroneEntity.VARIANT_PRISM || d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD));
+                List<WenJingDroneEntity> existing = new java.util.ArrayList<>(4);
+                sl.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(WenJingDroneEntity.class),
+                        boss.getBoundingBox().inflate(36.0D),
+                        d -> d.isAlive() && !d.isDeconstructing() && (d.getVariant() == WenJingDroneEntity.VARIANT_PRISM
+                                || d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD), existing, 4);
                 boolean hasShield = existing.stream().anyMatch(d -> d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD);
 
                 int slots = Math.max(0, 4 - existing.size());
@@ -539,7 +555,9 @@ public final class WenJingActions {
         protected void onTick(WenJingEntity boss, @Nullable LivingEntity target, int t) {
             if (!(boss.level() instanceof ServerLevel sl)) return;
             if (t == 12) {
-                List<PhantomWolfEntity> existing = sl.getEntitiesOfClass(PhantomWolfEntity.class, boss.getBoundingBox().inflate(42.0D), LivingEntity::isAlive);
+                List<PhantomWolfEntity> existing = new java.util.ArrayList<>(3);
+                sl.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(PhantomWolfEntity.class),
+                        boss.getBoundingBox().inflate(42.0D), LivingEntity::isAlive, existing, 3);
                 int toSpawn = Math.max(0, 3 - existing.size());
                 if (toSpawn > 0) {
                     boolean[] usedSlot = new boolean[3];

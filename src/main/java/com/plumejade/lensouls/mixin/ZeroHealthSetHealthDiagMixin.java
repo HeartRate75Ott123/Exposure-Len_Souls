@@ -40,13 +40,13 @@ public abstract class ZeroHealthSetHealthDiagMixin {
         StringBuilder sb = new StringBuilder();
         for (StackTraceElement el : stack) {
             String cn = el.getClassName();
-            if (cn.contains("actuallyHurt") || cn.contains("hurt") || cn.endsWith(".die")
-                    || cn.contains("ServerPlayer.die") || cn.contains("LivingEntity.die")) {
+            String mn = el.getMethodName();
+            if ("actuallyHurt".equals(mn) || "hurt".equals(mn) || "die".equals(mn)) {
                 normalDeathFlow = true;
             }
             if (sb.length() < 1400 && (cn.contains("lensouls") || cn.contains("minecraft.world"))) {
                 sb.append(System.lineSeparator()).append("    at ")
-                        .append(cn).append('.').append(el.getMethodName()).append(':')
+                        .append(cn).append('.').append(mn).append(':')
                         .append(el.getLineNumber());
             }
         }

@@ -779,9 +779,8 @@ public class FeatherAbyssHandler {
      */
     public static void correctElementBonusAfterTaken(LivingDamageEvent.Pre event, ServerPlayer player, float factor) {
         try {
-            boolean curse = CurseManager.on(player, DEF, E12_MALICE);
-            boolean reversed = CurseManager.rev(player, DEF, E12_MALICE);
-            if (!curse && !reversed) return;
+            if (!CurseManager.isActive(player, DEF)) return;
+            boolean curse = !CurseManager.isReversed(player, DEF, E12_MALICE);
             if (factor <= 0.0f) return;
             float current = event.getNewDamage();
             if (current <= 0.0f) return;
@@ -936,9 +935,8 @@ public class FeatherAbyssHandler {
             for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
                     entity.getBoundingBox().inflate(16))) {
                 if (!hasAbyss(player)) continue;
-                boolean curse = CurseManager.on(player, DEF, E5_AUTISM);
-                boolean reversed = CurseManager.rev(player, DEF, E5_AUTISM);
-                if (!curse && !reversed) continue;
+                if (!CurseManager.isActive(player, DEF)) continue;
+                boolean curse = !CurseManager.isReversed(player, DEF, E5_AUTISM);
                 // 每次自闭魔法伤害都清除玩家无敌帧，保证 0.5 点必中（不被上次受击的无敌帧吞掉）
                 ((EntityInvulnerableTimeAccessor) (Object) player).lensouls$setInvulnerableTime(0);
                 player.hurt(player.level().damageSources().magic(), 0.5f);
@@ -1081,7 +1079,11 @@ public class FeatherAbyssHandler {
     /** 身边 radius 格内是否存在不少于 min 只怪物 */
     private static boolean hasEnoughNearbyMobs(ServerPlayer player, double radius, int min) {
         AABB box = new AABB(player.blockPosition()).inflate(radius);
-        return player.level().getEntitiesOfClass(Monster.class, box).size() >= min;
+        if (min <= 0) return true;
+        var matches = new java.util.ArrayList<Monster>(min);
+        player.level().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Monster.class),
+                box, net.minecraft.world.entity.EntitySelector.NO_SPECTATORS, matches, min);
+        return matches.size() >= min;
     }
 
     /**
@@ -1463,9 +1465,22 @@ public class FeatherAbyssHandler {
      * 长时间不下线时会缓慢累积，所以这里定期回收（正常路径由击杀时的 remove 清掉）。
      */
     private static void pruneOneShotCandidates(long now) {
-        if (ONESHOT_KILL.isEmpty()) return;
+        if (ONESHOT_KILL.isEmpty() && E11_CONFIRM.isEmpty()) return;
         ONESHOT_KILL.values().removeIf(t -> now - t.tick() > 60L);
         E11_CONFIRM.values().removeIf(c -> now - c.tick() > 5L);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        PENDING_SUMMONS.clear();
+        DELAYED_SUMMONS.clear();
+        ONESHOT_KILL.clear();
+        E11_CONFIRM.clear();
+        ARMOR_STACKS.clear();
+        ATTACK_STACKS.clear();
+        PENDING_REVERSE.clear();
+        PENDING_AT.clear();
+        JOIN_BATCH.clear();
     }
 
     // ---- e5 / e12「且存活」待结算 ----

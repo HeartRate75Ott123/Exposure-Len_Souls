@@ -6,9 +6,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 
 /**
  * 照片弹幕「最大生命百分比伤害」10tick 内置间隔。
@@ -24,7 +22,14 @@ public class PhotoPercentDamageThrottleHandler {
     private static final int INTERVAL = 10;
 
     /** key=(弹幕实体Id<<32)|目标Id → 最近一次允许结算的 gameTime（仅服务端） */
-    private static final Map<Long, Long> LAST_ALLOWED = new HashMap<>();
+    private static final Long2LongOpenHashMap LAST_ALLOWED = new Long2LongOpenHashMap();
+    private static long lastPrune = Long.MIN_VALUE;
+
+    @SubscribeEvent
+    public static void onStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        LAST_ALLOWED.clear();
+        lastPrune = Long.MIN_VALUE;
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
@@ -32,30 +37,32 @@ public class PhotoPercentDamageThrottleHandler {
 
         Entity direct = event.getSource().getDirectEntity();
         if (direct == null) return;
-        if (!direct.getPersistentData().getBoolean("lensouls:photo_proj")) return;
-        if (!direct.getPersistentData().getBoolean("lensouls:photo_percent")) return;
+        var tag = direct.getPersistentData();
+        if (!tag.getBoolean("lensouls:photo_proj") || !tag.getBoolean("lensouls:photo_percent")) return;
 
         LivingEntity target = event.getEntity();
         long now = target.level().getGameTime();
         long key = ((long) direct.getId() << 32) | (target.getId() & 0xFFFFFFFFL);
 
-        Long last = LAST_ALLOWED.get(key);
-        if (last != null && now - last < INTERVAL) {
+        long last = LAST_ALLOWED.getOrDefault(key, now - INTERVAL);
+        if (now - last < INTERVAL) {
             // 间隔内：该百分比弹幕本次不造成伤害（不取消、不影响其它弹幕）
             event.setNewDamage(0f);
             return;
         }
 
         LAST_ALLOWED.put(key, now);
-        if (LAST_ALLOWED.size() > 256) {
+        // 同一 gameTime 内新写入的时间绝不可能早于本轮清理阈值。
+        if (LAST_ALLOWED.size() > 256 && lastPrune != now) {
+            lastPrune = now;
             prune(now - 40);
         }
     }
 
     private static void prune(long olderThan) {
-        Iterator<Map.Entry<Long, Long>> it = LAST_ALLOWED.entrySet().iterator();
+        var it = LAST_ALLOWED.long2LongEntrySet().fastIterator();
         while (it.hasNext()) {
-            if (it.next().getValue() < olderThan) it.remove();
+            if (it.next().getLongValue() < olderThan) it.remove();
         }
     }
 

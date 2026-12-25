@@ -245,16 +245,18 @@ void main() {
     col = mix(col, cZenith, smoothstep(0.45, 1.0, g));
 
     // 极光帘幕：在方位/高度上拉伸取样的细密竖帘，只占一侧天空
-    float azA = atan(dir.z, dir.x);
     float elA = asin(clamp(dir.y, -1.0, 1.0));
-    vec3 ac = vec3(cos(azA) * 1.15, elA * 5.2, sin(azA) * 1.15);
-    float curtain = ridged3(ac * 1.9 + vec3(0.0, t * 0.004, 0.0));
-    curtain = pow(smoothstep(0.46, 0.94, curtain), 1.6);
     float sideA = smoothstep(0.04, 0.20, elA) * (1.0 - smoothstep(0.30, 0.62, elA));
-    float dAzA = abs(mod(azA - 2.45 + PI, TAU) - PI);   // 环绕角差，避免 ±PI 接缝
-    float bandA = exp(-pow(dAzA / 1.15, 2.0));
-    col += mix(vec3(0.010, 0.100, 0.230), vec3(0.020, 0.220, 0.250),
-               smoothstep(0.06, 0.40, elA)) * curtain * sideA * bandA * 0.55;
+    if (sideA > 0.0) {
+        float azA = atan(dir.z, dir.x);
+        vec3 ac = vec3(cos(azA) * 1.15, elA * 5.2, sin(azA) * 1.15);
+        float curtain = ridged3(ac * 1.9 + vec3(0.0, t * 0.004, 0.0));
+        curtain = pow(smoothstep(0.46, 0.94, curtain), 1.6);
+        float dAzA = abs(mod(azA - 2.45 + PI, TAU) - PI);   // 环绕角差，避免 ±PI 接缝
+        float bandA = exp(-pow(dAzA / 1.15, 2.0));
+        col += mix(vec3(0.010, 0.100, 0.230), vec3(0.020, 0.220, 0.250),
+                   smoothstep(0.06, 0.40, elA)) * curtain * sideA * bandA * 0.55;
+    }
 
     // 高空细碎星云
     float dust = fbm3(dir * 4.2 + vec3(1.7, 5.3, 9.1));
@@ -272,13 +274,15 @@ void main() {
     //  2. 星空（先铺，表盘会盖住中间一部分）
     // =====================================================================
     float starMask = smoothstep(-0.03, 0.10, dir.y) * (1.0 - 0.55 * mw);
-    vec3 stars = vec3(0.0);
-    stars += starLayer(dir, 140.0, 0.055, 0.060, 3.0, 1.55, px);
-    stars += starLayer(dir, 74.0, 0.050, 0.085, 27.0, 2.90, px);
-    stars += starLayer(dir, 33.0, 0.038, 0.110, 71.0, 5.20, px);
-    stars += starLayer(dir, 15.0, 0.026, 0.028, 113.0, 9.00, px);
-    stars *= starMask;
-    col += stars;
+    if (starMask > 0.0) {
+        vec3 stars = vec3(0.0);
+        stars += starLayer(dir, 140.0, 0.055, 0.060, 3.0, 1.55, px);
+        stars += starLayer(dir, 74.0, 0.050, 0.085, 27.0, 2.90, px);
+        stars += starLayer(dir, 33.0, 0.038, 0.110, 71.0, 5.20, px);
+        stars += starLayer(dir, 15.0, 0.026, 0.028, 113.0, 9.00, px);
+        stars *= starMask;
+        col += stars;
+    }
 
     // =====================================================================
     //  3. 星盘大环 + 机芯齿轮（远景层）
@@ -342,32 +346,34 @@ void main() {
     // =====================================================================
     //  5. 表盘：暗玻璃面 + 玑镂纹 + 冰裂
     // =====================================================================
-    vec3 faceCol = mix(vec3(0.008, 0.024, 0.062), vec3(0.026, 0.100, 0.180),
-                       smoothstep(0.0, R_FACE, r));
+    if (faceMask > 0.0) {
+        vec3 faceCol = mix(vec3(0.008, 0.024, 0.062), vec3(0.026, 0.100, 0.180),
+                           smoothstep(0.0, R_FACE, r));
 
-    // 玑镂纹（watch dial guilloché）：同心细密涟漪；频率随像素角自适应 → 永不摩尔纹
-    float gFreq = clamp(0.34 / max(px, 1e-5), 40.0, 420.0);
-    float guill = sin(r * gFreq - az * 2.0) * 0.5 + 0.5;
-    faceCol += vec3(0.038, 0.092, 0.150) * guill * 0.42;
+        // 玑镂纹（watch dial guilloché）：同心细密涟漪；频率随像素角自适应 → 永不摩尔纹
+        float gFreq = clamp(0.34 / max(px, 1e-5), 40.0, 420.0);
+        float guill = sin(r * gFreq - az * 2.0) * 0.5 + 0.5;
+        faceCol += vec3(0.038, 0.092, 0.150) * guill * 0.42;
 
-    // 冰晶裂纹：细、稀疏，只在表盘外缘区域
-    float crack = ridged2(dir * 52.0 + 3.7);
-    float crackMask = smoothstep(0.84, 0.995, crack)
-                    * smoothstep(R_FACE * 1.02, R_FACE * 0.46, r);
-    faceCol += vec3(0.16, 0.42, 0.62) * crackMask * 0.28;
+        // 冰晶裂纹：细、稀疏，只在表盘外缘区域
+        float crack = ridged2(dir * 52.0 + 3.7);
+        float crackMask = smoothstep(0.84, 0.995, crack)
+                        * smoothstep(R_FACE * 1.02, R_FACE * 0.46, r);
+        faceCol += vec3(0.16, 0.42, 0.62) * crackMask * 0.28;
 
-    // 玻璃反光：表盘左上象限的一团柔光（单片玻璃斜光，不做同心环）
-    vec2 lp = vec2(dot(dir, ax), dot(dir, ay)) / R_FACE;
-    float sheen = exp(-dot(lp - vec2(-0.40, 0.52), lp - vec2(-0.40, 0.52)) / 0.30);
-    faceCol += vec3(0.12, 0.30, 0.48) * sheen * 0.34;
+        // 玻璃反光：表盘左上象限的一团柔光（单片玻璃斜光，不做同心环）
+        vec2 lp = vec2(dot(dir, ax), dot(dir, ay)) / R_FACE;
+        float sheen = exp(-dot(lp - vec2(-0.40, 0.52), lp - vec2(-0.40, 0.52)) / 0.30);
+        faceCol += vec3(0.12, 0.30, 0.48) * sheen * 0.34;
 
-    // 风在表盘上的投影：让风"掠过"表面，产生前后层次
-    faceCol *= 1.0 - 0.22 * windGlow;
+        // 风在表盘上的投影：让风"掠过"表面，产生前后层次
+        faceCol *= 1.0 - 0.22 * windGlow;
 
-    // 内缘内阴影：让表盘像一块有厚度的玻璃/蓝宝石
-    faceCol *= 1.0 - 0.55 * smoothstep(R_FACE * 0.72, R_FACE, r);
+        // 内缘内阴影：让表盘像一块有厚度的玻璃/蓝宝石
+        faceCol *= 1.0 - 0.55 * smoothstep(R_FACE * 0.72, R_FACE, r);
 
-    col = mix(col, faceCol, faceMask * 0.88);
+        col = mix(col, faceCol, faceMask * 0.88);
+    }
 
     // 表盘外缘双层环 + 外辉光
     float rimOuter = ringLine(r, R_FACE, px * 1.5, px * 1.7);
@@ -375,7 +381,8 @@ void main() {
     col += mix(vec3(0.42, 0.88, 1.00), vec3(0.95, 1.00, 1.00), 0.40) * rimOuter * 0.95;
     col += vec3(0.26, 0.60, 0.86) * rimInner * 0.40;
 
-    float halo = exp(-pow((r - R_FACE) / 0.070, 2.0));
+    float haloU = (r - R_FACE) / 0.070;
+    float halo = exp(-(haloU * haloU));
     col += vec3(0.09, 0.32, 0.58) * halo * 0.42;
 
     // ---- 刻度（换算到弧长做 AA） ----
@@ -461,7 +468,8 @@ void main() {
         float phase = fract(t * 0.40);
         float rr = phase * R_FACE * 1.30;
         float waveWidth = 0.008 + 0.014 * phase;
-        float pulse = exp(-pow((r - rr) / waveWidth, 2.0)) * (1.0 - phase) * (1.0 - phase);
+        float pulseU = (r - rr) / waveWidth;
+        float pulse = exp(-(pulseU * pulseU)) * (1.0 - phase) * (1.0 - phase);
         col += vec3(0.16, 0.50, 0.95) * pulse * 0.50;
     }
 
@@ -472,7 +480,8 @@ void main() {
         vec3 rnd = hash33(cell + 5.0);
         float d = length(dc - (cell + 0.5 + (rnd - 0.5) * 0.8));
         float spark = (1.0 - smoothstep(0.05, 0.10 + px * 60.0, d)) * step(0.86, rnd.z);
-        float zone = exp(-pow((r - R_FACE * 1.25) / 0.42, 2.0));
+        float zoneU = (r - R_FACE * 1.25) / 0.42;
+        float zone = exp(-(zoneU * zoneU));
         col += vec3(0.60, 0.92, 1.00) * spark * zone * 0.55;
     }
 

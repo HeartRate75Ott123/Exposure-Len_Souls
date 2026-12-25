@@ -46,6 +46,15 @@ public class HitChanceHandler {
     /** 命中率被压到下限时的 WARN 节流（UUID → 下次允许打印的游戏刻） */
     private static final java.util.Map<java.util.UUID, Long> WARN_AT = new java.util.concurrent.ConcurrentHashMap<>();
 
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) WARN_AT.remove(event.getEntity().getUUID());
+    }
+
+    public static void clearAll() {
+        WARN_AT.clear();
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         ServerPlayer attacker = resolvePlayerAttacker(event.getSource().getEntity(), event.getSource().getDirectEntity());
@@ -77,7 +86,7 @@ public class HitChanceHandler {
         if (miss) {
             event.setCanceled(true);
         }
-        com.plumejade.lensouls.handler.curse.AttackDiag.log(
+        if (com.plumejade.lensouls.handler.curse.AttackDiag.enabled()) com.plumejade.lensouls.handler.curse.AttackDiag.log(
                 "命中率 raw={} 取用={} 掷骰={} → {} 目标={}",
                 String.format("%.3f", raw), String.format("%.3f", chance),
                 miss ? "未命中" : "命中", miss ? "取消伤害" : "放行",

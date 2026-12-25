@@ -44,6 +44,14 @@ import java.util.List;
 public final class DawnCoreAuraRenderer {
 
     private static final int ARC_SEGMENTS = 36;
+    private static final float[] ARC_COS = new float[ARC_SEGMENTS + 1], ARC_SIN = new float[ARC_SEGMENTS + 1];
+    static {
+        for (int i = 0; i <= ARC_SEGMENTS; i++) {
+            double angle = (i / (float) ARC_SEGMENTS) * Math.PI * 2.0D;
+            ARC_COS[i] = (float) Math.cos(angle);
+            ARC_SIN[i] = (float) Math.sin(angle);
+        }
+    }
     private static final int TENDRIL_SEGMENTS = 22;
     private static final double MAX_RENDER_DIST_SQ = 160.0D * 160.0D;
 
@@ -84,13 +92,11 @@ public final class DawnCoreAuraRenderer {
 
         Camera camera = event.getCamera();
         Vec3 camPos = camera.getPosition();
-        List<DawnCoreEntity> cores = new ArrayList<>(2);
-        for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof DawnCoreEntity core && !core.isRemoved()) {
-                if (core.distanceToSqr(camPos) <= MAX_RENDER_DIST_SQ) {
-                    cores.add(core);
-                }
-            }
+        var candidates = com.plumejade.lensouls.client.fx.FrameEntitiesIndex.world(mc.level, event).cores();
+        if (candidates.isEmpty()) return;
+        List<DawnCoreEntity> cores = new ArrayList<>(candidates.size());
+        for (DawnCoreEntity core : candidates) {
+            if (!core.isRemoved() && core.distanceToSqr(camPos) <= MAX_RENDER_DIST_SQ) cores.add(core);
         }
         if (cores.isEmpty()) return;
 
@@ -361,16 +367,12 @@ public final class DawnCoreAuraRenderer {
         float rOut = radius + halfWidth * 0.78F;
         float yTilt = halfWidth * 0.62F;
 
+        p0In.set(ARC_COS[0] * rIn, -yTilt, ARC_SIN[0] * rIn).rotate(rot);
+        p0Out.set(ARC_COS[0] * rOut, yTilt, ARC_SIN[0] * rOut).rotate(rot);
         for (int i = 0; i < ARC_SEGMENTS; i++) {
             float u0 = i / (float) ARC_SEGMENTS;
             float u1 = (i + 1) / (float) ARC_SEGMENTS;
-            double a0 = u0 * Math.PI * 2.0D;
-            double a1 = u1 * Math.PI * 2.0D;
-            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
-            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
-
-            p0In.set(c0 * rIn, -yTilt, s0 * rIn).rotate(rot);
-            p0Out.set(c0 * rOut, yTilt, s0 * rOut).rotate(rot);
+            float c1 = ARC_COS[i + 1], s1 = ARC_SIN[i + 1];
             p1In.set(c1 * rIn, -yTilt, s1 * rIn).rotate(rot);
             p1Out.set(c1 * rOut, yTilt, s1 * rOut).rotate(rot);
 
@@ -378,6 +380,8 @@ public final class DawnCoreAuraRenderer {
             buf.addVertex(ox + p1In.x, oy + p1In.y, oz + p1In.z).setUv(u1, 0.0F).setColor(r, g, b, a);
             buf.addVertex(ox + p1Out.x, oy + p1Out.y, oz + p1Out.z).setUv(u1, 1.0F).setColor(r, g, b, a);
             buf.addVertex(ox + p0Out.x, oy + p0Out.y, oz + p0Out.z).setUv(u0, 1.0F).setColor(r, g, b, a);
+            p0In.set(p1In);
+            p0Out.set(p1Out);
         }
     }
 

@@ -870,10 +870,10 @@ public final class MirageArt {
                     double sideX = sin(spreadAngle) * (3.85 + (idx % 3) * 1.15);
                     double arcY = 0.50 + ((idx * 3 + wave) % 4) * 0.50;
                     double archH = 0.78 + (idx % 3) * 0.28;
-                    Vec3 pTarget = MirageCamera.at(sideX, arcY, -17.2);
+                    Vec3 pTarget = MirageCamera.at(sideX, arcY, -21.8);
 
-                    // Compute exact pass-by clearance at player's Z-plane (u ≈ 0.66) and smoothly carve a 1.28-block safe corridor!
-                    double uPass = 0.66;
+                    // Compute exact pass-by clearance at player's Z-plane (-18.80, u ≈ 0.74) and smoothly carve a 1.28-block safe corridor!
+                    double uPass = 0.74;
                     double tPass = fireT + dur * uPass;
                     Vec3 pAtPass = MirageCamera.player(tPass);
                     double passX = Mth.lerp(uPass, source.x, pTarget.x) + sin(uPass * PI) * sideX * 0.30;

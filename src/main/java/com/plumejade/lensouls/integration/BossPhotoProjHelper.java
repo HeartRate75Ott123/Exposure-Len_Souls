@@ -232,6 +232,7 @@ public class BossPhotoProjHelper {
 
         List<String> gear = PhotoSpecialEffects.collectGearEntities(player);
         // 法师胸针 + 手持法杖（数据驱动 staff_item）→ 弹幕必定触发
+        if (gear.isEmpty()) return;
         boolean broochForce = com.plumejade.lensouls.handler.BroochEffectHandler.hasBrooch(player)
                 && (com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getMainHandItem())
                 || com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getOffhandItem()));
@@ -313,16 +314,18 @@ public class BossPhotoProjHelper {
      * （gytrinket 无人机/蜂群/僚机，否则「最近敌人」会被随行的无人机抢走）。
      */
     private static LivingEntity findNearestNonPlayer(ServerPlayer player, double radius) {
+        return nearestEnemy(player, player.getBoundingBox().inflate(radius), null, radius * radius);
+    }
+
+    // 技能之间可能发生伤害、召唤或移动，始终读取当前世界。先比较距离，再查宠物/召唤物归属。
+    private static LivingEntity nearestEnemy(ServerPlayer caster, net.minecraft.world.phys.AABB box,
+                                             Vec3 origin, double bestDist) {
         LivingEntity best = null;
-        double bestDist = radius * radius;
-        for (net.minecraft.world.entity.Entity e : player.level().getEntitiesOfClass(
-                net.minecraft.world.entity.LivingEntity.class,
-                player.getBoundingBox().inflate(radius),
-                en -> en.isAlive() && com.plumejade.lensouls.util.AllyFilter.isEnemyOf(player, en))) {
-            double d = player.distanceToSqr(e);
-            if (d < bestDist) {
+        for (LivingEntity e : caster.level().getEntitiesOfClass(LivingEntity.class, box, Entity::isAlive)) {
+            double d = origin == null ? caster.distanceToSqr(e) : e.position().distanceToSqr(origin);
+            if (d < bestDist && com.plumejade.lensouls.util.AllyFilter.isEnemyOf(caster, e)) {
                 bestDist = d;
-                best = (LivingEntity) e;
+                best = e;
             }
         }
         return best;
@@ -478,13 +481,12 @@ public class BossPhotoProjHelper {
             Vec3 look = player.getViewVector(1.0F);
             dir = look.lengthSqr() > 1.0E-8D ? look.normalize() : new Vec3(0.0, 0.0, 1.0);
         }
-        float[] yawPitch = dirYawPitch(dir);
 
         var beam = new com.github.L_Ender.cataclysm.entity.projectile.Death_Laser_Beam_Entity(
                 com.github.L_Ender.cataclysm.init.ModEntities.DEATH_LASER_BEAM.get(),
                 level, player,
                 origin.x, origin.y, origin.z,
-                yawPitch[0], yawPitch[1],
+                beamYaw(dir), beamPitch(dir),
                 DEATH_LASER_TICKS,          // duration：结算 tick 数（另有 20 tick 蓄力）
                 dmg,                        // damage：玩家面板
                 DEATH_LASER_HP_PERCENT);    // Hpdamage：最大生命百分比
@@ -522,8 +524,8 @@ public class BossPhotoProjHelper {
         }
     }
 
-    private static final java.util.List<DeathLaserLink> PLAYER_DEATH_LASERS =
-            new java.util.concurrent.CopyOnWriteArrayList<>();
+    // 仅服务端线程写入。处理固定前缀，回调中新追加的光束留给下一刻。
+    private static final List<DeathLaserLink> PLAYER_DEATH_LASERS = new ArrayList<>();
 
     /** 发光瞬间选目标：刚打中的那个优先（真实被攻击目标），否则半径内最近的敌人 */
     private static LivingEntity pickDeathLaserTarget(ServerPlayer player, LivingEntity hit, Vec3 origin) {
@@ -537,18 +539,8 @@ public class BossPhotoProjHelper {
 
     /** 半径内最近的敌人（按到光柱起点的距离） */
     private static LivingEntity nearestLaserTarget(ServerPlayer caster, Vec3 origin) {
-        LivingEntity best = null;
-        double bestDist = DEATH_LASER_LOCK_RADIUS * DEATH_LASER_LOCK_RADIUS;
-        for (LivingEntity e : caster.level().getEntitiesOfClass(LivingEntity.class,
-                new net.minecraft.world.phys.AABB(origin, origin).inflate(DEATH_LASER_LOCK_RADIUS),
-                en -> en.isAlive() && com.plumejade.lensouls.util.AllyFilter.isEnemyOf(caster, en))) {
-            double d = e.position().distanceToSqr(origin);
-            if (d < bestDist) {
-                bestDist = d;
-                best = e;
-            }
-        }
-        return best;
+        return nearestEnemy(caster, new net.minecraft.world.phys.AABB(origin, origin).inflate(DEATH_LASER_LOCK_RADIUS),
+                origin, DEATH_LASER_LOCK_RADIUS * DEATH_LASER_LOCK_RADIUS);
     }
 
     /** 「起点 → 目标点」的单位方向；重合/非有限返回 null */
@@ -566,11 +558,12 @@ public class BossPhotoProjHelper {
      * {@code pitch = -xRot * π/180}）：先把方向换成 MC 的 yRot/xRot，再做同样的换算，
      * 化简后就是 {@code atan2(-dx, dz) + π/2} 与 {@code asin(dy)}。
      */
-    private static float[] dirYawPitch(Vec3 dir) {
-        double cy = Math.max(-1.0D, Math.min(1.0D, dir.y));
-        double yaw = Math.atan2(-dir.x, dir.z) + Math.PI / 2.0;
-        double pitch = Math.asin(cy);
-        return new float[] {(float) yaw, (float) pitch};
+    private static float beamYaw(Vec3 dir) {
+        return (float) (Math.atan2(-dir.x, dir.z) + Math.PI / 2.0);
+    }
+
+    private static float beamPitch(Vec3 dir) {
+        return (float) Math.asin(Math.max(-1.0D, Math.min(1.0D, dir.y)));
     }
 
     /**
@@ -597,38 +590,35 @@ public class BossPhotoProjHelper {
     /**
      * 死亡激光每 tick 的朝向：<b>锁定 → 目标死了换下一个 → 一律平滑扫过去</b>。
      * <p>
-     * 三条实测教训都体现在这里：
-     * <ul>
-     *   <li><b>不能「目标没了退回施法者视线」</b>：面板高时目标常在第一个结算 tick 就被秒，
-     *       回退会让光柱在它身上闪一下后整根甩回玩家视角（实测「被瞬间拽回来」）；</li>
-     *   <li><b>不能直接赋角</b>：换目标时直接 {@code setYaw(新角度)} 是瞬移（实测「一下闪过去」）；</li>
-     *   <li><b>光束类不能靠复制实体加量</b>：套装「弹幕额外触发」原本会再生成 N 条同款光柱，
-     *       每条各自锁敌 ⇒ 场上出现多条走向不同的射线（实测）。现在先驱者只发一条，
-     *       额外触发在 {@code triggerInner} 里折算成伤害倍率。</li>
-     * </ul>
-     * 光束消失/施法者下线即从表里摘掉。
-     * <p>
-     * <b>崩溃教训（1.5.3 修复）</b>：{@code PLAYER_DEATH_LASERS} 是 {@link java.util.concurrent.CopyOnWriteArrayList}，
-     * 其迭代器 {@code COWIterator.remove()} **恒抛 UnsupportedOperationException**——
-     * 1.4.96~1.5.2 里这里写的是 {@code it.remove()}，先驱者死亡激光**结算完的那一刻**
-     * （{@code beam.isRemoved()}）就触发实机服务端 tick 崩溃（crash-2026-09-29）。
-     * 修法：for-each 走 COW 快照遍历，移除用 {@code list.remove(link)}（COW 支持）。
+     * 目标消失时保持当前朝向，重新锁敌后按原角速度转向。各条光束保留独立的目标与朝向。
+     * 列表只在服务端更新。遍历固定前缀，批量移除失效记录，回调中追加的记录保持原顺序。
      */
     private static void syncDeathLaserAim(net.minecraft.server.MinecraftServer server) {
         if (PLAYER_DEATH_LASERS.isEmpty()) return;
         var playerList = server.getPlayerList();
-        for (DeathLaserLink link : PLAYER_DEATH_LASERS) {
+        // 这里只更新角度，不结算伤害。同一玩家同一发射点的重搜只在本轮内复用。
+        ServerPlayer searchedCaster = null;
+        Vec3 searchedOrigin = null;
+        LivingEntity nearest = null;
+        int limit = PLAYER_DEATH_LASERS.size();
+        int kept = 0;
+        for (int i = 0; i < limit; i++) {
+            DeathLaserLink link = PLAYER_DEATH_LASERS.get(i);
             var beam = link.beam.get();
-            if (beam == null || beam.isRemoved()) {
-                PLAYER_DEATH_LASERS.remove(link);
-                continue;
-            }
+            if (beam == null || beam.isRemoved()) continue;
+            if (kept != i) PLAYER_DEATH_LASERS.set(kept, link);
+            kept++;
             ServerPlayer caster = playerList == null ? null : playerList.getPlayer(link.caster);
             if (caster == null || !caster.isAlive()) continue;
 
             LivingEntity target = resolveDeathLaserTarget(link, caster, beam);
             if (target == null) {
-                target = nearestLaserTarget(caster, link.origin);   // 目标死了/没了：换下一个
+                if (caster != searchedCaster || !link.origin.equals(searchedOrigin)) {
+                    nearest = nearestLaserTarget(caster, link.origin);
+                    searchedCaster = caster;
+                    searchedOrigin = link.origin;
+                }
+                target = nearest;
                 link.target = target == null ? null : target.getUUID();
             }
             if (target != null) {
@@ -638,10 +628,10 @@ public class BossPhotoProjHelper {
                 }
             }
             // 没有目标时保持当前 aim 不动（光柱不甩、不回头）
-            float[] yawPitch = dirYawPitch(link.aim);
-            beam.setYaw(yawPitch[0]);
-            beam.setPitch(yawPitch[1]);
+            beam.setYaw(beamYaw(link.aim));
+            beam.setPitch(beamPitch(link.aim));
         }
+        if (kept < limit) PLAYER_DEATH_LASERS.subList(kept, limit).clear();
     }
 
     /** 锁定目标还活着就返回它；死了/换维度/变友方一律返回 null（调用方据此换目标） */
@@ -1053,7 +1043,7 @@ public class BossPhotoProjHelper {
             level.addFreshEntity(crystal);
             ids.add(crystal.getUUID());
             // 兜底：本类正常到期会收走，这里防的是玩家下线/世界卸载等中断路径
-            DISCARD_AT.put(crystal.getUUID(), expireTick);
+            scheduleDiscard(crystal.getUUID(), expireTick);
         }
 
         if (ids.isEmpty()) return;
@@ -1065,8 +1055,8 @@ public class BossPhotoProjHelper {
 
     private static void runCrystalAuras(MinecraftServer server, long now) {
         if (CRYSTAL_AURAS.isEmpty()) return;
-        for (var entry : new ArrayList<>(CRYSTAL_AURAS.entrySet())) {
-            CrystalAura aura = entry.getValue();
+        // heal 可能触发新一轮技能。保留本轮快照，避免复制整张表的条目对象。
+        for (CrystalAura aura : CRYSTAL_AURAS.values().toArray(CrystalAura[]::new)) {
             ServerPlayer player = server.getPlayerList().getPlayer(aura.player());
             if (player == null || !player.isAlive() || now >= aura.expireTick()) {
                 for (java.util.UUID id : aura.crystals()) {
@@ -1076,7 +1066,7 @@ public class BossPhotoProjHelper {
                     }
                     DISCARD_AT.remove(id);
                 }
-                CRYSTAL_AURAS.remove(entry.getKey());
+                CRYSTAL_AURAS.remove(aura.player());
                 continue;
             }
             player.heal(player.getMaxHealth() * aura.healPerTick());
@@ -1158,7 +1148,7 @@ public class BossPhotoProjHelper {
 
     private record SwarmPhantom(ServerLevel level, java.util.UUID phantom, java.util.UUID caster,
                                 java.util.UUID anchor, long expireTick, float dmg, long nextRetarget) {}
-    private static final List<SwarmPhantom> SWARM_PHANTOMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final List<SwarmPhantom> SWARM_PHANTOMS = new ArrayList<>();
 
     /**
      * 幻术师：<b>幻影围攻</b> —— 在被攻击的敌人身边召出 3 只幻翼，幻翼锁定该敌人<b>主动追击</b>，
@@ -1249,7 +1239,7 @@ public class BossPhotoProjHelper {
             level.addFreshEntity(ph);
             SWARM_PHANTOMS.add(new SwarmPhantom(level, ph.getUUID(), player.getUUID(),
                     anchor.getUUID(), expireTick, dmg, now));
-            DISCARD_AT.put(ph.getUUID(), expireTick);
+            scheduleDiscard(ph.getUUID(), expireTick);
         }
     }
 
@@ -1300,8 +1290,8 @@ public class BossPhotoProjHelper {
                 // 优先级：玩家刚打中的目标 > 原锚点（还活着）> 附近最近的敌人 > 收回
                 anchor = resolveLastHit(caster, s.level());
                 if (anchor == null) {
-                    LivingEntity recorded = isSelectableAnchor(s.level().getEntity(s.anchor()))
-                            ? (LivingEntity) s.level().getEntity(s.anchor()) : null;
+                    Entity previous = s.level().getEntity(s.anchor());
+                    LivingEntity recorded = isSelectableAnchor(previous) ? (LivingEntity) previous : null;
                     anchor = recorded != null ? recorded : findNearestNonPlayer(caster, 16.0);
                 }
                 if (anchor == null) {
@@ -1384,10 +1374,19 @@ public class BossPhotoProjHelper {
     }
 
     /** 反射读取 fdbosses BossEntities 的静态 Supplier<EntityType> 字段并求值 */
-    private static EntityType<?> fdEntityType(String field) throws Exception {
-        Class<?> init = Class.forName("com.finderfeed.fdbosses.init.BossEntities");
-        java.util.function.Supplier<?> sup = (java.util.function.Supplier<?>) init.getField(field).get(null);
-        return (EntityType<?>) sup.get();
+    // 可选模组保留原有按需加载和失败重试行为，只缓存查找成功的句柄。
+    private static java.util.function.Supplier<?> kineticFieldType;
+    private static java.lang.reflect.Constructor<?> echoConstructor;
+    private static Method setEchoDamage, summonSword, setSwordDamage, summonRay;
+    private static Object swordFire;
+    private static Class<?> swordBuddy;
+
+    private static EntityType<?> kineticFieldType() throws ReflectiveOperationException {
+        if (kineticFieldType == null) {
+            Class<?> init = Class.forName("com.finderfeed.fdbosses.init.BossEntities");
+            kineticFieldType = (java.util.function.Supplier<?>) init.getField("CHESED_KINETIC_FIELD").get(null);
+        }
+        return (EntityType<?>) kineticFieldType.get();
     }
 
     /** 深渊终末：回声之星（模仿 echos_grace 满蓄射击，命中点 3 格 AoE 爆炸伤害） */
@@ -1401,10 +1400,13 @@ public class BossPhotoProjHelper {
                         player.getViewVector(1.0F), "回声之星")
                 : player.getViewVector(1.0F);
         try {
-            Class<?> cls = Class.forName("com.ratrod.archaion.entities.projectile.EchoStarProjectile");
-            Projectile proj = (Projectile) cls.getConstructor(Level.class, LivingEntity.class, ItemStack.class)
-                    .newInstance(level, player, ItemStack.EMPTY);
-            cls.getMethod("setBaseDamage", float.class).invoke(proj, playerFinalDamage(player));
+            if (echoConstructor == null) {
+                Class<?> cls = Class.forName("com.ratrod.archaion.entities.projectile.EchoStarProjectile");
+                echoConstructor = cls.getConstructor(Level.class, LivingEntity.class, ItemStack.class);
+            }
+            Projectile proj = (Projectile) echoConstructor.newInstance(level, player, ItemStack.EMPTY);
+            if (setEchoDamage == null) setEchoDamage = echoConstructor.getDeclaringClass().getMethod("setBaseDamage", float.class);
+            setEchoDamage.invoke(proj, playerFinalDamage(player));
             proj.shoot(dir.x, dir.y, dir.z, 1.8f, 0.0f);
             markAndSpawn((Entity) proj);
         } catch (Exception ex) {
@@ -1419,18 +1421,21 @@ public class BossPhotoProjHelper {
         LivingEntity target = hit != null ? hit : findNearestNonPlayer(player, 24.0);
         if (target == null) return;
         try {
-            Class<?> atkCls = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthAttackType");
-            Object fire = Enum.valueOf((Class<? extends Enum>) atkCls, "FIRE");
+            if (summonSword == null) {
+                Class<?> atkCls = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthAttackType");
+                swordFire = Enum.valueOf((Class<? extends Enum>) atkCls, "FIRE");
+                Class<?> swordCls = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_giant_sword.MalkuthGiantSwordSlash");
+                summonSword = swordCls.getMethod("summon", Level.class, Vec3.class, Vec3.class, atkCls, float.class);
+            }
             Vec3 pos = player.position();
             Vec3 dir = new Vec3(target.getX() - pos.x, 0, target.getZ() - pos.z);
             if (dir.lengthSqr() < 1e-6) dir = new Vec3(0, 0, 1);
             dir = dir.normalize();
-            Class<?> swordCls = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_giant_sword.MalkuthGiantSwordSlash");
-            Method summon = swordCls.getMethod("summon", Level.class, Vec3.class, Vec3.class, atkCls, float.class);
-            Object sword = summon.invoke(null, level, pos, dir, fire, playerFinalDamage(player));
+            Object sword = summonSword.invoke(null, level, pos, dir, swordFire, playerFinalDamage(player));
             if (sword != null && level instanceof ServerLevel sl && sl.getServer() != null) {
                 // 关掉实体自带伤害（会连玩家一起劈），由镜头在命中时刻自行劈出（免自伤、归属玩家）
-                swordCls.getMethod("setDoDamage", boolean.class).invoke(sword, false);
+                if (setSwordDamage == null) setSwordDamage = summonSword.getDeclaringClass().getMethod("setDoDamage", boolean.class);
+                setSwordDamage.invoke(sword, false);
                 SWORD_CLEAVES.add(new SwordCleave(
                         (long) sl.getServer().getTickCount() + 90, sl, pos, dir, player, playerFinalDamage(player)));
             }
@@ -1467,10 +1472,12 @@ public class BossPhotoProjHelper {
                 mxx = Math.max(mxx, v.x); myy = Math.max(myy, v.y); mzz = Math.max(mzz, v.z);
             }
             net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(mnx, mny, mnz, mxx, myy, mzz);
-            Class<?> buddy = null;
-            try {
-                buddy = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthBossBuddy");
-            } catch (Exception ignored) {}
+            if (swordBuddy == null) {
+                try {
+                    swordBuddy = Class.forName("com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthBossBuddy");
+                } catch (Exception ignored) {}
+            }
+            Class<?> buddy = swordBuddy;
             for (LivingEntity e : com.plumejade.lensouls.util.PartHitUtil.livingTargetsInBox(sc.level(), box)) {
                 if (e == caster || e instanceof net.minecraft.world.entity.player.Player) continue;
                 if (!e.isAlive()) continue;
@@ -1515,9 +1522,11 @@ public class BossPhotoProjHelper {
         if (target == null) return;
         try {
             Vec3 dir = safeDir(target.getBoundingBox().getCenter(), origin, look, "审判法阵");
-            Class<?> cls = Class.forName("com.finderfeed.fdbosses.content.entities.geburah.casts.GeburahRayCastingCircle");
-            Method summon = cls.getMethod("summon", Level.class, Vec3.class, Vec3.class);
-            Object circle = summon.invoke(null, level, origin, dir);
+            if (summonRay == null) {
+                Class<?> cls = Class.forName("com.finderfeed.fdbosses.content.entities.geburah.casts.GeburahRayCastingCircle");
+                summonRay = cls.getMethod("summon", Level.class, Vec3.class, Vec3.class);
+            }
+            Object circle = summonRay.invoke(null, level, origin, dir);
             // 该法阵由 fdbosses 自行加入世界，我们只补标记：命中时不得再回头掷弹幕触发
             markOnly(circle);
             // 伤害必须接管：法阵 cast() 里结算是它自己配置的 judgementBirdDamage
@@ -1544,16 +1553,16 @@ public class BossPhotoProjHelper {
     /**
      * 我们召唤的审判法阵射线（记录几何与应结算的面板伤害）。
      * <p>
-     * 只留 {@link #GEBURAH_RAY_TTL} tick：fdbosses 的法阵在 {@code castDuration=0} 时第一 tick 就
-     * 结算完，窗口只用于「命中事件发生在召唤之后不久」这一判定，同时把<b>真·格布拉 BOSS 自己放的
-     * 同名法阵</b>排除在外（它的射线不会正好落在我们记录的起点±20 格这条管子里）。
+     * 仅匹配召唤后短时间内、相同世界且位于射线附近的命中。详见 GEBURAH_RAY_TTL。
      */
     private record GeburahRay(ServerLevel level, Vec3 origin, Vec3 dir, long expireTick, float dmg) {}
 
-    private static final java.util.List<GeburahRay> GEBURAH_RAYS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    // 服务端按施法先后追加，所有记录寿命相同，队首最先到期。
+    private static final java.util.ArrayDeque<GeburahRay> GEBURAH_RAYS = new java.util.ArrayDeque<>();
 
     /** 审判射线的伤害类型 id（`data/fdbosses/damage_type/geburah_laser_strike.json`） */
-    private static final String GEBURAH_LASER_ID = "fdbosses:geburah_laser_strike";
+    private static final net.minecraft.resources.ResourceLocation GEBURAH_LASER_ID =
+            net.minecraft.resources.ResourceLocation.parse("fdbosses:geburah_laser_strike");
 
     /**
      * 法阵从召唤到真正结算的窗口（tick）。
@@ -1582,11 +1591,11 @@ public class BossPhotoProjHelper {
     @SubscribeEvent
     public static void onIncomingDamage(
             net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        if (GEBURAH_RAYS.isEmpty()) return;
+        if (event.getEntity().level().isClientSide || GEBURAH_RAYS.isEmpty()) return;
         net.minecraft.world.damagesource.DamageSource src = event.getSource();
         var key = src.typeHolder().unwrapKey();
         boolean isLaser = key.isPresent()
-                ? GEBURAH_LASER_ID.equals(key.get().location().toString())
+                ? GEBURAH_LASER_ID.equals(key.get().location())
                 : src.getMsgId().contains("geburah_laser_strike");
         if (!isLaser) return;
 
@@ -1603,7 +1612,7 @@ public class BossPhotoProjHelper {
             if (rel.subtract(ray.dir().scale(t)).lengthSqr() > 9.0D) continue;
             float original = event.getOriginalAmount();
             event.setAmount(ray.dmg());
-            com.plumejade.lensouls.LenSouls.LOGGER.info(
+            com.plumejade.lensouls.LenSouls.LOGGER.debug(
                     "[PhotoBoss] 审判射线 伤害改写：{} → {}（fdbosses 原值 {}）",
                     victim.getType(), ray.dmg(), original);
             return;
@@ -1637,14 +1646,14 @@ public class BossPhotoProjHelper {
         LivingEntity target = hit != null ? hit : findNearestNonPlayer(player, 16.0);
         if (target == null) return;
         try {
-            EntityType<?> type = fdEntityType("CHESED_KINETIC_FIELD");
+            EntityType<?> type = kineticFieldType();
             Entity field = type.create(level);
             if (field == null) return;
             field.setPos(target.getX(), target.getY(), target.getZ());
             markAndSpawn(field);
             discardLater(field, 45);
             KINETIC_FIELDS.put(field.getUUID(),
-                    new KineticField(target.getUUID(), player, playerFinalDamage(player) * 0.5f,
+                    new KineticField(field.getUUID(), target.getUUID(), player, playerFinalDamage(player) * 0.5f,
                             level.getGameTime(), 6));
         } catch (Exception ex) {
             com.plumejade.lensouls.LenSouls.LOGGER.warn("[PhotoBoss] 动能力场弹幕失败", ex);
@@ -1654,14 +1663,37 @@ public class BossPhotoProjHelper {
     // ---- 临时实体超时清理（fdbosses 动能力场等不自删实体兜底）----
 
     private static final Map<java.util.UUID, Long> DISCARD_AT = new ConcurrentHashMap<>();
+    private static long nextDiscard = Long.MAX_VALUE;
+
+    private static void scheduleDiscard(java.util.UUID id, long tick) {
+        DISCARD_AT.put(id, tick);
+        nextDiscard = Math.min(nextDiscard, tick);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        PLAYER_DEATH_LASERS.clear();
+        SWARM_PHANTOMS.clear();
+        GEBURAH_RAYS.clear();
+        SWORD_CLEAVES.clear();
+        CRYSTAL_AURAS.clear();
+        KINETIC_FIELDS.clear();
+        DISCARD_AT.clear();
+        nextDiscard = Long.MAX_VALUE;
+        LAST_HIT.clear();
+        LAST_SWING.clear();
+        LAST_CAP_WARN.clear();
+        ROLL_STATE.clear();
+    }
 
     /** 动能力场 tick 电击记录：锁定被召唤时困住的敌人，每 5tick 电击一次 */
-    private record KineticField(java.util.UUID enemy, ServerPlayer caster, float dmg, long nextHit, int hitsLeft) {}
+    private record KineticField(java.util.UUID field, java.util.UUID enemy, ServerPlayer caster,
+                                float dmg, long nextHit, int hitsLeft) {}
     private static final Map<java.util.UUID, KineticField> KINETIC_FIELDS = new ConcurrentHashMap<>();
 
     private static void discardLater(Entity entity, int ticks) {
         if (entity.level() instanceof ServerLevel sl && sl.getServer() != null) {
-            DISCARD_AT.put(entity.getUUID(), (long) sl.getServer().getTickCount() + ticks);
+            scheduleDiscard(entity.getUUID(), (long) sl.getServer().getTickCount() + ticks);
         }
     }
 
@@ -1669,13 +1701,20 @@ public class BossPhotoProjHelper {
     public static void onServerTick(ServerTickEvent.Post event) {
         long now = event.getServer().getTickCount();
         // 审判法阵的命中窗口只有几 tick，过期即清（没召过法阵时这张表恒为空，不产生遍历）
-        if (!GEBURAH_RAYS.isEmpty()) GEBURAH_RAYS.removeIf(ray -> now > ray.expireTick());
+        while (!GEBURAH_RAYS.isEmpty() && now > GEBURAH_RAYS.getFirst().expireTick()) {
+            GEBURAH_RAYS.removeFirst();
+        }
         // 玩家死亡激光：判定朝向持续跟随施法者视线（否则光柱视觉在摆、伤害留在原线）
         syncDeathLaserAim(event.getServer());
         // 超时清理不自删的临时实体（动能力场墙）
-        if (!DISCARD_AT.isEmpty()) {
+        // 只有最早到期时才扫描。沿用原表的遍历顺序，包括回调中新登记的清理任务。
+        if (now >= nextDiscard) {
+            nextDiscard = Long.MAX_VALUE;
             DISCARD_AT.entrySet().removeIf(entry -> {
-                if (entry.getValue() > now) return false;
+                if (entry.getValue() > now) {
+                    nextDiscard = Math.min(nextDiscard, entry.getValue());
+                    return false;
+                }
                 for (ServerLevel sl : event.getServer().getAllLevels()) {
                     Entity ent = sl.getEntity(entry.getKey());
                     if (ent != null) ent.discard();
@@ -1691,12 +1730,11 @@ public class BossPhotoProjHelper {
         runPhantomSwarms(event.getServer(), now);
         // 动能力场 tick 电击：对被困住的敌人持续伤害（清无敌帧保证每 5tick 全额命中）
         if (KINETIC_FIELDS.isEmpty()) return;
-        for (var e : new ArrayList<>(KINETIC_FIELDS.entrySet())) {
-            KineticField kf = e.getValue();
+        for (KineticField kf : KINETIC_FIELDS.values().toArray(KineticField[]::new)) {
             ServerPlayer caster = kf.caster();
             boolean dead = caster == null || !caster.isAlive();
             if (dead || caster.level().getGameTime() < kf.nextHit()) {
-                if (dead) KINETIC_FIELDS.remove(e.getKey());
+                if (dead) KINETIC_FIELDS.remove(kf.field());
                 continue;
             }
             LivingEntity enemy = null;
@@ -1705,17 +1743,17 @@ public class BossPhotoProjHelper {
                 if (ent instanceof LivingEntity le) { enemy = le; break; }
             }
             if (enemy == null || !enemy.isAlive()) {
-                KINETIC_FIELDS.remove(e.getKey());
+                KINETIC_FIELDS.remove(kf.field());
                 continue;
             }
             enemy.invulnerableTime = 0;
             enemy.hurt(caster.damageSources().playerAttack(caster), kf.dmg());
             int left = kf.hitsLeft() - 1;
             if (left <= 0) {
-                KINETIC_FIELDS.remove(e.getKey());
+                KINETIC_FIELDS.remove(kf.field());
             } else {
-                KINETIC_FIELDS.put(e.getKey(),
-                        new KineticField(kf.enemy(), caster, kf.dmg(), caster.level().getGameTime() + 5, left));
+                KINETIC_FIELDS.put(kf.field(),
+                        new KineticField(kf.field(), kf.enemy(), caster, kf.dmg(), caster.level().getGameTime() + 5, left));
             }
         }
     }

@@ -79,24 +79,29 @@ public class CopySoulDropHandler {
 
     /** 反射检测实体是否持有可见的 BOSS 血条（沿类层次遍历字段，供扭曲羽毛生成判定复用） */
     public static boolean hasBossBar(LivingEntity entity) {
-        Class<?> clazz = entity.getClass();
-        while (clazz != null && clazz != Object.class) {
-            for (Field field : clazz.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())) continue;
-                if (!BossEvent.class.isAssignableFrom(field.getType())) continue;
+        for (Class<?> type = entity.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (Field field : BOSS_FIELDS.get(type)) {
                 try {
-                    field.setAccessible(true);
+                    if (!field.canAccess(entity)) field.setAccessible(true);
                     Object value = field.get(entity);
                     if (value instanceof net.minecraft.server.level.ServerBossEvent serverBossEvent) {
                         if (serverBossEvent.isVisible()) return true;
                     } else if (value instanceof BossEvent) {
                         return true;
                     }
-                } catch (Exception ignored) {
-                }
+                } catch (Exception ignored) {}
             }
-            clazz = clazz.getSuperclass();
         }
         return false;
     }
+
+    // 只缓存类声明，首领实例及其血条可见性随时变化。
+    private static final ClassValue<Field[]> BOSS_FIELDS = new ClassValue<>() {
+        @Override
+        protected Field[] computeValue(Class<?> type) {
+            return java.util.Arrays.stream(type.getDeclaredFields())
+                    .filter(f -> !Modifier.isStatic(f.getModifiers()) && BossEvent.class.isAssignableFrom(f.getType()))
+                    .toArray(Field[]::new);
+        }
+    };
 }

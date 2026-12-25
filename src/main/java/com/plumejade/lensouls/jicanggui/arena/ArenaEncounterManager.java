@@ -1693,11 +1693,28 @@ public final class ArenaEncounterManager {
      * 自愈兜底：若读档后某座五指悬庭内存在存活且非撤场淡出中的季沧癸，自动为其独立恢复单向结界。
      */
     private static void tryAutoRebindOrphanArenaBoss(ServerLevel level) {
+        AABB emptyArea = null;
+        boolean multiple = level.players().size() > 1
+                && ACTIVE_ENCOUNTERS.getOrDefault(level.dimension(), Map.of()).isEmpty();
         for (ServerPlayer sp : level.players()) {
             AABB near = sp.getBoundingBox().inflate(BARRIER_RADIUS + 28.0D, 48.0D, BARRIER_RADIUS + 28.0D);
-            List<JicangguiEntity> bosses = level.getEntitiesOfClass(
-                    JicangguiEntity.class, near,
+            // 同次恢复只复用完全空的区域。只要可能有首领，沿用玩家原边界和原顺序。
+            if (emptyArea != null && near.minX >= emptyArea.minX && near.maxX <= emptyArea.maxX
+                    && near.minY >= emptyArea.minY && near.maxY <= emptyArea.maxY
+                    && near.minZ >= emptyArea.minZ && near.maxZ <= emptyArea.maxZ) continue;
+            AABB query = multiple ? near.inflate(8, 4, 8) : near;
+            List<JicangguiEntity> bosses = level.getEntitiesOfClass(JicangguiEntity.class, query,
                     e -> e.isAlive() && !e.isRemoved() && !e.isRetreatFading());
+            if (bosses.isEmpty()) {
+                emptyArea = query;
+                continue;
+            }
+            emptyArea = null;
+            if (multiple) {
+                multiple = false; // 首领出现后，不再放大后续玩家的查找范围。
+                bosses = level.getEntitiesOfClass(JicangguiEntity.class, near,
+                        e -> e.isAlive() && !e.isRemoved() && !e.isRetreatFading());
+            }
             for (JicangguiEntity boss : bosses) {
                 BlockPos center = boss.getArenaCenter();
                 if (center == null) {
@@ -1804,9 +1821,16 @@ public final class ArenaEncounterManager {
 
     private static void syncDimensionPlayers(ServerLevel level) {
         if (level.players().isEmpty()) return;
+        // 同一次同步中，同一个场地的不可变负载可复用，收件人与发送次数不变。
+        EncounterState prior = null;
+        ArenaEncounterSyncPayload payload = null;
         for (ServerPlayer sp : level.players()) {
             EncounterState selected = selectEncounterForPlayer(level, sp);
-            PacketDistributor.sendToPlayer(sp, buildPayload(level, selected));
+            if (payload == null || selected != prior) {
+                payload = buildPayload(level, selected);
+                prior = selected;
+            }
+            PacketDistributor.sendToPlayer(sp, payload);
         }
     }
 
@@ -1822,47 +1846,28 @@ public final class ArenaEncounterManager {
         if (map == null || map.isEmpty()) return null;
 
         UUID uid = player.getUUID();
-        // 1. 玩家本人作为触发者参与的演出最高优先
-        for (EncounterState s : map.values()) {
-            if ((s.phase == Phase.INTRO_CUTSCENE || s.phase == Phase.OUTRO_CUTSCENE)
-                    && uid.equals(s.actorPlayerUuid)) {
-                return s;
-            }
-        }
-        // 2. 同场观战（距演出广场 64 格内）
-        EncounterState nearbyCutscene = null;
+        EncounterState nearbyCutscene = null, trapped = null, nearestBarrier = null;
         double bestCutsceneSq = 64.0D * 64.0D;
+        double bestBarrierSq = BARRIER_SYNC_RANGE_SQ;
+        // 保持原优先级：本人过场 > 最近过场 > 首个受困场地 > 最近屏障。等距仍取后者。
         for (EncounterState s : map.values()) {
-            if (s.phase == Phase.INTRO_CUTSCENE || s.phase == Phase.OUTRO_CUTSCENE) {
-                double dSq = playerHorizDistSq(player, s.arenaCenter);
-                if (dSq <= bestCutsceneSq) {
-                    bestCutsceneSq = dSq;
-                    nearbyCutscene = s;
-                }
+            boolean cutscene = s.phase == Phase.INTRO_CUTSCENE || s.phase == Phase.OUTRO_CUTSCENE;
+            if (cutscene && uid.equals(s.actorPlayerUuid)) return s;
+            if (trapped == null && s.trappedPlayers.contains(uid)) trapped = s;
+            boolean barrier = s.barrierActive || s.barrierDissolving;
+            if (!cutscene && !barrier) continue;
+            double dSq = playerHorizDistSq(player, s.arenaCenter);
+            if (cutscene && dSq <= bestCutsceneSq) {
+                bestCutsceneSq = dSq;
+                nearbyCutscene = s;
+            }
+            if (barrier && dSq <= bestBarrierSq) {
+                bestBarrierSq = dSq;
+                nearestBarrier = s;
             }
         }
         if (nearbyCutscene != null) return nearbyCutscene;
-
-        // 3. 玩家身处受困名单的战斗/封印结界
-        for (EncounterState s : map.values()) {
-            if (s.trappedPlayers.contains(uid)) {
-                return s;
-            }
-        }
-
-        // 4. 附近 260 格内最近的活跃/消散中结界
-        EncounterState nearestBarrier = null;
-        double bestBarrierSq = BARRIER_SYNC_RANGE_SQ;
-        for (EncounterState s : map.values()) {
-            if (s.barrierActive || s.barrierDissolving) {
-                double dSq = playerHorizDistSq(player, s.arenaCenter);
-                if (dSq <= bestBarrierSq) {
-                    bestBarrierSq = dSq;
-                    nearestBarrier = s;
-                }
-            }
-        }
-        return nearestBarrier;
+        return trapped != null ? trapped : nearestBarrier;
     }
 
     private static double playerHorizDistSq(ServerPlayer player, BlockPos center) {

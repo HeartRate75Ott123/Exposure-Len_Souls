@@ -83,17 +83,19 @@ public final class FrameEntities {
 
         // 1) 收窄：Exposure 已含视锥 + 焦距距离 + 单点（眼睛）视线，这里再按我们的多采样口径复判
         List<LivingEntity> visible = new ArrayList<>();
+        CameraVisibility.View view = new CameraVisibility.View(level, camPos, lookDir, halfAngleDeg, maxDistance);
         if (exposureResult != null) {
             for (LivingEntity candidate : exposureResult) {
                 if (candidate == null || !candidate.isAlive()) continue;
                 if (candidate == cameraHolder) continue;      // 防御：持有者永不算主体
-                if (CameraVisibility.isVisible(level, camPos, lookDir, halfAngleDeg, maxDistance, candidate)) {
+                if (view.visible(candidate)) {
                     visible.add(candidate);
                 }
             }
         }
 
         // 2) 补回（本体）+ 子部件→父实体：一趟扫描做完，省一次实体遍历
+        var seen = new java.util.HashSet<>(visible);
         double focalLength = Fov.fovToFocalLength(fov * FOV_MARGIN);
         AABB area = new AABB(cameraHolder.blockPosition())
                 .inflate(Math.min(maxDistance, MAX_SCAN_RADIUS) + 16.0);
@@ -104,19 +106,21 @@ public final class FrameEntities {
                 Entity parent = part.getParent();
                 if (!(parent instanceof LivingEntity living) || !living.isAlive()) continue;
                 if (living == cameraHolder) continue;         // 部件链回到持有者 ⇒ 同样不算
-                if (visible.contains(living)) continue;
-                if (!CameraVisibility.isVisible(level, camPos, lookDir, halfAngleDeg, maxDistance, part)) continue;
+                if (seen.contains(living)) continue;
+                if (!view.visible(part)) continue;
                 visible.add(living);
+                seen.add(living);
                 continue;
             }
             // 2b) 本体：Exposure 只看眼睛点，拍脚 / 下半身时会被它刷掉
             if (!(entity instanceof LivingEntity living) || !living.isAlive()) continue;
             if (holderIsLiving && living == cameraHolder) continue;   // ← 别把玩家自己补回来（见上方警告）
-            if (visible.contains(living)) continue;
+            if (seen.contains(living)) continue;
             // 与 Exposure 同口径的焦距阈值（镜头越广越近、越长焦越远），不额外放宽
             if (EntitiesInFrame.calculateVisibleDistance(camPos, living) > focalLength) continue;
-            if (!CameraVisibility.isVisible(level, camPos, lookDir, halfAngleDeg, maxDistance, living)) continue;
+            if (!view.visible(living)) continue;
             visible.add(living);
+            seen.add(living);
         }
 
         // 3) Exposure 原本就是按「到相机的距离」升序（它用 entity.position() 排序），保持一致 ⇒ get(0) = 最近主体

@@ -84,7 +84,7 @@ public record BossOutlineColors(
      * 永远不会触发描边；第三人称全身 glow 与第一人称手持物描边共用本判定。
      */
     public static BossOutlineColors fromEntity(LivingEntity entity) {
-        if (entity == null) return null;
+        if (!(entity instanceof Player) || entity.getActiveEffectsMap().isEmpty()) return null;
         for (MobEffectInstance inst : entity.getActiveEffects()) {
             if (inst.getEffect().value() instanceof SoulDotEffect effect) {
                 String soulId = SoulDotEffect.getPlayerSoulId(entity, effect.getElement());

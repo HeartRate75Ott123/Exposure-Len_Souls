@@ -30,8 +30,9 @@ public final class PhotoWarpTooltipHandler {
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (!(stack.getItem() instanceof PhotographItem)) return;
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        var customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return;
+        CompoundTag tag = customData.getUnsafe();
         if (!tag.contains(AbilityBehavior.TAG_WARP_POS)) return;
 
         CompoundTag pos = tag.getCompound(AbilityBehavior.TAG_WARP_POS);

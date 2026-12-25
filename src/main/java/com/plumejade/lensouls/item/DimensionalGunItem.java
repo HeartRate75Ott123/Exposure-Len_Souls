@@ -171,7 +171,7 @@ public class DimensionalGunItem extends Item {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !(entity instanceof Player)) return;
         // 单次解析 NBT，避免每 tick 多次 copyTag
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag();
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         int ammo = tag.getInt(KEY_AMMO);
         int maxAmmo = getScaledMaxAmmo(tag);
         if (ammo >= maxAmmo) return;
@@ -182,6 +182,7 @@ public class DimensionalGunItem extends Item {
         if (gameTime - lastRegen >= regenInterval) {
             int newAmmo = Math.min(maxAmmo, ammo + 1);
             // 合并一次 write：弹药 + 恢复时间
+            tag = tag.copy(); // 真正回弹时才复制；只读路径不改动组件原始标签
             tag.putInt(KEY_AMMO, newAmmo);
             tag.putLong(KEY_LAST_REGEN, gameTime);
             stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
@@ -193,7 +194,7 @@ public class DimensionalGunItem extends Item {
     // ======================== Scaling ========================
 
     private int getScaledMaxAmmo(ItemStack stack) {
-        return getScaledMaxAmmo(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag());
+        return getScaledMaxAmmo(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe());
     }
 
     private int getScaledMaxAmmo(CompoundTag tag) {
@@ -233,7 +234,7 @@ public class DimensionalGunItem extends Item {
     }
 
     private long getRegenIntervalTicks(ItemStack stack) {
-        return getRegenIntervalTicks(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag());
+        return getRegenIntervalTicks(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe());
     }
 
     private long getRegenIntervalTicks(CompoundTag tag) {
@@ -255,7 +256,7 @@ public class DimensionalGunItem extends Item {
 
     /** 平方根曲线（弹药上限、蓄力时间、恢复间隔用）：前期快、后期慢 */
     private float getFastSlowProgress(ItemStack stack) {
-        return getFastSlowProgress(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag());
+        return getFastSlowProgress(stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe());
     }
 
     private float getFastSlowProgress(CompoundTag tag) {
@@ -337,14 +338,14 @@ public class DimensionalGunItem extends Item {
 
     // ======================== CustomData Helpers ========================
 
-    private int getAmmo(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_AMMO); }
+    private int getAmmo(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_AMMO); }
     private void setAmmo(ItemStack stack, int val) { write(stack, KEY_AMMO, val); }
-    private int getKills(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_KILLS); }
+    private int getKills(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_KILLS); }
     public void setKills(ItemStack stack, int val) { write(stack, KEY_KILLS, val); }
 
     /** 枪的唯一 ID：子弹携带它，击杀时按 ID 在玩家背包里找回同一把枪（解决射击后切物品击杀错记/漏记） */
     public UUID getGunId(ItemStack stack) {
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag();
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         if (!tag.contains(KEY_GUN_ID)) return null;
         return UUID.fromString(tag.getString(KEY_GUN_ID));
     }
@@ -361,7 +362,7 @@ public class DimensionalGunItem extends Item {
 
     /** 是否已合成满级（Maxed 标志） */
     public boolean isMaxed(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getBoolean(KEY_MAXED);
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getBoolean(KEY_MAXED);
     }
 
     public void setMaxed(ItemStack stack, boolean val) {
@@ -371,29 +372,29 @@ public class DimensionalGunItem extends Item {
         stack.set(ModDataComponents.GUN_KILLS.get(), new GunKillData(getKills(stack)));
     }
     private int getSelectedAmmo(ItemStack stack) {
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag();
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         if (!tag.contains(KEY_SELECTED)) return 0;
         return tag.getInt(KEY_SELECTED);
     }
     private void setSelectedAmmo(ItemStack stack, int val) { write(stack, KEY_SELECTED, val); }
     private int getUnlockedAmmos(ItemStack stack) {
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag();
+        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         if (!tag.contains(KEY_UNLOCKED)) return 1; // overworld default
         return tag.getInt(KEY_UNLOCKED);
     }
     private void setUnlockedAmmos(ItemStack stack, int val) { write(stack, KEY_UNLOCKED, val); }
-    private int getFireMode(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_FIRE_MODE); }
+    private int getFireMode(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_FIRE_MODE); }
     private void setFireMode(ItemStack stack, int val) { write(stack, KEY_FIRE_MODE, val); }
     private int getMaxAmmo(ItemStack stack) {
-        int v = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_MAX_AMMO);
+        int v = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_MAX_AMMO);
         return v > 0 ? v : Config.DG_BASE_MAX_AMMO.get();
     }
     private void setMaxAmmo(ItemStack stack, int val) { write(stack, KEY_MAX_AMMO, val); }
-    private long getLastRegenTime(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getLong(KEY_LAST_REGEN); }
+    private long getLastRegenTime(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getLong(KEY_LAST_REGEN); }
     private void setLastRegenTime(ItemStack stack, long val) { writeLong(stack, KEY_LAST_REGEN, val); }
-    private int getLastFireTick(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_LAST_FIRE_TICK); }
+    private int getLastFireTick(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_LAST_FIRE_TICK); }
     private void setLastFireTick(ItemStack stack, int val) { write(stack, KEY_LAST_FIRE_TICK, val); }
-    private int getChargeStart(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag().getInt(KEY_CHARGE_START); }
+    private int getChargeStart(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe().getInt(KEY_CHARGE_START); }
 
     private void write(ItemStack stack, String key, int val) {
         var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).copyTag();

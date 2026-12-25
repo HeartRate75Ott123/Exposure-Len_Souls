@@ -95,7 +95,8 @@ public final class ReinforceInventoryScanner {
         }
 
         // 3) 超越维度
-        return BeyondDimensionsCompat.consume(player, item, carried(player, inventory, curios));
+        return BeyondDimensionsCompat.isLoaded()
+                && BeyondDimensionsCompat.consume(player, item, carried(player, inventory, curios));
     }
 
     // ========== 内部工具 ==========

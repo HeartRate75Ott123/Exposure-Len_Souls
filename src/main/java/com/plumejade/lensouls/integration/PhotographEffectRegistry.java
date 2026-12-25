@@ -508,7 +508,6 @@ public class PhotographEffectRegistry {
                 };
                 if (effect != null) {
                     int amp = Math.max(0, level - 1);
-                    var inst = player.getEffect(effect);
                     // ⚠ 判据不能看可见等级：它被元素活性修整过（4 → 2），
                     // 用 `getAmplifier() != amp` 会让这份来源**每 tick** 都认为没生效 ⇒ 无限重发、
                     // 时长永远卡在 300（15 秒）。服务端玩家交给活性账本判定，其它情况退回旧判据。
@@ -517,6 +516,7 @@ public class PhotographEffectRegistry {
                         need = com.plumejade.lensouls.handler.ElementActivityMath.needSource(
                                 sp, com.plumejade.lensouls.handler.ElementActivityMath.indexOf(effect), level);
                     } else {
+                    var inst = player.getEffect(effect);
                         need = inst == null || inst.getDuration() < 100 || inst.getAmplifier() != amp;
                     }
                     if (need) {
@@ -532,7 +532,7 @@ public class PhotographEffectRegistry {
     public static String getStolenEntity(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        var tag = data.copyTag();
+        var tag = data.getUnsafe();
         return tag.contains("lensouls:stolen_entity") ? tag.getString("lensouls:stolen_entity") : null;
     }
 
@@ -540,38 +540,31 @@ public class PhotographEffectRegistry {
     public static String getElementEntity(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        var tag = data.copyTag();
+        var tag = data.getUnsafe();
         return tag.contains("lensouls:element_entity") ? tag.getString("lensouls:element_entity") : null;
     }
 
     /** 照片记录的实体 id：能力窃取照片取 stolen_entity，普通照片取 element_entity */
     public static String getPhotoEntity(ItemStack stack) {
-        PhotoEntity e = readPhotoEntity(stack);
-        return e == null ? null : e.id();
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return null;
+        var tag = data.getUnsafe();
+        if (tag.contains("lensouls:stolen_entity")) return tag.getString("lensouls:stolen_entity");
+        return tag.contains("lensouls:element_entity") ? tag.getString("lensouls:element_entity") : null;
     }
 
     /**
-     * 照片记录的实体 id + 它是哪一类（{@code stolen = true} 表示能力窃取照片）。
-     * <p>
-     * <b>为什么要有这个「一次读两个键」的方法</b>：{@link #getStolenEntity} 与
-     * {@link #getElementEntity} 各自都做一次 {@code CustomData.copyTag()}（复制整份照片 NBT），
-     * 而「先看 stolen、没有再看 element」这个组合写在三处（{@code PhotoSpecialEffects#collectGearEntities} /
-     * {@code PhotoSetRegistry#addPhotoEntity} / {@code BossPhotoProjHelper}）。
-     * 热路径上（每次伤害 × 每个元素 × 每张装备照片）这等于把同一份 NBT 复制两遍 ⇒ 收敛到这里。
-     * <p>
-     * <b>语义必须与那两个方法逐字一致</b>：判据是 {@code contains} 而<b>不是</b>非空——
-     * 键存在但值为空串时旧实现返回空串、不会回退到另一个键。改这里时别顺手改成 isEmpty() 判断。
+     * 仅读取不可变的字符串和布尔值，绝不修改或保留 CustomData 内部的标签引用。
+     * 注意优先判断键是否存在，stolen 为空串也不能回退到 element。
      */
     public static PhotoEntity readPhotoEntity(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        // CustomData 没有「直接取字符串」的口子（只有 copyTag/read/contains），所以按需复制：
-        // 命中哪个键才复制那一次，未命中的键一次副本都不产生。
         if (data.contains("lensouls:stolen_entity")) {
-            return new PhotoEntity(data.copyTag().getString("lensouls:stolen_entity"), true);
+            return new PhotoEntity(data.getUnsafe().getString("lensouls:stolen_entity"), true);
         }
         if (data.contains("lensouls:element_entity")) {
-            return new PhotoEntity(data.copyTag().getString("lensouls:element_entity"), false);
+            return new PhotoEntity(data.getUnsafe().getString("lensouls:element_entity"), false);
         }
         return null;
     }
@@ -612,7 +605,7 @@ public class PhotographEffectRegistry {
             } catch (Exception ignored) {
                 continue;
             }
-            for (ElementDamage el : ElementDamage.values()) {
+            for (ElementDamage el : ElementDamage.ALL) {
                 if (AttackerElementLoader.getLevel(rl, el) > 0) counts.merge(el, 1, Integer::sum);
             }
         }
@@ -628,7 +621,7 @@ public class PhotographEffectRegistry {
     public static boolean isBossPhoto(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
-        var tag = data.copyTag();
+        var tag = data.getUnsafe();
         if (tag.contains("lensouls:is_boss") && tag.getBoolean("lensouls:is_boss")) return true;
         String ent = tag.contains("lensouls:stolen_entity") ? tag.getString("lensouls:stolen_entity") : null;
         if (ent == null) ent = tag.contains("lensouls:element_entity") ? tag.getString("lensouls:element_entity") : null;

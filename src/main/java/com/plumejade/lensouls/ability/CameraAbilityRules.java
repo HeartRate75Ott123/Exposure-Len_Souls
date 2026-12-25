@@ -62,9 +62,13 @@ public final class CameraAbilityRules {
     public static List<AbilityType> filterFor(List<AbilityType> list, ItemStack camera) {
         if (list == null || list.isEmpty()) return list;
         if (camera == null || camera.isEmpty()) return list;
+        boolean instant = isInstantCamera(camera);
+        boolean film = !instant && isFilmCamera(camera);
         List<AbilityType> out = new ArrayList<>(list.size());
         for (AbilityType type : list) {
-            if (allows(camera, type)) out.add(type);
+            if (instant && isFilmOnly(type)) continue;
+            if (film && isInstantOnly(type)) continue;
+            out.add(type);
         }
         return out.isEmpty() ? list : out;
     }

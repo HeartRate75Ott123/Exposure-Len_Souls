@@ -246,7 +246,7 @@ public final class CopySoulSealHandler {
                 ItemStack stack = inventory.getItem(i);
                 if (!stack.isEmpty()) carriers.add(stack);
             }
-            carriers.addAll(equippedCurios(player));
+            appendEquippedCurios(player, carriers);
             for (ItemStack carrier : carriers) {
                 if (applyInsideHandler(carrier, seal)) touchedContainers = true;
             }
@@ -286,8 +286,7 @@ public final class CopySoulSealHandler {
         sweep(player, false);
     }
 
-    private static List<ItemStack> equippedCurios(ServerPlayer player) {
-        List<ItemStack> stacks = new ArrayList<>();
+    private static void appendEquippedCurios(ServerPlayer player, List<ItemStack> stacks) {
         CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
             IItemHandlerModifiable equipped = handler.getEquippedCurios();
             for (int i = 0; i < equipped.getSlots(); i++) {
@@ -295,7 +294,6 @@ public final class CopySoulSealHandler {
                 if (!stack.isEmpty()) stacks.add(stack);
             }
         });
-        return stacks;
     }
 
     /** 容器类物品：遍历其 {@code Capabilities.ItemHandler.ITEM} 内容物并改写。返回是否真的改了东西。

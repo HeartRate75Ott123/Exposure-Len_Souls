@@ -24,7 +24,8 @@ public abstract class BossProjHurtMixin {
                                                   CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) {
             Entity direct = source.getDirectEntity();
-            if (direct != null && direct.getPersistentData().getBoolean("lensouls:photo_proj")) {
+            var pd = EntityPersistentDataAccessor.raw(direct);
+            if (pd != null && pd.getBoolean("lensouls:photo_proj")) {
                 ((LivingEntity) (Object) this).invulnerableTime = 0;
             }
         }

@@ -419,11 +419,19 @@ public class WenJingEntity extends Monster implements GeoEntity {
         this.barrageShieldReduction = false;
     }
 
+    private boolean hasShieldDrone(ServerLevel level, double range, Vec3 excluded) {
+        var matches = new java.util.ArrayList<WenJingDroneEntity>(1);
+        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(WenJingDroneEntity.class),
+                getBoundingBox().inflate(range),
+                d -> d.isAlive() && !d.isDeconstructing() && d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD
+                        && (excluded == null || d.distanceToSqr(excluded) > 0.25D), matches, 1);
+        return !matches.isEmpty();
+    }
+
     /** 护盾发生器被玩家击毁：护盾 0.45s 蜂巢崩解演出 + 对文镜 15 点反噬真伤！ */
     public void onShieldDroneDestroyed(Vec3 dronePos) {
         if (!(level() instanceof ServerLevel sl) || !isAlive()) return;
-        boolean anotherShield = sl.getEntitiesOfClass(WenJingDroneEntity.class, getBoundingBox().inflate(32.0D),
-                d -> d.isAlive() && !d.isDeconstructing() && d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD && d.distanceToSqr(dronePos) > 0.25D).size() > 0;
+        boolean anotherShield = hasShieldDrone(sl, 32.0D, dronePos);
         if (!anotherShield && !barrageShieldReduction) {
             broadcastVfx(sl, WenJingVfxKind.SHIELD_SHATTER, position(), Vec3.ZERO, getPhase() >= 3 ? 2.15F : 1.40F, 0x00DCFF, 9, 0);
             broadcastVfx(sl, WenJingVfxKind.CAMERA_SHAKE, position(), Vec3.ZERO, 0.85F, 0, 8, 0);
@@ -531,8 +539,7 @@ public class WenJingEntity extends Monster implements GeoEntity {
         }
 
         // 2. 更新护盾发生器 / 弹幕减伤状态与双等级同步
-        boolean hasShieldDrone = !sl.getEntitiesOfClass(WenJingDroneEntity.class, getBoundingBox().inflate(30.0D),
-                d -> d.isAlive() && !d.isDeconstructing() && d.getVariant() == WenJingDroneEntity.VARIANT_SHIELD).isEmpty();
+        boolean hasShieldDrone = hasShieldDrone(sl, 30.0D, null);
         boolean shieldOn = hasShieldDrone || barrageShieldReduction;
         entityData.set(DATA_SHIELD_ACTIVE, shieldOn);
         entityData.set(DATA_SHIELD_TIER, barrageShieldReduction ? 2 : (hasShieldDrone ? 1 : 0));

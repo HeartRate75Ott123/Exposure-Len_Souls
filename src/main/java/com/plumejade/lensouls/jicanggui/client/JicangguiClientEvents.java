@@ -114,7 +114,7 @@ public final class JicangguiClientEvents {
         DawnCoreInteractHint.tick();
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.level.getGameTime() % 20L == 0L) {
+        if (mc.level != null && JicangguiWorldVfx.hasSwordTrails() && mc.level.getGameTime() % 20L == 0L) {
             Set<Integer> alive = new HashSet<>();
             for (var e : mc.level.entitiesForRendering()) {
                 if (e instanceof JicangguiEntity && e.isAlive()) alive.add(e.getId());

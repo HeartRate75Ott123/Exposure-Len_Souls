@@ -14,6 +14,7 @@ public class GameRendererFrameEndMixin {
 
     @Inject(method = "render", at = @At("HEAD"), require = 1)
     private void lensouls$beginFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
         FrozenOutlineManager.resetFrame();
         com.plumejade.lensouls.client.fx.ScreenFxManager.beginFrame();
         com.plumejade.lensouls.client.itemoutline.ItemOutlinePostProcessor.beginFrame();
@@ -21,6 +22,7 @@ public class GameRendererFrameEndMixin {
 
     @Inject(method = "render", at = @At("RETURN"), require = 1)
     private void lensouls$compositeAtFrameEnd(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
         com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.ensureTransientHideGuiRestored();
         Minecraft minecraft = Minecraft.getInstance();
         var mainTarget = minecraft.getMainRenderTarget();

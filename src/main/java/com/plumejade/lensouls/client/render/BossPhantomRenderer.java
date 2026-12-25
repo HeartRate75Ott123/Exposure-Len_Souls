@@ -63,6 +63,22 @@ public class BossPhantomRenderer extends EntityRenderer<BossPhantomEntity> {
 
     // 灾变兼容层（延迟加载，仅灾变存在时非空）
     @Nullable private final Class<?> cataclysmCompat;
+    private java.lang.reflect.Method syncAnimation, renderAnimation;
+    private static java.lang.reflect.Method modelAnimation;
+    private static Class<?> animationClass;
+
+    private java.lang.reflect.Method syncMethod() throws NoSuchMethodException {
+        if (syncAnimation == null) syncAnimation = cataclysmCompat.getMethod("syncEntityAnimation",
+                BossPhantomEntity.class, Object.class);
+        return syncAnimation;
+    }
+
+    private java.lang.reflect.Method renderMethod() throws NoSuchMethodException {
+        if (renderAnimation == null) renderAnimation = cataclysmCompat.getMethod("animateAndRender",
+                Object.class, BossPhantomEntity.class, EntityModel.class, PoseStack.class, MultiBufferSource.class,
+                ResourceLocation.class, float.class, float.class, float.class, int.class);
+        return renderAnimation;
+    }
 
     public BossPhantomRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -196,12 +212,10 @@ public class BossPhantomRenderer extends EntityRenderer<BossPhantomEntity> {
         if (type == BossPhantomType.IGNIS && ignisModel != null && cataclysmCompat != null) {
             try {
                 // 同步动画
-                cataclysmCompat.getMethod("syncEntityAnimation", BossPhantomEntity.class, Object.class)
+                syncMethod()
                         .invoke(null, entity, cachedIgnisAnim);
                 // 触发动画并渲染
-                cataclysmCompat.getMethod("animateAndRender", Object.class, BossPhantomEntity.class,
-                                EntityModel.class, PoseStack.class, MultiBufferSource.class,
-                                ResourceLocation.class, float.class, float.class, float.class, int.class)
+                renderMethod()
                         .invoke(null, ignisAnim, entity, ignisModel, poseStack, bufferSource,
                                 texture, r, g, b, alpha);
             } catch (Exception e) {
@@ -209,11 +223,9 @@ public class BossPhantomRenderer extends EntityRenderer<BossPhantomEntity> {
             }
         } else if (type == BossPhantomType.ENDER_GUARDIAN && enderGuardianModel != null && cataclysmCompat != null) {
             try {
-                cataclysmCompat.getMethod("syncEntityAnimation", BossPhantomEntity.class, Object.class)
+                syncMethod()
                         .invoke(null, entity, cachedEnderGuardianAnim);
-                cataclysmCompat.getMethod("animateAndRender", Object.class, BossPhantomEntity.class,
-                                EntityModel.class, PoseStack.class, MultiBufferSource.class,
-                                ResourceLocation.class, float.class, float.class, float.class, int.class)
+                renderMethod()
                         .invoke(null, enderGuardianAnim, entity, enderGuardianModel, poseStack, bufferSource,
                                 texture, r, g, b, alpha);
             } catch (Exception e) {
@@ -279,10 +291,14 @@ public class BossPhantomRenderer extends EntityRenderer<BossPhantomEntity> {
     /** 反射调用 HierarchicalModel.animate(AnimationState, AnimationDefinition, float, float) */
     private static void animateModel4(HierarchicalModel<?> model, AnimationState state, Object animDef, float ageInTicks, float speed) {
         try {
-            java.lang.reflect.Method m = HierarchicalModel.class.getDeclaredMethod(
-                    "animate", AnimationState.class, animDef.getClass(), float.class, float.class);
-            m.setAccessible(true);
-            m.invoke(model, state, animDef, ageInTicks, speed);
+            if (animationClass != animDef.getClass()) {
+                var method = HierarchicalModel.class.getDeclaredMethod(
+                        "animate", AnimationState.class, animDef.getClass(), float.class, float.class);
+                method.setAccessible(true);
+                modelAnimation = method;
+                animationClass = animDef.getClass();
+            }
+            modelAnimation.invoke(model, state, animDef, ageInTicks, speed);
         } catch (Exception e) {
         }
     }

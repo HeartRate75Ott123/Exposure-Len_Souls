@@ -104,9 +104,13 @@ public class CurseSyncPacket implements CustomPacketPayload {
 
     /** 服务端把该玩家的当前状态推给本人 */
     public static void send(ServerPlayer player) {
+        send(player, CurseManager.activeMask(player));
+    }
+
+    public static void send(ServerPlayer player, int activeMask) {
         CurseStateData data = CurseManager.state(player);
         PacketDistributor.sendToPlayer(player,
-                new CurseSyncPacket(data.mask(), data.progressCopy(), CurseManager.activeMask(player),
+                new CurseSyncPacket(data.mask(), data.progressCopy(), activeMask,
                         com.plumejade.lensouls.handler.WorldDays.elapsedDays(player)));
     }
 

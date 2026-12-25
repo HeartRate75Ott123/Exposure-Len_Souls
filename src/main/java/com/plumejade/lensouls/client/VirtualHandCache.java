@@ -75,4 +75,8 @@ public final class VirtualHandCache {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) STACKS.clear();
     }
+
+    public static void clear() {
+        STACKS.clear();
+    }
 }

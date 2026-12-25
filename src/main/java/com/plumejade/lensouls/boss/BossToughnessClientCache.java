@@ -1,5 +1,7 @@
 package com.plumejade.lensouls.boss;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,10 +14,13 @@ import java.util.List;
 public class BossToughnessClientCache {
 
     private static final List<ToughnessEntry> entries = new ArrayList<>();
+    private static final Int2ObjectOpenHashMap<ToughnessEntry> byId = new Int2ObjectOpenHashMap<>();
 
     public static void update(List<ToughnessEntry> newEntries) {
-        entries.clear();
+        clear();
         entries.addAll(newEntries);
+        for (ToughnessEntry entry : entries) byId.putIfAbsent(entry.entityId(), entry);
+        if (newEntries.isEmpty()) ToughnessBarRenderer.clear();
     }
 
     public static List<ToughnessEntry> getEntries() {
@@ -24,23 +29,24 @@ public class BossToughnessClientCache {
 
     /** 某实体是否处于破防定身状态 */
     public static boolean isStunned(int entityId) {
-        return find(entityId) != null && find(entityId).broken();
+        ToughnessEntry entry = find(entityId);
+        return entry != null && entry.broken();
     }
 
     /** 某实体是否处于削韧无敌窗口 */
     public static boolean isInvincible(int entityId) {
-        return find(entityId) != null && find(entityId).invincible();
+        ToughnessEntry entry = find(entityId);
+        return entry != null && entry.invincible();
     }
 
     /** 查找实体的韧性条目（Jade 显示韧性值用） */
     public static ToughnessEntry find(int entityId) {
-        for (ToughnessEntry e : entries) {
-            if (e.entityId() == entityId) return e;
-        }
-        return null;
+        if (byId.isEmpty()) return null;
+        return byId.get(entityId);
     }
 
     public static void clear() {
         entries.clear();
+        byId.clear();
     }
 }

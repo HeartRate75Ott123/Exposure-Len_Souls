@@ -266,6 +266,7 @@ public class ReinforceDataLoader extends SimpleJsonResourceReloadListener {
     public static void clear() {
         materials = new LinkedHashMap<>();
         blacklist = new HashSet<>();
+        VERSION.incrementAndGet();
     }
 
     /**

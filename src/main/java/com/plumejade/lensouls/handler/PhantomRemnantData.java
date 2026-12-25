@@ -72,7 +72,7 @@ public final class PhantomRemnantData {
         List<String> slots = new ArrayList<>();
         CustomData data = remnant.get(DataComponents.CUSTOM_DATA);
         if (data == null) return slots;
-        ListTag list = data.copyTag().getList(TAG_SLOTS, Tag.TAG_STRING);
+        ListTag list = data.getUnsafe().getList(TAG_SLOTS, Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) slots.add(list.getString(i));
         return slots;
     }
@@ -670,14 +670,14 @@ public final class PhantomRemnantData {
     /** 是否还装着东西（空容器没必要弹提示/归还） */
     public static boolean hasPayload(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.copyTag().getBoolean(TAG_PRESENT);
+        return data != null && data.getUnsafe().getBoolean(TAG_PRESENT);
     }
 
     /** 该容器的所有者（仅其本人可拾取） */
     public static UUID getOwner(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = data.getUnsafe();
         return tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
     }
 }

@@ -126,6 +126,16 @@ public final class PhotoGalleryNameIndex {
 
     private static volatile int setIndexSignature = Integer.MIN_VALUE;
 
+    /** 资源重载（F3+T / 切换语言）时作废语言与拼音索引缓存。 */
+    public static void invalidate() {
+        zhNames = Map.of();
+        enNames = Map.of();
+        entityTree = null;
+        setTree = null;
+        indexedVersion = -1;
+        setIndexSignature = Integer.MIN_VALUE;
+    }
+
     /** 套装索引条目（名 + id） */
     public record SetEntry(String setId, String name) {
     }

@@ -106,7 +106,7 @@ public final class AllyFilter {
 
     /** 虚影幻灵：借体 boss 本体或它召出的随从（标记键见 {@link #PHANTOM_TAG}）。 */
     public static boolean isPhantom(Entity e) {
-        var tag = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(e);
+        var tag = EntityPersistentDataHelper.raw(e);
         return tag != null && (tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG));
     }
 
@@ -122,7 +122,7 @@ public final class AllyFilter {
 
     /** 幻影幻翼：照片能力召唤的自家作战单位（飞在玩家旁边，不能当敌人、也不该被自己定住）。 */
     public static boolean isSwarmPhantom(Entity e) {
-        var tag = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(e);
+        var tag = EntityPersistentDataHelper.raw(e);
         return tag != null && tag.getBoolean(SWARM_PHANTOM_TAG);
     }
 

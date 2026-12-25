@@ -448,13 +448,12 @@ public final class MirageClient {
                 Vec3 pChest = playerActual(18.84).add(0.0, 1.10, 0.22);
                 sound(WenJingSounds.GRAPPLE_HIT.get(), 0.72f, 1.06f);
                 sound(SoundEvents.PLAYER_HURT, 0.68f, 1.04f);
-                vfx(WenJingVfxKind.TACTICAL_LOCK_RETICLE, pChest, Vec3.ZERO, 1.25f, 0x00EEFF, 14, 0);
                 WenJingWorldVfx.emitFineSparks(pChest, new Vec3(0, 0.32, -1.0), 18, 4.0f, 0.140f, 0xFF4B72, true);
                 vfx(WenJingVfxKind.CAMERA_SHAKE, pChest, Vec3.ZERO, 0.56f, 0, 9, 0);
             }
             if (fireOnce("grapple_vault", 18.96)) {
                 Vec3 p0 = MirageCamera.actor(18.96).add(0, 1.15, 0);
-                Vec3 apex = MirageCamera.at(-0.4, 5.20, -16.80);
+                Vec3 apex = MirageCamera.at(-2.20, 5.20, -17.60);
                 sound(WenJingSounds.MIRAGE_SHORT_JET.get(), 0.62f, 1.10f);
                 vfx(WenJingVfxKind.BLINK_BURST, p0, apex, 1.15f, 0x00DCFF, 11, 0);
             }
@@ -476,9 +475,10 @@ public final class MirageClient {
                 Vec3 rgt = new Vec3(-Math.cos(rad), 0.0, -Math.sin(rad));
                 // Exact grapple_vault (1.68s) loc_gun_muzzle offset verified from wen_jing_guide.geo.json + wen_jing.animation.json
                 Vec3 from = bp.add(fwd.scale(1.20)).add(rgt.scale(0.455)).add(0.0, 1.481, 0.0);
-                // Player has whipped around facing -Z toward WenJing -> beam strikes center chest (-Z front)!
-                Vec3 aim = playerActual(19.80).add(0.0, 1.06, -0.22);
-                Vec3 shotDir = aim.subtract(from).normalize();
+                // Player has whipped around facing WenJing -> beam strikes front chest along exact fire line!
+                Vec3 aimCenter = playerActual(19.80).add(0.0, 1.06, 0.0);
+                Vec3 shotDir = aimCenter.subtract(from).normalize();
+                Vec3 aim = aimCenter.subtract(shotDir.scale(0.22));
                 Vec3 overshoot = aim.add(shotDir.scale(6.5));
                 sound(WenJingSounds.CHARGED_EXECUTION.get(), 0.76f, 1.18f);
                 sound(SoundEvents.PLAYER_HURT, 0.78f, 0.94f);

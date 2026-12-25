@@ -236,7 +236,7 @@ public class LenSouls {
         com.plumejade.lensouls.handler.curse.FinalriteCurse.clearAll();
         com.plumejade.lensouls.feather.CurseManager.clearAll();
         com.plumejade.lensouls.handler.curse.ZeroforgeCurse.clearAll();
-        com.plumejade.lensouls.mixin.ElementActivityAdjustMixin.clearLogCache();
+        // ElementActivityAdjustMixin 的节流日志缓存已随 ElementActivityMath.clearAll() 一并清空
         com.plumejade.lensouls.effect.SoulDotEffect.clearAll();
     }
 

@@ -59,6 +59,7 @@
     "client.ActionBarHintMixin",
     "client.ArenaCutsceneCameraMixin",
     "client.ArenaCutscenePoseMixin",
+    "client.RenderTargetCopyDepthMixin",
     "compat.TFSkyRendererMixin"
   ],
   "injectors": {

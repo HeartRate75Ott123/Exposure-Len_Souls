@@ -408,10 +408,31 @@ public final class ElementActivityMath {
     /** push 的诊断日志（同一玩家/元素/动作 2 秒内不重复），只在真的写了效果时打 */
     private static final Map<String, Long> LAST_LOG = new HashMap<>();
 
+    /** 施加前调整钩子（ElementActivityAdjustMixin）的节流日志缓存 */
+    private static final Map<String, Long> LAST_ADJUST_LOG = new HashMap<>();
+
     public static void clearAll() {
         LAST_WRITE.clear();
         SET_BONUS.clear();
         LAST_LOG.clear();
+        LAST_ADJUST_LOG.clear();
+    }
+
+    public static void logAdjust(ServerPlayer sp, int idx, int sourceLevel, int target, int duration,
+                                 long throttle, String outcome) {
+        try {
+            long now = sp.level().getGameTime();
+            String key = sp.getUUID() + "/" + idx + "/" + sourceLevel + ">" + target + outcome;
+            Long prev = LAST_ADJUST_LOG.get(key);
+            if (!VERBOSE && prev != null && now - prev < throttle) return;
+            if (LAST_ADJUST_LOG.size() > 512) LAST_ADJUST_LOG.clear();
+            LAST_ADJUST_LOG.put(key, now);
+            com.plumejade.lensouls.LenSouls.LOGGER.info("[ActAdjust] {} {} 来源={} (时长={}) → {}={} (boost={} pen={} 禁={})",
+                    sp.getName().getString(), INFUSIONS[idx].value().getDescriptionId(),
+                    sourceLevel, duration, outcome, target,
+                    boost(sp), penalty(sp), blocked(sp));
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void logPush(ServerPlayer p, int i, String what, int target) {

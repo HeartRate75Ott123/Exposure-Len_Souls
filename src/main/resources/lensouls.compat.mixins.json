@@ -86,7 +86,10 @@
     "GytrinketCameraChargeMixin",
     "CameraNoFilmHintMixin",
     "AnnihilationBeamCrossRenderMixin",
-    "AnnihilationExplosionRoundMixin"
+    "AnnihilationExplosionRoundMixin",
+    "AaaParticlesStencilAlignMixin",
+    "ExposureCaptureStencilMixin",
+    "Ldlib2HdrTargetStencilMixin"
   ],
   "injectors": {
     "defaultRequire": 0

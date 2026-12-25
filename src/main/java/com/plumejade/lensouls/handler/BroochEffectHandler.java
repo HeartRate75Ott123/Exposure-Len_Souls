@@ -83,7 +83,7 @@ public class BroochEffectHandler {
         if (!hasBrooch(player)) return;
 
         Entity direct = event.getSource().getDirectEntity();
-        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(direct);
+        var pd = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(direct);
         boolean isPhotoProj = pd != null && pd.getBoolean("lensouls:photo_proj");
         if (!isPhotoProj) {
             float cur = event.getNewDamage();
@@ -102,7 +102,7 @@ public class BroochEffectHandler {
         if (event.getEntity() == caster) return;
 
         Entity direct = event.getSource().getDirectEntity();
-        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(direct);
+        var pd = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(direct);
         if (pd == null || !pd.getBoolean("lensouls:photo_proj")) return;
         if (!hasBrooch(player)) return;
 

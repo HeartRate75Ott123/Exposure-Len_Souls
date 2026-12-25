@@ -43,29 +43,34 @@ public final class MirageCamera {
     /** Single-Take 23.85s One-Shot Spline Keyframes: {t, dx, dy, dz, bossWeight, lookOffY}. */
     private static final double[][] CAM_SPLINE = {
         { 0.00,  0.00, 1.50,  -2.15, 0.85, 1.38}, // Dynamically bound to talkExitSnapshot at runtime!
-        { 0.32,  3.45, 1.26,  -1.85, 0.55, 1.24}, // Side-wide catching 0.26s opening kick launching player 11m!
-        { 0.95,  2.05, 1.10,   2.10, 0.92, 1.24}, // Sweeps behind WenJing: backpack lock-in + distant skidding player!
-        { 1.42,  2.70, 1.18,   0.85, 0.86, 1.24}, // Dual thruster ignite ready for jetpack pursuit!
-        { 2.05,  3.85, 1.50, -13.65, 0.50, 1.32}, // High-speed mirror-skim tracking jetpack pursuit into CQC!
-        { 3.25,  4.00, 1.38, -13.70, 0.50, 1.28}, // Side-3/4 Combo A clash
-        { 4.55,  3.95, 1.52, -13.60, 0.50, 1.30}, // Parry Counter high-angle OTS (safe distance!)
-        { 5.85,  4.10, 0.78, -14.30, 0.50, 1.42}, // Dramatic worm's-eye dive for soaring Roundhouse!
-        { 7.35,  4.25, 0.72, -15.40, 0.46, 1.18}, // Low-angle side framing for crisp backward jump over Low Sweep!
-        { 8.35,  3.85, 1.08, -16.10, 0.50, 1.24}, // Tight Flying Knee -> Twin-Palm impact after WenJing pursues!
-        { 9.45,  6.20, 1.88, -18.50, 0.54, 1.16}, // Wide pull framing Twin-Palm skid & recoil
-        {11.35,  6.20, 1.82, -18.60, 0.50, 1.14}, // Elevated Steadicam Gun Burst #1 (player strictly lateral at z=-18.80)
-        {12.50,  5.55, 1.62, -17.60, 0.58, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
-        {13.25,  4.35, 1.55, -14.60, 0.88, 1.40}, // "吾名文镜" commanding low-angle upward hero shot
-        {14.00,  0.45, 2.38, -14.40, 0.80, 1.34}, // Smooth continuous rise & arc across front-mid (pre-solved >= 3.5m clearance!)
-        {14.78, -5.15, 3.15, -15.40, 0.68, 1.24}, // Wide elevated right-shoulder tracking Wave 0
-        {15.62, -5.65, 3.38, -19.20, 0.46, 1.18}, // Wide continuous pull-back along right flank
-        {16.58, -0.55, 3.15, -22.20, 0.50, 1.16}, // Continuous rear-over-player sweep
-        {17.60,  3.95, 2.42, -21.20, 0.54, 1.16}, // Emerging cleanly onto +X flank framing Wave 1 -> Flash-Step
-        {18.55,  4.65, 1.85, -19.60, 0.46, 1.14}, // Steady wide +X 3/4 framing full 2.85m -X flash-step + 3-shot fan!
-        {19.35,  4.85, 2.55, -17.40, 0.68, 1.25}, // Smooth lift following grapple yank & over-the-top vault flip
-        {20.25,  4.20, 1.10, -16.80, 0.38, 0.82}, // Red-beam knockdown dramatic low framing
-        {21.25,  3.85, 1.12, -13.60, 0.34, 1.04}, // Explosive behind-the-back flying kick!
-        {22.45,  3.35, 0.75, -18.20, 0.34, 1.04}, // Razor-low mirror-floor reverse skid tracking!
+        { 0.32,  3.15, 1.18,  -1.95, 0.50, 1.24}, // Tighter low side-wide catching 0.26s opening kick launching player 11m!
+        { 0.95,  1.95, 1.05,   2.05, 0.92, 1.24}, // Sweeps behind WenJing: backpack lock-in + distant skidding player!
+        { 1.42,  2.55, 1.15,   0.80, 0.86, 1.24}, // Dual thruster ignite ready for jetpack pursuit!
+        { 2.05,  3.35, 1.35, -13.45, 0.50, 1.30}, // Tighter high-speed mirror-skim tracking jetpack pursuit into CQC!
+        { 3.25,  3.15, 1.28, -13.65, 0.52, 1.26}, // Close Side-3/4 Combo A clash (inch-punch -> jab -> spin-elbow)
+        { 4.05,  0.00, 2.30,  -9.90, 0.50, 1.28}, // High rear-over-WenJing arc crossing cleanly from +X to -X!
+        { 4.68, -3.15, 1.42, -13.80, 0.50, 1.30}, // Opposite -X flank Parry Counter OTS (breaks single-side monotony!)
+        { 5.35,  0.00, 1.95, -17.15, 0.50, 1.32}, // Smooth rear-over-player return arc setting up Roundhouse dive
+        { 5.90,  3.35, 0.66, -14.45, 0.50, 1.44}, // Dramatic worm's-eye low dive for soaring Roundhouse!
+        { 7.35,  3.55, 0.64, -15.55, 0.44, 1.16}, // Razor-low side framing for crisp backward jump over Low Sweep!
+        { 8.18,  3.10, 0.96, -16.05, 0.50, 1.24}, // Tight close-in Flying Knee -> Twin-Palm impact!
+        { 9.35,  5.95, 1.85, -18.55, 0.54, 1.16}, // Dramatic wide pull-back releasing Twin-Palm skid & thruster retreat
+        {11.35,  5.85, 1.78, -18.60, 0.50, 1.14}, // Elevated Steadicam Gun Burst #1 (player strictly lateral at z=-18.80)
+        {12.50,  5.25, 1.60, -17.50, 0.58, 1.22}, // Gun Burst #2 gliding smoothly into aerial rise
+        {13.35,  4.10, 1.65, -14.50, 0.84, 1.38}, // Continuous aerial hover & ground sigil bloom (direct spellcasting)
+        {14.10,  0.40, 2.55, -14.30, 0.78, 1.32}, // Continuous high-arc sweep across front-mid for book summon & flip
+        {14.80, -4.95, 3.10, -15.40, 0.66, 1.24}, // Wide elevated right-shoulder tracking Wave 0 barrage
+        {15.65, -5.45, 3.30, -19.20, 0.46, 1.18}, // Wide continuous pull-back along -X flank
+        {16.65, -0.45, 3.05, -22.10, 0.50, 1.16}, // Continuous rear-over-player sweep
+        {17.60,  2.20, 2.25, -21.40, 0.34, 1.16}, // Shifting focus onto player as Wave 1 concludes & WenJing swoops
+        {18.18, -1.65, 1.48, -21.85, 0.22, 1.10}, // Swinging behind player onto -X side as 3-shot fan & flash-step launch!
+        {18.68, -5.15, 1.05, -20.40, 0.26, 1.06}, // Low -X player-focused tracking through full lateral flash-step & grapple!
+        {19.18, -0.90, 3.65, -16.10, 0.62, 1.35}, // High sweeping crane lift over grapple pull & WenJing's aerial vault!
+        {19.62,  3.20, 2.15, -19.60, 0.56, 1.18}, // Rotating onto +X flank into WenJing-right / player-left standoff framing!
+        {20.05,  3.55, 1.18, -18.80, 0.44, 0.96}, // Low +X WenJing-right / player-left framing for red execution beam!
+        {20.82,  3.15, 1.28, -13.50, 0.54, 1.06}, // Tight tense framing for behind-the-back warp ambush!
+        {21.22,  3.25, 1.05, -13.65, 0.36, 1.02}, // Punchy low side framing on explosive behind-the-back flying kick!
+        {22.45,  3.05, 0.62, -18.10, 0.34, 1.04}, // Razor-low mirror-floor reverse skid tracking!
         {23.15,  2.15, 1.38, -19.85, 0.44, 1.28}, // Smooth outer rear arc AROUND player (zero torso clipping!)
         {23.85,  0.00, 1.90, -20.00, 0.50, 1.50}, // Dynamically bound to exact vanilla 1st/3rd-person camera!
     };
@@ -222,27 +227,34 @@ public final class MirageCamera {
         }
 
         v = at(0.10, 0.0, -12.15);
-        // Combo A: TRUE Minecraft melee contact reach (player retreats to -13.60 -> -14.02 -> -14.42)
-        v = v.lerp(at(-0.08, 0.0, -12.52), smooth(2.06, 2.42, t));
-        v = v.lerp(at( 0.14, 0.0, -12.88), smooth(2.48, 2.84, t));
-        v = v.lerp(at(-0.12, 0.0, -13.24), smooth(2.88, 3.16, t));
-        // Standoff reset step back (3.24 - 3.72)
-        v = v.lerp(at( 0.05, 0.0, -12.30), smooth(3.24, 3.72, t));
+        // Combo A: planted during wind-ups, explosive forward lunge ONLY inside each strike impulse window!
+        v = v.lerp(at(-0.08, 0.0, -12.52), smoothSnap(2.38, 2.56, t)); // 寸拳发力
+        v = v.lerp(at( 0.14, 0.0, -12.88), smoothSnap(2.78, 2.98, t)); // 化劲直刺发力
+        v = v.lerp(at(-0.12, 0.0, -13.24), smoothSnap(3.08, 3.26, t)); // 旋肘发力
+        // Standoff reset step back (3.38 - 3.82)
+        v = v.lerp(at( 0.05, 0.0, -12.30), smooth(3.38, 3.82, t));
         // 4.22s: Smooth 0.16s CQC afterimage dash #1 (no portal!)
-        v = v.lerp(at(-0.88, 0.0, -13.25), smooth(4.22, 4.38, t));
-        // Parry Counter: WenJing closes onto stationary player (-14.42 -> -14.56)
-        v = v.lerp(at(-0.22, 0.0, -13.30), smooth(4.42, 4.92, t));
+        v = v.lerp(at(-0.48, 0.0, -13.12), smooth(4.22, 4.38, t));
+        // Parry Counter: planted firmly during cross-block (4.40-4.94), lunge ONLY on backfist impulse (4.94-5.12)!
+        v = v.lerp(at(-0.16, 0.0, -13.38), smoothSnap(4.94, 5.12, t));
         // 5.14s: Smooth 0.16s CQC afterimage dash #2 to FAR (-X) side away from camera!
-        v = v.lerp(at(-0.55, 0.0, -12.85), smooth(5.14, 5.30, t));
-        // Roundhouse (5.92) & Low Sweep (7.42): WenJing presses forward to close the gap (player never steps in!)
-        v = v.lerp(at( 0.10, 0.0, -13.42), smooth(5.38, 5.90, t));
-        v = v.lerp(at(-0.08, 0.0, -14.00), smooth(6.35, 7.34, t));
-        // 7.52s: CQC afterimage dash #3 pursuing player's backward jump (-15.16 -> -16.56)!
-        v = v.lerp(at( 0.16, 0.05, -15.10), smooth(7.52, 7.66, t));
-        v = v.lerp(at( 0.05, 0.00, -15.42), smooth(7.70, 8.12, t));
-        // 8.50s: Twin-Palm step-in follow-up (1.18m to -16.96) -> 8.52s recoil hover to mid-range!
-        v = v.lerp(at( 0.06, 0.00, -15.78), smooth(8.18, 8.48, t));
-        v = v.lerp(at(-0.45, 0.45, -11.40), smooth(8.52, 9.95, t));
+        v = v.lerp(at(-0.45, 0.0, -12.88), smooth(5.14, 5.30, t));
+        // Roundhouse (5.70-5.98): planted during crouch wind-up, airborne impulse ONLY during kick!
+        v = v.lerp(at( 0.10, 0.0, -13.42), smoothSnap(5.70, 5.98, t));
+        // Low Sweep: 100% planted from 5.98-7.24 (ZERO skating!), slide-kick impulse ONLY in 7.24-7.46!
+        v = v.lerp(at(-0.08, 0.0, -14.08), smoothSnap(7.24, 7.46, t));
+        // 7.52s: Jet-boosted CQC afterimage dash #3 pursuing player's backward jump (-15.16 -> -16.56)!
+        v = v.lerp(at( 0.12, 0.08, -14.92), smoothSnap(7.52, 7.66, t));
+        v = v.lerp(at( 0.12, 0.00, -14.92), smooth(7.66, 7.74, t));
+        // Flying Knee (7.98-8.15): planted in crouch 7.74-7.98, lunge ONLY on airborne knee impulse!
+        v = v.lerp(at( 0.05, 0.00, -15.42), smoothSnap(7.98, 8.15, t));
+        // Twin-Palm (8.38-8.52): planted 8.15-8.38, explosive step-in ONLY on twin-palm push!
+        v = v.lerp(at( 0.06, 0.00, -15.78), smoothSnap(8.38, 8.52, t));
+        // Slight recoil settle (8.52-8.86) -> thruster-matched retreat strictly synced to `short_jet.ogg` (8.95-9.95s)!
+        v = v.lerp(at( 0.04, 0.00, -15.48), smoothSnap(8.52, 8.86, t));
+        if (t >= 8.95) {
+            v = v.lerp(at(-0.45, 0.45, -11.40), jetRetreatEase(Mth.clamp((t - 8.95) / 1.00, 0.0, 1.0)));
+        }
 
         // 10.85s & 12.00s: True long-range Gun Burst Spatial Warps!
         v = v.lerp(at( 2.85, 0.48, -12.00), smooth(10.85, 10.91, t));
@@ -268,12 +280,12 @@ public final class MirageCamera {
             double u = (1.0 - Math.cos(Math.PI * tNorm)) * 0.5;
             double omt = 1.0 - u;
             Vec3 p0 = at(0.0, 0.25, -12.40);
-            Vec3 p1 = at(-0.4, 5.20, -16.80);
-            Vec3 p2 = at(0.45, 0.0, -21.20);
+            Vec3 p1 = at(-2.20, 5.20, -17.60);
+            Vec3 p2 = at(-2.95, 0.0, -22.20);
             v = p0.scale(omt * omt).add(p1.scale(2.0 * omt * u)).add(p2.scale(u * u));
         } else if (t > 19.57) {
-            v = at(0.45, 0.0, -21.20);
-            v = v.lerp(at(0.35, 0.0, -20.60), smooth(19.57, 20.55, t));
+            v = at(-2.95, 0.0, -22.20);
+            v = v.lerp(at(-2.75, 0.0, -21.60), smooth(19.57, 20.55, t));
             // 20.78s: WARP_RIFT BLINK DIRECTLY BEHIND THE RISING PLAYER!
             v = v.lerp(at(0.0, 0.05, -11.10), smooth(20.78, 20.84, t));
             // Kick lunge impact at 21.15s (stops at -11.60, 1.60 blocks behind rising player at -13.20)
@@ -291,6 +303,15 @@ public final class MirageCamera {
             return Mth.rotLerp((float) smooth(22.15, 23.20, t), yawToward(actor(22.15), player(22.15)), 180.0f);
         }
         return yawToward(actor(t), player(t));
+    }
+
+    /** Measured `short_jet.ogg` envelope integral: rapid ignition -> peak at u=0.28 (9.23s) -> ~34% tail at 9.63s -> C2 stop at 9.95s! */
+    private static double jetRetreatEase(double u) {
+        double om = 1.0 - u;
+        double om3 = om * om * om;
+        double p3 = 1.0 - om3 * (1.0 + 3.0 * u);
+        double p4 = 1.0 - om3 * om * (1.0 + 4.0 * u);
+        return 0.5 * (p3 + p4);
     }
 
     /** Smooth C1-continuous biased ease: zero velocity jump at takeoff, brisk mid-travel, soft landing! */
@@ -347,12 +368,12 @@ public final class MirageCamera {
         v = v.lerp(at( 0.12, 0, -15.16), smoothSnap(5.92, 6.32, t));
         // Post-Roundhouse grounded weight settle (stay planted at -15.16)
         v = v.lerp(at( 0.02, 0, -15.16), smooth(6.50, 7.12, t));
-        // 7.22 -> 7.62s: Crisp BACKWARD jump clearing low sweep (-15.16 -> -16.56; Y driven by player_react_sweep root.y!)
-        if (t >= 7.22 && t < 7.62) {
-            double ju = Mth.clamp((t - 7.22) / 0.40, 0.0, 1.0);
+        // 7.22 -> 7.60s: Crisp BACKWARD jump clearing low sweep (-15.16 -> -16.56; Y driven by player_react_sweep root.y!)
+        if (t >= 7.22 && t < 7.60) {
+            double ju = Mth.clamp((t - 7.22) / 0.38, 0.0, 1.0);
             double backProg = 1.0 - Math.pow(1.0 - ju, 2.05);
             v = at(Mth.lerp(backProg, 0.02, 0.04), 0.0, Mth.lerp(backProg, -15.16, -16.56));
-        } else if (t >= 7.62) {
+        } else if (t >= 7.60) {
             v = at(0.04, 0.0, -16.56);
         }
         // Knee(8.12) stagger (-16.56 -> -16.96) -> Twin-Palm(8.50) airborne blast & braking skid (-16.96 -> -18.80)!
@@ -399,9 +420,9 @@ public final class MirageCamera {
         // Low crouch braking skid avoiding shot #3 (18.60 -> 18.78)
         v = v.lerp(at(-2.95, 0.00, -19.05), smooth(18.60, 18.78, t));
 
-        // 18.84s: Grapple impact brief flinch -> diagonally YANKED by cable back to center axis (-0.25, 0, -16.60)!
+        // 18.84s: Grapple impact brief flinch -> short ~1.03m yank along cable toward WenJing (-2.55, 0, -18.20)!
         v = v.lerp(at(-2.95, 0.00, -19.15), smooth(18.80, 18.92, t));
-        v = v.lerp(at(-0.25, 0.00, -16.60), smooth(18.92, 19.24, t));
+        v = v.lerp(at(-2.55, 0.00, -18.20), smoothSnap(18.92, 19.22, t));
 
         // 19.80s: RED EXECUTION BEAM BLASTS PLAYER OFF THEIR FEET & KNOCKS THEM DOWN!
         if (t >= 19.80 && t < 21.15) {
@@ -409,7 +430,7 @@ public final class MirageCamera {
                 double u = Mth.clamp((t - 19.80) / 0.54, 0.0, 1.0);
                 double p = smoothSnap(19.80, 20.34, t);
                 double arcY = Math.sin(u * Math.PI) * 0.48;
-                v = at(Mth.lerp(p, -0.25, -0.15), arcY, Mth.lerp(p, -16.60, -13.00));
+                v = at(Mth.lerp(p, -2.55, -0.15), arcY, Mth.lerp(p, -18.20, -13.00));
             } else if (t < 20.56) {
                 v = at(-0.15, 0.0, -13.00);
             } else {
@@ -448,9 +469,10 @@ public final class MirageCamera {
             return yawToward(player(t), actor(t)) + playerMoveYawOffset(t);
         }
         if (t < 20.92) {
-            // Player whips around toward WenJing who vaulted behind them (`z = -17.4` -> yaw ~180°)
+            // Player whips around toward WenJing who vaulted behind them
+            float frontYaw = yawToward(player(19.35), actor(19.35));
             float backYaw = yawToward(player(t), actor(Math.min(t, 20.60)));
-            return Mth.rotLerp((float) smooth(19.35, 19.72, t), 0.0f, backYaw);
+            return Mth.rotLerp((float) smooth(19.35, 19.72, t), frontYaw, backYaw);
         }
         // Hit from behind by kick -> player twists mid-skid back to face +Z (`0°`) toward WenJing!
         return Mth.rotLerp((float) smooth(21.18, 21.75, t), 180.0f, 0.0f);
@@ -564,20 +586,25 @@ public final class MirageCamera {
               + tensionPulse(t, 21.15, 0.84)  // 终结飞踢
         );
 
-        // Smooth Steadicam 7-tap Gaussian-damped look-at target (absorbs abrupt lateral dodges & blinks cleanly!)
-        Vec3 smoothBoss = gaussianActor(t);
-        Vec3 smoothPlayer = gaussianPlayer(t);
+        // Adaptive Steadicam Gaussian-damped look-at target (tightens on impacts/flash-step, stays silk-smooth across warps!)
+        double lookSpan = adaptiveLookSpan(t);
+        Vec3 smoothBoss = gaussianActor(t, lookSpan);
+        Vec3 smoothPlayer = gaussianPlayer(t, lookSpan);
         double bossW = Mth.clamp(sp[3], 0.0, 1.0);
         double lookY = sp[4];
         Vec3 lookTarget = smoothPlayer.lerp(smoothBoss, bossW).add(0.0, lookY, 0.0);
 
         Vec3 rawEye = at(sp[0] + breathX, sp[1] + breathY, sp[2]);
-        // Additive impact punch-in along the camera->subject sightline (never breaks spline continuity!)
-        if (Math.abs(punch) > 1e-4 && t < 22.30) {
+        // Additive impact punch-in along sightline + directional strike recoil kick (never breaks spline continuity!)
+        if (!reduced() && t < 22.30) {
             Vec3 toTarget = lookTarget.subtract(rawEye);
             double d = toTarget.length();
-            if (d > 2.2) {
-                rawEye = rawEye.add(toTarget.scale((punch * 0.58) / d));
+            if (Math.abs(punch) > 1e-4 && d > 2.2) {
+                rawEye = rawEye.add(toTarget.scale((punch * 0.78) / d));
+            }
+            Vec3 kick = impactKick(t, rawEye, lookTarget);
+            if (kick.lengthSqr() > 1e-8) {
+                rawEye = rawEye.add(kick);
             }
         }
 
@@ -694,26 +721,134 @@ public final class MirageCamera {
         0.114, 0.103, 0.088, 0.070, 0.052, 0.036, 0.023, 0.014
     };
 
-    private static Vec3 gaussianActor(double t) {
+    /** Adaptive look-at Gaussian span: 1.0 (±0.24s) across warps & glides, tightening to 0.50 (±0.12s) on heavy hits & flash-step. */
+    private static double adaptiveLookSpan(double t) {
+        double tight = Math.max(
+                Math.max(window(t, 0.20, 0.50, 0.10), window(t, 2.35, 3.35, 0.14)),
+                Math.max(window(t, 5.80, 6.20, 0.12), window(t, 8.00, 8.75, 0.14))
+        );
+        tight = Math.max(tight, Math.max(
+                Math.max(window(t, 18.18, 19.05, 0.12), window(t, 19.72, 20.20, 0.12)),
+                window(t, 21.08, 21.50, 0.12)
+        ));
+        return Mth.lerp(Mth.clamp(tight, 0.0, 1.0), 1.0, 0.50);
+    }
+
+    private static Vec3 gaussianActor(double t, double spanScale) {
         Vec3 sum = Vec3.ZERO;
         double wSum = 0.0;
         for (int i = 0; i < GAUSS_OFF.length; i++) {
             double w = GAUSS_W[i];
-            sum = sum.add(actor(Mth.clamp(t + GAUSS_OFF[i], 0.0, INTRO_SECONDS)).scale(w));
+            sum = sum.add(actor(Mth.clamp(t + GAUSS_OFF[i] * spanScale, 0.0, INTRO_SECONDS)).scale(w));
             wSum += w;
         }
         return sum.scale(1.0 / wSum);
     }
 
-    private static Vec3 gaussianPlayer(double t) {
+    private static Vec3 gaussianPlayer(double t, double spanScale) {
         Vec3 sum = Vec3.ZERO;
         double wSum = 0.0;
         for (int i = 0; i < GAUSS_OFF.length; i++) {
             double w = GAUSS_W[i];
-            sum = sum.add(player(Mth.clamp(t + GAUSS_OFF[i], 0.0, INTRO_SECONDS)).scale(w));
+            sum = sum.add(player(Mth.clamp(t + GAUSS_OFF[i] * spanScale, 0.0, INTRO_SECONDS)).scale(w));
             wSum += w;
         }
         return sum.scale(1.0 / wSum);
+    }
+
+    /** Directional strike-synced camera recoil jolt in camera local (right, up) space for tactile hit weight. */
+    private static Vec3 impactKick(double t, Vec3 eye, Vec3 target) {
+        double rightKick =
+                kickDecay(t, 0.26, 0.28,  0.24)  // opening kick
+              + kickDecay(t, 2.45, 0.20, -0.14)  // inch-punch
+              + kickDecay(t, 3.18, 0.22,  0.18)  // spin-elbow
+              + kickDecay(t, 5.10, 0.20, -0.16)  // backfist
+              + kickDecay(t, 5.92, 0.28,  0.26)  // soaring roundhouse
+              + kickDecay(t, 7.42, 0.22,  0.14)  // low sweep
+              + kickDecay(t, 8.12, 0.24, -0.18)  // flying knee
+              + kickDecay(t, 8.50, 0.30,  0.26)  // twin-palm shockwave
+              + kickDecay(t, 18.82, 0.24, -0.18) // grapple lock pierce
+              + kickDecay(t, 19.80, 0.30,  0.28) // red execution beam
+              + kickDecay(t, 21.15, 0.32, -0.32);// flying kick finisher
+        double upKick =
+                kickDecay(t, 0.26, 0.28, -0.16)
+              + kickDecay(t, 2.45, 0.20, -0.08)
+              + kickDecay(t, 3.18, 0.22,  0.09)
+              + kickDecay(t, 5.10, 0.20, -0.08)
+              + kickDecay(t, 5.92, 0.28,  0.20)
+              + kickDecay(t, 7.42, 0.22, -0.16)
+              + kickDecay(t, 8.12, 0.24,  0.18)
+              + kickDecay(t, 8.50, 0.30, -0.14)
+              + kickDecay(t, 18.82, 0.24, -0.10)
+              + kickDecay(t, 19.80, 0.30, -0.20)
+              + kickDecay(t, 21.15, 0.32, -0.22);
+        if (Math.abs(rightKick) < 1e-4 && Math.abs(upKick) < 1e-4) return Vec3.ZERO;
+        Vec3 fwd = target.subtract(eye);
+        double len = fwd.length();
+        if (len < 1e-4) return Vec3.ZERO;
+        fwd = fwd.scale(1.0 / len);
+        Vec3 right = fwd.cross(new Vec3(0.0, 1.0, 0.0));
+        double rLen = right.length();
+        right = rLen > 1e-4 ? right.scale(1.0 / rLen) : new Vec3(1.0, 0.0, 0.0);
+        Vec3 up = right.cross(fwd);
+        double fade = 1.0 - smooth(21.85, 22.30, t);
+        return right.scale(rightKick * fade).add(up.scale(upKick * fade));
+    }
+
+    /** Crisp fast-attack, damped-oscillation kick impulse for impact recoil & roll jolt. */
+    private static double kickDecay(double t, double hit, double dur, double amp) {
+        double dt = t - hit;
+        if (dt < 0.0 || dt > dur) return 0.0;
+        double u = dt / dur;
+        double attack = Math.min(1.0, u / 0.14);
+        double env = Math.sin(attack * Math.PI * 0.5) * Math.pow(1.0 - u, 2.2);
+        double rebound = Math.cos(u * Math.PI * 1.35);
+        return amp * env * rebound;
+    }
+
+    /** Bounded Dutch Angle / Roll (<= ±7.0°) combining macro expressive bank + micro impact jolt, zeroed cleanly before handoff. */
+    private static double dutchRollDeg(double t) {
+        double macro =
+                2.8 * bell(t, 1.42, 2.04)     // jetpack pursuit banking
+              - 2.6 * bell(t, 4.22, 5.30)     // -X Parry Counter counter-tilt
+              + 3.8 * bell(t, 5.70, 6.28)     // worm's-eye Roundhouse bank
+              - 4.5 * bell(t, 18.18, 18.88)   // -X flash-step lean
+              + 4.2 * bell(t, 19.00, 19.72)   // high crane sweep & vault rotation bank
+              + 3.2 * bell(t, 19.80, 20.42)   // red execution beam tilt
+              - 3.8 * bell(t, 21.12, 22.20);  // final kick & razor-low skid bank
+        double micro =
+                kickDecay(t, 0.26, 0.30,  3.0)
+              + kickDecay(t, 2.45, 0.20, -1.8)
+              + kickDecay(t, 3.18, 0.24,  2.2)
+              + kickDecay(t, 5.92, 0.30,  3.2)
+              + kickDecay(t, 8.12, 0.24, -2.4)
+              + kickDecay(t, 8.50, 0.32,  3.2)
+              + kickDecay(t, 18.82, 0.24, -2.4)
+              + kickDecay(t, 19.80, 0.32,  3.4)
+              + kickDecay(t, 21.15, 0.36, -3.8);
+        double fade = 1.0 - smooth(22.00, 22.60, t);
+        return Mth.clamp((macro + micro) * fade, -7.0, 7.0);
+    }
+
+    /** Smooth C1 sine-squared bell on [a, b]. */
+    private static double bell(double t, double a, double b) {
+        if (t <= a || t >= b) return 0.0;
+        double s = Math.sin(((t - a) / Math.max(1e-5, b - a)) * Math.PI);
+        return s * s;
+    }
+
+    /** Macro narrative FOV curve (degrees) layered beneath micro impact fovKicks; neutral during 13.25-14.15s direct spellcast. */
+    private static double macroFov(double t) {
+        double v =
+                4.0 * bell(t, 1.38, 2.08)                 // jetpack pursuit speed stretch
+              - 3.5 * window(t, 2.10, 8.42, 0.26)         // CQC martial compression
+              + 4.5 * bell(t, 8.48, 9.95)                 // twin-palm shockwave & retreat wide release
+              + 3.0 * window(t, 14.20, 17.65, 0.35)       // book flip & barrage wide spatial readability
+              + 3.8 * bell(t, 18.18, 18.86)               // -X flash-step speed stretch
+              + 2.5 * bell(t, 18.92, 19.62)               // high grapple vault crane arc
+              - 2.5 * window(t, 19.62, 20.32, 0.16)       // WenJing-right / player-left execution tension
+              + 4.2 * bell(t, 21.15, 22.75);              // final kick & razor-low skid stretch
+        return v * (1.0 - smooth(22.65, 23.25, t));
     }
 
     /** Anticipation pull-back (-0.22*amp before impact) -> explosive punch-in (+amp on impact) -> damped settle! */
@@ -850,6 +985,17 @@ public final class MirageCamera {
     }
 
     @SubscribeEvent
+    public static void roll(ViewportEvent.ComputeCameraAngles e) {
+        if (state == null || !in(mc().level)) return;
+        if (stage() == INTRO && !reduced() && time < INTRO_SECONDS) {
+            double deg = dutchRollDeg(time);
+            if (Math.abs(deg) > 0.01) {
+                e.setRoll(e.getRoll() + (float) deg);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void leaveFov(ViewportEvent.ComputeFov e) {
         if (state == null || !in(mc().level)) return;
         if (stage() == LEAVE) {
@@ -858,17 +1004,21 @@ public final class MirageCamera {
             return;
         }
         if (stage() == INTRO && !reduced() && time < INTRO_SECONDS) {
-            // Crisp cinema FOV impact punch on heavy blows (amplifies physical weight & shockwave feel!)
-            double fovDelta =
-                    fovKick(time, 0.26, 0.34, -6.2)   // opening 14m front kick!
-                  + fovKick(time, 2.45, 0.22, -3.2)   // inch-punch block
-                  + fovKick(time, 5.92, 0.30, -6.4)   // booming roundhouse
-                  + fovKick(time, 8.12, 0.26, -5.0)   // flying knee
-                  + fovKick(time, 8.50, 0.36,  6.8)   // twin-palm shockwave pop-wide!
-                  + fovKick(time, 18.82, 0.28, -4.6)  // grapple lock pierce
-                  + fovKick(time, 19.80, 0.36, -6.8)  // red execution beam blast!
+            // Dual-layer cinema FOV: macro narrative breathing + micro impact punches!
+            double microFov =
+                    fovKick(time, 0.26, 0.34, -6.5)   // opening 14m front kick!
+                  + fovKick(time, 2.45, 0.22, -3.4)   // inch-punch block
+                  + fovKick(time, 3.18, 0.24, -3.8)   // spin-elbow
+                  + fovKick(time, 5.10, 0.22, -3.2)   // parry backfist
+                  + fovKick(time, 5.92, 0.30, -6.6)   // booming roundhouse
+                  + fovKick(time, 7.42, 0.24, -3.6)   // low sweep
+                  + fovKick(time, 8.12, 0.26, -5.4)   // flying knee
+                  + fovKick(time, 8.50, 0.36,  7.0)   // twin-palm shockwave pop-wide!
+                  + fovKick(time, 18.82, 0.28, -4.8)  // grapple lock pierce
+                  + fovKick(time, 19.80, 0.36, -7.0)  // red execution beam blast!
                   + fovKick(time, 20.34, 0.24,  3.2)  // mirror floor slam
-                  + fovKick(time, 21.15, 0.40, -8.0); // flying kick finisher!
+                  + fovKick(time, 21.15, 0.40, -8.2); // flying kick finisher!
+            double fovDelta = Mth.clamp(macroFov(time) + microFov, -11.0, 11.0);
             if (Math.abs(fovDelta) > 0.01) {
                 e.setFOV(e.getFOV() + fovDelta);
             }

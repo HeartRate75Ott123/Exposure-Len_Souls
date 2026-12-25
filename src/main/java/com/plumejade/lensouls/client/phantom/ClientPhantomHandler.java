@@ -48,7 +48,7 @@ public class ClientPhantomHandler {
     public static boolean isPhantomEntity(Entity entity) {
         if (entity == null) return false;
         if (!PHANTOM_ENTITY_IDS.isEmpty() && PHANTOM_ENTITY_IDS.contains(entity.getId())) return true;
-        var pd = com.plumejade.lensouls.mixin.EntityPersistentDataAccessor.raw(entity);
+        var pd = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(entity);
         return pd != null && pd.getBoolean(com.plumejade.lensouls.util.AllyFilter.PHANTOM_TAG);
     }
 

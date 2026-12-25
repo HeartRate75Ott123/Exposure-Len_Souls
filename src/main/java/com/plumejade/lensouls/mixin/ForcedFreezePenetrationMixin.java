@@ -20,7 +20,7 @@ public class ForcedFreezePenetrationMixin {
     private void lensouls$bypassFreezeImmunityOnJcgGrab(CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.isSpectator()) return;
-        var pd = EntityPersistentDataAccessor.raw(self);
+        var pd = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(self);
         if (pd == null || pd.isEmpty()) return;
         long until = pd.getLong(JicangguiEntity.FORCE_FREEZE_UNTIL_TAG);
         if (until > self.level().getGameTime()) {

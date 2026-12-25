@@ -400,7 +400,7 @@ public final class MirageServer {
                 while(memory<MARKS.length && Math.max(lastZ,z)>=MARKS[memory]-11) {
                     row.putInt("memory",++memory);ledger.setDirty();sync();
                 }
-                limit(-7.5,7.5,0,182,69);
+                limit(-7.5,7.5,0,182,90);
                 lastZ=player.getZ();
                 if(player.getZ()>=180) {
                     if(memory<MARKS.length){memory=MARKS.length;row.putInt("memory",memory);}
@@ -410,7 +410,7 @@ public final class MirageServer {
             } else if(stage==FOLD){
                 // 100% seamless continuous walk from z=180 -> z=235 (ZERO teleport, ZERO freeze!)
                 double minBack=Math.max(180.0, Math.min(234.0, lastZ-6.0));
-                limit(-6.5,6.5,minBack,237,69);
+                limit(-6.5,6.5,minBack,237,90);
                 lastZ=Math.max(lastZ,player.getZ());
                 if(player.getZ()>=202) spawnGuide();
                 if(player.getZ()>=235){
@@ -418,7 +418,7 @@ public final class MirageServer {
                     spawnGuide();change(HALL);
                 }
             } else if(stage==HALL){
-                limit(-18,18,234,292,70);
+                limit(-18,18,234,292,92);
                 if(guide==null || guide.isRemoved()) {if(age%20==0){spawnGuide();sync();}}
                 else if(guide.distanceToSqr(player)<256) {
                     float aim=(float)Math.toDegrees(Math.atan2(x()-player.getX(),player.getZ()-CENTRE));
@@ -497,6 +497,15 @@ public final class MirageServer {
             if(!outH && !outV) return;
             player.stopRiding();
             if(outV && !outH) {
+                double py=player.getY();
+                if(py>top && py-top<=1.5) {
+                    // 轻度触顶：软压垂直速度，不发 teleport 包，避免硬拉回手感
+                    Vec3 v=player.getDeltaMovement();
+                    player.setDeltaMovement(v.x,Math.min(v.y,-0.08),v.z);
+                    player.hurtMarked=true;
+                    if(stage!=FIGHT) player.fallDistance=0;
+                    return;
+                }
                 // Clamp ONLY Y without zeroing horizontal flight speed (prevents turtle-slow drag near ceiling!)
                 player.connection.teleport(0,y,0,0,0,java.util.Set.of(
                         RelativeMovement.X, RelativeMovement.Z, RelativeMovement.Y_ROT, RelativeMovement.X_ROT));

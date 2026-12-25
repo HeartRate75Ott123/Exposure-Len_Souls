@@ -65,7 +65,13 @@ public final class WenJingWorldVfx {
         final long bornNanos;
         Vec3 lastTrackedPos;
         Vec3 lockedBeamOrigin;
+        long displayStartNanos;
         boolean shellSpawned;
+
+        float progress(long now) {
+            long start = displayStartNanos != 0L ? displayStartNanos : bornNanos;
+            return Mth.clamp((now - start) / 1.0E9F / durationSec, 0.0F, 1.0F);
+        }
 
         TransientFx(WenJingVfxPayload p) {
             this.kind = p.kind();
@@ -393,36 +399,46 @@ public final class WenJingWorldVfx {
     }
 
     /**
-     * 解析当前帧新鲜的枪口世界坐标：
-     * - 若当帧实体尚未刷新 loc_gun_muzzle（updatedAt < fx.bornNanos），仅返回临时坐标而不锁死、不提前抛壳；
-     * - 一旦拿到新鲜帧，立即锁定出膛点并触发一次抛壳；发射初期（t < 0.30）且未发生跨距瞬移（<=1.5m）时保持紧贴实时枪口。
+     * 解析发射瞬间的枪口世界坐标（未就绪不绘制、到位后一次性永久锁死）：
+     * - 当帧实体尚未刷新 loc_gun_muzzle（且距上次刷新超过 25ms）或与理论枪口偏差超过 2.0m 时返回 null，跳过绘制；
+     * - 拿到到位的新鲜帧后立即永久锁死出膛点、对齐生命周期起点并触发一次抛壳，后续帧不再随枪口移动粘滞拖曳；
+     * - 若超过 35ms 仍未就绪（例如 Boss 在屏幕外被视锥剔除），以理论枪口 fx.pos 兜底锁死防止丢特效或延迟感。
      */
-    private static Vec3 resolveFreshMuzzle(ClientLevel level, TransientFx fx, float partialTick, long now, float t) {
+    private static Vec3 resolveFreshMuzzle(ClientLevel level, TransientFx fx, float partialTick, long now) {
+        if (fx.lockedBeamOrigin != null) {
+            return fx.lockedBeamOrigin;
+        }
         if (fx.extraInt <= 0) {
-            if (fx.lockedBeamOrigin == null) fx.lockedBeamOrigin = fx.pos;
+            fx.lockedBeamOrigin = fx.pos;
+            fx.displayStartNanos = now;
             if (!fx.shellSpawned) {
                 fx.shellSpawned = true;
                 spawnShellCasing(fx.lockedBeamOrigin, fx.endPos, now);
             }
             return fx.lockedBeamOrigin;
         }
-        boolean fresh = LOCATOR_UPDATE_NANOS.getOrDefault(fx.extraInt, 0L) >= fx.bornNanos;
+        long updatedAt = LOCATOR_UPDATE_NANOS.getOrDefault(fx.extraInt, 0L);
+        boolean fresh = updatedAt >= fx.bornNanos || (updatedAt > 0L && now - updatedAt <= 25_000_000L);
         Vec3 live = getLocatorWorldById(level, fx.extraInt, "loc_gun_muzzle", partialTick, fx.pos);
-        if (!fresh) {
-            return fx.lockedBeamOrigin != null ? fx.lockedBeamOrigin : live;
-        }
-        if (fx.lockedBeamOrigin == null) {
+        if (fresh && live.distanceToSqr(fx.pos) <= 4.0D) {
             fx.lockedBeamOrigin = live;
+            fx.displayStartNanos = now;
             if (!fx.shellSpawned) {
                 fx.shellSpawned = true;
                 spawnShellCasing(live, fx.endPos, now);
             }
             return live;
         }
-        if (t < 0.30F && live.distanceToSqr(fx.lockedBeamOrigin) <= 2.25D) {
-            fx.lockedBeamOrigin = live;
+        if (now - fx.bornNanos >= 35_000_000L) {
+            fx.lockedBeamOrigin = (fresh && live.distanceToSqr(fx.pos) <= 9.0D) ? live : fx.pos;
+            fx.displayStartNanos = now;
+            if (!fx.shellSpawned) {
+                fx.shellSpawned = true;
+                spawnShellCasing(fx.lockedBeamOrigin, fx.endPos, now);
+            }
+            return fx.lockedBeamOrigin;
         }
-        return fx.lockedBeamOrigin;
+        return null;
     }
 
     public static Vec3 getLocatorWorld(Entity entity, String name, float partialTick, Vec3 fallbackWorld) {
@@ -852,7 +868,8 @@ public final class WenJingWorldVfx {
 
         TRANSIENT.removeIf(fx -> {
             float extraGrace = (fx.kind == WenJingVfxKind.WENJING_TELEGRAPH && fx.extraInt == 0) ? 0.10F : 0.0F;
-            return (now - fx.bornNanos) / 1.0E9F >= fx.durationSec + extraGrace;
+            long start = fx.displayStartNanos != 0L ? fx.displayStartNanos : fx.bornNanos;
+            return (now - start) / 1.0E9F >= fx.durationSec + extraGrace;
         });
         SHELL_CASINGS.removeIf(sc -> (now - sc.bornNanos) > SHELL_LIFE_NS);
         SCORCH_SEGMENTS.removeIf(s -> (now - s.bornNanos) > SCORCH_LIFE_NS);
@@ -1669,10 +1686,12 @@ public final class WenJingWorldVfx {
                 drawBillboardQuad(buf3, fx.pos.subtract(cam), camRight, camUp, rad, timeSec * 14.0F, r, g, bl, 0.90F * fade);
                 any3 = true;
             } else if (fx.kind == WenJingVfxKind.GUN_MUZZLE_TRACER || fx.kind == WenJingVfxKind.EXECUTION_BEAM_RIPPLE) {
-                Vec3 freshMuzzle = resolveFreshMuzzle(level, fx, partialTick, now, t);
-                if (t < 0.45F) {
+                Vec3 freshMuzzle = resolveFreshMuzzle(level, fx, partialTick, now);
+                if (freshMuzzle == null) continue;
+                float mt = fx.progress(now);
+                if (mt < 0.45F) {
                     Vec3 muzzle = freshMuzzle.subtract(cam);
-                    float mFade = 1.0F - t / 0.45F;
+                    float mFade = 1.0F - mt / 0.45F;
                     float mRad = (fx.kind == WenJingVfxKind.EXECUTION_BEAM_RIPPLE ? 0.52F : 0.26F) * (0.7F + 0.4F * mFade);
                     drawBillboardQuad(buf3, muzzle, camRight, camUp, mRad, timeSec * 16.0F, r, g, bl, 0.90F * mFade);
                     any3 = true;
@@ -2058,12 +2077,18 @@ public final class WenJingWorldVfx {
                     drawPlasmaBeamSingle(shader, p0, p1, 0.026F, timeSec, t * 0.4F, 0.95F, 1.0F, 0.04F, 0.90F, 1.0F, 0.65F * blink * ease);
                 }
                 case EXECUTION_BEAM_RIPPLE -> {
-                    Vec3 realStart = resolveFreshMuzzle(level, fx, partialTick, now, t).subtract(cam);
-                    drawPlasmaBeamSingle(shader, realStart, p1, 0.28F * fx.scale, timeSec, t, 1.08F, 1.0F, 1.0F, 0.16F, 0.30F, 0.92F);
+                    Vec3 freshMuzzle = resolveFreshMuzzle(level, fx, partialTick, now);
+                    if (freshMuzzle == null) break;
+                    float mt = fx.progress(now);
+                    Vec3 realStart = freshMuzzle.subtract(cam);
+                    drawPlasmaBeamSingle(shader, realStart, p1, 0.28F * fx.scale, timeSec, mt, 1.08F, 1.0F, 1.0F, 0.16F, 0.30F, 0.92F);
                 }
                 case GUN_MUZZLE_TRACER -> {
-                    Vec3 realStart = resolveFreshMuzzle(level, fx, partialTick, now, t).subtract(cam);
-                    drawPlasmaBeamSingle(shader, realStart, p1, 0.075F * fx.scale, timeSec, t, 0.96F, 0.0F, 0.02F, 0.88F, 1.0F, 0.86F);
+                    Vec3 freshMuzzle = resolveFreshMuzzle(level, fx, partialTick, now);
+                    if (freshMuzzle == null) break;
+                    float mt = fx.progress(now);
+                    Vec3 realStart = freshMuzzle.subtract(cam);
+                    drawPlasmaBeamSingle(shader, realStart, p1, 0.075F * fx.scale, timeSec, mt, 0.96F, 0.0F, 0.02F, 0.88F, 1.0F, 0.86F);
                 }
                 case RUNE_PILLAR_ERUPT -> {
                     // 0..0.14 极速冲顶，0.14..0.42 饱满高亮定格，0.42..1.0 单层交由着色器平滑收细退场（不双重叠乘衰减）

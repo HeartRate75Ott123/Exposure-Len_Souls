@@ -784,7 +784,10 @@ public final class MirageArt {
                     + 0.86 * window(t, 1.36, 2.06, 0.10)   // Full afterburner 14m opening jetpack pursuit!
                     + 0.42 * window(t, 4.18, 4.44, 0.06)   // CQC afterimage dash #1
                     + 0.42 * window(t, 5.10, 5.36, 0.06)   // CQC afterimage dash #2
-                    + 0.56 * window(t, 8.25, 10.25, 0.25)  // Post-Twin-Palm recoil hover
+                    + 0.52 * window(t, 7.48, 7.72, 0.05)   // CQC afterimage dash #3 pursuing back-jumping player
+                    + (t >= 8.92 && t <= 9.98
+                            ? 0.72 * smooth(8.92, 9.04, t) * Math.pow(1.0 - Mth.clamp((t - 8.95) / 1.02, 0.0, 1.0), 1.45)
+                            : 0.0)                         // Post-Twin-Palm retreat strictly matching `short_jet.ogg`
                     + 0.46 * window(t, 12.25, 18.20, 0.25) // Aerial "吾名文镜" & Barrage hover
                     + 0.80 * window(t, 18.85, 19.65, 0.12) // Grapple vault flip!
                     + 0.82 * window(t, 20.85, 22.85, 0.18);// Final kick thrust & glide back!
@@ -918,7 +921,9 @@ public final class MirageArt {
         // 4. Real Combat High-Voltage Cyan Electric Grapple Cable (`grapple_vault`, 18.65s - 19.28s)
         if (t >= 18.65 && t <= 19.28) {
             Vec3 fromW = grappleHand != null ? grappleHand : MirageCamera.actor(t).add(-0.35, 1.35, -0.55);
-            Vec3 targetW = MirageCamera.player(t).add(0.0, 1.05, 0.0);
+            Vec3 targetW = MirageCamera.player(t)
+                    .add(MiragePlayerChoreography.rootOffsetWorld(t, MirageCamera.playerYaw(t)))
+                    .add(0.0, 1.05, 0.0);
             double extend = smooth(18.65, 18.80, t);
             Vec3 toW = fromW.lerp(targetW, extend);
             float cableA = (float) (0.94 * (1.0 - smooth(19.20, 19.28, t)));
@@ -926,6 +931,22 @@ public final class MirageArt {
             ShaderInstance ribSh = WenJingShaders.ribbonTrailShader;
             drawCrossedBeam(ribSh, fromW.subtract(camPos), toW.subtract(camPos),
                     0.22f, timeSec, 0.0f, 1.10f, 1.0f, 0.02f, 0.88f, 1.0f, cableA);
+        }
+        // 4b. Live-tracked Grapple Tactical Lock Reticle (18.84s - 19.38s): stays locked onto player chest throughout pull!
+        if (t >= 18.84 && t <= 19.38) {
+            float lockT = (float) clamp((t - 18.84) / 0.54, 0.0, 1.0);
+            float easeIO = (float) (smooth(0.0, 0.14, lockT) * (1.0 - smooth(0.72, 1.0, lockT)));
+            Vec3 chestW = MirageCamera.player(t)
+                    .add(MiragePlayerChoreography.rootOffsetWorld(t, MirageCamera.playerYaw(t)))
+                    .add(0.0, 1.10, 0.0);
+            Vec3 toCam = camPos.subtract(chestW);
+            Vec3 reticleCenter = (toCam.lengthSqr() > 1e-4
+                    ? chestW.add(toCam.normalize().scale(0.22))
+                    : chestW).subtract(camPos);
+            setScreenBlend();
+            drawSigilQuad(WenJingShaders.arcaneSigilShader, reticleCenter, camRight, camUp,
+                    1.25f * 1.45f, timeSec * 2.2f, lockT, 1.04f, 4.0f,
+                    0.0f, 0.933f, 1.0f, 0.92f * easeIO);
         }
 
         // 5. Sleek narrow `wenjing_ribbon_trail.fsh` (Mode 2.0) arcs ONLY on the 5 largest sweeping moves + post-palm retreat arm trails!
@@ -974,10 +995,10 @@ public final class MirageArt {
         }
     }
 
-    /** Soft airy kick-launch-style dual-arm wind ribbons streaming off WenJing's wrists during post-Twin-Palm jet retreat (8.95 -> 10.12s). */
+    /** Soft airy kick-launch-style dual-arm wind ribbons streaming off WenJing's wrists during post-Twin-Palm jet retreat (8.95 -> 9.98s). */
     private static void renderRetreatArmTrails(double t, float timeSec, Vec3 camPos) {
-        if (t < 8.95 || t > 10.14) return;
-        float env = (float) (smooth(8.95, 9.10, t) * (1.0 - smooth(9.65, 10.12, t)));
+        if (t < 8.95 || t > 9.98) return;
+        float env = (float) (smooth(8.95, 9.06, t) * (1.0 - smooth(9.55, 9.96, t)));
         if (env <= 0.02f) return;
         double span = 0.48;
         int segs = 24;

@@ -99,30 +99,6 @@
       }
     ]
   },
-  "level2_staff.hit1": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/hit1",
-        "stream": false
-      }
-    ]
-  },
-  "level2_staff.hit2": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/hit2",
-        "stream": false
-      }
-    ]
-  },
-  "level2_staff.hit3": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/hit3",
-        "stream": false
-      }
-    ]
-  },
   "level2_staff.camera_shoot": {
     "sounds": [
       {

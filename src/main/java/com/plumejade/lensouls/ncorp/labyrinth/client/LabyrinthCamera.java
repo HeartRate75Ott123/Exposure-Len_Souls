@@ -30,12 +30,14 @@ public final class LabyrinthCamera {
     private static Vec3 talkStartPos;
     private static float talkStartYaw;
     private static float talkStartPitch;
+    private static float returnYawDelta = Float.NaN;
     @Nullable
     private static Vec3 lockedTalkDir;
 
     private LabyrinthCamera() {}
 
     static void onStageChange(int from, int to) {
+        returnYawDelta = Float.NaN;
         if (to == TALK) {
             var mc = LabyrinthClient.mc();
             Camera cam = mc.gameRenderer.getMainCamera();
@@ -53,6 +55,7 @@ public final class LabyrinthCamera {
     }
 
     static void clear() {
+        returnYawDelta = Float.NaN;
         lastDistToEye = 99.0D;
         talkStartPos = null;
         lockedTalkDir = null;
@@ -82,7 +85,7 @@ public final class LabyrinthCamera {
     }
 
     @Nullable
-    public static Frame frame(Camera camera) {
+    public static Frame frame(Camera camera, float partialTick) {
         var mc = LabyrinthClient.mc();
         if (mc.player == null || !in(mc.level) || LabyrinthClient.state == null) {
             lastDistToEye = 99.0D;
@@ -93,7 +96,7 @@ public final class LabyrinthCamera {
             return arriveFrame(mc);
         }
         if (st == TALK || st == TWITCH) {
-            return dialogueFrame(mc, st == TWITCH);
+            return dialogueFrame(mc, camera, partialTick, st == TWITCH);
         }
         return null;
     }
@@ -131,7 +134,7 @@ public final class LabyrinthCamera {
     /**
      * 对话 / 抽搐过场电影构图机位（对齐 1.2x 引导体胸肩与头部黄金比例，底部对话框完全不遮挡人物主体）。
      */
-    private static Frame dialogueFrame(net.minecraft.client.Minecraft mc, boolean twitching) {
+    private static Frame dialogueFrame(net.minecraft.client.Minecraft mc, Camera camera, float partialTick, boolean twitching) {
         Vec3 actorPos = new Vec3(LabyrinthClient.originX(), FLOOR, CENTRE_Z);
         if (mc.level != null && LabyrinthClient.state != null && LabyrinthClient.state.actorId() >= 0) {
             Entity actor = mc.level.getEntity(LabyrinthClient.state.actorId());
@@ -139,7 +142,7 @@ public final class LabyrinthCamera {
                 actorPos = actor.position();
             }
         }
-        Vec3 playerEye = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
+        Vec3 playerEye = mc.player.getEyePosition(partialTick);
         if (lockedTalkDir == null) {
             Vec3 d = new Vec3(mc.player.getX() - actorPos.x, 0.0D, mc.player.getZ() - actorPos.z);
             lockedTalkDir = d.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, -1.0D) : d.normalize();
@@ -148,9 +151,11 @@ public final class LabyrinthCamera {
         Vec3 right = new Vec3(-fwd.z, 0.0D, fwd.x);
 
         // 1.2x 员工头顶约在 +2.35 格、视线在 +2.02 格；镜头定于身前 3.35 格、微偏右 0.72 格、高 1.72 格
-        double pushIn = twitching ? Mth.clamp(LabyrinthClient.stageElapsed() / TWITCH_SECONDS, 0.0D, 1.0D) * 0.42D : 0.0D;
-        double jitterX = twitching ? Math.sin(LabyrinthClient.session * 58.0D) * 0.032D : 0.0D;
-        double jitterY = twitching ? Math.cos(LabyrinthClient.session * 71.0D) * 0.024D : 0.0D;
+        double t = twitching ? LabyrinthClient.stageElapsed() : 0.0D;
+        double pushIn = 0.42D * ease((t - 0.30D) / 0.35D);
+        double shake = ease(t / 0.12D) * (1.0D - ease((t - 0.60D) / 0.46D));
+        double jitterX = Math.sin(t * 58.0D) * 0.032D * shake;
+        double jitterY = Math.cos(t * 71.0D) * 0.024D * shake;
         Vec3 goalPos = actorPos
                 .add(fwd.scale(3.35D - pushIn))
                 .add(right.scale(0.72D + jitterX))
@@ -174,6 +179,22 @@ public final class LabyrinthCamera {
         }
 
         // 若推镜途经或贴近玩家，采用同款 8x8 Bayer 模板点阵淡出，杜绝遮挡与穿模
+        if (twitching && t > 0.65D) {
+            // Camera.setup has already resolved vanilla view mode, eye smoothing and collisions.
+            // Settle slightly early so the last server tick can release the camera without a cut.
+            double blend = ease((t - 0.65D) / (TWITCH_SECONDS - 0.75D));
+            Vec3 target = camera.getPosition();
+            if (!mc.player.isSpectator()) {
+                target = constrainCamera(target, playerEye, true);
+            }
+            pos = pos.lerp(target, blend);
+            // Unwrap around the previous delta so jitter cannot flip a front-view turn at 180 degrees.
+            float delta = camera.getYRot() - yaw;
+            returnYawDelta = Float.isNaN(returnYawDelta) ? Mth.wrapDegrees(delta)
+                    : returnYawDelta + Mth.wrapDegrees(delta - returnYawDelta);
+            yaw += (float) blend * returnYawDelta;
+            pitch = Mth.lerp((float) blend, pitch, camera.getXRot());
+        }
         double dist = pos.distanceTo(playerEye);
         lastDistToEye = dist;
         float opacity = ArenaActorStencilFade.distanceRamp(dist, STENCIL_NEAR, 2.35D);
@@ -197,13 +218,21 @@ public final class LabyrinthCamera {
         if (st == ARRIVE || st == TALK || st == TWITCH || mc.player.isSpectator()) {
             return null;
         }
-        Vec3 camPos = camera.getPosition();
+        Vec3 pos = camera.getPosition();
+        Vec3 result = constrainCamera(pos, entity.getEyePosition(partialTick), st >= FIGHT);
+        return result == pos ? null : result;
+    }
+
+    private static double ease(double x) {
+        double u = Mth.clamp(x, 0.0D, 1.0D);
+        return u * u * u * (10.0D + u * (6.0D * u - 15.0D));
+    }
+
+    private static Vec3 constrainCamera(Vec3 camPos, Vec3 eye, boolean hallOnly) {
         double ox = LabyrinthClient.originX();
-        boolean hallOnly = st >= FIGHT;
         if (isInsideCameraEnvelope(camPos.x - ox, camPos.y - FLOOR, camPos.z, hallOnly)) {
-            return null;
+            return camPos;
         }
-        Vec3 eye = entity.getEyePosition(partialTick);
         if (!isInsideCameraEnvelope(eye.x - ox, eye.y - FLOOR, eye.z, hallOnly)) {
             return clampPointToCameraEnvelope(eye, ox, hallOnly);
         }

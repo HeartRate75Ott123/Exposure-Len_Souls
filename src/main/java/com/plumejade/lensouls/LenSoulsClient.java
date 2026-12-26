@@ -95,6 +95,7 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.SoulDotTargetRenderer.clear();
             com.plumejade.lensouls.client.fx.TimeStopEntityRenderer.clear();
             com.plumejade.lensouls.client.fx.FrozenPoseManager.clear();
+            com.plumejade.lensouls.client.fx.StaffShutter.clear();
             com.plumejade.lensouls.client.hud.TimeStopCooldownOverlay.reset();
             com.plumejade.lensouls.client.fx.Level2StaffFx.clear();
             com.plumejade.lensouls.ncorp.client.NCorpAudioChain.clear();
@@ -167,6 +168,7 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay.class);
         // 照片图鉴生物模型：主线程空闲分批预热（登录 30 tick 后推进，避免抢占进档首帧）
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
+            com.plumejade.lensouls.client.fx.StaffShutter.elapsed();
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.level == null || mc.player == null || mc.screen != null) return;
             if (mc.player.tickCount < 30) return;

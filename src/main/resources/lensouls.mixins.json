@@ -51,6 +51,8 @@
     "client.GameRendererFrameEndMixin",
     "client.LevelRendererMixin",
     "client.FrozenClientTickMixin",
+    "client.FrozenRenderTimeMixin",
+    "client.StaffShutterMouseMixin",
     "client.MinecraftSwingMixin",
     "client.BossHealthOverlayMixin",
     "client.PhantomRemnantScaleMixin",

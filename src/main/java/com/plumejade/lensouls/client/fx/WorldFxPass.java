@@ -102,7 +102,7 @@ public final class WorldFxPass {
                     ElementGpuParticles.render(mc, camera, identity, time, dt);
                 }
                 RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
-                if (staff) Level2StaffFx.render(mc, camera, identity, time, dt);
+                if (staff) Level2StaffFx.render(mc, camera, identity, time, dt, partialTick);
                 // 胸口双层菱形韧性核心最后置顶绘制（自身内部做射线遮挡检测并临时关深度测试）
                 if (core) ToughnessCoreRenderer.render(mc, camera, identity, time, dt);
             } finally {

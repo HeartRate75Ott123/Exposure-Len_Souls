@@ -19,7 +19,7 @@ abstract class FrozenClientTickMixin {
     // LivingEntity.tick is too late: tickCount has advanced and subclass AI can still animate.
     @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
     private void lensouls$freezeClock(Entity entity, CallbackInfo ci) {
-        if (FrozenPoseManager.syncAndEnforce(entity, 0.0F)) {
+        if (FrozenPoseManager.syncAndEnforce(entity, 1.0F)) {
             for (Entity passenger : entity.getPassengers()) {
                 this.tickPassenger(entity, passenger);
             }
@@ -30,7 +30,7 @@ abstract class FrozenClientTickMixin {
     @Inject(method = "tickPassenger", at = @At("HEAD"), cancellable = true)
     private void lensouls$freezePassengerClock(Entity vehicle, Entity passenger, CallbackInfo ci) {
         if (!passenger.isRemoved() && passenger.getVehicle() == vehicle
-                && FrozenPoseManager.syncAndEnforce(passenger, 0.0F)) {
+                && FrozenPoseManager.syncAndEnforce(passenger, 1.0F)) {
             for (Entity sub : passenger.getPassengers()) {
                 this.tickPassenger(passenger, sub);
             }

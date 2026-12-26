@@ -47,12 +47,16 @@ public final class Level2StaffFx {
     }
 
     private static ShaderInstance plasmaShader;
+    private static ShaderInstance focusShader;
+    private static float framePartialTick = 1.0F;
+    private static float frameDt = 0.016F;
     private static final List<Burst> BURSTS = new ArrayList<>();
 
     private Level2StaffFx() {}
 
     public static void registerShaders(RegisterShadersEvent e) {
         plasmaShader = null;
+        focusShader = null;
         try {
             e.registerShader(new ShaderInstance(
                     e.getResourceProvider(),
@@ -61,6 +65,15 @@ public final class Level2StaffFx {
             ), s -> plasmaShader = s);
         } catch (Exception ex) {
             LenSouls.LOGGER.warn("Failed to load ncorp_plasma shader", ex);
+        }
+        try {
+            e.registerShader(new ShaderInstance(
+                    e.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ncorp_focus"),
+                    DefaultVertexFormat.POSITION_TEX
+            ), s -> focusShader = s);
+        } catch (Exception ex) {
+            LenSouls.LOGGER.warn("Failed to load ncorp_focus shader", ex);
         }
     }
 
@@ -375,6 +388,12 @@ public final class Level2StaffFx {
     // ==================== 驱动 ====================
 
     public static void render(Minecraft mc, Vec3 camera, Matrix4f pose, float time, float dt) {
+        render(mc, camera, pose, time, dt, 1.0F);
+    }
+
+    public static void render(Minecraft mc, Vec3 camera, Matrix4f pose, float time, float dt, float partialTick) {
+        framePartialTick = partialTick;
+        frameDt = Math.max(0.0F, Math.min(dt, 0.1F));
         if (NCorpAfterimageManager.wantsRender()) {
             NCorpAfterimageManager.render(camera, time);
         }
@@ -610,13 +629,19 @@ public final class Level2StaffFx {
     }
 
     /**
-     * 聚焦蓄力阶段：实时锚定主镜头正面并紧咬玩家方位的高精度光学对焦体系：
-     * 六瓣机械光圈叶片 + 三层景深收缩环 + 3D 取景角标 [ ] + 6 道螺旋汇聚光束 + 瞄准激光前导廊道 + 临发过载星芒。
+     * 聚焦蓄力阶段：纯净冷银白光学取景框 + 中心曝光闪光（无背景红光圈）。
+     * <ul>
+     *   <li>{@code partialTick} 插值目标坐标 + 帧率无关指数平滑，彻底消除 20Hz/10Hz 跟随顿挫；</li>
+     *   <li>主镜头口预乘 Alpha SDF 取景盘（冷白切角 {@code [ ]} + 内侧双段细弧 + 中心曝光闪光星芒）；</li>
+     *   <li>镜前深度引导副框回缩合焦 + 极细冷白单丝测距线（近脸自动截断防翻面）。</li>
+     * </ul>
      */
     private static final class LensFocusBurst implements Burst {
         final int entityId;
         private final float life;
         private float t;
+        private Vec3 smoothOrigin;
+        private Vec3 smoothDir;
 
         LensFocusBurst(int entityId, float life) {
             this.entityId = entityId;
@@ -636,131 +661,136 @@ public final class Level2StaffFx {
             Entity e = mc.level.getEntity(entityId);
             if (e == null || !e.isAlive()) return;
 
-            Vec3 fallback = e.getEyePosition().subtract(0.0D, 0.14D, 0.0D);
+            float pt = framePartialTick;
+            float dt = frameDt;
+            Vec3 fallback = e.getEyePosition(pt).subtract(0.0D, 0.14D, 0.0D);
             long now = net.minecraft.Util.getMillis();
             LensSample sample = LATEST_LENS.get(entityId);
-            Vec3 origin = (sample != null && now - sample.at <= 250 && sample.pos.distanceToSqr(fallback) <= 25.0D)
+            Vec3 rawOrigin = (sample != null && now - sample.at <= 250 && sample.pos.distanceToSqr(fallback) <= 25.0D)
                     ? sample.pos : fallback;
 
-            // 光轴实时锁死目标玩家（彻底消灭镜头与蓄力特效歪斜不对准的问题）
-            Vec3 aimDir = null;
-            if (mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()
-                    && mc.player.distanceToSqr(origin) <= 26.0D * 26.0D) {
-                Vec3 toP = mc.player.getEyePosition().subtract(0.0D, 0.25D, 0.0D).subtract(origin);
-                if (toP.lengthSqr() > 1.0E-5D) aimDir = toP.normalize();
+            if (smoothOrigin == null || smoothOrigin.distanceToSqr(rawOrigin) > 16.0D) {
+                smoothOrigin = rawOrigin;
+            } else {
+                double sPos = 1.0D - Math.exp(-dt * 36.0D);
+                smoothOrigin = smoothOrigin.lerp(rawOrigin, sPos);
             }
-            if (aimDir == null) {
-                aimDir = (sample != null && now - sample.at <= 250 && sample.forward.lengthSqr() > 1.0E-5)
-                        ? sample.forward : e.getLookAngle().normalize();
+
+            // 光轴使用 partialTick 帧间插值玩家坐标，彻底消除 20Hz 离散阶跃顿挫
+            Vec3 rawAim = null;
+            double targetDist = -1.0D;
+            if (mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()) {
+                Vec3 playerAim = mc.player.getEyePosition(pt).subtract(0.0D, 0.25D, 0.0D);
+                Vec3 toP = playerAim.subtract(smoothOrigin);
+                double dSq = toP.lengthSqr();
+                if (dSq > 1.0E-5D && dSq <= 26.0D * 26.0D) {
+                    targetDist = Math.sqrt(dSq);
+                    rawAim = toP.scale(1.0D / targetDist);
+                }
+            }
+            if (rawAim == null) {
+                rawAim = (sample != null && now - sample.at <= 250 && sample.forward.lengthSqr() > 1.0E-5)
+                        ? sample.forward : e.getViewVector(pt).normalize();
+            }
+
+            if (smoothDir == null) {
+                smoothDir = rawAim;
+            } else {
+                double sDir = 1.0D - Math.exp(-dt * 24.0D);
+                Vec3 blended = smoothDir.lerp(rawAim, sDir);
+                smoothDir = blended.lengthSqr() > 1.0E-6D ? blended.normalize() : rawAim;
             }
 
             float k = clamp(t / life, 0.0F, 1.0F);
-            float easeK = 1.0F - (1.0F - k) * (1.0F - k);
-            float ramp = clamp(k * 2.2F, 0.12F, 1.0F);
-            float heartbeat = 0.88F + 0.12F * (float) Math.sin(time * (18.0F + 26.0F * k));
+            float lockRaw = clamp(k / 0.72F, 0.0F, 1.0F);
+            float invL = 1.0F - lockRaw;
+            float easeK = 1.0F - invL * invL * invL;
+            float phase = (e instanceof com.plumejade.lensouls.entity.Level2StaffBossEntity boss && boss.getPhase() >= 2)
+                    ? 1.0F : 0.0F;
 
-            Vector3f o = rel(origin, camera);
-            Vector3f d = new Vector3f((float) aimDir.x, (float) aimDir.y, (float) aimDir.z).normalize();
+            Vector3f o = rel(smoothOrigin, camera);
+            Vector3f d = new Vector3f((float) smoothDir.x, (float) smoothDir.y, (float) smoothDir.z).normalize();
             Vector3f right = new Vector3f(), up = new Vector3f();
             frame(d, right, up);
-            Vector3f lensFace = new Vector3f(o).add(new Vector3f(d).mul(0.08F));
+            Vector3f lensFace = new Vector3f(o).add(new Vector3f(d).mul(0.10F));
 
-            WorldFx.Params p = WorldFx.params();
-            p.time = time;
-            p.edgeSoft = 1.32F;
-            p.coreBoost = 2.15F + 0.65F * k;
-            p.alpha = ramp * heartbeat;
-            BufferBuilder buf = WorldFx.begin(p);
+            // 1) 主镜头口纯净冷白取景盘 + 镜前深度引导副框（独立 SDF 预乘 Alpha 着色器）
+            if (focusShader != null) {
+                RenderSystem.blendFuncSeparate(
+                        GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                        GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                drawFocusQuad(pose, lensFace, right, up, 0.54F, k, time, 1.0F, phase, 0.0F);
 
-            // 1) 三层景深收缩光圈环（沿光轴从前向镜口收束，带猩红外缘与炽白内环）
-            float rOuter = 1.05F * (1.0F - 0.72F * easeK) + 0.16F;
-            float rMid = 0.64F * (1.0F - 0.68F * easeK) + 0.12F;
-            float rCore = 0.30F * (1.0F - 0.55F * easeK) + 0.065F;
-            Vector3f pOuter = new Vector3f(lensFace).add(new Vector3f(d).mul(0.55F * (1.0F - easeK) + 0.06F));
-            Vector3f pMid = new Vector3f(lensFace).add(new Vector3f(d).mul(0.28F * (1.0F - easeK) + 0.03F));
-
-            WorldFx.ring(buf, pose, pOuter, right, up, rOuter, 0.036F + 0.022F * k, 232, 34, 60, 215, 36);
-            WorldFx.ring(buf, pose, pMid, right, up, rMid, 0.044F + 0.028F * k, 255, 204, 128, 240, 32);
-            WorldFx.ring(buf, pose, lensFace, right, up, rCore, 0.052F + 0.040F * k, 255, 254, 240, 255, 28);
-
-            // 2) 六瓣机械快门光圈叶片（旋转收紧形成六边形取景孔径）
-            float irisR = rMid * 0.92F;
-            float bladeRot = k * 1.65F;
-            for (int i = 0; i < 6; i++) {
-                double a0 = bladeRot + i * (Math.PI / 3.0);
-                double a1 = bladeRot + (i + 1) * (Math.PI / 3.0);
-                Vector3f b0 = new Vector3f(pMid)
-                        .add(new Vector3f(right).mul((float) Math.cos(a0) * irisR))
-                        .add(new Vector3f(up).mul((float) Math.sin(a0) * irisR));
-                Vector3f b1 = new Vector3f(pMid)
-                        .add(new Vector3f(right).mul((float) Math.cos(a1) * irisR))
-                        .add(new Vector3f(up).mul((float) Math.sin(a1) * irisR));
-                Vector3f tangent = new Vector3f(b1).sub(b0).normalize().mul(irisR * 0.32F);
-                Vector3f ext = new Vector3f(b1).add(tangent);
-                WorldFx.polyline(buf, pose, new Vector3f[]{b0, ext}, null, 0.032F + 0.016F * k, 255, 236, 196, 235);
-            }
-
-            // 3) 四角 3D 悬浮取景框 [ ]（随蓄焦急速向镜口咬合）
-            float vfSz = 0.78F * (1.0F - 0.58F * easeK) + 0.18F;
-            float vfArm = vfSz * 0.42F;
-            Vector3f vfCenter = new Vector3f(lensFace).add(new Vector3f(d).mul(0.36F * (1.0F - easeK) + 0.12F));
-            for (int sx = -1; sx <= 1; sx += 2) {
-                for (int sy = -1; sy <= 1; sy += 2) {
-                    Vector3f corner = new Vector3f(vfCenter)
-                            .add(new Vector3f(right).mul(sx * vfSz))
-                            .add(new Vector3f(up).mul(sy * vfSz));
-                    Vector3f hEnd = new Vector3f(corner).add(new Vector3f(right).mul(-sx * vfArm));
-                    Vector3f vEnd = new Vector3f(corner).add(new Vector3f(up).mul(-sy * vfArm));
-                    WorldFx.polyline(buf, pose, new Vector3f[]{hEnd, corner, vEnd}, null, 0.050F, 235, 34, 62, 165);
-                    WorldFx.polyline(buf, pose, new Vector3f[]{hEnd, corner, vEnd}, null, 0.024F, 255, 250, 240, 245);
+                float frontDist = 1.02F * (1.0F - easeK) + 0.24F;
+                if (targetDist < 0.0D || frontDist < targetDist - 0.65D) {
+                    Vector3f frontPos = new Vector3f(lensFace).add(new Vector3f(d).mul(frontDist));
+                    drawFocusQuad(pose, frontPos, right, up, 0.26F, k, time, 0.85F, phase, 1.0F);
                 }
+                RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+            } else {
+                WorldFx.Params fp = WorldFx.params();
+                fp.time = time;
+                fp.edgeSoft = 1.35F;
+                fp.coreBoost = 1.6F;
+                fp.alpha = clamp(k * 2.5F, 0.15F, 1.0F);
+                BufferBuilder fb = WorldFx.begin(fp);
+                WorldFx.ring(fb, pose, lensFace, right, up, 0.42F * (1.0F - 0.50F * easeK) + 0.12F, 0.018F, 232, 244, 255, 220, 32);
+                WorldFx.flush(fb);
             }
 
-            // 4) 6 道螺旋汇聚光束（从镜前锥面吸入镜头炽白焦点）
-            int segs = 7;
-            for (int f = 0; f < 6; f++) {
-                float baseAng = f * (float) (Math.PI / 3.0) - time * (4.5F + 5.5F * k);
-                Vector3f[] strand = new Vector3f[segs];
-                for (int i = 0; i < segs; i++) {
-                    float q = (float) i / (segs - 1);
-                    float distF = q * (1.45F * (1.0F - 0.45F * easeK) + 0.35F);
-                    float rad = q * (0.85F * (1.0F - 0.62F * easeK) + 0.14F);
-                    float ang = baseAng + q * 2.1F;
-                    strand[i] = new Vector3f(lensFace)
-                            .add(new Vector3f(d).mul(distF))
-                            .add(new Vector3f(right).mul((float) Math.cos(ang) * rad))
-                            .add(new Vector3f(up).mul((float) Math.sin(ang) * rad));
-                }
-                int cg = f % 2 == 0 ? 228 : 96;
-                int cb = f % 2 == 0 ? 172 : 108;
-                WorldFx.polyline(buf, pose, strand, null, 0.026F + 0.018F * k, 255, cg, cb, 210);
+            // 2) 极细冷银白单丝测距线（近脸自动截断防翻面与挡视野）
+            float maxSight = targetDist > 0.0D ? (float) Math.min(targetDist - 0.75D, 14.0D) : (5.0F + 6.5F * easeK);
+            float sightLen = Math.min(maxSight, 3.2F + 10.8F * easeK);
+            if (sightLen > 0.35F) {
+                Vector3f lineStart = new Vector3f(lensFace).add(new Vector3f(d).mul(0.08F));
+                Vector3f lineEnd = new Vector3f(lensFace).add(new Vector3f(d).mul(sightLen));
+                float lineEnv = clamp(k / 0.12F, 0.0F, 1.0F);
+                WorldFx.Params lp = WorldFx.params();
+                lp.time = time;
+                lp.edgeSoft = 1.45F;
+                lp.coreBoost = 1.45F + 0.35F * k;
+                lp.flicker = 0.05F;
+                lp.taper = 0.60F;
+                lp.alpha = lineEnv;
+                BufferBuilder lbuf = WorldFx.begin(lp);
+                float[] fadeTail = new float[]{0.82F, 0.10F};
+                WorldFx.polyline(lbuf, pose, new Vector3f[]{lineStart, lineEnd}, null,
+                        0.0085F + 0.0030F * k, 228, 240, 255, Math.round(95 + 115 * k), fadeTail);
+                WorldFx.flush(lbuf);
             }
-
-            // 5) 瞄准激光前导廊道（清晰预告射击轴线，临近触发越来越细亮锐利）
-            float sightLen = 5.5F + 8.5F * easeK;
-            Vector3f sightEnd = new Vector3f(lensFace).add(new Vector3f(d).mul(sightLen));
-            WorldFx.polyline(buf, pose, new Vector3f[]{lensFace, sightEnd}, null, 0.072F * (1.1F - 0.45F * k), 240, 32, 58, Math.round(95 + 115 * k));
-            WorldFx.polyline(buf, pose, new Vector3f[]{lensFace, sightEnd}, null, 0.024F + 0.018F * k, 255, 246, 224, Math.round(145 + 105 * k));
-
-            // 前方对焦引导小环（随蓄焦前推锁定）
-            Vector3f guidePos = new Vector3f(lensFace).add(new Vector3f(d).mul(1.8F + 2.2F * easeK));
-            WorldFx.ring(buf, pose, guidePos, right, up, 0.48F * (1.0F - 0.55F * easeK) + 0.14F, 0.024F, 255, 214, 152, Math.round(135 + 90 * k), 24);
-
-            // 6) 临发 0.22s 过载十字星芒
-            if (k > 0.78F) {
-                float ov = (k - 0.78F) / 0.22F;
-                float starLen = 0.35F + 0.95F * ov;
-                WorldFx.polyline(buf, pose, new Vector3f[]{
-                        new Vector3f(lensFace).add(new Vector3f(right).mul(-starLen)),
-                        new Vector3f(lensFace).add(new Vector3f(right).mul(starLen))
-                }, null, 0.055F + 0.045F * ov, 255, 255, 246, 255);
-                WorldFx.polyline(buf, pose, new Vector3f[]{
-                        new Vector3f(lensFace).add(new Vector3f(up).mul(-starLen * 0.75F)),
-                        new Vector3f(lensFace).add(new Vector3f(up).mul(starLen * 0.75F))
-                }, null, 0.048F + 0.036F * ov, 255, 232, 185, 250);
-            }
-            WorldFx.flush(buf);
         }
+    }
+
+    private static void drawFocusQuad(Matrix4f pose, Vector3f center, Vector3f right, Vector3f up,
+                                      float halfSize, float progress, float time, float alpha,
+                                      float phase, float mode) {
+        if (focusShader == null) return;
+        setShaderFloat(focusShader, "NfProgress", progress);
+        setShaderFloat(focusShader, "NfTime", time);
+        setShaderFloat(focusShader, "NfAlpha", alpha);
+        setShaderFloat(focusShader, "NfPhase", phase);
+        setShaderFloat(focusShader, "NfMode", mode);
+
+        Vector3f rx = new Vector3f(right).mul(halfSize);
+        Vector3f uy = new Vector3f(up).mul(halfSize);
+        Vector3f v0 = new Vector3f(center).sub(rx).sub(uy);
+        Vector3f v1 = new Vector3f(center).add(rx).sub(uy);
+        Vector3f v2 = new Vector3f(center).add(rx).add(uy);
+        Vector3f v3 = new Vector3f(center).sub(rx).add(uy);
+
+        RenderSystem.setShader(() -> focusShader);
+        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bb.addVertex(pose, v0.x, v0.y, v0.z).setUv(0.0F, 0.0F);
+        bb.addVertex(pose, v1.x, v1.y, v1.z).setUv(1.0F, 0.0F);
+        bb.addVertex(pose, v2.x, v2.y, v2.z).setUv(1.0F, 1.0F);
+        bb.addVertex(pose, v3.x, v3.y, v3.z).setUv(0.0F, 1.0F);
+        MeshData mesh = bb.build();
+        if (mesh != null) BufferUploader.drawWithShader(mesh);
+    }
+
+    private static void setShaderFloat(ShaderInstance shader, String name, float value) {
+        var u = shader.getUniform(name);
+        if (u != null) u.set(value);
     }
 
     /** 二阶段猩红黏液拉丝（ncorp_plasma 着色器立体带状黏液束 + 湿润高光 + 两端裂环） */

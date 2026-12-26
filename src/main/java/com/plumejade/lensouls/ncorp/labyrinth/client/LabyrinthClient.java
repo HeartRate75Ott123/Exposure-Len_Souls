@@ -412,6 +412,7 @@ public final class LabyrinthClient {
 
     public static void clear() {
         ensureTransientHideGuiRestored();
+        if (mc().screen instanceof LabyrinthDialogueScreen dialogue) dialogue.forceClose();
         state = null;
         redTextStart = -10.0D;
         LabyrinthCamera.clear();

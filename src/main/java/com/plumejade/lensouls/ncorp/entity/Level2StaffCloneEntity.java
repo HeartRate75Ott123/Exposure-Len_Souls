@@ -217,12 +217,12 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.7F, (getId() << 2) | 0));
                     if (inArc(player, 3.65D)) {
-                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextHitSound(), SoundSource.HOSTILE,
-                                1.15F, 1.04F + random.nextFloat() * 0.06F);
+                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextSteelSlamSound(), SoundSource.HOSTILE,
+                                0.72F, 1.14F + random.nextFloat() * 0.06F);
                         hitWithNail(player, 7.5F, 1);
                     } else {
                         sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SWING_MISS.get(),
-                                SoundSource.HOSTILE, 1.10F, 1.02F + random.nextFloat() * 0.06F);
+                                SoundSource.HOSTILE, 0.55F, 1.02F + random.nextFloat() * 0.06F);
                     }
                 } else if (actionTicks == 16 && !hit2Done) {
                     hit2Done = true;
@@ -230,12 +230,12 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.8F, (getId() << 2) | 1));
                     if (inArc(player, 3.80D)) {
-                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextHitSound(), SoundSource.HOSTILE,
-                                1.20F, 1.04F + random.nextFloat() * 0.06F);
+                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextSteelSlamSound(), SoundSource.HOSTILE,
+                                0.75F, 1.14F + random.nextFloat() * 0.06F);
                         hitWithNail(player, 8.5F, 2);
                     } else {
                         sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SWING_MISS.get(),
-                                SoundSource.HOSTILE, 1.10F, 1.08F + random.nextFloat() * 0.06F);
+                                SoundSource.HOSTILE, 0.55F, 1.08F + random.nextFloat() * 0.06F);
                     }
                 }
                 if (actionTicks >= actionLen) {
@@ -265,7 +265,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     snapBodyToTarget(player);
                     pushVel(horizontalDirTo(player).scale(-0.50D));
                     sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextQuickSnapSound(), SoundSource.HOSTILE,
-                            1.15F, 1.04F + random.nextFloat() * 0.06F);
+                            0.78F, 1.04F + random.nextFloat() * 0.06F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
                             player.getX(), player.getY() + 1.1D, player.getZ(), 0, 0, 0, 1.20F, 0));
                     if (dist <= 12.5D && hasLineOfSight(player)) {
@@ -334,7 +334,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         Vec3 dir = d < 1.0E-4 ? strikeDir() : delta.normalize();
         float fxRange = (float) Mth.clamp(d + 1.6D, 4.8D, 13.0D);
 
-        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextNailThrowSound(), SoundSource.HOSTILE, 1.15F, 1.06F);
+        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextNailThrowSound(), SoundSource.HOSTILE, 0.52F, 1.06F);
         Level2StaffSpikeFxPacket pkt = new Level2StaffSpikeFxPacket(
                 origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, fxRange);
         for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(64.0D))) {
@@ -345,8 +345,8 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
             Vec3 actual = player.getEyePosition().subtract(0.0D, 0.30D, 0.0D).subtract(origin);
             double proj = actual.dot(dir);
             if (proj > 0.0D && proj <= 13.0D && actual.subtract(dir.scale(proj)).lengthSqr() <= 1.25D * 1.25D) {
-                sl.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
-                        owner.nextHitSound(), SoundSource.HOSTILE, 1.10F, 1.04F + random.nextFloat() * 0.06F);
+                owner.scheduleDelayedSound(3, player.getX(), player.getEyeY(), player.getZ(),
+                        owner.nextSteelSlamSound(), 0.82F, 1.28F + random.nextFloat() * 0.08F);
                 hitWithNail(player, 6.5F, 2);
             }
         }

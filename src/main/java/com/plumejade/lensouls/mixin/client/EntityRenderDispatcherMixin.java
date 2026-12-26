@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.plumejade.lensouls.client.fx.FrozenPoseManager;
 import com.plumejade.lensouls.ability.client.ItemRenderTracker;
 import com.plumejade.lensouls.ability.client.StatusGlintBufferSource;
 import com.plumejade.lensouls.client.phantom.ClientPhantomHandler;
@@ -59,36 +60,44 @@ public abstract class EntityRenderDispatcherMixin {
                                          float rotationYaw, float partialTicks,
                                          PoseStack poseStack, MultiBufferSource buffer,
                                          int packedLight) {
+        Float previous = FrozenPoseManager.renderTime();
+        boolean item = ItemRenderTracker.isRenderingItem();
         Entity root = resolveRoot(entity);
-        if (ItemRenderTracker.isRenderingItem()) {
-            renderer.render(entity, rotationYaw, partialTicks, poseStack, buffer, packedLight);
-            return;
-        }
-        boolean frozen = com.plumejade.lensouls.client.fx.FrozenPoseManager.syncAndEnforce(root, partialTicks);
-        float renderPartialTicks = frozen ? 0.0F : partialTicks;
+        boolean frozen = !item && FrozenPoseManager.syncAndEnforce(root, partialTicks);
+        float renderPartialTicks = item ? partialTicks : FrozenPoseManager.renderPartial(root, partialTicks);
+        boolean override = frozen || (!item && FrozenPoseManager.isResuming(root));
         float renderYaw = frozen ? entity.getYRot() : rotationYaw;
-
-        MultiBufferSource targetBuffer = ArenaActorStencilFade.shouldWrapEntity(root)
-                ? ArenaActorStencilFade.wrapBufferSource(buffer)
-                : buffer;
-        Float swarmAlpha = SwarmPhantomClient.alphaOrNull(root);
-        if (swarmAlpha != null) {
-            renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
-                    new PhantomBufferSource(targetBuffer, swarmAlpha), packedLight);
-            return;
-        }
-        StatusGlintBufferSource.GlintSpec spec = StatusGlintBufferSource.resolve(root);
-        if (!spec.isActive()) {
-            if (ClientPhantomHandler.isPhantomEntity(root)) {
-                renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
-                        new PhantomBufferSource(targetBuffer), packedLight);
+        if (override) FrozenPoseManager.setRenderTime(renderPartialTicks);
+        else if (previous != null) FrozenPoseManager.setRenderTime(null);
+        try {
+            if (item) {
+                renderer.render(entity, rotationYaw, partialTicks, poseStack, buffer, packedLight);
                 return;
             }
-            renderer.render(entity, renderYaw, renderPartialTicks, poseStack, targetBuffer, packedLight);
-            return;
+            MultiBufferSource targetBuffer = ArenaActorStencilFade.shouldWrapEntity(root)
+                    ? ArenaActorStencilFade.wrapBufferSource(buffer)
+                    : buffer;
+            Float swarmAlpha = SwarmPhantomClient.alphaOrNull(root);
+            if (swarmAlpha != null) {
+                renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
+                        new PhantomBufferSource(targetBuffer, swarmAlpha), packedLight);
+                return;
+            }
+            StatusGlintBufferSource.GlintSpec spec = StatusGlintBufferSource.resolve(root);
+            if (!spec.isActive()) {
+                if (ClientPhantomHandler.isPhantomEntity(root)) {
+                    renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
+                            new PhantomBufferSource(targetBuffer), packedLight);
+                    return;
+                }
+                renderer.render(entity, renderYaw, renderPartialTicks, poseStack, targetBuffer, packedLight);
+                return;
+            }
+            renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
+                    new StatusGlintBufferSource(targetBuffer, spec),
+                    packedLight);
+        } finally {
+            if (override || previous != null) FrozenPoseManager.setRenderTime(previous);
         }
-        renderer.render(entity, renderYaw, renderPartialTicks, poseStack,
-                new StatusGlintBufferSource(targetBuffer, spec),
-                packedLight);
     }
 }

@@ -26,7 +26,7 @@ public final class FrozenPoseManager {
         double x, y, z;
         float yRot, xRot;
         float yBodyRot, yHeadRot;
-        float attackAnim;
+        float attackAnim, partialTick;
         int tickCount;
         int swingTime;
         boolean swinging;
@@ -38,6 +38,8 @@ public final class FrozenPoseManager {
 
     private static final Int2ObjectOpenHashMap<FrozenPose> POSES = new Int2ObjectOpenHashMap<>();
     private static final IntOpenHashSet JUST_UNFROZE = new IntOpenHashSet();
+    private record Resume(int tick, float partial) {}
+    private static final java.util.WeakHashMap<Entity, Resume> RESUMING = new java.util.WeakHashMap<>();
     private static long lastPruneNanos;
 
     private FrozenPoseManager() {
@@ -55,6 +57,10 @@ public final class FrozenPoseManager {
         int id = entity.getId();
         if (!shouldFreeze(entity)) {
             FrozenPose removed = POSES.remove(id);
+            if (removed != null && entity.tickCount == removed.tickCount && !entity.isRemoved()
+                    && !(entity instanceof LivingEntity living && living.isDeadOrDying())) {
+                RESUMING.put(entity, new Resume(removed.tickCount, removed.partialTick));
+            }
             if (removed != null && (removed.hasGeckoTick || removed.hasGeckoAnimTime)) {
                 JUST_UNFROZE.add(id);
             }
@@ -64,6 +70,7 @@ public final class FrozenPoseManager {
         JUST_UNFROZE.remove(id);
         FrozenPose pose = POSES.get(id);
         if (pose == null) {
+            RESUMING.remove(entity);
             pose = capture(entity, partialTick);
             POSES.put(id, pose);
         } else {
@@ -79,6 +86,36 @@ public final class FrozenPoseManager {
 
         apply(entity, pose);
         return true;
+    }
+
+    // Only the current renderer may override direct timer reads (Lionfish, Ignis, etc.).
+    private static final ThreadLocal<Float> RENDER_TIME = new ThreadLocal<>();
+
+    public static Float renderTime() {
+        return RENDER_TIME.get();
+    }
+
+    public static void setRenderTime(Float time) {
+        if (time == null) RENDER_TIME.remove();
+        else RENDER_TIME.set(time);
+    }
+
+    // A release packet can arrive between ticks. Never rewind the held keyframe.
+    public static float renderPartial(Entity entity, float live) {
+        FrozenPose pose = POSES.get(entity.getId());
+        if (pose != null) return pose.partialTick;
+        if (!RESUMING.isEmpty()) {
+            Resume r = RESUMING.get(entity);
+            if (r != null) {
+                if (entity.tickCount == r.tick && live <= r.partial) return r.partial;
+                RESUMING.remove(entity);
+            }
+        }
+        return live;
+    }
+
+    public static boolean isResuming(Entity entity) {
+        return !RESUMING.isEmpty() && RESUMING.containsKey(entity);
     }
 
     public static boolean isFrozen(Entity entity) {
@@ -134,6 +171,7 @@ public final class FrozenPoseManager {
 
     public static void clear() {
         POSES.clear();
+        RESUMING.clear();
         JUST_UNFROZE.clear();
         lastPruneNanos = 0L;
     }
@@ -158,6 +196,7 @@ public final class FrozenPoseManager {
     private static FrozenPose capture(Entity entity, float pt) {
         FrozenPose p = new FrozenPose();
         float clampedPt = Mth.clamp(pt, 0.0F, 1.0F);
+        p.partialTick = clampedPt;
         boolean farJump = entity.distanceToSqr(entity.xOld, entity.yOld, entity.zOld) > TELEPORT_RELEASE_SQR;
         if (farJump || clampedPt <= 1.0E-4F) {
             p.x = entity.getX();

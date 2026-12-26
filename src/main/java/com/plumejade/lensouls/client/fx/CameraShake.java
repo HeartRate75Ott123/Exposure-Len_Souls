@@ -84,6 +84,16 @@ public final class CameraShake {
     }
 
     public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        float shot = StaffShutter.elapsed();
+        if (shot < 0.5F) {
+            // The normal heavy shake starts after 85 ms, inside the hold window.
+            active = false;
+            if (shot < 0.06F) {
+                float pulse = Mth.sin(shot * Mth.PI / 0.06F);
+                event.setPitch(event.getPitch() + 0.85F * pulse);
+            }
+            return;
+        }
         if (!active) return;
 
         float elapsed = (System.nanoTime() - startNanos) / 1.0E9F;

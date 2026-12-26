@@ -71,10 +71,39 @@ goto fail
 @rem Setup the command line
 
 set CLASSPATH=
+set "LENSOULS_ARGS="
 
 
+@rem In restricted Windows sessions Java may report the drive root as user.home.
+@rem Keep writable state outside build/ so clean never removes a running daemon.
+if not "%CODEX_SANDBOX_NETWORK_DISABLED%"=="1" goto runWrapper
+if defined GRADLE_USER_HOME goto runWrapper
+set "GRADLE_USER_HOME=%APP_HOME%\.gradle\offline"
+set "CACHE_SOURCE=%USERPROFILE%\.gradle"
+@rem Seed the wrapper and dependencies once. Do not copy live locks or daemon state.
+for /f "tokens=1,* delims==" %%A in ('findstr /b "distributionUrl=" "%APP_HOME%\gradle\wrapper\gradle-wrapper.properties"') do for %%F in ("%%B") do set "DIST_NAME=%%~nF"
+if not defined DIST_NAME goto runWrapper
+if exist "%GRADLE_USER_HOME%\%DIST_NAME%.ready" goto offlineReady
+robocopy "%CACHE_SOURCE%\wrapper\dists\%DIST_NAME%" "%GRADLE_USER_HOME%\wrapper\dists\%DIST_NAME%" /E /XJ /R:0 /W:0 /XF *.lck *.part /NFL /NDL /NJH /NJS /NP
+if errorlevel 8 goto fail
+robocopy "%CACHE_SOURCE%\caches\modules-2" "%GRADLE_USER_HOME%\caches\modules-2" /E /XJ /R:0 /W:0 /XF *.lock gc.properties /NFL /NDL /NJH /NJS /NP
+if errorlevel 8 goto fail
+type nul > "%GRADLE_USER_HOME%\%DIST_NAME%.ready"
+
+:offlineReady
+@rem NeoForm has a separate cache and otherwise contacts Mojang even with --offline.
+if exist "%GRADLE_USER_HOME%\neoform.ready" goto runOffline
+robocopy "%CACHE_SOURCE%\caches\neoformruntime" "%GRADLE_USER_HOME%\caches\neoformruntime" /E /XJ /R:0 /W:0 /XD assets /XF *.lock /NFL /NDL /NJH /NJS /NP
+if errorlevel 8 goto fail
+type nul > "%GRADLE_USER_HOME%\neoform.ready"
+
+:runOffline
+@rem Release NeoForge jars at exit so other build sessions can replace them on Windows.
+set "LENSOULS_ARGS=--offline --no-daemon"
+
+:runWrapper
 @rem Execute Gradle
-"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %*
+"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %LENSOULS_ARGS% %*
 
 :end
 @rem End local scope for the variables with windows NT shell

@@ -57,18 +57,6 @@ public class ModSounds {
 
     // ========== N公司2级员工 Boss 音效 ==========
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_HIT1 =
-            SOUNDS.register("level2_staff.hit1", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.hit1")));
-
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_HIT2 =
-            SOUNDS.register("level2_staff.hit2", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.hit2")));
-
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_HIT3 =
-            SOUNDS.register("level2_staff.hit3", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.hit3")));
-
     public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_SHOOT =
             SOUNDS.register("level2_staff.camera_shoot", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_shoot")));

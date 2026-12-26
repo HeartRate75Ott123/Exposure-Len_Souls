@@ -48,7 +48,7 @@ public abstract class ArenaCutsceneCameraMixin {
             this.setRotation(mirage.yaw(), mirage.pitch());
             return;
         }
-        var lab = com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.frame((Camera) (Object) this);
+        var lab = com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.frame((Camera) (Object) this, partialTick);
         if (lab != null) {
             this.detached = com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthCamera.shouldDetachCamera();
             this.setPosition(lab.pos().x, lab.pos().y, lab.pos().z);

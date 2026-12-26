@@ -42,6 +42,8 @@ repo/
 !**/src/**/repo/
 
 ### Development artifacts ###
+/.tmp/
+/logs/
 .claude/
 outline-system/
 net/

@@ -63,7 +63,7 @@ public class ModEntities {
                             Level2StaffBossEntity::new, MobCategory.MONSTER)
                     .sized(0.96f, 2.40f)
                     .clientTrackingRange(24)
-                    .updateInterval(2)
+                    .updateInterval(1)
                     .build("level2_staff_boss"));
 
     /** N公司2级员工二阶段假身（同模型贴图与 1.2x 体型，不进 bosses.json，无独立血条） */
@@ -72,7 +72,7 @@ public class ModEntities {
                             com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity::new, MobCategory.MONSTER)
                     .sized(0.96f, 2.40f)
                     .clientTrackingRange(24)
-                    .updateInterval(2)
+                    .updateInterval(1)
                     .build("level2_staff_clone"));
 
     /** 虚影残像：死亡掉落托管容器（永存的 ItemEntity 子类，仅所有者可拾取） */

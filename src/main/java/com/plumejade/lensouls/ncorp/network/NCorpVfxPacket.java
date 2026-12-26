@@ -92,7 +92,10 @@ public record NCorpVfxPacket(int kind, double x, double y, double z,
                     ScreenFxManager.push(new LabyrinthGlitchScreenFx(0.24F, 0.78F));
                     Level2StaffFx.slimeTendril(mc.level, a, b, 1.0F);
                 }
-                case KIND_PHOTO_SCREEN -> ScreenFxManager.push(new PhotoShotScreenFx());
+                case KIND_PHOTO_SCREEN -> {
+                    com.plumejade.lensouls.client.fx.StaffShutter.hit();
+                    ScreenFxManager.push(new PhotoShotScreenFx());
+                }
                 case KIND_SHAKE -> CameraShake.trigger(p.scale > 0.5F);
                 case KIND_TELEPORT_RING -> Level2StaffFx.teleportRing(a, p.scale);
                 default -> {}

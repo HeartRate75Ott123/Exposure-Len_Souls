@@ -156,11 +156,7 @@ public class BossToughnessManager {
             }
             return new HitResult(data, false);
         }
-        if (entity instanceof com.plumejade.lensouls.wenjing.entity.WenJingEntity wj && wj.isTransitioning()) {
-            return new HitResult(data, false);
-        }
-        if (entity instanceof com.plumejade.lensouls.jicanggui.entity.JicangguiEntity jcg
-                && (jcg.isTransitioning() || jcg.isCutsceneLocked() || jcg.isRetreatFading())) {
+        if (StunPauseHelper.isExemptFromStun(entity)) {
             return new HitResult(data, false);
         }
 

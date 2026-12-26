@@ -15,6 +15,9 @@ public final class StunPauseHelper {
     private StunPauseHelper() {}
 
     public static boolean isExemptFromStun(Entity entity) {
+        if (entity instanceof com.plumejade.lensouls.entity.Level2StaffBossEntity staff) {
+            return staff.isPhaseTransitionInvulnerable();
+        }
         if (entity instanceof com.plumejade.lensouls.wenjing.entity.WenJingEntity wj && wj.isTransitioning()) {
             return true;
         }

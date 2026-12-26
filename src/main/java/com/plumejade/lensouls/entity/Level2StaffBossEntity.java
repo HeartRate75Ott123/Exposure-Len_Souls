@@ -145,7 +145,7 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
     }
 
     public boolean isSplitting() {
-        return "phase2_split".equals(currentAction);
+        return "phase2_split".equals(entityData.get(ACTION_ANIM));
     }
 
     public boolean isPhaseTransitionInvulnerable() {
@@ -277,6 +277,12 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
         this.bossEvent.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
         this.bossEvent.setVisible(this.isAlive() && !this.isDeadOrDying());
 
+        // 直接扣血也能到达锁血线，不能等待定身结束或重新索敌。
+        if (isAlive() && getPhase() == 1 && getHealth() <= phase2FloorHp()) {
+            triggerPhase2Transition(sl);
+            return;
+        }
+
         // 破刹 / 时间定格：彻底暂停 AI 与蓄焦链路
         if (StunPauseHelper.isStunPaused(this)) {
             this.getNavigation().stop();
@@ -302,13 +308,9 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
 
         LivingEntity rawTarget = getTarget();
         if (!(rawTarget instanceof ServerPlayer target) || !target.isAlive() || target.isSpectator()) {
+            // 丢失目标不打断分裂。未生成的分身由重新索敌后的再生逻辑补齐。
+            if (isSplitting() && ++actionTicks < actionLen) return;
             if (!"idle".equals(currentAction)) playAction("idle", 0);
-            return;
-        }
-
-        // 触发二阶段猩红分裂（兜底：正常已在 hurt() 内锁血触发）
-        if (getPhase() == 1 && this.getHealth() <= this.getMaxHealth() * PHASE2_HP_RATIO && !isSplitting()) {
-            triggerPhase2Transition(sl);
             return;
         }
 
@@ -796,11 +798,28 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
         }
     }
 
+    private float phase2FloorHp() {
+        return (float) (getMaxHealth() * PHASE2_HP_RATIO);
+    }
+
+    @Override
+    public void setHealth(float health) {
+        if (level() instanceof ServerLevel sl && health < getHealth() && getPhase() == 1
+                && health <= phase2FloorHp() && StunPauseHelper.isStunPaused(this)) {
+            super.setHealth(phase2FloorHp());
+            triggerPhase2Transition(sl);
+            return;
+        }
+        super.setHealth(health);
+    }
+
     private void triggerPhase2Transition(ServerLevel sl) {
+        if (getPhase() != 1) return;
         this.entityData.set(PHASE, 2);
         this.queuedFollowUp = null;
         this.splitInvulnTicks = Level2StaffBossAnimations.TICKS_SPLIT + 8;
-        float floorHp = (float) (this.getMaxHealth() * PHASE2_HP_RATIO);
+        StunPauseHelper.clearStunOnPhaseTransition(this);
+        float floorHp = phase2FloorHp();
         if (this.getHealth() < floorHp) {
             this.setHealth(floorHp);
         }
@@ -864,7 +883,7 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
         if (!level().isClientSide && level() instanceof ServerLevel sl
                 && getPhase() == 1
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            float threshold = (float) (this.getMaxHealth() * PHASE2_HP_RATIO);
+            float threshold = phase2FloorHp();
             if (this.getHealth() - finalAmt <= threshold) {
                 float capped = Math.max(0.0F, this.getHealth() - threshold);
                 if (capped > 0.01F) {

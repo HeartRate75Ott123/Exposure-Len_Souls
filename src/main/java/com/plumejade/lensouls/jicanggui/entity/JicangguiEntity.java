@@ -560,6 +560,11 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             syncBossBarPlayers();
         }
 
+        // 转阶段优先于暂停战斗，避免卡在锁血线。
+        if (!hasEnteredPhase2() && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
+            beginPhaseTransition();
+        }
+
         // 破刹 / 时间定格定身：释放投技、打断当前招式、清除格挡减伤与反击受击残留，并暂停战斗逻辑
         if (!isTransitioning() && StunPauseHelper.isStunPaused(this)) {
             grabController.releaseGrab();
@@ -575,11 +580,6 @@ public class JicangguiEntity extends Monster implements GeoEntity {
 
         // 投技逐帧同步与防卡死检查
         grabController.tick();
-
-        // 转阶段检查（仅首次跌至 50% HP 时触发；进入二阶段后即使回血超过 50% 再回落也不再重复触发）
-        if (!hasEnteredPhase2() && !isTransitioning() && getHealth() <= getMaxHealth() * PHASE_2_THRESHOLD) {
-            beginPhaseTransition();
-        }
 
         // 索敌（优先最近存活非旁观/非创造玩家）
         LivingEntity target = getTarget();
@@ -731,6 +731,10 @@ public class JicangguiEntity extends Monster implements GeoEntity {
             // 一阶段尚未转阶段前，任何扣血途径（含 /kill 或增伤倍率）均不得越过 50% 锁血线直接致死
             if (!hasEnteredPhase2()) {
                 float floorHp = getMaxHealth() * PHASE_2_THRESHOLD;
+                if (health <= floorHp && health < getHealth() && StunPauseHelper.isStunPaused(this)) {
+                    beginPhaseTransition();
+                    return;
+                }
                 if (health < floorHp) {
                     health = floorHp;
                 }

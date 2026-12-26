@@ -583,6 +583,17 @@ public class WenJingEntity extends Monster implements GeoEntity {
             }
             return;
         }
+        // 4. 阶段自动检查（70% 入二阶段，35% 入三阶段）
+        float hpRatio = getHealth() / Math.max(1.0F, getMaxHealth());
+        if (!enteredPhase2 && hpRatio <= PHASE_2_THRESHOLD + 0.001F) {
+            beginPhase2Transition();
+            return;
+        }
+        if (enteredPhase2 && !enteredPhase3 && !isTransitioning() && hpRatio <= PHASE_3_THRESHOLD + 0.001F) {
+            beginPhase3Transition();
+            return;
+        }
+
         if (!isTransitioning() && StunPauseHelper.isStunPaused(this)) {
             if (lastHitTargetGameTime < gt - 40L) {
                 lastHitTargetGameTime = gt - 40L;
@@ -596,17 +607,6 @@ public class WenJingEntity extends Monster implements GeoEntity {
             entityData.set(DATA_FLYING_HIGH, false);
             setDeltaMovement(0.0D, onGround() ? 0.0D : Math.max(-0.65D, getDeltaMovement().y - 0.08D), 0.0D);
             hurtMarked = true;
-            return;
-        }
-
-        // 4. 阶段自动检查（70% 入二阶段，35% 入三阶段）
-        float hpRatio = getHealth() / Math.max(1.0F, getMaxHealth());
-        if (!enteredPhase2 && hpRatio <= PHASE_2_THRESHOLD + 0.001F) {
-            beginPhase2Transition();
-            return;
-        }
-        if (enteredPhase2 && !enteredPhase3 && !isTransitioning() && hpRatio <= PHASE_3_THRESHOLD + 0.001F) {
-            beginPhase3Transition();
             return;
         }
 

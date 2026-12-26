@@ -23,6 +23,7 @@ uniform float TdAlpha;
 uniform float TdMinAng;
 uniform float TdHrAng;
 uniform float TdSeed;
+uniform float TdHasCore;
 
 float tdSat(float x) {
     return clamp(x, 0.0, 1.0);
@@ -74,7 +75,7 @@ float tdStroke(float d, float halfW, float aa) {
 vec4 evalDialMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 colInk) {
     vec2 p = tdUv;
     float r = length(p);
-    if (r > 1.02) discard;
+    if (r > 1.02) return vec4(0.0);
 
     float enter = tdSat(TdEnter);
     float rel = tdSat(TdRelease);
@@ -166,30 +167,42 @@ vec4 evalDialMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 colI
         minorBody = minX * minY * (1.0 - isMajor) * tickIn * 0.78;
     }
 
-    // ---- 3) 急停双机械指针（长锐分针 + 厚切面时针 + 中心冰晶轴心） ----
+    // ---- 3) 急停双机械指针（长锐分针 + 厚切面时针 + 中心冰晶轴心 / 有胸口菱形时中心镂空套框） ----
+    float hasCore = tdSat(TdHasCore);
     float handIn = smoothstep(0.14, 0.52, enter);
     vec2 minDir = vec2(cos(TdMinAng), sin(TdMinAng));
     vec2 hrDir = vec2(cos(TdHrAng), sin(TdHrAng));
 
-    float dMin = tdSegDist(p, -minDir * 0.09, minDir * 0.56 * radScale);
-    float dHr = tdSegDist(p, -hrDir * 0.06, hrDir * 0.37 * radScale);
+    float minStart = mix(-0.09, 0.285, hasCore) * radScale;
+    float minEnd = mix(0.56, 0.58, hasCore) * radScale;
+    float hrStart = mix(-0.06, 0.285, hasCore) * radScale;
+    float hrEnd = mix(0.37, 0.46, hasCore) * radScale;
+
+    float dMin = tdSegDist(p, minDir * minStart, minDir * minEnd);
+    float dHr = tdSegDist(p, hrDir * hrStart, hrDir * hrEnd);
     // 指针尾部略粗、尖端收锐
-    float minAlong = tdSat(dot(p, minDir) / (0.56 * radScale));
-    float hrAlong = tdSat(dot(p, hrDir) / (0.37 * radScale));
+    float minAlong = tdSat(dot(p, minDir) / max(0.05, minEnd));
+    float hrAlong = tdSat(dot(p, hrDir) / max(0.05, hrEnd));
     float minW = mix(0.016, 0.0065, minAlong);
     float hrW = mix(0.023, 0.011, hrAlong);
 
-    float minFill = tdStroke(dMin, minW, aa) * handIn;
-    float hrFill = tdStroke(dHr, hrW, aa) * handIn;
-    float handShadow = max(tdStroke(dMin, minW + 0.014, aa * 1.3), tdStroke(dHr, hrW + 0.014, aa * 1.3)) * handIn;
+    // 有胸口韧性菱形核心时，r < 0.285 区域彻底镂空让位给蓝态菱形，仅留纤细中空承托内环承接双指针
+    float coreClear = mix(1.0, smoothstep(0.240, 0.285, rr), hasCore);
+    float minFill = tdStroke(dMin, minW, aa) * handIn * coreClear;
+    float hrFill = tdStroke(dHr, hrW, aa) * handIn * coreClear;
+    float handShadow = max(tdStroke(dMin, minW + 0.014, aa * 1.3), tdStroke(dHr, hrW + 0.014, aa * 1.3)) * handIn * coreClear;
 
-    // 中心精工轴心菱钻
+    // 中心精工轴心菱钻（无韧性核心时完整显示） / 中空承托细环（有韧性核心时框住胸口菱形）
+    float hubVis = 1.0 - hasCore;
     float hubD = abs(p.x) + abs(p.y);
-    float hubFill = (1.0 - smoothstep(0.056 - aa, 0.056 + aa, hubD)) * handIn;
-    float hubOuter = tdStroke(abs(r - 0.105), 0.010, aa) * handIn * 0.80;
+    float hubFill = (1.0 - smoothstep(max(0.0, 0.056 - aa), 0.056 + aa, hubD)) * handIn * hubVis;
+    float hubOuter = tdStroke(abs(r - 0.105), 0.010, aa) * handIn * 0.80 * hubVis;
+    float coreCollar = tdStroke(abs(rr - 0.285), 0.0075, aa) * handIn * 0.68 * hasCore;
+    hubOuter = max(hubOuter, coreCollar);
 
-    // ---- 4) 局部冰晶折射面（静谧的薄冰光晕，绝不喧宾夺主） ----
-    float frostBand = exp(-abs(rr - 0.78) * 16.0) * (0.25 + 0.75 * facet) * 0.24 * enter;
+    // ---- 4) 局部冰晶折射面（静谧的薄冰光晕，仅随时间极缓慢微呼吸，绝不喧宾夺主） ----
+    float stillBreath = 0.96 + 0.04 * sin(TdTime * 1.35 + TdSeed);
+    float frostBand = exp(-abs(rr - 0.78) * 16.0) * (0.25 + 0.75 * facet) * 0.24 * enter * stillBreath;
     // 4 处极克制的静止冰晶折射小棱面
     float shardGlint = 0.0;
     for (int s = 0; s < 4; s++) {
@@ -216,8 +229,8 @@ vec4 evalDialMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 colI
     col += colIce * frostBand * 0.65 + colHi * (outerSpec * 0.25 + shardGlint * 0.22);
 
     float alpha = clamp(max(shadowMask, max(solidMask * 0.94, frostBand * 0.80)), 0.0, 0.95) * TdAlpha;
-    if (alpha < 0.004) discard;
-    fragColor = vec4(min(col * alpha, vec3(1.18)), alpha);
+    if (alpha < 0.004) return vec4(0.0);
+    return vec4(min(col * alpha, vec3(1.18)), alpha);
 }
 
 // ============================================================================
@@ -226,7 +239,7 @@ vec4 evalDialMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 colI
 vec4 evalFootRingMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 colInk) {
     vec2 p = tdUv;
     float r = length(p);
-    if (r > 1.02) discard;
+    if (r > 1.02) return vec4(0.0);
 
     float enter = tdSat(TdEnter);
     float rel = tdSat(TdRelease);
@@ -257,8 +270,8 @@ vec4 evalFootRingMode(vec3 colDark, vec3 colMain, vec3 colHi, vec3 colIce, vec3 
 
     vec3 col = mix(colInk, crystalCol, clamp(max(solid, frostPlate * 1.4), 0.0, 1.0));
     float alpha = clamp(max(shadowRing, max(solid * 0.88, frostPlate * 0.85)), 0.0, 0.90) * TdAlpha * (1.0 - rel * 0.85);
-    if (alpha < 0.004) discard;
-    fragColor = vec4(min(col * alpha, vec3(1.12)), alpha);
+    if (alpha < 0.004) return vec4(0.0);
+    return vec4(min(col * alpha, vec3(1.12)), alpha);
 }
 
 void main() {
@@ -269,9 +282,9 @@ void main() {
     vec3 colIce  = vec3(0.420, 0.780, 0.980);
     vec3 colInk  = vec3(0.065, 0.110, 0.175);
 
-    if (TdMode < 0.5) {
-        fragColor = evalDialMode(colDark, colMain, colHi, colIce, colInk);
-    } else {
-        fragColor = evalFootRingMode(colDark, colMain, colHi, colIce, colInk);
-    }
+    vec4 res = (TdMode < 0.5)
+        ? evalDialMode(colDark, colMain, colHi, colIce, colInk)
+        : evalFootRingMode(colDark, colMain, colHi, colIce, colInk);
+    if (res.a < 0.004) discard;
+    fragColor = res;
 }

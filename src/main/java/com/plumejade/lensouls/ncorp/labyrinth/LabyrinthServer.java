@@ -531,6 +531,8 @@ public final class LabyrinthServer {
 
         void startBattle() {
             world.getChunkAt(BlockPos.containing(x(), FLOOR, CENTRE_Z));
+            float startYaw = guide != null && !guide.isRemoved() ? guide.getYRot() : 180.0F;
+            float startHeadYaw = guide != null && !guide.isRemoved() ? guide.getYHeadRot() : startYaw;
             sweepOrbitActors(null);
             guide = null;
             Level2StaffBossEntity b = ModEntities.LEVEL2_STAFF_BOSS.get().create(world);
@@ -539,22 +541,19 @@ public final class LabyrinthServer {
                 return;
             }
             b.addTag(ACTOR_TAG);
-            b.moveTo(x(), FLOOR, CENTRE_Z, 180.0F, 0.0F);
-            b.yBodyRot = 180.0F;
-            b.yBodyRotO = 180.0F;
-            b.setYHeadRot(180.0F);
-            b.yHeadRotO = 180.0F;
+            b.moveTo(x(), FLOOR, CENTRE_Z, startYaw, 0.0F);
+            b.yBodyRot = startYaw;
+            b.yBodyRotO = startYaw;
+            b.setYHeadRot(startHeadYaw);
+            b.yHeadRotO = startHeadYaw;
             b.setPersistenceRequired();
             b.setTarget(player);
             if (!world.addFreshEntity(b)) {
                 change(CORRIDOR);
                 return;
             }
+            b.beginLabyrinthCombatIntro(world);
             boss = b;
-            if (guide != null) {
-                guide.discard();
-                guide = null;
-            }
             change(FIGHT);
         }
 

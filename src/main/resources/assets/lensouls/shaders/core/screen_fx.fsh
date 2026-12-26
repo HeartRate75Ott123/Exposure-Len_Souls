@@ -103,79 +103,179 @@ float vfSpan(float v, float len) {
     return smoothstep(-len - 0.0035, -len + 0.0035, v) * (1.0 - smoothstep(-0.0035, 0.0035, v));
 }
 
+/** 5 波段能量守恒柯西光谱色散采样（仅在碎片倒角边带调用，每通道权重之和恒为 1.0） */
+vec3 spectralSample(sampler2D tex, vec2 uv, vec2 shift) {
+    vec3 c0 = texture(tex, clamp(uv - shift * 1.00, vec2(0.001), vec2(0.999))).rgb; // 红
+    vec3 c1 = texture(tex, clamp(uv - shift * 0.50, vec2(0.001), vec2(0.999))).rgb; // 琥珀
+    vec3 c2 = texture(tex, clamp(uv,                vec2(0.001), vec2(0.999))).rgb; // 绿
+    vec3 c3 = texture(tex, clamp(uv + shift * 0.50, vec2(0.001), vec2(0.999))).rgb; // 青
+    vec3 c4 = texture(tex, clamp(uv + shift * 1.00, vec2(0.001), vec2(0.999))).rgb; // 蓝紫
+    return c0 * vec3(0.50, 0.05, 0.00)
+         + c1 * vec3(0.35, 0.25, 0.00)
+         + c2 * vec3(0.15, 0.40, 0.15)
+         + c3 * vec3(0.00, 0.25, 0.35)
+         + c4 * vec3(0.00, 0.05, 0.50);
+}
+
+/** 倒角断面定向光学棱镜光谱（外刃暖金红 -> 中段镜青 -> 内沿晶体靛紫，克制不花哨） */
+vec3 prismSpectrum(float pos) {
+    float p = clamp(pos, 0.0, 1.0);
+    vec3 warm = vec3(1.00, 0.52, 0.28);
+    vec3 cyan = vec3(0.36, 0.94, 0.98);
+    vec3 cool = vec3(0.48, 0.56, 1.00);
+    vec3 mid = mix(warm, cyan, smoothstep(0.05, 0.52, p));
+    return mix(mid, cool, smoothstep(0.48, 0.96, p));
+}
+
 /**
- * 破碎镜面（对齐参考视频 2026-12-26 18-40-24.mp4）：
- * 前摇裂开清晰的尖锐多边形玻璃裂纹（带银白高光倒角）；
- * 落点后碎片由屏心向四周**径向炸开**（翻转缩小），底层露出清晰正常的新画面。
+ * 真实不规则多边形玻璃碎裂（极坐标非线性径向压缩 + 周期无缝 Voronoi）：
+ * - 中心冲击点密碎、外围大块，碎片面积差异 8~12 倍，彻底告别均匀瓷砖感；
+ * - 极坐标雅可比还原屏幕空间倒角法线，划分「外切刃 / 内倒角棱镜带 / 全内反射压边」三层厚玻璃断面；
+ * - 前摇（phase 0..1）：裂纹从中心蛛网状向外蔓延，每片获得独立倒角折射、边缘色散与菲涅尔反光；
+ * - 落点（phase > 1）：碎片由内向外沿裂纹断开、缩小、独立旋转飞离，
+ *   碎片内部映着传送前一刹那的旧世界（RecallSampler），裂开空出的区域背后 100% 露出清晰新世界。
  */
-vec2 shatterUV(vec2 uv, float strength, float phase, float restore,
-               out float crack, out float glint, out float detach) {
+vec2 shatterGlass(vec2 uv, float strength, float phase, float restore,
+                  out float shardMask, out float bevelSpec, out float fresnelVal,
+                  out float dispAmt, out float crackedMask, out vec2 refractDir,
+                  out vec2 prismDir, out float bevelBand, out float bevelPos,
+                  out float tirDark, out float prismGlow) {
     vec2 aspect = vec2(FxScreenSize.x / max(FxScreenSize.y, 1.0), 1.0);
     vec2 sq = vec2(uv.x * aspect.x, uv.y);
-    vec2 scCenter = vec2(0.5 * aspect.x, 0.5);
+    vec2 impact = vec2(0.5 * aspect.x + 0.035, 0.5 - 0.025);
+    vec2 rel = sq - impact;
+    float rad = length(rel);
+    float ang = atan(rel.y, rel.x);
 
-    vec2 p = sq * 5.2;
-    vec2 i = floor(p);
-    vec2 f = fract(p);
+    // 极坐标非线性压缩：中心密碎尖锐，外围宽大不规则玻璃块
+    float angSegs = 9.0;
+    float rLog = log(1.0 + rad * 5.2) * 2.55;
+    float aCoord = (ang / 6.2831853 + 0.5) * angSegs;
+    vec2 gp = vec2(rLog, aCoord);
+    vec2 gi = floor(gp);
+    vec2 gf = fract(gp);
 
     float d1 = 8.0;
     float d2 = 8.0;
-    vec2 nearest = vec2(0.0);
-    vec2 cellWorld = scCenter;
+    vec2 bestCell = vec2(0.0);
+    vec2 rBest = vec2(0.0);
+    vec2 rSecond = vec2(0.0);
 
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             vec2 g = vec2(float(x), float(y));
-            vec2 o = hash22(i + g);
-            vec2 r = g + o - f;
-            float d = length(r);
+            vec2 cell = gi + g;
+            // 角度方向周期环绕，彻底消除 ±PI 接缝
+            vec2 wrappedCell = vec2(cell.x, mod(cell.y + angSegs * 4.0, angSegs));
+            vec2 o = hash22(wrappedCell + vec2(3.7, 9.1));
+            // 径向与角向抖动幅度不同，拉出更自然的放射状尖楔碎片
+            o = vec2(0.16 + 0.68 * o.x, 0.14 + 0.72 * o.y);
+            vec2 rv = g + o - gf;
+            float d = length(rv);
             if (d < d1) {
                 d2 = d1;
+                rSecond = rBest;
                 d1 = d;
-                nearest = i + g;
-                cellWorld = (i + g + o) / 5.2;
+                rBest = rv;
+                bestCell = wrappedCell;
             } else if (d < d2) {
                 d2 = d;
+                rSecond = rv;
             }
         }
     }
 
-    float edge = d2 - d1;
-    vec2 h = hash22(nearest + 17.0);
-    vec2 radVec = cellWorld - scCenter;
-    float radDist = length(radVec);
-    vec2 radialDir = radDist > 1.0e-4 ? (radVec / radDist) : (h * 2.0 - 1.0);
+    // 精确到最近裂纹边界的有符号垂直距离（比简单 d2 - d1 锐利平整得多）
+    vec2 midEdge = 0.5 * (rBest + rSecond);
+    vec2 edgeN = normalize(rSecond - rBest + vec2(1.0e-5));
+    float edgeDist = dot(midEdge, edgeN);
 
-    // 靠近中心先炸开，外围紧随其后向外飞散
-    float burstDelay = clamp(radDist * 0.42 + (h.y - 0.5) * 0.14, 0.0, 0.55);
-    float burst = max(phase - 1.0, 0.0);
-    float fly = smoothstep(burstDelay * 0.35, burstDelay * 0.35 + 0.52, burst);
+    vec2 h = hash22(bestCell + vec2(17.3, 41.7));
+    vec2 h2 = hash22(bestCell + vec2(53.1, 11.9));
+    vec2 radDir = rad > 1.0e-4 ? (rel / rad) : (h * 2.0 - 1.0);
+    vec2 tanDir = vec2(-radDir.y, radDir.x);
+    // 极坐标雅可比映射到屏幕空间：获得严格垂直于每条多边形裂纹的倒角法线
+    float dR = 13.26 / (1.0 + rad * 5.2);
+    float dT = angSegs / (6.2831853 * max(rad, 0.035));
+    vec2 screenEdgeN = normalize(radDir * (edgeN.x * dR) + tanDir * (edgeN.y * dT) + vec2(1.0e-5));
 
     float keep = 1.0 - clamp(restore, 0.0, 1.0);
 
-    // 前摇轻微错位 + 落点径向炸开飞散
-    vec2 preJitter = (h * 2.0 - 1.0) * 0.012 * strength * clamp(phase, 0.0, 1.0) * keep;
-    vec2 flyOut = radialDir * (0.28 + h.x * 0.30) * fly * strength * keep;
+    // 前摇裂纹由中心向四周蔓延前沿
+    float pCharge = clamp(phase, 0.0, 1.0);
+    float reach = pCharge * 1.48;
+    float radialGrow = 1.0 - smoothstep(reach - 0.24, reach + 0.04, rad);
+    crackedMask = radialGrow * strength * keep;
 
-    // 碎片绕自身中心微旋 + 缩放（露出底部清晰正常画面）
-    float spin = (h.x - 0.5) * 0.85 * fly * keep;
+    // 落点由内向外错峰引爆飞散（中心先炸开露出新世界，外围大片玻璃紧随飞离）
+    float burst = max(phase - 1.0, 0.0);
+    float delay = clamp(rad * 0.44 + (h.y - 0.5) * 0.14, 0.0, 0.56);
+    float fly = smoothstep(delay, delay + 0.64, burst);
+    float flyEase = fly * fly * (3.0 - 2.0 * fly);
+
+    // 每片独立的玻璃折射方向 + 沿真实切边法线展开的倒角棱镜方向
+    vec2 tiltDir = normalize((h * 2.0 - 1.0) + radDir * 0.55);
+    refractDir = tiltDir;
+    prismDir = normalize(screenEdgeN * 0.82 + tiltDir * 0.18 + vec2(1.0e-5));
+    float refractMag = (0.008 + 0.014 * h2.x) * crackedMask + 0.020 * flyEase * keep;
+
+    // 落点飞离：沿裂纹切开缝隙并向外平移 + 绕片心微旋（缩小露出清晰新世界）
+    float gapOpen = flyEase * (0.34 + 0.22 * h.x) * keep;
+    float crackLineW = mix(0.016, 0.032, pCharge);
+
+    float inPiece = 1.0;
+    if (burst > 0.001) {
+        inPiece = smoothstep(gapOpen, gapOpen + 0.024, edgeDist)
+                * (1.0 - smoothstep(0.62, 0.98, flyEase));
+    }
+    shardMask = inPiece * strength * keep;
+
+    // 三层厚玻璃断面结构（统一基于屏幕空间法线受光，落点严格随碎片退散、绝不留空心丝）
+    float signedEdge = edgeDist - gapOpen;
+    float activeEdge = abs(signedEdge);
+    float pieceEdgeFade = burst > 0.001 ? smoothstep(0.04, 0.26, inPiece) : 1.0;
+    float bevelLight = 0.45 + 0.55 * dot(screenEdgeN, normalize(vec2(-0.55, 0.83)));
+
+    // ① 外切刃（收窄防洗白，保留锋利玻璃高光）
+    float rimW = crackLineW * 0.55;
+    bevelSpec = (1.0 - smoothstep(rimW * 0.15, rimW * 1.15, activeEdge))
+              * bevelLight * crackedMask * pieceEdgeFade;
+
+    // ② 内倒角棱镜带（仅位于碎片内侧，承接 5 波段色散与定向光学火彩）
+    float bevelW = mix(0.052, 0.092, pCharge) + 0.028 * flyEase * keep;
+    float bevelNorm = signedEdge / max(bevelW, 1.0e-4);
+    bevelPos = clamp(bevelNorm, 0.0, 1.0);
+    float innerFadeIn = smoothstep(-crackLineW * 0.25, crackLineW * 0.45, signedEdge);
+    float innerFadeOut = 1.0 - smoothstep(bevelW * 0.30, bevelW, signedEdge);
+    bevelBand = innerFadeIn * innerFadeOut * crackedMask * pieceEdgeFade;
+
+    // ③ 全内反射压边（紧贴倒角内沿的微弱深青吸光，衬出实体玻璃厚度）
+    float heelDark = smoothstep(0.32, 0.72, bevelPos) * (1.0 - smoothstep(0.76, 1.22, bevelNorm));
+    float unlitRim = (1.0 - bevelLight) * (1.0 - smoothstep(0.0, bevelW * 0.55, activeEdge));
+    tirDark = clamp(heelDark * 0.65 + unlitRim * 0.50, 0.0, 1.0) * crackedMask * pieceEdgeFade;
+
+    // 掠射角菲涅尔玻璃反光（大片外围玻璃与正在倾斜飞离的碎片更明显）
+    float tiltAngle = clamp(0.18 * crackedMask + 0.72 * flyEase * (0.65 + 0.35 * h2.y), 0.0, 1.0);
+    float sheenLine = exp(-abs(dot(rel, normalize(vec2(0.75, -0.66))) - (h.x - 0.5) * 0.65 - flyEase * 0.28) * 18.0);
+    fresnelVal = (0.12 + 0.36 * tiltAngle * tiltAngle + 0.26 * sheenLine * tiltAngle) * inPiece * crackedMask;
+
+    // 边缘棱镜色散强度（集中在内倒角带与倾斜切刃，碎片平坦内部保持通透清晰）
+    float bevelDisp = bevelBand * (0.72 + 0.28 * tiltAngle);
+    dispAmt = (0.0016 * crackedMask + 0.020 * bevelDisp + 0.0045 * bevelSpec + 0.0032 * flyEase * inPiece) * strength;
+
+    // 定向光学火彩权重（仅在受光倒角面与高速翻转边亮起）
+    float litAngle = pow(clamp(bevelLight, 0.0, 1.0), 1.65);
+    prismGlow = bevelBand * (0.40 + 0.60 * litAngle) * (0.68 + 0.32 * tiltAngle);
+
+    // 计算碎片内部的采样 UV（整体微折射 + 倒角斜面楔形折偏；落点叠加径向飞移与微旋）
+    float spin = (h.x - 0.5) * 0.42 * flyEase * keep;
     float cs = cos(spin);
     float sn = sin(spin);
-    vec2 rel = sq - cellWorld;
-    vec2 rotRel = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs);
-    float shardShrink = 1.0 + fly * 0.35 * keep;
-    vec2 local = cellWorld + rotRel * shardShrink - flyOut + preJitter;
-
-    // 尖锐玻璃裂纹高光边缘
-    float crackWidth = mix(0.019, 0.034, clamp(phase, 0.0, 1.0));
-    crack = (1.0 - smoothstep(crackWidth * 0.25, crackWidth, edge)) * keep;
-
-    // 碎片炸开后空出的区域置 detach = 1 → 底层保留清晰正常画面（不再黑裂隙糊屏）
-    float clearedCenter = 1.0 - smoothstep(0.0, 0.55 + burst * 0.95, radDist);
-    detach = clamp(fly * (0.65 + 0.35 * clearedCenter), 0.0, 1.0) * keep;
-
-    glint = 0.86 + 0.14 * sin(h.x * 41.0 + h.y * 23.0 + FxTime * 2.0);
-    return vec2(local.x / aspect.x, local.y);
+    vec2 spun = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs);
+    vec2 flyShift = radDir * (0.14 + 0.18 * h2.x) * flyEase * keep;
+    vec2 bevelBend = prismDir * (0.011 * bevelBand * (0.65 + 0.35 * h2.y) * keep);
+    vec2 refractedSq = impact + mix(rel, spun, flyEase) - flyShift + tiltDir * refractMag + bevelBend;
+    return vec2(refractedSq.x / aspect.x, refractedSq.y);
 }
 
 /** 径向拉伸 + 沿径向拖尾 */
@@ -242,13 +342,27 @@ void main() {
         glitchBar = fxBarActive;
     }
 
-    // ---- 破碎镜面 ----
-    float crack = 0.0;
-    float glint = 1.0;
-    float detach = 0.0;
+    // ---- 真实不规则玻璃碎裂（时空回溯：前摇裂纹折射 / 落点碎片映旧世界、背后透清晰新世界） ----
+    float shardMask = 0.0;
+    float bevelSpec = 0.0;
+    float fresnelVal = 0.0;
+    float dispAmt = 0.0;
+    float crackedMask = 0.0;
+    vec2 refractDir = vec2(1.0, 0.0);
+    vec2 prismDir = vec2(1.0, 0.0);
+    float bevelBand = 0.0;
+    float bevelPos = 0.0;
+    float tirDark = 0.0;
+    float prismGlow = 0.0;
+    vec2 shardUv = uv;
     if (FxShard > 0.001) {
-        // 传 uv（已含抖动/放大）而不是 vUV：削韧反馈里"抖屏"和"炸碎"是同时进行的
-        uv = shatterUV(uv, FxShard, FxShardPhase, FxShardRestore, crack, glint, detach);
+        shardUv = shatterGlass(uv, FxShard, FxShardPhase, FxShardRestore,
+                shardMask, bevelSpec, fresnelVal, dispAmt, crackedMask, refractDir,
+                prismDir, bevelBand, bevelPos, tirDark, prismGlow);
+        // 前摇阶段（未传送）直接让主采样走玻璃折射 UV；落点阶段（已传送）主背景保持清晰正常的新世界！
+        if (FxHistory < 0.5) {
+            uv = mix(uv, shardUv, crackedMask);
+        }
     }
 
     vec2 d = (uv - center) * aspect;
@@ -323,22 +437,70 @@ void main() {
         col = mix(col, vec3(0.18, 0.015, 0.028), saturate(FxNauseaWarp * nVig * nPulse * 0.62));
     }
 
-    // ---- 碎片亮度差 + 银白锐利倒角裂纹（炸开处直接透出清晰正常画面） ----
+    // ---- 真实玻璃碎裂合成（档位 A·克制晶体光学）：倒角 5 波段色散 + 全内反射压边 + 定向火彩 + 锐利冷银切刃 ----
     if (FxShard > 0.001) {
-        vec3 baseClean = sceneAt(vUV);
+        float prismCtrl = saturate(FxPrism);
+        float prismScale = 0.45 + 0.55 * prismCtrl;
+        vec2 dispVec = (prismDir / aspect) * (dispAmt * prismScale);
+        vec3 glassTint = vec3(0.84, 0.94, 1.00);
+        vec3 tirTint = vec3(0.76, 0.88, 0.96);
+        vec3 causticCol = prismSpectrum(bevelPos + (refractDir.x - refractDir.y) * 0.08);
+        vec3 rimCol = mix(vec3(0.76, 0.92, 1.00), vec3(0.98, 0.99, 1.00), clamp(bevelSpec * 1.25, 0.0, 1.0));
+
         if (FxHistory > 0.5) {
-            vec2 lsHistoryUv = clamp(uv, vec2(0.002), vec2(0.998));
-            vec2 lsPrism = (vUV - center) * (0.003 + 0.009 * crack);
-            vec3 lsOld = texture(RecallSampler, lsHistoryUv).rgb;
-            lsOld.r = texture(RecallSampler, clamp(lsHistoryUv + lsPrism, vec2(0.0), vec2(1.0))).r;
-            lsOld.b = texture(RecallSampler, clamp(lsHistoryUv - lsPrism, vec2(0.0), vec2(1.0))).b;
-            float lsBorder = min(min(uv.x, uv.y), min(1.0 - uv.x, 1.0 - uv.y));
-            col = mix(col, lsOld, 0.92 * FxShard * smoothstep(0.0, 0.05, lsBorder));
+            // 落点：底层 col 保持清晰正常的新世界；前景仍在空中的玻璃碎片映出传送前的旧世界（RecallSampler）
+            vec2 hUv = clamp(shardUv, vec2(0.002), vec2(0.998));
+            float inBounds = smoothstep(0.0, 0.03, shardUv.x) * smoothstep(0.0, 0.03, shardUv.y)
+                           * smoothstep(0.0, 0.03, 1.0 - shardUv.x) * smoothstep(0.0, 0.03, 1.0 - shardUv.y);
+            float pieceMix = clamp(shardMask * inBounds, 0.0, 1.0);
+
+            // 双界面折射：飞离碎片外轮廓极窄半透明区轻折射背后新世界，消除 2D 贴片感
+            float edgeRim = 4.0 * pieceMix * (1.0 - pieceMix);
+            if (edgeRim > 0.01) {
+                vec2 bgShift = (prismDir / aspect) * (0.0095 * edgeRim * prismScale);
+                vec3 bgRef;
+                bgRef.r = sceneAt(vUV - bgShift).r;
+                bgRef.g = sceneAt(vUV).g;
+                bgRef.b = sceneAt(vUV + bgShift).b;
+                col = mix(col, bgRef, clamp(edgeRim * 0.72, 0.0, 0.72));
+            }
+
+            vec3 oldWorld;
+            if (bevelBand > 0.01) {
+                oldWorld = spectralSample(RecallSampler, hUv, dispVec);
+            } else {
+                oldWorld.r = texture(RecallSampler, clamp(hUv - dispVec, vec2(0.001), vec2(0.999))).r;
+                oldWorld.g = texture(RecallSampler, hUv).g;
+                oldWorld.b = texture(RecallSampler, clamp(hUv + dispVec, vec2(0.001), vec2(0.999))).b;
+            }
+            // 全内反射厚玻璃压边 + 轻微冷玻璃染色 + 掠射角菲涅尔反光
+            oldWorld *= mix(vec3(1.0), tirTint, tirDark * 0.42);
+            oldWorld = mix(oldWorld, oldWorld * glassTint + vec3(0.11, 0.18, 0.26), fresnelVal * 0.60);
+            oldWorld += vec3(0.88, 0.96, 1.00) * fresnelVal * 0.28;
+
+            col = mix(col, oldWorld, pieceMix);
+            // 克制晶体定向火彩 + 防洗白冷银切刃高光（钳制峰值避免光影 Bloom 过曝）
+            vec3 edgeAdd = causticCol * (prismGlow * (0.24 + 0.11 * prismCtrl) * inBounds)
+                         + rimCol * ((bevelSpec * 0.42 + bevelSpec * bevelSpec * 0.18) * inBounds);
+            col += min(edgeAdd * FxShard, vec3(0.68));
+        } else {
+            // 前摇：内倒角 5 波段真实色散 + 全内反射微压边 + 克制火彩 + 锐利冷银切刃
+            vec3 dispCol;
+            if (bevelBand > 0.01) {
+                dispCol = spectralSample(DiffuseSampler, uv, dispVec);
+            } else {
+                dispCol.r = sceneAt(uv - dispVec).r;
+                dispCol.g = col.g;
+                dispCol.b = sceneAt(uv + dispVec).b;
+            }
+            float dispMix = clamp(crackedMask * (0.78 + 0.18 * bevelBand), 0.0, 0.96);
+            col = mix(col, dispCol, dispMix);
+            col *= mix(vec3(1.0), tirTint, tirDark * 0.34);
+            col += vec3(0.84, 0.94, 1.00) * fresnelVal * 0.22;
+            vec3 edgeAdd = causticCol * (prismGlow * (0.22 + 0.11 * prismCtrl))
+                         + rimCol * (bevelSpec * 0.40 + bevelSpec * bevelSpec * 0.18);
+            col += min(edgeAdd * FxShard, vec3(0.64));
         }
-        col *= mix(1.0, glint, FxShard * 0.65);
-        vec3 specRim = mix(vec3(0.86, 0.94, 1.00), vec3(1.00, 1.00, 1.00), clamp(crack * 1.4, 0.0, 1.0));
-        col += specRim * (crack * 0.56 + crack * crack * 0.32) * FxShard;
-        col = mix(col, baseClean, clamp(detach * 1.25, 0.0, 1.0));
     }
 
     // ---- 径向速度线（弱化：只做极细的辅助动感） ----
@@ -366,7 +528,8 @@ void main() {
             col = mix(col, sceneAt(lsLens), clamp(lsBend * 1.8, 0.0, 0.65));
         }
         float ring = exp(-rt * rt);
-        vec3 ringColor = mix(FxRippleColor, rainbow(rr * 2.2 + FxTime * 0.35), saturate(FxPrism));
+        float ripplePrism = FxShard > 0.001 ? saturate(FxPrism) * 0.28 : saturate(FxPrism);
+        vec3 ringColor = mix(FxRippleColor, rainbow(rr * 2.2 + FxTime * 0.35), ripplePrism);
         col += ringColor * ring * FxRipple.w;
     }
 

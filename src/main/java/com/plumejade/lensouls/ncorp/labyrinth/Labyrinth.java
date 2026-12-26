@@ -77,7 +77,7 @@ public final class Labyrinth {
     public static final DeferredHolder<EntityType<?>, EntityType<LabyrinthGuideEntity>> GUIDE =
             TYPES.register("labyrinth_guide", () -> EntityType.Builder.<LabyrinthGuideEntity>of(
                             LabyrinthGuideEntity::new, MobCategory.MISC)
-                    .sized(0.8f, 2.0f)
+                    .sized(0.96f, 2.40f)
                     .noSave()
                     .noSummon()
                     .fireImmune()

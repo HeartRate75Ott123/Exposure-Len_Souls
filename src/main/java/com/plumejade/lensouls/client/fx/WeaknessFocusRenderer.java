@@ -78,21 +78,26 @@ public final class WeaknessFocusRenderer {
             return;
         }
 
-        Iterator<FocusInstance> it = INSTANCES.iterator();
-        while (it.hasNext()) {
-            FocusInstance inst = it.next();
-            if (!inst.update(level, dt)) {
-                it.remove();
-                continue;
+        RenderSystem.disableDepthTest();
+        try {
+            Iterator<FocusInstance> it = INSTANCES.iterator();
+            while (it.hasNext()) {
+                FocusInstance inst = it.next();
+                if (!inst.update(level, dt)) {
+                    it.remove();
+                    continue;
+                }
+                if (shader != null) {
+                    inst.render(level, pose, camera, time);
+                }
             }
-            if (shader != null) {
-                inst.render(level, pose, camera, time);
-            }
+        } finally {
+            RenderSystem.enableDepthTest();
         }
     }
 
     private static final class FocusInstance {
-        private static final float DURATION = 0.78F;
+        private static final float DURATION = 0.95F;
 
         private final int entityId;
         private Vec3 worldCenter;
@@ -145,24 +150,23 @@ public final class WeaknessFocusRenderer {
             float keepRatio = Math.max(0.65F / dist, 1.0F - boxNear - extraFront / dist);
             center.mul(keepRatio);
 
-            // 保留真实墙体遮挡：若相机到最终标识点之间有实心方块，绝不穿墙显示
+            // 保留真实墙体遮挡：若相机到目标胸口与表面点均被实心方块阻挡，绝不穿墙显示
             Vec3 placedWorld = new Vec3(camera.x + center.x, camera.y + center.y, camera.z + center.z);
-            if (!hasLineOfSight(level, camera, placedWorld)) return;
+            if (!hasLineOfSight(level, camera, placedWorld) && !hasLineOfSight(level, camera, worldCenter)) return;
 
             Vector3f[] axes = facingAxes(center);
             if (axes == null) return;
 
             float u = Mth.clamp(t / DURATION, 0.0F, 1.0F);
             float alpha = accelerated ? 0.72F : 1.0F;
-            float halfSize = 0.70F * bodyScale * distScale;
-            drawQuad(pose, center, axes[0], axes[1], halfSize, halfSize, time, u, alpha, seed);
+            float halfSize = 0.98F * bodyScale * distScale;
+            drawQuad(pose, center, axes[0], axes[1], halfSize, halfSize, u, alpha, seed);
         }
     }
 
     private static void drawQuad(Matrix4f pose, Vector3f center, Vector3f right, Vector3f up,
-                                 float halfW, float halfH, float time, float progress,
+                                 float halfW, float halfH, float progress,
                                  float alpha, float seed) {
-        set("WfTime", time);
         set("WfProgress", progress);
         set("WfAlpha", alpha);
         set("WfSeed", seed);

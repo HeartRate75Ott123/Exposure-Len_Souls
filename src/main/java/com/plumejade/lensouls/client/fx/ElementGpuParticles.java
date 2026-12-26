@@ -531,6 +531,82 @@ public final class ElementGpuParticles {
         }
     }
 
+    /** 镜魂 DoT 武器突刺喷射星火（长枪/刺剑/拳套前刺专用：沿前刺轴向前高速贯穿飞溅）。 */
+    public static void spawnBladeStabSparks(Vec3 origin, Vector3f forward, Vector3f right,
+                                            int elId, float scale) {
+        if (origin == null) return;
+        float s = clamp(scale, 0.65F, 2.4F);
+        Vector3f fwd = (forward != null && forward.lengthSquared() > 1.0E-5F)
+                ? new Vector3f(forward).normalize() : new Vector3f(0F, 0F, 1F);
+        Vector3f rVec = (right != null && right.lengthSquared() > 1.0E-5F)
+                ? new Vector3f(right).normalize() : new Vector3f(1F, 0F, 0F);
+        Vector3f up = new Vector3f(fwd).cross(rVec);
+        if (up.lengthSquared() < 1.0E-5F) up.set(0F, 1F, 0F);
+        else up.normalize();
+
+        for (int i = 0; i < 9; i++) {
+            Slot sl = alloc(null, 0.0F, false);
+            float along = (0.15F + RNG.nextFloat() * 0.85F) * s;
+            float ringA = RNG.nextFloat() * 6.283185F;
+            float ringR = (0.04F + RNG.nextFloat() * 0.14F) * s;
+            float ox = rVec.x * (float) Math.cos(ringA) + up.x * (float) Math.sin(ringA);
+            float oy = rVec.y * (float) Math.cos(ringA) + up.y * (float) Math.sin(ringA);
+            float oz = rVec.z * (float) Math.cos(ringA) + up.z * (float) Math.sin(ringA);
+            setPos(sl,
+                    origin.x + fwd.x * along + ox * ringR,
+                    origin.y + fwd.y * along + oy * ringR,
+                    origin.z + fwd.z * along + oz * ringR);
+
+            float vFwd = (3.4F + RNG.nextFloat() * 3.2F) * s;
+            float vRad = (0.55F + RNG.nextFloat() * 0.85F) * s;
+            sl.vx = fwd.x * vFwd + ox * vRad;
+            sl.vy = fwd.y * vFwd + oy * vRad;
+            sl.vz = fwd.z * vFwd + oz * vRad;
+            sl.life = 0.18F + RNG.nextFloat() * 0.14F;
+            sl.drag = 5.6F;
+
+            switch (elId) {
+                case 0 -> {
+                    sl.gravity = -1.1F;
+                    sl.kind = (i % 3 == 0) ? KIND_EMBER : KIND_SPARK;
+                    sl.stretch = (sl.kind == KIND_SPARK) ? 4.0F : 0.0F;
+                    sl.sizeStart = 0.020F * s;
+                    sl.sizePeak = 0.046F * s;
+                    sl.sizeEnd = 0.004F;
+                    setColor(sl, 0xFFF4BC, 0xFF420A);
+                }
+                case 1 -> {
+                    sl.gravity = 2.6F;
+                    sl.kind = KIND_DROPLET;
+                    sl.stretch = 2.8F;
+                    sl.sizeStart = 0.022F * s;
+                    sl.sizePeak = 0.050F * s;
+                    sl.sizeEnd = 0.005F;
+                    setColor(sl, 0xE6FFFF, 0x1698F8);
+                }
+                case 2 -> {
+                    sl.gravity = 5.4F;
+                    sl.kind = KIND_SHARD;
+                    sl.stretch = 0.0F;
+                    sl.sizeStart = 0.026F * s;
+                    sl.sizePeak = 0.056F * s;
+                    sl.sizeEnd = 0.010F;
+                    setColor(sl, 0xFFE686, 0x926220);
+                }
+                default -> {
+                    sl.gravity = 0.0F;
+                    sl.kind = KIND_VOID;
+                    sl.stretch = 2.6F;
+                    sl.sizeStart = 0.022F * s;
+                    sl.sizePeak = 0.054F * s;
+                    sl.sizeEnd = 0.004F;
+                    setColor(sl, 0xE2A6FF, 0x6012BA);
+                }
+            }
+            sl.peakAlpha = 0.92F;
+        }
+    }
+
     /** 元素抑制持续态：稀疏下沉的冷灰余烬与被锁死的暗淡残屑。 */
     public static void spawnSuppressAmbient(LivingEntity le, int rgb, float scale) {
         if (le == null) return;

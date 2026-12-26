@@ -12,6 +12,7 @@
         { "name": "TdAlpha", "type": "float", "count": 1, "values": [ 1.0 ] },
         { "name": "TdMinAng", "type": "float", "count": 1, "values": [ 0.52 ] },
         { "name": "TdHrAng", "type": "float", "count": 1, "values": [ 2.58 ] },
-        { "name": "TdSeed", "type": "float", "count": 1, "values": [ 0.0 ] }
+        { "name": "TdSeed", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TdHasCore", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }

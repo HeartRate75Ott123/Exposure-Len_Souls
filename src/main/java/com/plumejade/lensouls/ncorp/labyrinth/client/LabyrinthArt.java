@@ -591,7 +591,7 @@ public final class LabyrinthArt {
 
     /** 6 面完整闭合的 3D 档案架（正面为 RACK_FRONT 柜格纹理，侧/顶/背为工业钢板）。 */
     private static void rackBox(BufferBuilder bb, Vec3 eye, double cx, double cz, float yaw, double w, double h, double depth) {
-        rotatedBox(bb, eye, cx, cz, yaw, w, FLOOR_Y + EPS, h, depth, RACK_FRONT, STEEL_DARK, 0xFF18060A);
+        rotatedBox(bb, eye, cx, cz, yaw, w, FLOOR_Y + EPS, h, depth, RACK_FRONT, STEEL_MID, 0xFF18060A);
     }
 
     private static void rotatedBox(BufferBuilder bb, Vec3 eye, double cx, double cz, double yaw,

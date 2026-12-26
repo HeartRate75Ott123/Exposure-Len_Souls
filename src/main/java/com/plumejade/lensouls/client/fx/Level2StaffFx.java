@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -17,6 +18,9 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -63,6 +67,10 @@ public final class Level2StaffFx {
     public static void clear() {
         BURSTS.clear();
         TRACKS.clear();
+        LATEST_LENS.clear();
+        cachedLensLocal = null;
+        cachedLensFrontRefLocal = null;
+        cachedBottomLocal = null;
         NCorpAfterimageManager.clear();
     }
 
@@ -89,30 +97,205 @@ public final class Level2StaffFx {
 
     // Store only a short history per visible staff member. Shadow passes never contribute.
     private record Sample(long at, Vec3 bottom, Vec3 lens) {}
+    private record LensSample(long at, Vec3 pos, Vec3 forward) {}
     private static final java.util.Map<Integer, java.util.ArrayDeque<Sample>> TRACKS = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, LensSample> LATEST_LENS = new java.util.HashMap<>();
+    private static Vector3f cachedLensLocal;
+    private static Vector3f cachedLensFrontRefLocal;
+    private static Vector3f cachedBottomLocal;
 
-    private static Vec3 casePoint(Matrix4f matrix, Vec3 camera, float y, float z) {
-        Vector3f point = matrix.transformPosition(new Vector3f(7.2F / 16, y / 16, z / 16));
+    private static void ensureCaseLocalPoints(GeoBone bone) {
+        if (cachedLensLocal != null && cachedBottomLocal != null) return;
+        if (bone == null || bone.getCubes().isEmpty()) {
+            cachedLensLocal = new Vector3f(7.2F / 16.0F, 6.8F / 16.0F, -6.75F / 16.0F);
+            cachedLensFrontRefLocal = new Vector3f(7.2F / 16.0F, 6.8F / 16.0F, -7.75F / 16.0F);
+            cachedBottomLocal = new Vector3f(7.2F / 16.0F, 3.8F / 16.0F, -0.3F / 16.0F);
+            return;
+        }
+        List<GeoCube> cubes = bone.getCubes();
+        // 识别体积最大的主体方块（bodyCube）与其余镜头方块中尺寸最大的下方主镜头（mainLensCube）
+        GeoCube bodyCube = cubes.get(0);
+        float maxSpan = -1.0F;
+        for (GeoCube c : cubes) {
+            float sp = cubeSpan(c);
+            if (sp > maxSpan) {
+                maxSpan = sp;
+                bodyCube = c;
+            }
+        }
+        GeoCube lensCube = null;
+        float bestLensSpan = -1.0F;
+        for (GeoCube c : cubes) {
+            if (c == bodyCube) continue;
+            float sp = cubeSpan(c);
+            if (sp > bestLensSpan) {
+                bestLensSpan = sp;
+                lensCube = c;
+            }
+        }
+        if (lensCube == null) lensCube = cubes.get(0);
+
+        Vector3f bodyCenter = cubeCenter(bodyCube);
+        Vector3f lensCenter = cubeCenter(lensCube);
+        Vector3f toLensDir = new Vector3f(lensCenter).sub(bodyCenter);
+        if (toLensDir.lengthSquared() < 1.0E-6F) toLensDir.set(0.0F, 0.0F, -1.0F);
+        toLensDir.normalize();
+
+        // 按面外法向与「包心 -> 镜头心」点积锁定正镜面中心（避免按欧氏距离误选主镜头底面）
+        Vector3f bestLensFace = new Vector3f(lensCenter);
+        Vector3f outward = new Vector3f(0.0F, 0.0F, -1.0F);
+        float maxDot = Float.NEGATIVE_INFINITY;
+        for (GeoQuad q : lensCube.quads()) {
+            if (q == null || q.vertices().length < 4) continue;
+            Vector3f qc = quadCenter(q);
+            Vector3f faceOut = new Vector3f(qc).sub(lensCenter);
+            if (faceOut.lengthSquared() < 1.0E-6F) continue;
+            faceOut.normalize();
+            float dot = faceOut.dot(toLensDir);
+            if (dot > maxDot) {
+                maxDot = dot;
+                bestLensFace.set(qc);
+                outward.set(faceOut);
+            }
+        }
+
+        Vector3f bestBottom = new Vector3f(bodyCenter);
+        float minY = Float.POSITIVE_INFINITY;
+        for (GeoQuad q : bodyCube.quads()) {
+            if (q == null || q.vertices().length < 4) continue;
+            Vector3f qc = quadCenter(q);
+            if (qc.y < minY) {
+                minY = qc.y;
+                bestBottom.set(qc);
+            }
+        }
+
+        cachedLensLocal = bestLensFace;
+        cachedLensFrontRefLocal = new Vector3f(bestLensFace).add(outward);
+        cachedBottomLocal = bestBottom;
+    }
+
+    private static float cubeSpan(GeoCube cube) {
+        float minX = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+        float minZ = Float.POSITIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
+        for (GeoQuad q : cube.quads()) {
+            if (q == null) continue;
+            for (var v : q.vertices()) {
+                var p = v.position();
+                if (p.x < minX) minX = p.x;
+                if (p.x > maxX) maxX = p.x;
+                if (p.y < minY) minY = p.y;
+                if (p.y > maxY) maxY = p.y;
+                if (p.z < minZ) minZ = p.z;
+                if (p.z > maxZ) maxZ = p.z;
+            }
+        }
+        return (maxX - minX) + (maxY - minY) + (maxZ - minZ);
+    }
+
+    private static Vector3f cubeCenter(GeoCube cube) {
+        Vector3f sum = new Vector3f();
+        int n = 0;
+        for (GeoQuad q : cube.quads()) {
+            if (q == null) continue;
+            for (var v : q.vertices()) {
+                sum.add(v.position());
+                n++;
+            }
+        }
+        return n > 0 ? sum.div(n) : sum;
+    }
+
+    private static Vector3f quadCenter(GeoQuad quad) {
+        Vector3f sum = new Vector3f();
+        for (var v : quad.vertices()) {
+            sum.add(v.position());
+        }
+        return sum.div(quad.vertices().length);
+    }
+
+    private static Vec3 transformLocal(Matrix4f matrix, Vec3 camera, Vector3f local) {
+        Vector3f point = matrix.transformPosition(new Vector3f(local));
         return camera.add(point.x, point.y, point.z);
     }
 
-    public static void sampleCase(int id, Matrix4f matrix) {
+    public static void sampleCase(int id, Matrix4f matrix, GeoBone bone) {
+        ensureCaseLocalPoints(bone);
         long now = net.minecraft.Util.getMillis();
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 lens = transformLocal(matrix, camera, cachedLensLocal);
+        Vec3 lensFront = transformLocal(matrix, camera, cachedLensFrontRefLocal);
+        Vec3 lensFwd = lensFront.subtract(lens);
+        if (lensFwd.lengthSqr() > 1.0E-6) lensFwd = lensFwd.normalize();
+        else lensFwd = new Vec3(0.0D, 0.0D, 1.0D);
+
+        LATEST_LENS.values().removeIf(s -> now - s.at > 500);
+        LATEST_LENS.put(id, new LensSample(now, lens, lensFwd));
+
         TRACKS.values().removeIf(q -> q.isEmpty() || now - q.getLast().at > 500);
         var q = TRACKS.computeIfAbsent(id, ignored -> new java.util.ArrayDeque<>());
         if (!q.isEmpty() && now - q.getLast().at < 8) return;
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        Vec3 bottom = casePoint(matrix, camera, 3.8F, -.3F);
-        if (!q.isEmpty() && bottom.distanceToSqr(q.getLast().bottom) > 9) q.clear();
-        q.addLast(new Sample(now, bottom, casePoint(matrix, camera, 11F, -6.75F)));
+        Vec3 bottom = transformLocal(matrix, camera, cachedBottomLocal);
+        if (!q.isEmpty() && bottom.distanceToSqr(q.getLast().bottom) > 16) q.clear();
+        q.addLast(new Sample(now, bottom, lens));
         while (now - q.getFirst().at > 300) q.removeFirst();
     }
 
     public static Vec3 lensOrigin(int id, Vec3 fallback) {
+        long now = net.minecraft.Util.getMillis();
+        LensSample latest = LATEST_LENS.get(id);
+        if (latest != null && now - latest.at <= 250 && latest.pos.distanceToSqr(fallback) <= 25.0D) {
+            return latest.pos;
+        }
         var q = TRACKS.get(id);
-        if (q == null || q.isEmpty() || net.minecraft.Util.getMillis() - q.getLast().at > 120
-                || q.getLast().lens.distanceToSqr(fallback) > 9) return fallback;
+        if (q == null || q.isEmpty() || now - q.getLast().at > 250
+                || q.getLast().lens.distanceToSqr(fallback) > 25.0D) return fallback;
         return q.getLast().lens;
+    }
+
+    public static void focusCharge(int entityId, float durationSec) {
+        cancelFocusCharge(entityId);
+        BURSTS.add(new LensFocusBurst(entityId, Math.max(0.35F, durationSec)));
+    }
+
+    public static void cancelFocusCharge(int entityId) {
+        BURSTS.removeIf(b -> b instanceof LensFocusBurst f && f.entityId == entityId);
+    }
+
+    public static void shutterConeFromEntity(int entityId, Vec3 fallbackOrigin, Vec3 dir, float length) {
+        cancelFocusCharge(entityId);
+        if (fallbackOrigin == null || dir == null || dir.lengthSqr() < 1.0E-6) return;
+        Vec3 normDir = dir.normalize();
+        Vec3 origin = lensOrigin(entityId, fallbackOrigin);
+        float len = Math.max(6.0F, length);
+        Vec3 targetPoint = null;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            double bestPerpSq = 1.6D * 1.6D;
+            for (var player : mc.level.players()) {
+                if (!player.isAlive() || player.isSpectator()) continue;
+                Vec3 aim = player.getEyePosition().subtract(0.0D, 0.25D, 0.0D);
+                Vec3 relToStart = aim.subtract(fallbackOrigin);
+                double along = relToStart.dot(normDir);
+                if (along < 0.5D || along > len) continue;
+                double perpSq = relToStart.subtract(normDir.scale(along)).lengthSqr();
+                if (perpSq < bestPerpSq) {
+                    Vec3 candidateDir = aim.subtract(origin);
+                    if (candidateDir.lengthSqr() > 1.0E-6 && candidateDir.normalize().dot(normDir) > 0.3D) {
+                        bestPerpSq = perpSq;
+                        targetPoint = aim;
+                    }
+                }
+            }
+        }
+        if (targetPoint == null) {
+            targetPoint = fallbackOrigin.add(normDir.scale(len));
+        }
+        Vec3 aimDir = targetPoint.subtract(origin);
+        if (aimDir.lengthSqr() < 1.0E-6) aimDir = normDir;
+        else aimDir = aimDir.normalize();
+        BURSTS.add(new ShutterConeBurst(origin, aimDir, len));
     }
 
     public static void slashArc(Vec3 origin, Vec3 forward, float radius, int packed) {
@@ -346,9 +529,9 @@ public final class Level2StaffFx {
         }
     }
 
-    /** 定格拍摄对象：白金强光锥爆发（多层光轴 + 12道发散闪光射线 + 3层光圈扩散环） */
+    /** 定格拍摄对象：高精密白金快门强光锥（六瓣光圈爆环 + 炽白光柱 + 16道猩红金边发散射线 + 五层光圈深度环） */
     private static final class ShutterConeBurst implements Burst {
-        private static final float LIFE = 0.56F;
+        private static final float LIFE = 0.58F;
         private final Vec3 origin, dir;
         private final float length;
         private float t;
@@ -364,7 +547,7 @@ public final class Level2StaffFx {
         @Override
         public void render(Matrix4f pose, Vec3 camera, float time) {
             float k = clamp(t / LIFE, 0.0F, 1.0F);
-            float fade = (1.0F - k) * (1.0F - k * 0.65F);
+            float fade = (1.0F - k) * (1.0F - k * 0.62F);
             Vector3f o = rel(origin, camera);
             Vector3f d = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).normalize();
             Vector3f right = new Vector3f(), up = new Vector3f();
@@ -373,30 +556,209 @@ public final class Level2StaffFx {
 
             WorldFx.Params p = WorldFx.params();
             p.time = time;
-            p.edgeSoft = 1.35F;
-            p.coreBoost = 2.15F;
+            p.edgeSoft = 1.30F;
+            p.coreBoost = 2.25F;
             p.alpha = fade;
             BufferBuilder buf = WorldFx.begin(p);
 
-            // 主白金光轴（外层暖金晕 + 内层炽白光柱）
-            WorldFx.polyline(buf, pose, new Vector3f[]{o, end}, null, 0.58F * (1.15F - 0.55F * k), 255, 192, 118, 175);
-            WorldFx.polyline(buf, pose, new Vector3f[]{o, end}, null, 0.28F * (1.1F - 0.45F * k), 255, 252, 238, 255);
-            // 12 道发散快门光束
-            for (int i = 0; i < 12; i++) {
-                double ang = (Math.PI * 2.0 * i) / 12.0 + k * 0.35;
-                float spread = (i % 2 == 0 ? 2.4F : 1.45F) + 1.15F * k;
+            // 主白金光轴（猩红外晕 + 暖金主柱 + 炽白核心）
+            WorldFx.polyline(buf, pose, new Vector3f[]{o, end}, null, 0.72F * (1.15F - 0.55F * k), 228, 36, 62, 130);
+            WorldFx.polyline(buf, pose, new Vector3f[]{o, end}, null, 0.48F * (1.15F - 0.50F * k), 255, 206, 132, 205);
+            WorldFx.polyline(buf, pose, new Vector3f[]{o, end}, null, 0.24F * (1.10F - 0.42F * k), 255, 254, 244, 255);
+
+            // 16 道发散快门光束（长短交错，外圈带暖金与绯红边缘）
+            for (int i = 0; i < 16; i++) {
+                double ang = (Math.PI * 2.0 * i) / 16.0 + k * 0.30;
+                float spread = (i % 2 == 0 ? 2.65F : 1.55F) + 1.25F * k;
                 Vector3f rayEnd = new Vector3f(end)
                         .add(new Vector3f(right).mul((float) Math.cos(ang) * spread))
                         .add(new Vector3f(up).mul((float) Math.sin(ang) * spread));
-                WorldFx.polyline(buf, pose, new Vector3f[]{o, rayEnd}, null, i % 2 == 0 ? 0.135F : 0.085F, 255, 228, 172, 235);
+                if (i % 2 == 0) {
+                    WorldFx.polyline(buf, pose, new Vector3f[]{o, rayEnd}, null, 0.13F, 255, 232, 182, 240);
+                } else {
+                    WorldFx.polyline(buf, pose, new Vector3f[]{o, rayEnd}, null, 0.085F, 255, 118, 128, 200);
+                }
             }
-            // 三道沿光轴递增的快门光圈环
+
+            // 镜头口六瓣机械光圈爆裂多边形
+            Vector3f muzzle = new Vector3f(o).add(new Vector3f(d).mul(0.12F));
+            float hexR = 0.28F + 0.95F * (float) Math.pow(k, 0.55);
+            for (int i = 0; i < 6; i++) {
+                double a0 = i * (Math.PI / 3.0) + k * 0.45;
+                double a1 = (i + 1) * (Math.PI / 3.0) + k * 0.45;
+                Vector3f p0 = new Vector3f(muzzle)
+                        .add(new Vector3f(right).mul((float) Math.cos(a0) * hexR))
+                        .add(new Vector3f(up).mul((float) Math.sin(a0) * hexR));
+                Vector3f p1 = new Vector3f(muzzle)
+                        .add(new Vector3f(right).mul((float) Math.cos(a1) * hexR))
+                        .add(new Vector3f(up).mul((float) Math.sin(a1) * hexR));
+                WorldFx.polyline(buf, pose, new Vector3f[]{p0, p1}, null, 0.075F * (1.1F - 0.5F * k), 255, 252, 236, 250);
+            }
+
+            // 五道沿光轴递增的快门光圈扩散环
+            WorldFx.ring(buf, pose, muzzle, right, up, 0.24F + 0.72F * k, 0.095F * (1.1F - 0.5F * k), 255, 255, 246, 255, 32);
+            WorldFx.ring(buf, pose, new Vector3f(o).add(new Vector3f(d).mul(1.15F)),
+                    right, up, 0.44F + 0.95F * k, 0.078F, 255, 240, 198, 245, 32);
             WorldFx.ring(buf, pose, new Vector3f(o).add(new Vector3f(d).mul(length * 0.18F)),
-                    right, up, 0.65F + 1.1F * k, 0.085F, 255, 252, 240, 245, 32);
+                    right, up, 0.70F + 1.18F * k, 0.088F, 255, 252, 240, 245, 36);
             WorldFx.ring(buf, pose, new Vector3f(o).add(new Vector3f(d).mul(length * 0.46F)),
-                    right, up, 1.35F + 1.85F * k, 0.095F, 255, 224, 155, 225, 36);
+                    right, up, 1.42F + 1.92F * k, 0.095F, 255, 220, 148, 225, 40);
             WorldFx.ring(buf, pose, new Vector3f(o).add(new Vector3f(d).mul(length * 0.78F)),
-                    right, up, 2.05F + 2.45F * k, 0.080F, 255, 140, 92, 185, 40);
+                    right, up, 2.15F + 2.55F * k, 0.082F, 245, 92, 98, 190, 40);
+            WorldFx.flush(buf);
+        }
+    }
+
+    /**
+     * 聚焦蓄力阶段：实时锚定主镜头正面并紧咬玩家方位的高精度光学对焦体系：
+     * 六瓣机械光圈叶片 + 三层景深收缩环 + 3D 取景角标 [ ] + 6 道螺旋汇聚光束 + 瞄准激光前导廊道 + 临发过载星芒。
+     */
+    private static final class LensFocusBurst implements Burst {
+        final int entityId;
+        private final float life;
+        private float t;
+
+        LensFocusBurst(int entityId, float life) {
+            this.entityId = entityId;
+            this.life = life;
+        }
+
+        @Override
+        public boolean update(float dt) {
+            t += dt;
+            return t < life;
+        }
+
+        @Override
+        public void render(Matrix4f pose, Vec3 camera, float time) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
+            Entity e = mc.level.getEntity(entityId);
+            if (e == null || !e.isAlive()) return;
+
+            Vec3 fallback = e.getEyePosition().subtract(0.0D, 0.14D, 0.0D);
+            long now = net.minecraft.Util.getMillis();
+            LensSample sample = LATEST_LENS.get(entityId);
+            Vec3 origin = (sample != null && now - sample.at <= 250 && sample.pos.distanceToSqr(fallback) <= 25.0D)
+                    ? sample.pos : fallback;
+
+            // 光轴实时锁死目标玩家（彻底消灭镜头与蓄力特效歪斜不对准的问题）
+            Vec3 aimDir = null;
+            if (mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()
+                    && mc.player.distanceToSqr(origin) <= 26.0D * 26.0D) {
+                Vec3 toP = mc.player.getEyePosition().subtract(0.0D, 0.25D, 0.0D).subtract(origin);
+                if (toP.lengthSqr() > 1.0E-5D) aimDir = toP.normalize();
+            }
+            if (aimDir == null) {
+                aimDir = (sample != null && now - sample.at <= 250 && sample.forward.lengthSqr() > 1.0E-5)
+                        ? sample.forward : e.getLookAngle().normalize();
+            }
+
+            float k = clamp(t / life, 0.0F, 1.0F);
+            float easeK = 1.0F - (1.0F - k) * (1.0F - k);
+            float ramp = clamp(k * 2.2F, 0.12F, 1.0F);
+            float heartbeat = 0.88F + 0.12F * (float) Math.sin(time * (18.0F + 26.0F * k));
+
+            Vector3f o = rel(origin, camera);
+            Vector3f d = new Vector3f((float) aimDir.x, (float) aimDir.y, (float) aimDir.z).normalize();
+            Vector3f right = new Vector3f(), up = new Vector3f();
+            frame(d, right, up);
+            Vector3f lensFace = new Vector3f(o).add(new Vector3f(d).mul(0.08F));
+
+            WorldFx.Params p = WorldFx.params();
+            p.time = time;
+            p.edgeSoft = 1.32F;
+            p.coreBoost = 2.15F + 0.65F * k;
+            p.alpha = ramp * heartbeat;
+            BufferBuilder buf = WorldFx.begin(p);
+
+            // 1) 三层景深收缩光圈环（沿光轴从前向镜口收束，带猩红外缘与炽白内环）
+            float rOuter = 1.05F * (1.0F - 0.72F * easeK) + 0.16F;
+            float rMid = 0.64F * (1.0F - 0.68F * easeK) + 0.12F;
+            float rCore = 0.30F * (1.0F - 0.55F * easeK) + 0.065F;
+            Vector3f pOuter = new Vector3f(lensFace).add(new Vector3f(d).mul(0.55F * (1.0F - easeK) + 0.06F));
+            Vector3f pMid = new Vector3f(lensFace).add(new Vector3f(d).mul(0.28F * (1.0F - easeK) + 0.03F));
+
+            WorldFx.ring(buf, pose, pOuter, right, up, rOuter, 0.036F + 0.022F * k, 232, 34, 60, 215, 36);
+            WorldFx.ring(buf, pose, pMid, right, up, rMid, 0.044F + 0.028F * k, 255, 204, 128, 240, 32);
+            WorldFx.ring(buf, pose, lensFace, right, up, rCore, 0.052F + 0.040F * k, 255, 254, 240, 255, 28);
+
+            // 2) 六瓣机械快门光圈叶片（旋转收紧形成六边形取景孔径）
+            float irisR = rMid * 0.92F;
+            float bladeRot = k * 1.65F;
+            for (int i = 0; i < 6; i++) {
+                double a0 = bladeRot + i * (Math.PI / 3.0);
+                double a1 = bladeRot + (i + 1) * (Math.PI / 3.0);
+                Vector3f b0 = new Vector3f(pMid)
+                        .add(new Vector3f(right).mul((float) Math.cos(a0) * irisR))
+                        .add(new Vector3f(up).mul((float) Math.sin(a0) * irisR));
+                Vector3f b1 = new Vector3f(pMid)
+                        .add(new Vector3f(right).mul((float) Math.cos(a1) * irisR))
+                        .add(new Vector3f(up).mul((float) Math.sin(a1) * irisR));
+                Vector3f tangent = new Vector3f(b1).sub(b0).normalize().mul(irisR * 0.32F);
+                Vector3f ext = new Vector3f(b1).add(tangent);
+                WorldFx.polyline(buf, pose, new Vector3f[]{b0, ext}, null, 0.032F + 0.016F * k, 255, 236, 196, 235);
+            }
+
+            // 3) 四角 3D 悬浮取景框 [ ]（随蓄焦急速向镜口咬合）
+            float vfSz = 0.78F * (1.0F - 0.58F * easeK) + 0.18F;
+            float vfArm = vfSz * 0.42F;
+            Vector3f vfCenter = new Vector3f(lensFace).add(new Vector3f(d).mul(0.36F * (1.0F - easeK) + 0.12F));
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sy = -1; sy <= 1; sy += 2) {
+                    Vector3f corner = new Vector3f(vfCenter)
+                            .add(new Vector3f(right).mul(sx * vfSz))
+                            .add(new Vector3f(up).mul(sy * vfSz));
+                    Vector3f hEnd = new Vector3f(corner).add(new Vector3f(right).mul(-sx * vfArm));
+                    Vector3f vEnd = new Vector3f(corner).add(new Vector3f(up).mul(-sy * vfArm));
+                    WorldFx.polyline(buf, pose, new Vector3f[]{hEnd, corner, vEnd}, null, 0.050F, 235, 34, 62, 165);
+                    WorldFx.polyline(buf, pose, new Vector3f[]{hEnd, corner, vEnd}, null, 0.024F, 255, 250, 240, 245);
+                }
+            }
+
+            // 4) 6 道螺旋汇聚光束（从镜前锥面吸入镜头炽白焦点）
+            int segs = 7;
+            for (int f = 0; f < 6; f++) {
+                float baseAng = f * (float) (Math.PI / 3.0) - time * (4.5F + 5.5F * k);
+                Vector3f[] strand = new Vector3f[segs];
+                for (int i = 0; i < segs; i++) {
+                    float q = (float) i / (segs - 1);
+                    float distF = q * (1.45F * (1.0F - 0.45F * easeK) + 0.35F);
+                    float rad = q * (0.85F * (1.0F - 0.62F * easeK) + 0.14F);
+                    float ang = baseAng + q * 2.1F;
+                    strand[i] = new Vector3f(lensFace)
+                            .add(new Vector3f(d).mul(distF))
+                            .add(new Vector3f(right).mul((float) Math.cos(ang) * rad))
+                            .add(new Vector3f(up).mul((float) Math.sin(ang) * rad));
+                }
+                int cg = f % 2 == 0 ? 228 : 96;
+                int cb = f % 2 == 0 ? 172 : 108;
+                WorldFx.polyline(buf, pose, strand, null, 0.026F + 0.018F * k, 255, cg, cb, 210);
+            }
+
+            // 5) 瞄准激光前导廊道（清晰预告射击轴线，临近触发越来越细亮锐利）
+            float sightLen = 5.5F + 8.5F * easeK;
+            Vector3f sightEnd = new Vector3f(lensFace).add(new Vector3f(d).mul(sightLen));
+            WorldFx.polyline(buf, pose, new Vector3f[]{lensFace, sightEnd}, null, 0.072F * (1.1F - 0.45F * k), 240, 32, 58, Math.round(95 + 115 * k));
+            WorldFx.polyline(buf, pose, new Vector3f[]{lensFace, sightEnd}, null, 0.024F + 0.018F * k, 255, 246, 224, Math.round(145 + 105 * k));
+
+            // 前方对焦引导小环（随蓄焦前推锁定）
+            Vector3f guidePos = new Vector3f(lensFace).add(new Vector3f(d).mul(1.8F + 2.2F * easeK));
+            WorldFx.ring(buf, pose, guidePos, right, up, 0.48F * (1.0F - 0.55F * easeK) + 0.14F, 0.024F, 255, 214, 152, Math.round(135 + 90 * k), 24);
+
+            // 6) 临发 0.22s 过载十字星芒
+            if (k > 0.78F) {
+                float ov = (k - 0.78F) / 0.22F;
+                float starLen = 0.35F + 0.95F * ov;
+                WorldFx.polyline(buf, pose, new Vector3f[]{
+                        new Vector3f(lensFace).add(new Vector3f(right).mul(-starLen)),
+                        new Vector3f(lensFace).add(new Vector3f(right).mul(starLen))
+                }, null, 0.055F + 0.045F * ov, 255, 255, 246, 255);
+                WorldFx.polyline(buf, pose, new Vector3f[]{
+                        new Vector3f(lensFace).add(new Vector3f(up).mul(-starLen * 0.75F)),
+                        new Vector3f(lensFace).add(new Vector3f(up).mul(starLen * 0.75F))
+                }, null, 0.048F + 0.036F * ov, 255, 232, 185, 250);
+            }
             WorldFx.flush(buf);
         }
     }

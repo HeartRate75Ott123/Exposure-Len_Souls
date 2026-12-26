@@ -32,9 +32,11 @@ public class Level2StaffBossRenderer extends GeoEntityRenderer<Level2StaffBossEn
     private float captureFootY;
     private final List<Float> captured = new ArrayList<>(1024);
 
+    private static final float MODEL_SCALE = 1.2F;
+
     public Level2StaffBossRenderer(EntityRendererProvider.Context context) {
         super(context, new Level2StaffBossModel());
-        this.shadowRadius = 0.55F;
+        this.shadowRadius = 0.66F;
     }
 
     @Override
@@ -52,10 +54,13 @@ public class Level2StaffBossRenderer extends GeoEntityRenderer<Level2StaffBossEn
             captured.clear();
             captureFootY = (float) Mth.lerp(partialTick, entity.yOld, entity.getY());
         }
+        poseStack.pushPose();
+        poseStack.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         try {
             samplingId = IrisCompat.isRenderingShadowPass() ? 0 : entity.getId();
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         } finally {
+            poseStack.popPose();
             samplingId = 0;
             if (capturingAfterimage) {
                 capturingAfterimage = false;
@@ -75,7 +80,7 @@ public class Level2StaffBossRenderer extends GeoEntityRenderer<Level2StaffBossEn
                                   int packedLight, int packedOverlay, int colour) {
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         if (samplingId != 0 && "chest".equals(bone.getName()) && !bone.isHidden()) {
-            Level2StaffFx.sampleCase(samplingId, poseStack.last().pose());
+            Level2StaffFx.sampleCase(samplingId, poseStack.last().pose(), bone);
         }
         if (!capturingAfterimage || bone.isHidden()) return;
         Matrix4f poseMat = poseStack.last().pose();

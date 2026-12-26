@@ -28,6 +28,15 @@ public abstract class MinecraftSwingMixin {
             return;
         }
         PacketDistributor.sendToServer(new PhotoSwingPacket());
+        // 非 Better Combat 武器（空手/普通武器）在真实左键攻击（排除挖掘与点击方块）时触发镜魂刀光
+        Minecraft mcForBlade = Minecraft.getInstance();
+        if (mcForBlade.player != null && !mcForBlade.player.isSpectator()
+                && (mcForBlade.gameMode == null || !mcForBlade.gameMode.isDestroying())
+                && (mcForBlade.hitResult == null
+                        || mcForBlade.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK)
+                && !com.plumejade.lensouls.client.fx.BetterCombatSlashBridge.usesBetterCombatSwing(mcForBlade.player)) {
+            com.plumejade.lensouls.client.fx.SoulBladeTrailRenderer.onVanillaAttack(mcForBlade.player);
+        }
         // 「空挥」诊断：客户端这一次左键**到底指到了什么**。
         // 只有这里指向了实体，服务端才会收到攻击包；指向空气 ⇒ 服务端连受伤事件都不会有。
         if (AttackDiag.enabled()) {

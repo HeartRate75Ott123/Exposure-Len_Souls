@@ -32,14 +32,17 @@ public final class NCorpAudioChain {
         final float pitch;
         final boolean ui;
         final SoundInstance chargeInstance;
+        final SoundEvent followUpEvent;
 
-        PendingShot(int entityId, long triggerAtNanos, float volume, float pitch, boolean ui, SoundInstance chargeInstance) {
+        PendingShot(int entityId, long triggerAtNanos, float volume, float pitch, boolean ui,
+                    SoundInstance chargeInstance, SoundEvent followUpEvent) {
             this.entityId = entityId;
             this.triggerAtNanos = triggerAtNanos;
             this.volume = volume;
             this.pitch = pitch;
             this.ui = ui;
             this.chargeInstance = chargeInstance;
+            this.followUpEvent = followUpEvent;
         }
     }
 
@@ -50,17 +53,16 @@ public final class NCorpAudioChain {
 
     /** 战斗用蓄焦（1.20s，对齐 2.00s 三段式聚焦拍摄 tick 5 -> tick 29）→ 无缝衔接快门释放（camera_shot）。 */
     public static void playCombatCameraChain(Entity entity, float volume, float pitch) {
-        playEntityChain(entity, ModSounds.LEVEL2_STAFF_CAMERA_CHARGE_COMBAT.get(), 1.20F, volume, pitch * 1.38F);
+        // 使用 camera_charge.ogg（有效段 0.02~0.95s，0.85 音高拉至 ~1.12s 紧接 1.20s 快门）
+        playEntityChain(entity, ModSounds.LEVEL2_STAFF_CAMERA_CHARGE.get(), 1.20F, volume, pitch * 0.85F);
     }
 
-    /** 进维演出用蓄焦（2.80s）→ 无缝衔接快门释放（camera_shot），走 UI 声道。 */
+    /** 开罐进维屏幕特效第一下：立即播放 camera_shoot（UI 声道）；第二下 camera_shot 在进入维度（ARRIVE）瞬间触发。 */
     public static void playEntryCameraChain(float volume, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        SoundInstance charge = SimpleSoundInstance.forUI(ModSounds.LEVEL2_STAFF_CAMERA_CHARGE_ENTRY.get(), pitch, volume);
-        mc.getSoundManager().play(charge);
-        long delayNanos = (long) (2.76F * 1_000_000_000L);
-        PENDING.add(new PendingShot(-1, System.nanoTime() + delayNanos, volume, pitch, true, charge));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(
+                ModSounds.LEVEL2_STAFF_CAMERA_SHOOT.get(), pitch, volume));
     }
 
     /** 在指定实体位置播放蓄焦并在 {@code delaySec} 秒后串联播放快门释放。 */
@@ -72,7 +74,8 @@ public final class NCorpAudioChain {
                 mc.level.random, entity.getX(), entity.getEyeY(), entity.getZ());
         mc.getSoundManager().play(charge);
         long delayNanos = (long) (delaySec * 1_000_000_000L);
-        PENDING.add(new PendingShot(entity.getId(), System.nanoTime() + delayNanos, volume, pitch, false, charge));
+        PENDING.add(new PendingShot(entity.getId(), System.nanoTime() + delayNanos, volume, pitch, false,
+                charge, ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get()));
     }
 
     /** 中止指定实体的蓄焦-释放链路（破刹/打断/死亡时调用）。 */
@@ -121,7 +124,7 @@ public final class NCorpAudioChain {
                     }
                     it.remove();
                     SimpleSoundInstance shot = new SimpleSoundInstance(
-                            ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(), SoundSource.HOSTILE,
+                            p.followUpEvent, SoundSource.HOSTILE,
                             p.volume * 1.15F, 1.0F, mc.level.random,
                             e.getX(), e.getEyeY(), e.getZ());
                     mc.getSoundManager().play(shot);
@@ -129,7 +132,7 @@ public final class NCorpAudioChain {
             } else if (now >= p.triggerAtNanos) {
                 it.remove();
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                        ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(), p.pitch, p.volume));
+                        p.followUpEvent, p.pitch, p.volume));
             }
         }
     }

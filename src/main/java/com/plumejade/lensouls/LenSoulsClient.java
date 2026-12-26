@@ -86,6 +86,7 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.WorldFxBursts.clear();
             com.plumejade.lensouls.client.fx.SoulSeverRenderer.clear();
             com.plumejade.lensouls.client.fx.WeaknessFocusRenderer.clear();
+            com.plumejade.lensouls.client.fx.OpticalFilterRenderer.clear();
             com.plumejade.lensouls.client.fx.ToughnessCoreRenderer.clear();
             com.plumejade.lensouls.client.fx.ElementAuraRenderer.clear();
             com.plumejade.lensouls.client.fx.ElementGpuParticles.clear();
@@ -337,6 +338,21 @@ public class LenSoulsClient {
             );
         } catch (java.io.IOException e) {
             LenSouls.LOGGER.error("[TimeStopDial] 银冰钟表盘着色器加载失败", e);
+        }
+
+        // 药水玻璃板滤镜·光学镀膜扫过与棱镜显影着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "optical_filter"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.OpticalFilterRenderer.shader = instance;
+                        LenSouls.LOGGER.info("[OpticalFilter] 药水滤镜光学镀膜着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[OpticalFilter] 药水滤镜光学镀膜着色器加载失败", e);
         }
 
         // 空间扭曲黄金 3D 折射穹顶着色器

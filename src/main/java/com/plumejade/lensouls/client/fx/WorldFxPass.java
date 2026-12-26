@@ -49,6 +49,7 @@ public final class WorldFxPass {
         boolean bursts = WorldFxBursts.wantsRender();
         boolean soulSever = SoulSeverRenderer.wantsRender();
         boolean weaknessFocus = WeaknessFocusRenderer.wantsRender();
+        boolean opticalFilter = OpticalFilterRenderer.wantsRender();
         boolean staff = Level2StaffFx.wantsRender();
         boolean core = ToughnessCoreRenderer.wantsRender();
         boolean aura = ElementAuraRenderer.prepare(mc, event.getCamera().getPosition(), dt);
@@ -56,7 +57,7 @@ public final class WorldFxPass {
         boolean dots = SoulDotTargetRenderer.wantsRender();
         boolean freeze = TimeStopEntityRenderer.wantsRender();
         boolean sparks = ElementGpuParticles.wantsRender();
-        if (!warp && !tether && !bursts && !soulSever && !weaknessFocus && !staff && !core && !aura && !blades && !dots && !freeze && !sparks) return;
+        if (!warp && !tether && !bursts && !soulSever && !weaknessFocus && !opticalFilter && !staff && !core && !aura && !blades && !dots && !freeze && !sparks) return;
 
         Vec3 camera = event.getCamera().getPosition();
         Matrix4f identity = new Matrix4f();
@@ -89,13 +90,14 @@ public final class WorldFxPass {
                 if (warp) SpatialWarpOutlineRenderer.render(camera, identity, time, dt);
                 if (tether) GravityTetherRenderer.render(mc, camera, identity, time, dt, partialTick);
                 RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                if (freeze) TimeStopEntityRenderer.render(mc, camera, identity, time, dt);
                 if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt);
                 if (dots) SoulDotTargetRenderer.render(mc, camera, identity, time, dt);
                 if (blades) SoulBladeTrailRenderer.render(mc, camera, identity, time, dt);
                 if (bursts) WorldFxBursts.render(mc, camera, identity, time, dt);
                 if (soulSever) SoulSeverRenderer.render(mc, camera, identity, time, dt);
                 if (weaknessFocus) WeaknessFocusRenderer.render(mc, camera, identity, time, dt);
+                if (opticalFilter) OpticalFilterRenderer.render(mc, camera, identity, time, dt);
+                if (freeze) TimeStopEntityRenderer.render(mc, camera, identity, time, dt);
                 if (sparks || ElementGpuParticles.wantsRender()) {
                     ElementGpuParticles.render(mc, camera, identity, time, dt);
                 }

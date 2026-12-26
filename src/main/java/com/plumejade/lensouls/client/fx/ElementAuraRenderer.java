@@ -11,27 +11,26 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.EnumMap;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.Random;
 
 /**
  * 3A 元素活性常驻魂炎 + 元素抑制持续封锁环渲染器。
  * <p>
  * <ul>
- *   <li>活性常驻魂炎：走专属 {@code element_aura} 着色器（暗底反衬 + 多段色温 + 噪声撕裂），
- *       四元素具备独立几何形态（火：螺旋上升火舌 / 水：双波焦散流体 / 土：倾角曜岩晶脉环 / 末影：反旋虚空撕裂），
- *       并配实体跟随的 {@link ElementGpuParticles} 程序化微粒；</li>
- *   <li>元素抑制持续态：抛弃旧版单色塑料腰环，改用 {@code element_sigil} Mode 6 碎裂玄银刻度封锁环
- *       （暗底压制 + 反向双断环 + 4 处卡口元素残色 + 稀疏下沉冷灰余烬）；</li>
- *   <li>第一人称完全隐藏本地玩家自身常驻魂炎、抑制环与微粒，第三人称与其他实体保持正常。</li>
+ *   <li><b>玩家实体</b>：保持常驻绘制（第一人称隐藏本地玩家自身）；</li>
+ *   <li><b>非玩家生物</b>：仅在服务端下发药水新增/有效刷新位（{@code refreshMask}）时批准独立
+ *       {@link #NON_PLAYER_WINDOW_SEC 5.0s} 显示窗口，进视野不自动重亮；
+ *       窗口内前 ~0.25s 平滑淡入、末 ~0.45s 平滑淡出；药水提前消失立刻淡出；
+ *       淡出途中再次刷新从当前透明度无缝拉回并重算 5.0s；粒子同步受透明度阈值门控；</li>
+ *   <li>魂炎走专属 {@code element_aura} 着色器，元素抑制走 {@code element_sigil} Mode 6 碎裂玄银刻度封锁环。</li>
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
@@ -39,12 +38,20 @@ public final class ElementAuraRenderer {
 
     private static final float HUMANOID_SPAN = 1.90F;
     private static final double MAX_RANGE_SQR = 48.0 * 48.0;
+    private static final float NON_PLAYER_WINDOW_SEC = 5.0F;
+    private static final float FADE_OUT_WINDOW_SEC = 0.45F;
+    private static final float MOTE_VISIBLE_THRESHOLD = 0.25F;
     private static final Random RNG = new Random();
 
+    private static final ElementDamage[] FOUR_ELEMENTS = {
+            ElementDamage.FIRE, ElementDamage.WATER, ElementDamage.EARTH, ElementDamage.ENDER
+    };
+
     private static final class AuraState {
-        final Map<ElementDamage, Float> alpha = new EnumMap<>(ElementDamage.class);
-        int suppression;
-        float suppressAlpha;
+        final float[] elAlpha = new float[4];
+        final float[] elTimer = new float[4];
+        final float[] supAlpha = new float[4];
+        final float[] supTimer = new float[4];
         float moteTimer;
         float suppressMoteTimer;
         Vec3 previous;
@@ -54,17 +61,26 @@ public final class ElementAuraRenderer {
 
     private static final Int2ObjectOpenHashMap<AuraState> STATES = new Int2ObjectOpenHashMap<>();
     private static final Int2IntOpenHashMap SYNCED = new Int2IntOpenHashMap();
+    private static final Int2IntOpenHashMap PENDING_REFRESH = new Int2IntOpenHashMap();
 
     private ElementAuraRenderer() {
     }
 
     public static void sync(int id, int mask) {
+        sync(id, mask, 0);
+    }
+
+    public static void sync(int id, int mask, int refreshMask) {
         if (mask == 0) SYNCED.remove(id);
         else SYNCED.put(id, mask);
+        if (refreshMask != 0) {
+            PENDING_REFRESH.put(id, PENDING_REFRESH.get(id) | refreshMask);
+        }
     }
 
     public static void clear() {
         SYNCED.clear();
+        PENDING_REFRESH.clear();
         STATES.clear();
     }
 
@@ -77,35 +93,66 @@ public final class ElementAuraRenderer {
         }
 
         SYNCED.keySet().removeIf((int id) -> level.getEntity(id) == null);
+        PENDING_REFRESH.keySet().removeIf((int id) -> level.getEntity(id) == null);
+
+        float kIn = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-8.5F * dt);   // ~0.25s 平滑淡入
+        float kOut = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-5.5F * dt);  // ~0.42s 平滑淡出
+
         for (Entity e : level.entitiesForRendering()) {
             if (!(e instanceof LivingEntity le) || !le.isAlive()) continue;
             if (le.distanceToSqr(camera) > MAX_RANGE_SQR) continue;
-            int mask = SYNCED.get(le.getId());
-            if (mask == 0 && !le.getActiveEffects().isEmpty()) mask = ElementStatePacket.capture(le);
-            if (mask == 0) continue;
 
-            AuraState st = STATES.computeIfAbsent(le.getId(), k -> new AuraState());
+            int id = le.getId();
+            boolean isPlayer = le instanceof Player;
+            int mask = SYNCED.get(id);
+            if (isPlayer && mask == 0 && !le.getActiveEffects().isEmpty()) {
+                mask = ElementStatePacket.capture(le);
+            }
+            int refreshed = PENDING_REFRESH.remove(id);
+            AuraState existing = STATES.get(id);
+
+            // 非玩家既无待刷新事件、也没有正在显示的窗口/淡出残影 → 不创建状态也不绘制
+            if (!isPlayer && refreshed == 0 && existing == null) continue;
+            if (isPlayer && mask == 0 && existing == null) continue;
+
+            AuraState st = existing != null ? existing : STATES.computeIfAbsent(id, k -> new AuraState());
             st.seen = true;
-            st.suppression = mask >> 4;
 
-            float kIn = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-5.4F * dt);
-            float kOut = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-3.4F * dt);
-            st.suppressAlpha = st.suppression != 0
-                    ? Math.min(1.0F, st.suppressAlpha + (1.0F - st.suppressAlpha) * kIn)
-                    : Math.max(0.0F, st.suppressAlpha - st.suppressAlpha * kOut - dt * 0.55F);
+            for (int i = 0; i < 4; i++) {
+                int elBit = 1 << i;
+                int supBit = 1 << (i + 4);
+                boolean hasEl = (mask & elBit) != 0;
+                boolean hasSup = (mask & supBit) != 0;
 
-            for (ElementDamage el : ElementDamage.ALL) {
-                if (el == ElementDamage.PROJECTILE) continue;
-                boolean on = (mask & ElementStatePacket.bit(el)) != 0;
-                float cur = st.alpha.getOrDefault(el, 0.0F);
-                float next = on ? cur + (1.0F - cur) * kIn : cur - cur * kOut - dt * 0.45F;
-                if (!on && next <= 0.015F) {
-                    st.alpha.remove(el);
+                if (isPlayer) {
+                    st.elAlpha[i] = stepPermanentAlpha(st.elAlpha[i], hasEl, kIn, kOut, dt);
+                    st.supAlpha[i] = stepPermanentAlpha(st.supAlpha[i], hasSup, kIn, kOut, dt);
                 } else {
-                    st.alpha.put(el, Math.min(1.0F, next));
+                    if ((refreshed & elBit) != 0 && hasEl) {
+                        st.elTimer[i] = NON_PLAYER_WINDOW_SEC;
+                    }
+                    if (!hasEl) {
+                        st.elTimer[i] = 0.0F;
+                    } else if (st.elTimer[i] > 0.0F) {
+                        st.elTimer[i] = Math.max(0.0F, st.elTimer[i] - dt);
+                    }
+                    st.elAlpha[i] = stepTimedAlpha(st.elAlpha[i], hasEl, st.elTimer[i], kIn, kOut, dt);
+
+                    if ((refreshed & supBit) != 0 && hasSup) {
+                        st.supTimer[i] = NON_PLAYER_WINDOW_SEC;
+                    }
+                    if (!hasSup) {
+                        st.supTimer[i] = 0.0F;
+                    } else if (st.supTimer[i] > 0.0F) {
+                        st.supTimer[i] = Math.max(0.0F, st.supTimer[i] - dt);
+                    }
+                    st.supAlpha[i] = stepTimedAlpha(st.supAlpha[i], hasSup, st.supTimer[i], kIn, kOut, dt);
                 }
             }
         }
+
+        // 超出 48 格未在本帧消费的刷新信号直接丢弃，避免几分钟后走近时延迟补播
+        PENDING_REFRESH.clear();
 
         boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
         int selfId = mc.player.getId();
@@ -115,16 +162,14 @@ public final class ElementAuraRenderer {
             var entry = it.next();
             AuraState st = entry.getValue();
             if (!st.seen) {
-                st.suppression = 0;
-                st.suppressAlpha = Math.max(0.0F, st.suppressAlpha - dt * 2.5F);
-                st.alpha.entrySet().removeIf(e -> {
-                    float v = e.getValue() - dt * 2.2F;
-                    if (v <= 0.015F) return true;
-                    e.setValue(v);
-                    return false;
-                });
+                for (int i = 0; i < 4; i++) {
+                    st.elTimer[i] = 0.0F;
+                    st.supTimer[i] = 0.0F;
+                    st.elAlpha[i] = fadeOutOnly(st.elAlpha[i], kOut, dt);
+                    st.supAlpha[i] = fadeOutOnly(st.supAlpha[i], kOut, dt);
+                }
             }
-            if (st.alpha.isEmpty() && st.suppression == 0 && st.suppressAlpha <= 0.015F) {
+            if (!hasAnyActive(st)) {
                 it.remove();
             } else if (!firstPerson || entry.getIntKey() != selfId) {
                 hasVisible = true;
@@ -134,13 +179,48 @@ public final class ElementAuraRenderer {
         return hasVisible;
     }
 
+    private static float stepPermanentAlpha(float cur, boolean on, float kIn, float kOut, float dt) {
+        if (on) {
+            return Math.min(1.0F, cur + (1.0F - cur) * kIn);
+        }
+        return fadeOutOnly(cur, kOut, dt);
+    }
+
+    private static float stepTimedAlpha(float cur, boolean hasEffect, float timer, float kIn, float kOut, float dt) {
+        if (!hasEffect || timer <= 0.0F) {
+            return fadeOutOnly(cur, kOut, dt);
+        }
+        if (timer > FADE_OUT_WINDOW_SEC) {
+            // 淡入 & 稳定展示阶段（若从淡出中途被再次刷新，直接从当前透明度平滑拉回 1.0）
+            return Math.min(1.0F, cur + (1.0F - cur) * kIn);
+        }
+        // 最后 0.45s 平滑收尾淡出至 0
+        float ratio = timer / FADE_OUT_WINDOW_SEC;
+        float target = ratio * ratio * (3.0F - 2.0F * ratio);
+        float next = cur > target ? Math.max(target, cur - dt * 2.6F) : Math.min(target, cur + (target - cur) * kIn);
+        return next <= 0.012F ? 0.0F : next;
+    }
+
+    private static float fadeOutOnly(float cur, float kOut, float dt) {
+        if (cur <= 0.012F) return 0.0F;
+        float next = cur - cur * kOut - dt * 0.42F;
+        return next <= 0.012F ? 0.0F : next;
+    }
+
+    private static boolean hasAnyActive(AuraState st) {
+        for (int i = 0; i < 4; i++) {
+            if (st.elAlpha[i] > 0.012F || st.supAlpha[i] > 0.012F) return true;
+        }
+        return false;
+    }
+
     public static void render(Minecraft mc, Vec3 camera, Matrix4f pose, float time, float dt) {
         ClientLevel level = mc.level;
         if (level == null || mc.player == null || STATES.isEmpty()) return;
         boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
         int selfId = mc.player.getId();
 
-        // Pass 1: 四元素常驻活性魂炎（专属 element_aura 着色器，合批单次绘制）
+        // Pass 1: 四元素活性魂炎（专属 element_aura 着色器，合批单次绘制）
         BufferBuilder auraBuf = ElementVfxShaders.beginAura(time, 0.0F, 1.0F);
         boolean wroteAura = false;
         boolean anySuppress = false;
@@ -166,37 +246,42 @@ public final class ElementAuraRenderer {
             float span = (float) Math.sqrt(le.getBbWidth() * le.getBbWidth() + le.getBbHeight() * le.getBbHeight());
             float scale = Math.max(0.55F, Math.min(3.40F, span / HUMANOID_SPAN));
 
-            if (st.suppression != 0 && st.suppressAlpha > 0.02F) {
-                anySuppress = true;
+            int visibleSupCount = 0;
+            int visibleElCount = 0;
+            for (int i = 0; i < 4; i++) {
+                if (st.supAlpha[i] > 0.015F) {
+                    anySuppress = true;
+                    if (st.supAlpha[i] >= MOTE_VISIBLE_THRESHOLD) visibleSupCount++;
+                }
+                if (st.elAlpha[i] > 0.015F) visibleElCount++;
+            }
+
+            if (visibleSupCount > 0) {
                 st.suppressMoteTimer -= dt;
                 if (st.suppressMoteTimer <= 0.0F) {
                     st.suppressMoteTimer = 0.44F + RNG.nextFloat() * 0.28F;
-                    ElementDamage supEl = pickSuppressed(st.suppression);
-                    if (supEl != null) {
-                        ElementGpuParticles.spawnSuppressAmbient(le, elementRgb(supEl), scale);
+                    int pickedSup = pickVisibleSlot(st.supAlpha);
+                    if (pickedSup >= 0) {
+                        ElementGpuParticles.spawnSuppressAmbient(le, elementRgb(FOUR_ELEMENTS[pickedSup]), scale);
                     }
                 }
             }
 
-            int count = st.alpha.size();
             int idx = 0;
-            for (var elEntry : st.alpha.entrySet()) {
-                if (idx >= 4) break;
-                ElementDamage el = elEntry.getKey();
-                float a = elEntry.getValue();
-                if (a <= 0.02F) continue;
-                int elId = elementId(el);
-                int rgb = elementRgb(el);
+            for (int elId = 0; elId < 4; elId++) {
+                float a = st.elAlpha[elId];
+                if (a <= 0.015F) continue;
+                int rgb = elementRgb(FOUR_ELEMENTS[elId]);
                 int r = (rgb >> 16) & 0xFF;
                 int g = (rgb >> 8) & 0xFF;
                 int b = rgb & 0xFF;
 
                 int strands = switch (elId) {
-                    case 0 -> count == 1 ? 3 : 2; // 火：3 缕升腾火舌
-                    case 2 -> 2;                  // 土：2 道厚重岩脉
-                    default -> count == 1 ? 3 : 2;
+                    case 0 -> visibleElCount == 1 ? 3 : 2;
+                    case 2 -> 2;
+                    default -> visibleElCount == 1 ? 3 : 2;
                 };
-                float layerOffset = count <= 1 ? 0.0F : (idx - (count - 1) * 0.5F) * 0.09F;
+                float layerOffset = visibleElCount <= 1 ? 0.0F : (idx - (visibleElCount - 1) * 0.5F) * 0.09F;
                 for (int k = 0; k < strands; k++) {
                     int slot = idx * 3 + k;
                     wroteAura |= drawElementalAuraStrand(
@@ -205,13 +290,13 @@ public final class ElementAuraRenderer {
                 idx++;
             }
 
-            // 跟随实体的自研 GPU 程序化微粒（火星/水滴/碎岩/虚空裂片）
+            // 魂炎 GPU 微粒：仅在透明度超过可见阈值时发射，淡出后自动停止刷微粒
             st.moteTimer -= dt;
-            if (st.moteTimer <= 0.0F && !st.alpha.isEmpty()) {
-                st.moteTimer = 0.26F + RNG.nextFloat() * 0.18F;
-                ElementDamage pick = pickRandom(st.alpha);
-                if (pick != null) {
-                    ElementGpuParticles.spawnAuraMotes(le, elementId(pick), scale, false);
+            if (st.moteTimer <= 0.0F) {
+                int pickedEl = pickVisibleSlot(st.elAlpha);
+                if (pickedEl >= 0) {
+                    st.moteTimer = 0.26F + RNG.nextFloat() * 0.18F;
+                    ElementGpuParticles.spawnAuraMotes(le, pickedEl, scale, false);
                 }
             }
         }
@@ -222,7 +307,7 @@ public final class ElementAuraRenderer {
             ElementVfxShaders.discard(auraBuf);
         }
 
-        // Pass 2: 元素抑制持续态 · 碎裂玄银刻度封锁环（element_sigil Mode 6，合批绘制）
+        // Pass 2: 元素抑制 · 碎裂玄银刻度封锁环（element_sigil Mode 6，逐元素独立淡入淡出）
         if (!anySuppress) return;
         BufferBuilder supBuf = ElementVfxShaders.beginSigil(time, 0.0F, ElementVfxShaders.SIGIL_SUPPRESS_ONGOING, 1.0F);
         boolean wroteSup = false;
@@ -230,7 +315,6 @@ public final class ElementAuraRenderer {
         for (var entry : STATES.int2ObjectEntrySet()) {
             int entityId = entry.getIntKey();
             AuraState st = entry.getValue();
-            if (st.suppression == 0 || st.suppressAlpha <= 0.02F) continue;
             if (firstPerson && entityId == selfId) continue;
             Entity e = level.getEntity(entityId);
             if (!(e instanceof LivingEntity le) || !le.isAlive()) continue;
@@ -241,15 +325,16 @@ public final class ElementAuraRenderer {
             float radius = Math.max(0.58F, le.getBbWidth() * 0.96F) + 0.16F * scale;
 
             int band = 0;
-            for (ElementDamage el : ElementDamage.ALL) {
-                if (el == ElementDamage.PROJECTILE) continue;
-                if ((st.suppression & ElementStatePacket.bit(el)) == 0) continue;
+            for (int elId = 0; elId < 4; elId++) {
+                float sa = st.supAlpha[elId];
+                if (sa <= 0.015F) continue;
 
-                int rgb = elementRgb(el);
+                int rgb = elementRgb(FOUR_ELEMENTS[elId]);
                 int r = (rgb >> 16) & 0xFF;
                 int g = (rgb >> 8) & 0xFF;
                 int b = rgb & 0xFF;
-                int a = Math.round(230.0F * st.suppressAlpha);
+                int a = Math.round(230.0F * sa);
+                if (a <= 2) continue;
 
                 float yFrac = 0.40F + band * 0.14F;
                 Vector3f center = new Vector3f(
@@ -257,7 +342,6 @@ public final class ElementAuraRenderer {
                         (float) (root.y - camera.y) + le.getBbHeight() * Math.min(0.84F, yFrac),
                         (float) (root.z - camera.z));
 
-                // 轻度错角倾角（非死板水平，且随时间极缓沉重摇摆）
                 float tiltSign = (band % 2 == 0) ? 1.0F : -1.0F;
                 float tiltX = tiltSign * (0.20F + 0.05F * (float) Math.sin(time * 0.9F + band * 1.7F));
                 float tiltZ = -tiltSign * (0.14F + 0.05F * (float) Math.cos(time * 0.75F + band * 2.1F));
@@ -265,7 +349,9 @@ public final class ElementAuraRenderer {
                 Vector3f axisV = new Vector3f(0.0F, tiltZ, 1.0F);
                 axisV.fma(-axisV.dot(axisU), axisU).normalize();
 
-                float ringSize = radius * (1.0F + band * 0.07F);
+                // 淡入/淡出时轻微缩放收束，过渡更自然不硬切
+                float scaleEnv = 0.92F + 0.08F * sa;
+                float ringSize = radius * (1.0F + band * 0.07F) * scaleEnv;
                 ElementVfxShaders.emitSigilQuad(supBuf, pose, center, axisU, axisV, ringSize, ringSize, r, g, b, a);
                 band++;
                 wroteSup = true;
@@ -279,16 +365,16 @@ public final class ElementAuraRenderer {
         }
     }
 
-    /** 按四元素物理特质定制贴身几何轮廓，彻底脱离统一塑料丝带。 */
+    /** 按四元素物理特质定制贴身几何轮廓。 */
     private static boolean drawElementalAuraStrand(BufferBuilder buf, Matrix4f pose, Vec3 camera,
                                                    LivingEntity le, Vec3 drift, float scale, int slot,
                                                    float layerOffset, float time, float alpha,
                                                    int r, int g, int b, int elId) {
         double speed = switch (elId) {
-            case 0 -> 0.92; // 火：中快升腾
-            case 1 -> 0.62; // 水：柔滑潮汐
-            case 2 -> 0.34; // 土：厚重缓旋
-            default -> 0.84; // 末影：急促撕裂
+            case 0 -> 0.92;
+            case 1 -> 0.62;
+            case 2 -> 0.34;
+            default -> 0.84;
         } + (slot % 3) * 0.07;
 
         float cycle = (float) ((time * speed + slot * 0.33 + le.getId() * 0.17) % 1.0);
@@ -309,7 +395,7 @@ public final class ElementAuraRenderer {
         float dirSign = (slot % 2 == 0) ? 1.0F : -1.0F;
 
         switch (elId) {
-            case 0 -> { // FIRE: 螺旋升腾灼魂焰舌（下收上卷、顶部挑起）
+            case 0 -> {
                 float baseAng = (float) (slot * 2.094 + time * 1.15 * dirSign);
                 float yBase = h * (0.08F + cycle * 0.24F);
                 float ySpan = h * (0.64F + 0.18F * (slot % 2));
@@ -324,7 +410,7 @@ public final class ElementAuraRenderer {
                     alphas[i] = tip * (0.55F + 0.45F * (1.0F - q * 0.35F));
                 }
             }
-            case 1 -> { // WATER: 优美 S 型波浪环绕流体带
+            case 1 -> {
                 float baseAng = (float) (slot * 2.25 + time * 1.35 * dirSign);
                 float yMid = h * (0.34F + 0.20F * (slot % 3));
                 for (int i = 0; i < segs; i++) {
@@ -338,7 +424,7 @@ public final class ElementAuraRenderer {
                     alphas[i] = tip * tip;
                 }
             }
-            case 2 -> { // EARTH: 贴近中下盘、厚重倾角绕行的曜岩晶脉弧
+            case 2 -> {
                 float baseAng = (float) (slot * 3.1415 + time * 0.62 * dirSign);
                 float tilt = (slot % 2 == 0 ? 0.34F : -0.32F);
                 float yMid = h * (0.28F + 0.16F * (slot % 2));
@@ -352,7 +438,7 @@ public final class ElementAuraRenderer {
                     alphas[i] = (float) Math.sin(Math.PI * q);
                 }
             }
-            default -> { // ENDER: 陡斜急切、带空间错位折角的虚空裂带
+            default -> {
                 float baseAng = (float) (slot * 2.35 + time * (slot % 2 == 0 ? 1.55 : -1.35));
                 float yStart = h * (0.20F + 0.18F * (slot % 3));
                 float yRise = h * 0.54F * dirSign;
@@ -383,6 +469,17 @@ public final class ElementAuraRenderer {
         return true;
     }
 
+    private static int pickVisibleSlot(float[] alphas) {
+        int picked = -1;
+        int seen = 0;
+        for (int i = 0; i < alphas.length; i++) {
+            if (alphas[i] < MOTE_VISIBLE_THRESHOLD) continue;
+            seen++;
+            if (RNG.nextInt(seen) == 0) picked = i;
+        }
+        return picked;
+    }
+
     private static void applyLag(Vector3f pt, Vec3 drift, float q, float env) {
         float lag = q * q * (0.64F + 0.32F * env);
         pt.sub((float) drift.x * lag, (float) drift.y * lag, (float) drift.z * lag);
@@ -390,29 +487,6 @@ public final class ElementAuraRenderer {
 
     private static float clampY(float y, float h) {
         return Math.max(0.08F, Math.min(h * 1.12F, y));
-    }
-
-    private static ElementDamage pickRandom(Map<ElementDamage, Float> map) {
-        int n = map.size();
-        if (n == 0) return null;
-        int pick = RNG.nextInt(n);
-        int i = 0;
-        for (ElementDamage el : map.keySet()) {
-            if (i++ == pick) return el;
-        }
-        return null;
-    }
-
-    private static ElementDamage pickSuppressed(int supMask) {
-        ElementDamage picked = null;
-        int seen = 0;
-        for (ElementDamage el : ElementDamage.ALL) {
-            if (el == ElementDamage.PROJECTILE) continue;
-            if ((supMask & ElementStatePacket.bit(el)) == 0) continue;
-            seen++;
-            if (RNG.nextInt(seen) == 0) picked = el;
-        }
-        return picked;
     }
 
     public static int elementRgb(ElementDamage el) {

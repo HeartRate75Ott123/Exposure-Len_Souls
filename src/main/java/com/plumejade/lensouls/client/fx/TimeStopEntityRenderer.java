@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.plumejade.lensouls.ability.client.ClientFreezeCache;
+import com.plumejade.lensouls.boss.BossToughnessClientCache;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,25 +16,28 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 /**
- * 时间定格实体级视觉总控：专属银冰精密钟表盘 + 脚底冰晶静止环 + 蓝态流光/胸口菱形联动。
+ * 时间定格实体级视觉总控：专属银冰精密钟表盘（胸口居中置顶 + 菱形同心套框）+ 脚底冰晶静止环 + 蓝态流光/胸口菱形联动。
  * <p>
  * <ul>
- *   <li><b>实体身后银冰时计盘（{@code timestop_dial} Mode 0）</b>：带明暗厚度与局部冰晶折射的 3 段断续圆弧 +
- *       4 枚加粗切面主刻度 + 8 枚纤细副刻度 + 急停双机械指针（入场快扫急停 → 冻结期彻底静止、异常安静 →
- *       解冻瞬间指针重启、环体沿切线滑离消散）；</li>
- *   <li><b>脚底冰晶静止环（{@code timestop_dial} Mode 1）</b>：贴地薄冰环带，内置六角冰晶纹理；</li>
+ *   <li><b>脚底冰晶静止环（{@code timestop_dial} Mode 1）</b>：保留深度测试，自然贴地并受双腿与方块遮挡；</li>
+ *   <li><b>胸口居中银冰时计盘（{@code timestop_dial} Mode 0）</b>：墙体射线校验防穿墙 + 远近排序 + 临时关深度测试置顶绘制，
+ *       杜绝被实体模型切半遮挡；目标带有胸口韧性菱形核心时自动启用中心镂空（{@code TdHasCore}），
+ *       让蓝态菱形恰好稳居表盘中央形成同心嵌套；</li>
  *   <li><b>蓝态权重共享（{@link #getVisualWeight}）</b>：保持与 {@code StatusGlintBufferSource} 体表流光、
- *       {@code ToughnessCoreRenderer} 胸口菱形蓝态过渡的无缝兼容；移除了持续期吵闹的高频蓝电刷屏，
- *       强化时间被冻结后的肃静克制感。</li>
+ *       {@code ToughnessCoreRenderer} 胸口菱形蓝态过渡的无缝兼容。</li>
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
@@ -52,6 +56,7 @@ public final class TimeStopEntityRenderer {
     private static final double MAX_DIST_SQR = 64.0 * 64.0;
 
     private static final class FreezeVisual {
+        final int entityId;
         final float seedAngle;
         float age;
         float weight;
@@ -67,9 +72,14 @@ public final class TimeStopEntityRenderer {
         boolean seen;
 
         FreezeVisual(int entityId) {
+            this.entityId = entityId;
             this.seedAngle = ((entityId * 2654435761L) & 0xFFFF) / 65536.0F * 6.28318F;
         }
     }
+
+    private record DialDraw(double distSqr, Vector3f center, Vector3f right, Vector3f up,
+                            float halfSize, float enter, float rel, float alpha,
+                            float minAng, float hrAng, float seed, float hasCore) {}
 
     private static final Int2ObjectOpenHashMap<FreezeVisual> VISUALS = new Int2ObjectOpenHashMap<>();
 
@@ -181,16 +191,20 @@ public final class TimeStopEntityRenderer {
 
         Vector3f axisX = new Vector3f(1.0F, 0.0F, 0.0F);
         Vector3f axisZ = new Vector3f(0.0F, 0.0F, 1.0F);
+        List<DialDraw> topDials = new ArrayList<>();
 
+        // Pass 1（保留深度测试）：脚底冰晶静止环，自然贴地并受双腿/方块遮挡；同步收集置顶表盘绘制列表
         for (FreezeVisual v : VISUALS.values()) {
             if (v.lastPos == null || v.dialAlpha <= 0.008F) continue;
-            double distSqr = v.lastPos.distanceToSqr(camera);
+            Vec3 chestWorld = v.lastPos.add(0.0, v.lastHeight * 0.50, 0.0);
+            double distSqr = chestWorld.distanceToSqr(camera);
             if (distSqr > MAX_DIST_SQR) continue;
 
             float span = (float) Math.sqrt(v.lastWidth * v.lastWidth + v.lastHeight * v.lastHeight);
-            float scale = Mth.clamp(span / HUMANOID_SPAN, 0.58F, 3.40F);
+            // 与 ToughnessCoreRenderer 完全一致的 scale / distScale 曲线，保证胸口菱形与中空表盘内径全距离同心锁定
+            float scale = Mth.clamp(span / HUMANOID_SPAN, 0.62F, 3.60F);
             float dist = (float) Math.sqrt(distSqr);
-            float distScale = Mth.clamp(dist / 16.0F, 1.0F, 1.48F);
+            float distScale = Mth.clamp(dist / 14.0F, 1.0F, 1.70F);
 
             float enter = v.releasing ? 1.0F : smooth(0.02F, 0.38F, v.age);
             float rel = v.releasing ? smooth(0.0F, RELEASE_SEC, v.releaseAge) : 0.0F;
@@ -204,38 +218,52 @@ public final class TimeStopEntityRenderer {
             float minAng = 0.52F - (1.0F - sweepEase) * 2.10F + stopBounce + relRestart * 1.40F + rel * 2.25F;
             float hrAng = 2.58F - (1.0F - sweepEase) * 0.68F - stopBounce * 0.45F + relRestart * 0.45F + rel * 0.70F;
 
+            // 1) 实体脚底冰晶纹理静止环（Mode 1，开启深度测试）
             Vector3f feet = new Vector3f(
                     (float) (v.lastPos.x - camera.x),
                     (float) (v.lastPos.y - camera.y),
                     (float) (v.lastPos.z - camera.z));
-            Vector3f chest = new Vector3f(feet.x, feet.y + v.lastHeight * 0.55F, feet.z);
-
-            Vector3f toCamHoriz = new Vector3f(-chest.x, 0.0F, -chest.z);
-            if (toCamHoriz.lengthSquared() > 1.0E-5F) toCamHoriz.normalize();
-            else toCamHoriz.set(0.0F, 0.0F, 1.0F);
-            Vector3f right = new Vector3f(0.0F, 1.0F, 0.0F).cross(toCamHoriz).normalize();
-            Vector3f up = new Vector3f(toCamHoriz).cross(right).normalize();
-            // 轻微建筑感仰倾，且稳定放在实体身后维持清晰空间纵深
-            Vector3f dialUp = new Vector3f(up).mul(0.96F).add(new Vector3f(toCamHoriz).mul(0.28F)).normalize();
-            Vector3f dialCenter = new Vector3f(chest).sub(new Vector3f(toCamHoriz).mul(Math.max(0.32F, v.lastWidth * 0.50F)));
-
-            // 1) 实体身后银冰精密钟表盘（Mode 0）
-            float dialHalf = 1.02F * scale * distScale;
-            drawDialQuad(pose, dialCenter, right, dialUp, dialHalf, dialHalf,
-                    time, 0.0F, enter, rel, v.dialAlpha, minAng, hrAng, v.seedAngle);
-
-            // 2) 实体脚底冰晶纹理静止环（Mode 1）
-            float footHalf = Math.max(0.62F, v.lastWidth * 0.96F) * (0.90F + 0.10F * distScale);
+            float footHalf = Math.max(0.62F, v.lastWidth * 0.96F) * (0.90F + 0.10F * Math.min(distScale, 1.48F));
             Vector3f footCenter = new Vector3f(feet.x, feet.y + 0.045F, feet.z);
             drawDialQuad(pose, footCenter, axisX, axisZ, footHalf, footHalf,
-                    time, 1.0F, enter, rel, v.dialAlpha * 0.92F, minAng, hrAng, v.seedAngle);
+                    time, 1.0F, enter, rel, v.dialAlpha * 0.92F, minAng, hrAng, v.seedAngle, 0.0F);
+
+            // 2) 收集胸口居中置顶表盘（Mode 0）：墙体射线校验防穿墙
+            if (distSqr < 0.04 || !hasLineOfSight(level, camera, chestWorld)) continue;
+            Vector3f chestRel = new Vector3f(
+                    (float) (chestWorld.x - camera.x),
+                    (float) (chestWorld.y - camera.y),
+                    (float) (chestWorld.z - camera.z));
+            Vector3f[] axes = facingAxes(chestRel);
+            if (axes == null) continue;
+
+            float dialHalf = 0.96F * scale * distScale;
+            float hasCore = BossToughnessClientCache.find(v.entityId) != null ? 1.0F : 0.0F;
+            topDials.add(new DialDraw(distSqr, chestRel, axes[0], axes[1], dialHalf,
+                    enter, rel, v.dialAlpha, minAng, hrAng, v.seedAngle, hasCore));
+        }
+
+        if (topDials.isEmpty()) return;
+
+        // Pass 2（临时关深度测试）：按距相机从远到近排序置顶绘制胸口银冰钟表盘，确保近处目标永远压在远处目标之上
+        if (topDials.size() > 1) {
+            topDials.sort((a, b) -> Double.compare(b.distSqr, a.distSqr));
+        }
+        RenderSystem.disableDepthTest();
+        try {
+            for (DialDraw d : topDials) {
+                drawDialQuad(pose, d.center, d.right, d.up, d.halfSize, d.halfSize,
+                        time, 0.0F, d.enter, d.rel, d.alpha, d.minAng, d.hrAng, d.seed, d.hasCore);
+            }
+        } finally {
+            RenderSystem.enableDepthTest();
         }
     }
 
     private static void drawDialQuad(Matrix4f pose, Vector3f center, Vector3f right, Vector3f up,
                                      float halfW, float halfH, float time, float mode,
                                      float enter, float release, float alpha,
-                                     float minAng, float hrAng, float seed) {
+                                     float minAng, float hrAng, float seed, float hasCore) {
         set("TdTime", time);
         set("TdMode", mode);
         set("TdEnter", enter);
@@ -244,6 +272,7 @@ public final class TimeStopEntityRenderer {
         set("TdMinAng", minAng);
         set("TdHrAng", hrAng);
         set("TdSeed", seed);
+        set("TdHasCore", hasCore);
 
         Vector3f rVec = new Vector3f(right).mul(halfW);
         Vector3f uVec = new Vector3f(up).mul(halfH);
@@ -264,6 +293,24 @@ public final class TimeStopEntityRenderer {
             RenderSystem.setShader(() -> dialShader);
             BufferUploader.drawWithShader(mesh);
         }
+    }
+
+    private static boolean hasLineOfSight(ClientLevel level, Vec3 cam, Vec3 target) {
+        if (cam.distanceToSqr(target) < 4.0) return true;
+        ClipContext ctx = new ClipContext(cam, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                Minecraft.getInstance().player);
+        return level.clip(ctx).getType() == HitResult.Type.MISS;
+    }
+
+    private static Vector3f[] facingAxes(Vector3f center) {
+        Vector3f view = new Vector3f(-center.x, -center.y, -center.z);
+        if (view.lengthSquared() < 1.0E-6F) return null;
+        view.normalize();
+        Vector3f right = new Vector3f(0F, 1F, 0F).cross(view);
+        if (right.lengthSquared() < 1.0E-5F) right.set(1F, 0F, 0F);
+        right.normalize();
+        Vector3f up = new Vector3f(view).cross(right).normalize();
+        return new Vector3f[]{right, up};
     }
 
     private static void set(String name, float value) {

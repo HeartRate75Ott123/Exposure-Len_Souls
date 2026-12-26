@@ -45,13 +45,15 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
     private float footY;
     private final List<Float> captured = new ArrayList<>(1024);
 
+    private static final float MODEL_SCALE = 1.2F;
+
     public Level2StaffCloneRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new GeoModel<>() {
             @Override public ResourceLocation getModelResource(Level2StaffCloneEntity a) { return GEO; }
             @Override public ResourceLocation getTextureResource(Level2StaffCloneEntity a) { return TEX; }
             @Override public ResourceLocation getAnimationResource(Level2StaffCloneEntity a) { return ANIM; }
         });
-        this.shadowRadius = 0.55F;
+        this.shadowRadius = 0.66F;
     }
 
     @Override
@@ -69,10 +71,13 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
             captured.clear();
             footY = (float) Mth.lerp(partialTick, entity.yOld, entity.getY());
         }
+        poseStack.pushPose();
+        poseStack.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         try {
             samplingId = IrisCompat.isRenderingShadowPass() ? 0 : entity.getId();
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         } finally {
+            poseStack.popPose();
             samplingId = 0;
             if (capturing) {
                 capturing = false;
@@ -92,7 +97,7 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
                                   int packedLight, int packedOverlay, int colour) {
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
         if (samplingId != 0 && "chest".equals(bone.getName()) && !bone.isHidden()) {
-            Level2StaffFx.sampleCase(samplingId, poseStack.last().pose());
+            Level2StaffFx.sampleCase(samplingId, poseStack.last().pose(), bone);
         }
         if (!capturing || bone.isHidden()) return;
         Matrix4f poseMat = poseStack.last().pose();

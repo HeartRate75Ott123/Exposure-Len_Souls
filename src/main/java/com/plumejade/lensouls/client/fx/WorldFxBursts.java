@@ -90,13 +90,7 @@ public final class WorldFxBursts {
     }
 
     public static void filterApplied(ClientLevel level, Entity target, float r, float g, float b) {
-        BURSTS.add(new OpticalFilterBurst(target, r, g, b));
-        float scale = bodyScaleOf(target.getBbWidth(), target.getBbHeight());
-        int rgb = (Math.round(clamp01(r) * 255) << 16)
-                | (Math.round(clamp01(g) * 255) << 8)
-                | Math.round(clamp01(b) * 255);
-        CameraPhotonBridge.playFilterCoatingMotes(level,
-                target.position().add(0, target.getBbHeight() * 0.52, 0), rgb, scale);
+        OpticalFilterRenderer.trigger(level, target, r, g, b);
     }
 
     public static void elementSuppress(ClientLevel level, Entity target, float r, float g, float b) {
@@ -1066,73 +1060,7 @@ public final class WorldFxBursts {
     //  Stage 3: 光学玻璃滤镜螺旋 & 元素抑制玄银光圈掐灭
     // =====================================================================
 
-    private static final class OpticalFilterBurst extends BodyFollowBurst {
-        private final float cr, cg, cb;
-
-        OpticalFilterBurst(Entity target, float r, float g, float b) {
-            super(target);
-            this.cr = clamp01(r);
-            this.cg = clamp01(g);
-            this.cb = clamp01(b);
-        }
-
-        @Override
-        protected float duration() {
-            return 0.92F;
-        }
-
-        @Override
-        public void render(Matrix4f pose, Vec3 camera, float time) {
-            float u = Math.min(1.0F, t / duration());
-            if (u >= 1.0F) return;
-            Vector3f center = centerOf(camera);
-            if (center == null) return;
-            float scale = self ? 0.65F : bodyScale();
-            float env = smoothstep(0.0F, 0.14F, u) * (1.0F - smoothstep(0.58F, 1.0F, u));
-
-            WorldFx.Params p = WorldFx.params();
-            p.time = time;
-            p.pulseSpeed = 1.4F;
-            p.pulseSharp = 0.16F;
-            p.edgeSoft = 1.75F;
-            p.coreBoost = 1.10F;
-            p.flicker = 0.08F;
-            p.grow = 1.0F;
-            p.taper = 0.0F;
-            p.alpha = env;
-
-            BufferBuilder buf = WorldFx.begin(p);
-            int rCol = Math.round(115 + 140 * cr);
-            int gCol = Math.round(120 + 135 * cg);
-            int bCol = Math.round(128 + 127 * cb);
-            float radBase = Math.max(0.45F, width * 0.72F) + 0.18F * scale;
-            float hw = 0.044F * (0.72F + 0.36F * scale);
-
-            for (int k = 0; k < 3; k++) {
-                float local = clamp01((u - k * 0.10F) / 0.78F);
-                if (local <= 0.0F || local >= 1.0F) continue;
-                float strandEnv = (float) Math.sin(Math.PI * local);
-                int segs = 18;
-                Vector3f[] pts = new Vector3f[segs];
-                float[] alphas = new float[segs];
-                for (int i = 0; i < segs; i++) {
-                    float q = (float) i / (segs - 1);
-                    float ang = (float) (k * (Math.PI * 2.0 / 3.0) + local * 3.8 + q * 2.8);
-                    float yOff = (-0.52F + q * 0.85F + local * 0.35F) * Math.max(1.2F, height * 0.88F);
-                    float rMul = radBase * (1.06F - 0.16F * local + 0.08F * (float) Math.sin(Math.PI * q));
-                    pts[i] = new Vector3f(center.x + (float) Math.cos(ang) * rMul,
-                            center.y + yOff,
-                            center.z + (float) Math.sin(ang) * rMul);
-                    alphas[i] = (float) Math.sin(Math.PI * q);
-                }
-                WorldFx.polyline(buf, pose, pts, null, hw, rCol, gCol, bCol, Math.round(210 * strandEnv * env), alphas);
-                // 珠光玻璃高光沿边
-                WorldFx.polyline(buf, pose, pts, null, hw * 0.30F, 245, 250, 255, Math.round(180 * strandEnv * env), alphas);
-            }
-
-            WorldFx.flush(buf);
-        }
-    }
+    // 药水玻璃板滤镜已独立迁移至 OpticalFilterRenderer（光学镀膜扫过与棱镜显影 + 第一人称柔和微晕）
 
     private static final class ElementSuppressBurst extends BodyFollowBurst {
         private final float cr, cg, cb;

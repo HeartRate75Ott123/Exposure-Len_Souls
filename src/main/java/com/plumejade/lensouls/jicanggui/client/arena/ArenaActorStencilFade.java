@@ -103,6 +103,7 @@ public final class ArenaActorStencilFade {
     };
 
     private static float opacity = 1.0F;
+    private static boolean inMainLevelPass = false;
     private static boolean stencilPreparedThisFrame = false;
 
     private static boolean glInitAttempted = false;
@@ -163,6 +164,7 @@ public final class ArenaActorStencilFade {
 
     public static void reset() {
         opacity = 1.0F;
+        inMainLevelPass = false;
         stencilPreparedThisFrame = false;
         IRIS_WRAPPER_CACHE.clear();
         VANILLA_WRAPPER_CACHE.clear();
@@ -178,6 +180,7 @@ public final class ArenaActorStencilFade {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
         if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            inMainLevelPass = false;
             stencilPreparedThisFrame = false;
             if (opacity >= 0.999F) {
                 if (!IRIS_WRAPPER_CACHE.isEmpty()) IRIS_WRAPPER_CACHE.clear();
@@ -188,6 +191,7 @@ public final class ArenaActorStencilFade {
         if (stage != RenderLevelStageEvent.Stage.AFTER_SKY) {
             return;
         }
+        inMainLevelPass = true;
         stencilPreparedThisFrame = false;
         if (!ArenaCutsceneClient.isCutsceneActive()
                 && !com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isStencilFadeActive()
@@ -205,9 +209,8 @@ public final class ArenaActorStencilFade {
 
     /** EntityRenderDispatcher 层判定：当前实体是否需要包上模板点阵裁剪。 */
     public static boolean shouldWrapEntity(@Nullable Entity root) {
-        if (!stencilPreparedThisFrame) return false;
+        if (!inMainLevelPass || !stencilPreparedThisFrame) return false;
         if (opacity >= 0.999F || opacity <= HIDDEN_THRESHOLD) return false;
-        if (!CaptureState.isMainPassActive()) return false;
         if (IrisCompat.isRenderingShadowPass()) return false;
         return ArenaCutsceneClient.isCutsceneActor(root)
                 || com.plumejade.lensouls.wenjing.mirage.client.MirageCamera.isCutsceneActor(root)

@@ -32,13 +32,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * N公司2级员工二阶段分裂假身（{@code lensouls:level2_staff_clone}）。
- * <p>
- * <ul>
- *   <li>模型与贴图与真身 <b>100% 完全相同</b>；</li>
- *   <li>唯一视觉破绽：每隔 2.2~3.8s（及受击时）体表突然迸发诡异黏稠的猩红血浆；</li>
- *   <li>与真身一致采用「静立观察（idle / idle_twitch）→ 瞬时滑撤/侧闪/冲步绕背切位 → 出招」节奏，不再循环碎步。</li>
- * </ul>
+ * N公司2级员工二阶段分裂假身（1.5x 实战体型 · 零发呆高欲望绕背夹击 + 主动尖钉叠层 + 实时瞄准追踪）。
  */
 public class Level2StaffCloneEntity extends Monster implements GeoEntity {
 
@@ -57,7 +51,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
     private String currentAction = "clone_emerge";
     private Vec3 launch = Vec3.ZERO;
     private int plasmaCooldown = 50;
-    private int spikeCooldown = 70;
+    private int spikeCooldown = 36;
     private boolean hit1Done, hit2Done;
 
     public Level2StaffCloneEntity(EntityType<? extends Level2StaffCloneEntity> type, Level level) {
@@ -76,8 +70,11 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
 
     public boolean isReadyForCoop() {
         return this.isAlive()
-                && ("idle".equals(currentAction) || "idle_twitch".equals(currentAction))
-                && actionTicks >= 4;
+                && !"clone_emerge".equals(currentAction)
+                && ("idle".equals(currentAction)
+                || "idle_twitch".equals(currentAction)
+                || currentAction.startsWith("slide_")
+                || currentAction.startsWith("flash_"));
     }
 
     @Override
@@ -122,6 +119,16 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.level().isClientSide && this.isAlive()) {
+            float targetYaw = this.getYHeadRot();
+            this.yBodyRot = Mth.approachDegrees(this.yBodyRot, targetYaw, 48.0F);
+            this.setYRot(this.yBodyRot);
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (level().isClientSide || !(level() instanceof ServerLevel sl)) return;
@@ -133,14 +140,14 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         if (--plasmaCooldown <= 0) {
             plasmaCooldown = 44 + this.random.nextInt(32);
             broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_PLASMA_BURST,
-                    this.getX(), this.getY() + 1.05D, this.getZ(), 0, 0, 0, 1.0F, this.getId()));
+                    this.getX(), this.getY() + 1.50D, this.getZ(), 0, 0, 0, 1.35F, this.getId()));
         }
 
         // 若真身已不在，假身立刻爆散
         Level2StaffBossEntity owner = findOwner(sl);
         if (owner == null || !owner.isAlive()) {
             broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_PLASMA_BURST,
-                    this.getX(), this.getY() + 1.0D, this.getZ(), 0, 0, 0, 1.6F, this.getId()));
+                    this.getX(), this.getY() + 1.50D, this.getZ(), 0, 0, 0, 2.0F, this.getId()));
             this.discard();
             return;
         }
@@ -158,7 +165,8 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
 
         switch (currentAction) {
             case "clone_emerge" -> {
-                if (actionTicks >= actionLen) enterObserve(owner);
+                pushVel(Vec3.ZERO);
+                if (actionTicks >= actionLen) chooseNextCloneMove(player, owner, dist, rightNow);
             }
             case "dash_pursuit", "flash_left", "flash_right", "slide_back", "slide_left", "slide_right" -> {
                 boolean dash = currentAction.equals("dash_pursuit");
@@ -169,131 +177,148 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     else if (back) launch = forward.scale(-1.0D);
                     else launch = new Vec3(-forward.z, 0, forward.x)
                             .scale(currentAction.endsWith("right") ? 1 : -1);
+                    var moveSfx = dash
+                            ? ModSounds.LEVEL2_STAFF_DASH.get()
+                            : currentAction.startsWith("flash_")
+                                    ? ModSounds.LEVEL2_STAFF_JUMP.get()
+                                    : ModSounds.LEVEL2_STAFF_DODGE.get();
+                    float moveVol = dash ? 1.38F : currentAction.startsWith("flash_") ? 1.45F : 1.32F;
+                    sl.playSound(null, getX(), getEyeY(), getZ(), moveSfx, SoundSource.HOSTILE, moveVol, 1.02F + random.nextFloat() * 0.12F);
                 }
                 double speed = Level2StaffBossAnimations.speed(currentAction, actionTicks);
-                if (dash) speed = Math.min(speed, Math.max(0, dist - 2.25));
+                if (dash) speed = Math.min(speed, Math.max(0, dist - 2.40D));
                 pushVel(launch.scale(speed));
                 if (speed > .45) broadcastAfterimage(0.34F);
-                boolean landedInReach = dash && actionTicks >= 9 && dist <= 3.4D;
+                boolean landedInReach = dash && actionTicks >= 8 && dist <= 3.75D;
                 if (landedInReach || (dash && actionTicks >= actionLen)) {
-                    if (dist <= 3.6D && (owner.isEnframing() || owner.getCoopDirector().tryClaimToken(2))) {
+                    if (dist <= 3.95D && (owner.isEnframing() || owner.getCoopDirector().tryClaimToken(2))) {
                         playAnim("corner_point", Level2StaffBossAnimations.TICKS_CORNER_POINT);
                     } else {
-                        enterObserve(owner);
+                        chooseNextCloneMove(player, owner, dist, rightNow);
                     }
                 } else if (!dash && actionTicks >= actionLen) {
-                    // 滑撤或侧闪落地后，有机会立刻接远程尖钉或抓拍压制，否则短暂静立观察
-                    if (dist >= 4.2D && dist <= 10.5D && random.nextFloat() < 0.45F && owner.getCoopDirector().tryClaimToken(2)) {
-                        if (spikeCooldown <= 0 && random.nextFloat() < 0.65F) {
+                    // 滑撤或侧闪落地 0 停顿：优先接远程尖钉/抓拍压制，否则立刻再切位
+                    if (dist >= 3.8D && dist <= 12.0D && (back || random.nextFloat() < 0.65F)
+                            && owner.getCoopDirector().tryClaimToken(2)) {
+                        if (spikeCooldown <= 0 && random.nextFloat() < 0.72F) {
                             playAnim("spike_hit", Level2StaffBossAnimations.TICKS_SPIKE_HIT);
                         } else {
                             playAnim("snapshot_counter", Level2StaffBossAnimations.TICKS_SNAPSHOT);
                         }
                     } else {
-                        enterObserve(owner);
+                        chooseNextCloneMove(player, owner, dist, rightNow);
                     }
                 }
             }
             case "corner_point" -> {
                 if (actionTicks == 7 && !hit1Done) {
                     hit1Done = true;
-                    pushVel(strikeDir().scale(0.58D));
+                    pushVel(strikeDir().scale(0.62D));
                     sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_STEEL_SLAM_1.get(), SoundSource.HOSTILE, 1.25F, 1.05F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
-                            getX(), getY() + 1.15, getZ(), strikeDir().x, 0, strikeDir().z, 2.2F, (getId() << 2) | 0));
-                    if (inArc(player, 3.1D)) hitWithNail(player, 7.5F, 1);
+                            getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.7F, (getId() << 2) | 0));
+                    if (inArc(player, 3.65D)) hitWithNail(player, 7.5F, 1);
                 } else if (actionTicks == 16 && !hit2Done) {
                     hit2Done = true;
-                    pushVel(strikeDir().scale(0.55D));
+                    pushVel(strikeDir().scale(0.58D));
                     sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_STEEL_SLAM_2.get(), SoundSource.HOSTILE, 1.25F, 1.02F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
-                            getX(), getY() + 1.15, getZ(), strikeDir().x, 0, strikeDir().z, 2.3F, (getId() << 2) | 1));
-                    if (inArc(player, 3.2D)) hitWithNail(player, 8.5F, 2);
+                            getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.8F, (getId() << 2) | 1));
+                    if (inArc(player, 3.80D)) hitWithNail(player, 8.5F, 2);
                 }
                 if (actionTicks >= actionLen) {
-                    if (dist < 3.4D && random.nextFloat() < 0.60F) {
-                        owner.getCoopDirector().releaseToken(2);
+                    owner.getCoopDirector().releaseToken(2);
+                    if (dist < 4.4D && random.nextFloat() < 0.65F) {
                         playAnim("slide_back", Level2StaffBossAnimations.TICKS_SLIDE);
                     } else {
-                        enterObserve(owner);
+                        chooseNextCloneMove(player, owner, dist, rightNow);
                     }
                 }
             }
             case "spike_hit" -> {
                 if (actionTicks == 9 && !hit1Done) {
                     hit1Done = true;
-                    spikeCooldown = 85;
+                    spikeCooldown = 44;
+                    snapBodyToTarget(player);
                     fireCloneSpike(sl, player, rightNow);
                 }
-                if (actionTicks >= actionLen) enterObserve(owner);
+                if (actionTicks >= actionLen) {
+                    owner.getCoopDirector().releaseToken(2);
+                    chooseNextCloneMove(player, owner, dist, rightNow);
+                }
             }
             case "snapshot_counter" -> {
                 if (actionTicks == 9 && !hit1Done) {
                     hit1Done = true;
-                    pushVel(horizontalDirTo(player).scale(-0.48D));
+                    snapBodyToTarget(player);
+                    pushVel(horizontalDirTo(player).scale(-0.50D));
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
-                            player.getX(), player.getY() + 1.1D, player.getZ(), 0, 0, 0, 1.15F, 0));
-                    if (dist <= 11.0D && hasLineOfSight(player)) {
+                            player.getX(), player.getY() + 1.1D, player.getZ(), 0, 0, 0, 1.20F, 0));
+                    if (dist <= 12.5D && hasLineOfSight(player)) {
                         hitWithNail(player, 6.5F, 2);
                         PacketDistributor.sendToPlayer(player, new NCorpVfxPacket(NCorpVfxPacket.KIND_PHOTO_SCREEN, 0, 0, 0, 0, 0, 0, 1.0F, 0));
                     }
                 }
-                if (actionTicks >= actionLen) enterObserve(owner);
+                if (actionTicks >= actionLen) {
+                    owner.getCoopDirector().releaseToken(2);
+                    chooseNextCloneMove(player, owner, dist, rightNow);
+                }
             }
             default -> {
-                // 静立观察（idle / idle_twitch）→ 瞬间爆发切向真身对侧绕背夹击或直接出招
+                // 假身绝不发呆：极短停顿（<=3 tick）后立即爆发切位或合击
                 pushVel(Vec3.ZERO);
-                boolean crowded = actionTicks >= 4 && dist < 2.6D;
-                if (actionTicks < actionLen && !crowded && dist <= 8.5D) {
-                    return;
+                if (actionTicks >= 3 || dist < 3.5D || dist > 8.0D) {
+                    chooseNextCloneMove(player, owner, dist, rightNow);
                 }
-
-                if (dist > 7.5D) {
-                    playAnim("dash_pursuit", Level2StaffBossAnimations.TICKS_DASH);
-                    return;
-                }
-                if (dist < 2.9D) {
-                    if (owner.getCoopDirector().tryClaimToken(2)) {
-                        playAnim("corner_point", Level2StaffBossAnimations.TICKS_CORNER_POINT);
-                    } else {
-                        playAnim("slide_back", Level2StaffBossAnimations.TICKS_SLIDE);
-                    }
-                    return;
-                }
-
-                // 中距离：优先夺取夹角切位或释放远程尖钉/抓拍协同叠钉
-                if (random.nextFloat() < 0.44F && owner.getCoopDirector().tryClaimToken(2)) {
-                    if (dist <= 4.3D) {
-                        playAnim("dash_pursuit", Level2StaffBossAnimations.TICKS_DASH);
-                    } else if (spikeCooldown <= 0 && random.nextFloat() < 0.60F) {
-                        playAnim("spike_hit", Level2StaffBossAnimations.TICKS_SPIKE_HIT);
-                    } else {
-                        playAnim("snapshot_counter", Level2StaffBossAnimations.TICKS_SNAPSHOT);
-                    }
-                    return;
-                }
-
-                // 朝与真身形成 120°~180° 对角夹击方向爆发侧闪 / 侧滑
-                Vec3 bossFromPlayer = owner.position().subtract(player.position());
-                Vec3 idealDir = bossFromPlayer.lengthSqr() > 0.25D
-                        ? new Vec3(-bossFromPlayer.x, 0, -bossFromPlayer.z).normalize()
-                        : rightNow.scale(random.nextBoolean() ? 1.0D : -1.0D);
-                double dotRight = idealDir.dot(rightNow);
-                boolean flash = random.nextFloat() < 0.55F;
-                String side = dotRight >= 0.0D ? "right" : "left";
-                playAnim((flash ? "flash_" : "slide_") + side,
-                        flash ? Level2StaffBossAnimations.TICKS_FLASH : Level2StaffBossAnimations.TICKS_SLIDE);
             }
         }
     }
 
+    private void chooseNextCloneMove(ServerPlayer player, Level2StaffBossEntity owner, double dist, Vec3 rightNow) {
+        if (dist > 8.0D) {
+            playAnim("dash_pursuit", Level2StaffBossAnimations.TICKS_DASH);
+            return;
+        }
+        if (dist < 3.4D) {
+            if (owner.getCoopDirector().tryClaimToken(2)) {
+                playAnim("corner_point", Level2StaffBossAnimations.TICKS_CORNER_POINT);
+            } else {
+                playAnim("slide_back", Level2StaffBossAnimations.TICKS_SLIDE);
+            }
+            return;
+        }
+
+        // 中距离：高频主动释放尖钉 / 抓拍 / 突进协同压制
+        if (random.nextFloat() < 0.58F && owner.getCoopDirector().tryClaimToken(2)) {
+            if (dist <= 4.6D && random.nextFloat() < 0.45F) {
+                playAnim("dash_pursuit", Level2StaffBossAnimations.TICKS_DASH);
+            } else if (spikeCooldown <= 0 && random.nextFloat() < 0.72F) {
+                playAnim("spike_hit", Level2StaffBossAnimations.TICKS_SPIKE_HIT);
+            } else {
+                playAnim("snapshot_counter", Level2StaffBossAnimations.TICKS_SNAPSHOT);
+            }
+            return;
+        }
+
+        // 朝与真身 120°~180° 夹角爆发侧闪 / 侧滑绕背
+        Vec3 bossFromPlayer = owner.position().subtract(player.position());
+        Vec3 idealDir = bossFromPlayer.lengthSqr() > 0.25D
+                ? new Vec3(-bossFromPlayer.x, 0, -bossFromPlayer.z).normalize()
+                : rightNow.scale(random.nextBoolean() ? 1.0D : -1.0D);
+        double dotRight = idealDir.dot(rightNow);
+        boolean flash = random.nextFloat() < 0.56F;
+        String side = dotRight >= 0.0D ? "right" : "left";
+        playAnim((flash ? "flash_" : "slide_") + side,
+                flash ? Level2StaffBossAnimations.TICKS_FLASH : Level2StaffBossAnimations.TICKS_SLIDE);
+    }
+
     private void fireCloneSpike(ServerLevel sl, ServerPlayer player, Vec3 rightVec) {
-        Vec3 origin = this.getEyePosition().add(rightVec.scale(0.30D)).subtract(0.0D, 0.22D, 0.0D);
+        Vec3 origin = this.getEyePosition().add(rightVec.scale(0.36D)).subtract(0.0D, 0.22D, 0.0D);
         Vec3 targetCenter = player.getEyePosition().subtract(0.0D, 0.30D, 0.0D);
         Vec3 delta = targetCenter.subtract(origin);
         double d = delta.length();
         Vec3 dir = d < 1.0E-4 ? strikeDir() : delta.normalize();
-        float fxRange = (float) Mth.clamp(d + 1.5D, 4.5D, 11.5D);
+        float fxRange = (float) Mth.clamp(d + 1.6D, 4.8D, 13.0D);
 
         sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SPIKE_HIT.get(), SoundSource.HOSTILE, 1.15F, 1.06F);
         Level2StaffSpikeFxPacket pkt = new Level2StaffSpikeFxPacket(
@@ -302,20 +327,13 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
             PacketDistributor.sendToPlayer(sp, pkt);
         }
 
-        if (d <= 11.5D && hasLineOfSight(player)) {
+        if (d <= 13.0D && hasLineOfSight(player)) {
             Vec3 actual = player.getEyePosition().subtract(0.0D, 0.30D, 0.0D).subtract(origin);
             double proj = actual.dot(dir);
-            if (proj > 0.0D && proj <= 11.5D && actual.subtract(dir.scale(proj)).lengthSqr() <= 1.2D * 1.2D) {
+            if (proj > 0.0D && proj <= 13.0D && actual.subtract(dir.scale(proj)).lengthSqr() <= 1.25D * 1.25D) {
                 hitWithNail(player, 6.5F, 2);
             }
         }
-    }
-
-    private void enterObserve(Level2StaffBossEntity owner) {
-        owner.getCoopDirector().releaseToken(2);
-        boolean twitch = random.nextFloat() < 0.28F;
-        playAnim(twitch ? "idle_twitch" : "idle", 10 + random.nextInt(9));
-        pushVel(Vec3.ZERO);
     }
 
     private void hitWithNail(ServerPlayer player, float dmg, int stacks) {
@@ -328,7 +346,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         boolean ok = super.hurt(source, amount);
         if (ok && level() instanceof ServerLevel sl) {
             broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_PLASMA_BURST,
-                    this.getX(), this.getY() + 1.05D, this.getZ(), 0, 0, 0, 0.85F, this.getId()));
+                    this.getX(), this.getY() + 1.50D, this.getZ(), 0, 0, 0, 1.15F, this.getId()));
         }
         return ok;
     }
@@ -338,7 +356,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         super.die(source);
         if (level() instanceof ServerLevel sl) {
             broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_PLASMA_BURST,
-                    this.getX(), this.getY() + 1.0D, this.getZ(), 0, 0, 0, 1.85F, this.getId()));
+                    this.getX(), this.getY() + 1.50D, this.getZ(), 0, 0, 0, 2.15F, this.getId()));
             Level2StaffBossEntity owner = findOwner(sl);
             if (owner != null) {
                 owner.onCloneDefeated();
@@ -358,13 +376,26 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         this.hurtMarked = true;
     }
 
+    private void snapBodyToTarget(LivingEntity target) {
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        float yaw = (float) (Mth.atan2(dz, dx) * (180F / Math.PI)) - 90F;
+        this.yBodyRot = yaw;
+        this.setYHeadRot(yaw);
+        this.setYRot(yaw);
+    }
+
     private void face(LivingEntity target) {
         double dx = target.getX() - this.getX();
         double dz = target.getZ() - this.getZ();
         float yaw = (float) (Mth.atan2(dz, dx) * (180F / Math.PI)) - 90F;
-        this.yHeadRot = Mth.approachDegrees(this.yHeadRot, yaw, 32F);
+        boolean aiming = Level2StaffBossAnimations.isAimTracking(currentAction, actionTicks + 1);
+        float headStep = aiming ? 60F : 36F;
+        float bodyStep = aiming ? 48F : 24F;
+        float nextHead = Mth.approachDegrees(this.yHeadRot, yaw, headStep);
+        this.setYHeadRot(nextHead);
         if (!Level2StaffBossAnimations.committed(currentAction, actionTicks + 1)) {
-            this.yBodyRot = Mth.approachDegrees(this.yBodyRot, yaw, 18F);
+            this.yBodyRot = Mth.approachDegrees(this.yBodyRot, yaw, bodyStep);
             this.setYRot(this.yBodyRot);
         }
     }
@@ -374,8 +405,8 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
     }
 
     private boolean inArc(LivingEntity target, double range) {
-        return horizontalDist(target) <= range && Math.abs(target.getY() - getY()) < 2.5
-                && strikeDir().dot(horizontalDirTo(target)) >= .52 && hasLineOfSight(target);
+        return horizontalDist(target) <= range && Math.abs(target.getY() - getY()) < 3.2D
+                && strikeDir().dot(horizontalDirTo(target)) >= .48 && hasLineOfSight(target);
     }
 
     private double horizontalDist(LivingEntity t) {

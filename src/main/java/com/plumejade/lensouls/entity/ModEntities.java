@@ -57,20 +57,20 @@ public class ModEntities {
                     .clientTrackingRange(8)
                     .build("twitcher"));
 
-    /** N公司2级员工（重制版双阶段 GeckoLib Boss） */
+    /** N公司2级员工（重制版双阶段 GeckoLib Boss，1.2x 实战体型） */
     public static final DeferredHolder<EntityType<?>, EntityType<Level2StaffBossEntity>> LEVEL2_STAFF_BOSS =
             ENTITIES.register("level2_staff_boss", () -> EntityType.Builder.<Level2StaffBossEntity>of(
                             Level2StaffBossEntity::new, MobCategory.MONSTER)
-                    .sized(0.8f, 2.0f)
+                    .sized(0.96f, 2.40f)
                     .clientTrackingRange(24)
                     .updateInterval(2)
                     .build("level2_staff_boss"));
 
-    /** N公司2级员工二阶段假身（同模型贴图，不进 bosses.json，无独立血条） */
+    /** N公司2级员工二阶段假身（同模型贴图与 1.2x 体型，不进 bosses.json，无独立血条） */
     public static final DeferredHolder<EntityType<?>, EntityType<com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity>> LEVEL2_STAFF_CLONE =
             ENTITIES.register("level2_staff_clone", () -> EntityType.Builder.<com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity>of(
                             com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity::new, MobCategory.MONSTER)
-                    .sized(0.8f, 2.0f)
+                    .sized(0.96f, 2.40f)
                     .clientTrackingRange(24)
                     .updateInterval(2)
                     .build("level2_staff_clone"));

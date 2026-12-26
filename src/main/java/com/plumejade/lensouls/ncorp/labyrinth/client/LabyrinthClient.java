@@ -10,10 +10,12 @@ import com.plumejade.lensouls.ncorp.client.fx.LabyrinthNauseaScreenFx;
 import com.plumejade.lensouls.ncorp.labyrinth.Labyrinth;
 import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthServer;
 import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthWire;
+import com.plumejade.lensouls.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -98,7 +100,7 @@ public final class LabyrinthClient {
         NeoForge.EVENT_BUS.register(LabyrinthArt.class);
     }
 
-    /** 右键经验罐头后立即触发：现成拍摄取景框闪白 + 渐强模糊 + 进维蓄焦→快门音链。 */
+    /** 右键经验罐头后立即触发：现成拍摄取景框闪白 + 渐强模糊 + 第一下进维音效 camera_shoot。 */
     private static void playEntryPreFx() {
         ScreenFxManager.push(new PhotoShotScreenFx());
         ScreenFxManager.push(new CanEntryScreenFx());
@@ -133,8 +135,10 @@ public final class LabyrinthClient {
             LabyrinthMusic.onStageChange(s.stage());
 
             if (s.stage() == ARRIVE) {
-                // 刚进维度：播放自定义 GLSL 类反胃波纹扭曲（无原版药水 Effect）
+                // 刚进维度：播放自定义 GLSL 类反胃波纹扭曲 + 第二下进维快门释放音 camera_shot
                 ScreenFxManager.push(new LabyrinthNauseaScreenFx());
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(
+                        ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(), 1.0F, 0.85F));
             } else if (s.stage() == CORRIDOR && prevStage == ARRIVE) {
                 // 镜头平滑落地并归位视角后，中央浮现猩红「？？？」
                 redTextStart = session;
@@ -381,6 +385,8 @@ public final class LabyrinthClient {
 
         int aByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
         int haloA = Mth.clamp(Math.round(alpha * 95.0F), 0, 255);
+        // Minecraft Font.adjustColor() 将 alphaByte <= 3 强制视为 0xFF 满不透明，主字与光晕层分别守卫 >= 4
+        if (aByte < 4 && haloA < 4) return;
         int color = (aByte << 24) | 0xE61C2E;
         int halo = (haloA << 24) | 0x6B040E;
 
@@ -388,9 +394,13 @@ public final class LabyrinthClient {
         g.pose().translate(sw * 0.5F + jx, sh * 0.44F + jy, 0.0F);
         g.pose().scale(2.2F, 2.2F, 1.0F);
         int tw = font.width(text);
-        g.drawString(font, text, -tw / 2 + 1, -font.lineHeight / 2 + 1, halo, false);
-        g.drawString(font, text, -tw / 2 - 1, -font.lineHeight / 2, halo, false);
-        g.drawString(font, text, -tw / 2, -font.lineHeight / 2, color, false);
+        if (haloA >= 4) {
+            g.drawString(font, text, -tw / 2 + 1, -font.lineHeight / 2 + 1, halo, false);
+            g.drawString(font, text, -tw / 2 - 1, -font.lineHeight / 2, halo, false);
+        }
+        if (aByte >= 4) {
+            g.drawString(font, text, -tw / 2, -font.lineHeight / 2, color, false);
+        }
         g.pose().popPose();
     }
 

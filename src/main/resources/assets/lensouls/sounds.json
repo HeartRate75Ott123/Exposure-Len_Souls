@@ -1008,22 +1008,6 @@
       }
     ]
   },
-  "level2_staff.camera_charge_combat": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/camera_charge_combat",
-        "stream": false
-      }
-    ]
-  },
-  "level2_staff.camera_charge_entry": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/camera_charge_entry",
-        "stream": false
-      }
-    ]
-  },
   "level2_staff.camera_shot": {
     "sounds": [
       {
@@ -1097,6 +1081,49 @@
       {
         "name": "lensouls:level2_staff/passive_2",
         "stream": false
+      }
+    ]
+  },
+  "level2_staff.blood_boom": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/blood_boom_1",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/blood_boom_2",
+        "stream": false
+      },
+      {
+        "name": "lensouls:level2_staff/blood_boom_3",
+        "stream": false
+      }
+    ]
+  },
+  "level2_staff.dodge": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/dodge_1",
+        "stream": false,
+        "volume": 1.45
+      }
+    ]
+  },
+  "level2_staff.dash": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/dash_1",
+        "stream": false,
+        "volume": 1.4
+      }
+    ]
+  },
+  "level2_staff.jump": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/flash_1",
+        "stream": false,
+        "volume": 1.6
       }
     ]
   }

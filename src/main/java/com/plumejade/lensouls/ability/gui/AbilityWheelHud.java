@@ -39,10 +39,10 @@ public class AbilityWheelHud {
 
     private static final int ROW_WIDTH = 132;
     private static final int ROW_HEIGHT = 22;
-    /** 整体缩放比例（缩小至原先 75%，为右上角 Xaero 小地图与右下角 Terra 信息栏让位） */
-    private static final float HUD_SCALE = 0.75f;
-    /** 右边距（缩放后 GUI 像素）：略微右移同时让能力文字保持在 Terra 信息栏左侧 */
-    private static final int MARGIN_RIGHT = 28;
+    /** 整体缩放比例（0.85f：略大于 0.75f，仍为右上角 Xaero 小地图与右下角 Terra 信息栏留出空间） */
+    private static final float HUD_SCALE = 0.85f;
+    /** 右边距（缩放后 GUI 像素）：右移贴近右缘，同时保证能力名称核心文字停在 Terra 信息栏左侧 */
+    private static final int MARGIN_RIGHT = 10;
     /** 垂直中心相对屏幕高度的比例（下移避开右上角 Xaero 小地图及坐标文字） */
     private static final float CENTER_Y_RATIO = 0.57f;
     /** 中心上下最多各几行（列表最多 2*WINDOW_MAX+1 = 5 行） */

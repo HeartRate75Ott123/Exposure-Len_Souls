@@ -192,8 +192,11 @@ public final class ScreenFxManager {
             recallCopy = null;
             recallOwner = null;
         }
-        if (state.captureRecall && recallCopy == null) {
-            recallCopy = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+        if (state.captureRecall) {
+            if (recallCopy == null) {
+                recallCopy = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            }
+            // 前摇期间每帧持续刷新旧世界快照，确保传送落点瞬间冻结的是「传送前一刹那」的真实画面
             blit(colorCopy, recallCopy);
             recallOwner = state.recall;
         }

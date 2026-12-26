@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 import static com.plumejade.lensouls.ncorp.labyrinth.Labyrinth.*;
 
 /**
- * 镜像迷宫入维高空俯冲镜头 + 硬件模板点阵玩家模型淡出（仿照文镜 / 季沧癸演出）。
+ * 镜像迷宫入维高空俯冲镜头 + 对话/抽搐电影构图机位 + 硬件模板点阵玩家模型淡出（与季沧癸 / 文镜同款）。
  */
 @OnlyIn(Dist.CLIENT)
 public final class LabyrinthCamera {
@@ -23,25 +23,46 @@ public final class LabyrinthCamera {
     private static final double STENCIL_FAR = 4.2D;
     private static final double STENCIL_NEAR = 0.85D;
     private static final double FALLBACK_HIDE_DIST = 1.35D;
+    private static final double TALK_EASE_SECONDS = 0.42D;
 
     private static double lastDistToEye = 99.0D;
+    @Nullable
+    private static Vec3 talkStartPos;
+    private static float talkStartYaw;
+    private static float talkStartPitch;
+    @Nullable
+    private static Vec3 lockedTalkDir;
 
     private LabyrinthCamera() {}
 
     static void onStageChange(int from, int to) {
-        if (to != ARRIVE) {
+        if (to == TALK) {
+            var mc = LabyrinthClient.mc();
+            Camera cam = mc.gameRenderer.getMainCamera();
+            talkStartPos = cam != null ? cam.getPosition() : null;
+            talkStartYaw = cam != null ? cam.getYRot() : (mc.player != null ? mc.player.getYRot() : 0.0F);
+            talkStartPitch = cam != null ? cam.getXRot() : (mc.player != null ? mc.player.getXRot() : 0.0F);
+            lockedTalkDir = null;
+        }
+        if (to != ARRIVE && to != TALK && to != TWITCH) {
             lastDistToEye = 99.0D;
+            talkStartPos = null;
+            lockedTalkDir = null;
             ArenaActorStencilFade.reset();
         }
     }
 
     static void clear() {
         lastDistToEye = 99.0D;
+        talkStartPos = null;
+        lockedTalkDir = null;
         ArenaActorStencilFade.reset();
     }
 
     public static boolean isStencilFadeActive() {
-        return LabyrinthClient.state != null && LabyrinthClient.stage() == ARRIVE;
+        if (LabyrinthClient.state == null) return false;
+        int st = LabyrinthClient.stage();
+        return st == ARRIVE || st == TALK || st == TWITCH;
     }
 
     public static boolean isCutsceneActor(@Nullable Entity entity) {
@@ -67,10 +88,18 @@ public final class LabyrinthCamera {
             lastDistToEye = 99.0D;
             return null;
         }
-        if (LabyrinthClient.stage() != ARRIVE) return null;
+        int st = LabyrinthClient.stage();
+        if (st == ARRIVE) {
+            return arriveFrame(mc);
+        }
+        if (st == TALK || st == TWITCH) {
+            return dialogueFrame(mc, st == TWITCH);
+        }
+        return null;
+    }
 
+    private static Frame arriveFrame(net.minecraft.client.Minecraft mc) {
         double u = Mth.clamp(LabyrinthClient.stageElapsed() / ARRIVE_SECONDS, 0.0D, 1.0D);
-        // 三次平滑缓出：高空缓慢加速下落，临近机位柔和刹停
         double ease = 1.0D - Math.pow(1.0D - u, 3.0D);
 
         Vec3 eye = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
@@ -90,14 +119,66 @@ public final class LabyrinthCamera {
             float opacity = ArenaActorStencilFade.distanceRamp(dist, STENCIL_NEAR, STENCIL_FAR);
             ArenaActorStencilFade.setOpacity(opacity);
         } else {
-            // 第三人称默认保持完整，仅在机位意外掠过头骨附近时平滑淡出
             float opacity = ArenaActorStencilFade.distanceRamp(dist, STENCIL_NEAR, 2.2D);
             ArenaActorStencilFade.setOpacity(opacity);
         }
 
-        // 视角从微俯视平滑抬升到水平直视走廊深处（yaw = 0 facing +Z）
         float pitch = (float) Mth.lerp(ease, 36.0D, 0.0D);
         float yaw = (float) Mth.lerp(ease, Math.sin(u * Math.PI) * 5.0D, 0.0D);
+        return new Frame(pos, yaw, pitch);
+    }
+
+    /**
+     * 对话 / 抽搐过场电影构图机位（对齐 1.2x 引导体胸肩与头部黄金比例，底部对话框完全不遮挡人物主体）。
+     */
+    private static Frame dialogueFrame(net.minecraft.client.Minecraft mc, boolean twitching) {
+        Vec3 actorPos = new Vec3(LabyrinthClient.originX(), FLOOR, CENTRE_Z);
+        if (mc.level != null && LabyrinthClient.state != null && LabyrinthClient.state.actorId() >= 0) {
+            Entity actor = mc.level.getEntity(LabyrinthClient.state.actorId());
+            if (actor != null && actor.isAlive()) {
+                actorPos = actor.position();
+            }
+        }
+        Vec3 playerEye = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
+        if (lockedTalkDir == null) {
+            Vec3 d = new Vec3(mc.player.getX() - actorPos.x, 0.0D, mc.player.getZ() - actorPos.z);
+            lockedTalkDir = d.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, -1.0D) : d.normalize();
+        }
+        Vec3 fwd = lockedTalkDir;
+        Vec3 right = new Vec3(-fwd.z, 0.0D, fwd.x);
+
+        // 1.2x 员工头顶约在 +2.35 格、视线在 +2.02 格；镜头定于身前 3.35 格、微偏右 0.72 格、高 1.72 格
+        double pushIn = twitching ? Mth.clamp(LabyrinthClient.stageElapsed() / TWITCH_SECONDS, 0.0D, 1.0D) * 0.42D : 0.0D;
+        double jitterX = twitching ? Math.sin(LabyrinthClient.session * 58.0D) * 0.032D : 0.0D;
+        double jitterY = twitching ? Math.cos(LabyrinthClient.session * 71.0D) * 0.024D : 0.0D;
+        Vec3 goalPos = actorPos
+                .add(fwd.scale(3.35D - pushIn))
+                .add(right.scale(0.72D + jitterX))
+                .add(0.0D, 1.72D + jitterY, 0.0D);
+        // 视点略微抬至胸肩与下颌之间（+1.58），让人物头部与帽檐稳居画面中上部，避开底部对话框
+        Vec3 lookTarget = actorPos.add(0.0D, 1.58D, 0.0D);
+        Vec3 lookVec = lookTarget.subtract(goalPos);
+        double horiz = Math.hypot(lookVec.x, lookVec.z);
+        float goalYaw = (float) (Mth.atan2(lookVec.z, lookVec.x) * (180.0D / Math.PI)) - 90.0F;
+        float goalPitch = (float) (-Math.toDegrees(Math.atan2(lookVec.y, Math.max(1.0E-4D, horiz))));
+
+        Vec3 pos = goalPos;
+        float yaw = goalYaw;
+        float pitch = goalPitch;
+        if (!twitching && talkStartPos != null) {
+            double u = Mth.clamp(LabyrinthClient.stageElapsed() / TALK_EASE_SECONDS, 0.0D, 1.0D);
+            double ease = 1.0D - Math.pow(1.0D - u, 3.0D);
+            pos = talkStartPos.lerp(goalPos, ease);
+            yaw = Mth.rotLerp((float) ease, talkStartYaw, goalYaw);
+            pitch = Mth.lerp((float) ease, talkStartPitch, goalPitch);
+        }
+
+        // 若推镜途经或贴近玩家，采用同款 8x8 Bayer 模板点阵淡出，杜绝遮挡与穿模
+        double dist = pos.distanceTo(playerEye);
+        lastDistToEye = dist;
+        float opacity = ArenaActorStencilFade.distanceRamp(dist, STENCIL_NEAR, 2.35D);
+        ArenaActorStencilFade.setOpacity(opacity);
+
         return new Frame(pos, yaw, pitch);
     }
 
@@ -112,17 +193,17 @@ public final class LabyrinthCamera {
         if (mc.player == null || entity != mc.player || !in(mc.level) || LabyrinthClient.state == null) {
             return null;
         }
-        if (LabyrinthClient.stage() == ARRIVE || mc.player.isSpectator()) {
+        int st = LabyrinthClient.stage();
+        if (st == ARRIVE || st == TALK || st == TWITCH || mc.player.isSpectator()) {
             return null;
         }
         Vec3 camPos = camera.getPosition();
         double ox = LabyrinthClient.originX();
-        boolean hallOnly = LabyrinthClient.stage() >= FIGHT;
+        boolean hallOnly = st >= FIGHT;
         if (isInsideCameraEnvelope(camPos.x - ox, camPos.y - FLOOR, camPos.z, hallOnly)) {
             return null;
         }
         Vec3 eye = entity.getEyePosition(partialTick);
-        // 若连眼位都短暂出界则直接钳制眼位
         if (!isInsideCameraEnvelope(eye.x - ox, eye.y - FLOOR, eye.z, hallOnly)) {
             return clampPointToCameraEnvelope(eye, ox, hallOnly);
         }
@@ -142,8 +223,8 @@ public final class LabyrinthCamera {
 
     private static boolean isInsideCameraEnvelope(double lx, double ly, double lz, boolean hallOnly) {
         if (ly < 0.22D) return false;
-        double corCamHW = COR_SHELL_HW - 0.82D; // 4.73（留出立柱/柜体/近裁面安全距离）
-        double hallCamR = 29.00D;               // 留出圆厅档案架前沿 29.36 与近裁面安全距离
+        double corCamHW = COR_SHELL_HW - 0.82D;
+        double hallCamR = 29.00D;
         double dist = Math.hypot(lx, lz - CENTRE_Z);
 
         if (hallOnly) {

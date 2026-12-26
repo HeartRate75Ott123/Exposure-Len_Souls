@@ -85,10 +85,10 @@ public final class NCorpAfterimageManager {
         out.add(v2.x); out.add(v2.y); out.add(v2.z);
         out.add(v3.x); out.add(v3.y); out.add(v3.z);
         out.add(n.x); out.add(n.y); out.add(n.z);
-        out.add(Mth.clamp((v0.y - footY) / 2.0F, 0.0F, 1.0F));
-        out.add(Mth.clamp((v1.y - footY) / 2.0F, 0.0F, 1.0F));
-        out.add(Mth.clamp((v2.y - footY) / 2.0F, 0.0F, 1.0F));
-        out.add(Mth.clamp((v3.y - footY) / 2.0F, 0.0F, 1.0F));
+        out.add(Mth.clamp((v0.y - footY) / 2.4F, 0.0F, 1.0F));
+        out.add(Mth.clamp((v1.y - footY) / 2.4F, 0.0F, 1.0F));
+        out.add(Mth.clamp((v2.y - footY) / 2.4F, 0.0F, 1.0F));
+        out.add(Mth.clamp((v3.y - footY) / 2.4F, 0.0F, 1.0F));
     }
 
     public static boolean wantsRender() {

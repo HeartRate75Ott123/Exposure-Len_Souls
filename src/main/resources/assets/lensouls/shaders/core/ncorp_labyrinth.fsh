@@ -4,10 +4,10 @@
 //  镜像迷宫（N公司暗房血腥走廊 & 猩红荧光灯大厅）程序化 PBR 风格着色器
 //  vMeta.x = 材质ID:
 //    0 = 湿润暗红血泊反光地面（精准对齐走廊灯管与圆厅 6 盏吊灯的倒影 + 抗锯齿地缝）
-//    1 = 工业混凝土暗红钢墙（平墙 X/Z 投影 + 圆墙真圆柱弧长展开 + 抗锯齿板缝与警戒线）
+//    1 = 暗红哑光微渐变墙面（取消网格与红色警戒线，柔和上下渐变 + 灯管洗光）
 //    2 = 天花板暗钢顶棚（抗锯齿工字肋条 + 精准灯具洗光）
 //    3 = 高饱和猩红条形荧光灯管（柔和电流呼吸，无整屏区块频闪）
-//    4 = 工业档案架（vMeta.y > 0.70，竖向分格+层板+档案暗槽）/ 钢构立柱与横梁（三平面拉丝钢板）
+//    4 = 工业档案柜与钢构立柱/横梁（取消网格，纯色哑光微渐变 + 面朝向体积明暗）
 //    5 = 出口信标门 / 战斗猩红封锁闸幕（对称人字警戒纹 + 边缘柔和羽化）
 //    6 = 柔边体积猩红光锥 / 灯管柔光晕（Additive，掠角与边界自动归零）
 //    7 = 深红虚空底幕
@@ -154,41 +154,24 @@ void main() {
         outCol *= 1.0 - max(gridX, gridZ) * 0.40;
         outCol = mix(fogCol, outCol, fogFactor);
     } else if (matId < 1.5) {
-        // ── 1: 工业混凝土暗红钢墙（圆墙真圆柱弧长展开 + 抗锯齿板缝与警戒线） ──
-        float wallU;
-        if (vMeta.y > 0.5) {
-            // 圆厅弧墙：分支切口在正南门洞（无墙），整圈 100% 连续零撕裂零拉伸
-            wallU = atan(worldP.x, worldP.z - 144.0) * 30.8;
-        } else {
-            wallU = abs(N.x) > 0.5 ? worldP.z : worldP.x;
-        }
+        // ── 1: 暗红哑光微渐变墙面（无网格、无红色警戒线，柔和上下渐变 + 灯管洗光） ──
+        float wallH = mix(8.4, 13.4, hallBlend);
+        float hNorm = clamp(worldP.y / wallH, 0.0, 1.0);
+        float baseAO = smoothstep(0.0, 1.25, worldP.y);
+        float topWash = smoothstep(0.08, 0.88, hNorm);
 
-        float grime = fbm2(vec2(wallU * 0.24, worldP.y * 0.42));
-        float drip = smoothstep(0.56, 0.88, vnoise2(vec2(wallU * 1.15, worldP.y * 0.12)));
-        float seam = aaGridLine(wallU * 0.18, 0.055);
-        float hBand = aaGridLine(worldP.y * 0.34, 0.040);
-
-        // 暗房 1.15 格高度的细猩红警戒虚线（抗锯齿过渡，不再硬切闪烁）
-        float warnLine = exp(-abs(worldP.y - 1.15) * 15.0);
-        float dashFw = max(fwidth(wallU * 0.32), 0.01);
-        float dashFrac = fract(wallU * 0.32);
-        float warnDash = smoothstep(0.28 - dashFw, 0.28 + dashFw, dashFrac)
-                       * (1.0 - smoothstep(0.96 - dashFw, 0.96 + dashFw, dashFrac));
-        warnDash = mix(warnDash, 0.68, smoothstep(0.25, 0.70, dashFw));
-
-        float topWash = smoothstep(0.6, 8.8, worldP.y);
         // 走廊按 z = 6, 18, 30... 对齐灯管；圆厅按 6 盏吊灯位置洗光
         float corLampZ = abs(fract(worldP.z / 12.0) - 0.5) * 12.0;
         float corWash = exp(-(corLampZ * corLampZ) * 0.12);
         float hallWash = 0.35 + 0.65 * hallTubeLight(worldP.xz, 0.012);
         float lampWash = mix(corWash, hallWash, hallBlend);
 
-        vec3 concrete = vec3(0.062, 0.026, 0.033) * (0.68 + 0.60 * grime);
-        concrete = mix(concrete, vec3(0.19, 0.014, 0.024), drip * 0.50);
-        concrete += vec3(0.45, 0.036, 0.070) * topWash * (0.24 + 0.56 * lampWash) * lampPulse;
-        concrete += vec3(0.74, 0.06, 0.11) * warnLine * warnDash * (0.35 + 0.45 * LabPhase) * lampPulse;
-        concrete *= 1.0 - max(seam, hBand) * 0.44;
-        outCol = mix(fogCol, concrete, fogFactor);
+        vec3 wallBottom = vec3(0.038, 0.011, 0.017);
+        vec3 wallTop = vec3(0.088, 0.024, 0.034);
+        vec3 wallCol = mix(wallBottom, wallTop, smoothstep(0.0, 1.0, hNorm)) * (0.82 + 0.18 * baseAO);
+        wallCol += vec3(0.36, 0.028, 0.056) * topWash * (0.24 + 0.56 * lampWash) * lampPulse;
+        wallCol += vec3(0.18, 0.016, 0.028) * fresnel * 0.25 * lampPulse;
+        outCol = mix(fogCol, wallCol, fogFactor);
     } else if (matId < 2.5) {
         // ── 2: 天花板暗钢顶棚 ──
         float ribX = aaGridLine(worldP.x * 0.25, 0.09);
@@ -212,37 +195,36 @@ void main() {
         outCol = hotRed * (0.94 + 0.18 * gentleHum);
         alpha = 1.0;
     } else if (matId < 4.5) {
-        // ── 4: 档案架正面（vMeta.y > 0.70）vs 工业钢构立柱/横梁/侧顶板 ──
-        vec2 horizTan = normalize(vec2(-N.z, N.x) + vec2(1e-5, 0.0));
-        float faceU = dot(worldP.xz, horizTan);
+        // ── 4: 档案柜与工业钢构（纯色哑光微渐变，无网格无接缝，靠面朝向与高度渐变塑形） ──
+        float corLampZ = abs(fract(worldP.z / 12.0) - 0.5) * 12.0;
+        float corWash = exp(-(corLampZ * corLampZ) * 0.10);
+        float hallWash = 0.40 + 0.60 * hallTubeLight(worldP.xz, 0.014);
+        float lampWash = mix(corWash, hallWash, hallBlend);
+        float heightGrad = smoothstep(0.0, 6.2, worldP.y);
+        float baseAO = smoothstep(0.0, 0.65, worldP.y);
+
+        // 柔和方向明暗：区分柱体与柜体的相邻立面与顶底面，无网格也能清晰呈现棱角体积感
+        float horizMask = 1.0 - abs(N.y);
+        float horizDir = dot(normalize(N.xz + vec2(1e-5, 0.0)), vec2(0.62, 0.7846));
+        float faceShade = 0.78 + 0.18 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0)
+                        + 0.09 * horizMask * (0.5 + 0.5 * horizDir);
+
         if (vMeta.y > 0.70) {
-            // 档案架正面：精确切向 1:1 比例的水平层板 + 竖向柜格隔板 + 暗色档案插槽
-            float shelfBar = aaGridLine(worldP.y * 1.15, 0.14);
-            float bayBar = aaGridLine(faceU * 0.85, 0.10);
-            float frameMask = max(shelfBar, bayBar);
-
-            float folderCell = hash21(vec2(floor(faceU * 3.4), floor(worldP.y * 1.15)));
-            float slotShade = 0.55 + 0.45 * folderCell;
-            vec3 recessedSlot = vec3(0.018, 0.007, 0.010) * slotShade;
-            vec3 steelFrame = vec3(0.072, 0.022, 0.030);
-
-            vec3 rackCol = mix(recessedSlot, steelFrame, frameMask);
-            float topRim = smoothstep(2.0, 5.8, worldP.y);
-            rackCol += vec3(0.28, 0.024, 0.046) * (0.14 + 0.24 * topRim + fresnel * 0.28) * lampPulse;
+            // 档案柜正面：略深沉的暗酒红微渐变（与侧/顶面拉开层次）
+            vec3 frontLow = vec3(0.048, 0.014, 0.021);
+            vec3 frontHigh = vec3(0.095, 0.028, 0.040);
+            vec3 rackCol = mix(frontLow, frontHigh, heightGrad) * faceShade * (0.84 + 0.16 * baseAO);
+            rackCol += vec3(0.26, 0.026, 0.046) * (0.14 + 0.30 * lampWash + 0.16 * heightGrad) * lampPulse;
+            rackCol += vec3(0.32, 0.038, 0.062) * fresnel * 0.32 * lampPulse;
             outCol = mix(fogCol, rackCol, fogFactor);
         } else {
-            // 工业钢构（立柱/横梁/桁架/门框/柜顶）：三平面+切向坐标，旋转立柱与水平面均无拉伸
-            vec2 triUV = abs(N.y) > 0.5
-                    ? worldP.xz
-                    : vec2(faceU, worldP.y);
-            float brush = fbm2(triUV * vec2(0.85, 0.35));
-            float panelJoint = max(aaGridLine(triUV.x * 0.50, 0.05), aaGridLine(triUV.y * 0.50, 0.05));
-            float dirShade = 0.76 + 0.24 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-            float tone = clamp(vMeta.y, 0.2, 0.65);
-
-            vec3 steel = mix(vec3(0.024, 0.010, 0.014), vec3(0.068, 0.020, 0.028), tone * 0.9 + brush * 0.35);
-            steel *= dirShade * (1.0 - panelJoint * 0.28);
-            steel += vec3(0.30, 0.026, 0.050) * (fresnel * 0.34 + 0.08 * smoothstep(2.0, 9.0, worldP.y)) * lampPulse;
+            // 工业钢构（立柱底座/柱身/柱帽、横梁、桁架、门框、柜侧/柜顶）：干净暗钢红微渐变
+            float tone = clamp(vMeta.y, 0.28, 0.65);
+            vec3 steelLow = mix(vec3(0.056, 0.020, 0.028), vec3(0.108, 0.038, 0.050), tone);
+            vec3 steelHigh = mix(vec3(0.092, 0.032, 0.044), vec3(0.162, 0.058, 0.072), tone);
+            vec3 steel = mix(steelLow, steelHigh, heightGrad) * faceShade * (0.86 + 0.14 * baseAO);
+            steel += vec3(0.32, 0.034, 0.060) * (0.18 + 0.48 * lampWash) * (0.52 + 0.48 * heightGrad) * lampPulse;
+            steel += vec3(0.38, 0.046, 0.074) * fresnel * 0.38 * lampPulse;
             outCol = mix(fogCol, steel, fogFactor);
         }
     } else if (matId < 5.5) {

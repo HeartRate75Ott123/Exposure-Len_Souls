@@ -15,7 +15,6 @@
 in vec2 wfUv;
 out vec4 fragColor;
 
-uniform float WfTime;
 uniform float WfProgress;
 uniform float WfAlpha;
 uniform float WfSeed;
@@ -74,9 +73,9 @@ void main() {
 
     // ---- 1) 四角独立切角光学对焦框（利用对称象限 abs(p)） ----
     vec2 ap = abs(p);
-    float boxR = mix(0.84, 0.50, lockEase) - snapBounce + exitExpand * 0.14;
-    float armLen = 0.21;
-    float bevel = 0.055; // 45° 外切角，工业精密感
+    float boxR = mix(0.88, 0.56, lockEase) - snapBounce + exitExpand * 0.12;
+    float armLen = 0.24;
+    float bevel = 0.062; // 45° 外切角，工业精密感
     // 三段构成一枚切角对焦臂：水平臂 -> 45° 切角 -> 竖直臂
     vec2 vH0 = vec2(boxR - armLen, boxR);
     vec2 vH1 = vec2(boxR - bevel, boxR);
@@ -87,10 +86,10 @@ void main() {
         min(wfSegDist(ap, vH1, vV1), wfSegDist(ap, vV1, vV0))
     );
     // 外侧短定位刻度耳（体现精密光学仪器）
-    float dEar = wfSegDist(ap, vec2(boxR + 0.032, boxR - 0.032), vec2(boxR + 0.088, boxR - 0.088));
-    float bracketFill = wfStroke(dBracket, 0.023, aa);
-    float bracketBorder = wfStroke(dBracket, 0.039, aa * 1.3);
-    float earFill = wfStroke(dEar, 0.012, aa) * 0.78;
+    float dEar = wfSegDist(ap, vec2(boxR + 0.032, boxR - 0.032), vec2(boxR + 0.095, boxR - 0.095));
+    float bracketFill = wfStroke(dBracket, 0.029, aa);
+    float bracketBorder = wfStroke(dBracket, 0.048, aa * 1.3);
+    float earFill = wfStroke(dEar, 0.015, aa) * 0.85;
 
     // ---- 2) 两段不同半径的精密光学对焦弧（反向轻转至锁焦瞬间停顿） ----
     float ang = atan(p.y, p.x);
@@ -102,17 +101,17 @@ void main() {
     // 外弧：对置两段 68° 弧线
     float daOut = min(wfAngDist(ang, 0.7854 + rotOuter), wfAngDist(ang, -2.3562 + rotOuter));
     float outerSpan = 1.0 - smoothstep(0.56, 0.62, daOut);
-    float outerArc = wfStroke(abs(r - rOuter), 0.016, aa) * outerSpan;
-    float outerArcInk = wfStroke(abs(r - rOuter), 0.028, aa * 1.3) * outerSpan;
+    float outerArc = wfStroke(abs(r - rOuter), 0.020, aa) * outerSpan;
+    float outerArcInk = wfStroke(abs(r - rOuter), 0.034, aa * 1.3) * outerSpan;
     // 外弧附带极细刻度点（每 15° 一个小刻度）
     float tickPhase = abs(sin((ang - rotOuter) * 12.0));
-    float outerTicks = wfStroke(abs(r - (rOuter + 0.030)), 0.014, aa)
-                     * smoothstep(0.86, 0.96, tickPhase) * outerSpan * 0.65;
+    float outerTicks = wfStroke(abs(r - (rOuter + 0.034)), 0.016, aa)
+                     * smoothstep(0.86, 0.96, tickPhase) * outerSpan * 0.72;
 
     // 内弧：错开 90° 的两段 54° 更细对焦弧
     float daIn = min(wfAngDist(ang, -0.7854 + rotInner), wfAngDist(ang, 2.3562 + rotInner));
     float innerSpan = 1.0 - smoothstep(0.42, 0.48, daIn);
-    float innerArc = wfStroke(abs(r - rInner), 0.011, aa) * innerSpan * 0.85;
+    float innerArc = wfStroke(abs(r - rInner), 0.014, aa) * innerSpan * 0.88;
 
     // ---- 3) 极细四向光学轴线（仅留在内外弧之间，绝不穿过中心菱形） ----
     float axisH = wfStroke(ap.y, 0.0085, aa)

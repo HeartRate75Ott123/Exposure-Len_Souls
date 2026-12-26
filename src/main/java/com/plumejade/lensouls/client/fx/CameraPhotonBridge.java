@@ -194,14 +194,31 @@ public final class CameraPhotonBridge {
         }
     }
 
-    /** 药水滤镜施加：珠光上升微尘。 */
+    /** 药水滤镜施加：保留高饱和药水主色的上升镀膜珠光微尘（不漂白发灰）。 */
     public static void playFilterCoatingMotes(Level level, Vec3 center, int rgb, float scale) {
-        if (level == null) return;
+        if (level == null || center == null) return;
         try {
             float s = clamp(scale, 0.55F, 3.2F);
             FX fx = new FX();
-            fx.getFxData().objects().add(motes(0.46F * s, lerpRgb(rgb, 0xFFFFFF, 0.35F), 20, 10, 1.6F, clamp(0.066F * s, 0.044F, 0.12F), 0.82F, -0.06F));
-            fx.getFxData().objects().add(sparks(0.32F * s, 0xF6FAFF, 14, 6, 1.8F, clamp(0.048F * s, 0.034F, 0.088F), 0.76F));
+            int hiCol = lerpRgb(rgb, 0xFFFFFF, 0.45F);
+            int deepCol = lerpRgb(rgb, 0x080C12, 0.52F);
+
+            ParticleConfig coating = base(22, rgb, 0.84F, 18);
+            Sphere shell = new Sphere();
+            shell.setRadius(0.46F * s);
+            shell.setRadiusThickness(0.42F);
+            coating.shape.setShape(shell);
+            coating.setStartSpeed(new RandomConstant(0.45F, 1.35F));
+            float sz = clamp(0.064F * s, 0.042F, 0.115F);
+            coating.setStartSize(new NumberFunction3(sz, sz, sz));
+            addBurst(coating, 0, 9);
+            applyColorRamp(coating, hiCol, rgb, deepCol, 0.84F);
+            applySizeCurve(coating, 0.30F, 1.15F, 0.0F);
+            applyDrag(coating, 0.93F, -0.075F);
+            fx.getFxData().objects().add(new ConfiguredEmitter(coating));
+
+            fx.getFxData().objects().add(sparks(0.30F * s, hiCol, 12, 5, 1.7F,
+                    clamp(0.040F * s, 0.028F, 0.075F), 0.74F));
             spawn(level, center, fx, null);
         } catch (Throwable ignored) {
         }

@@ -8,6 +8,7 @@ import com.plumejade.lensouls.ncorp.client.fx.CanEntryScreenFx;
 import com.plumejade.lensouls.ncorp.client.fx.LabyrinthGlitchScreenFx;
 import com.plumejade.lensouls.ncorp.client.fx.LabyrinthNauseaScreenFx;
 import com.plumejade.lensouls.ncorp.labyrinth.Labyrinth;
+import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthBounds;
 import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthServer;
 import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthWire;
 import com.plumejade.lensouls.sound.ModSounds;
@@ -193,10 +194,8 @@ public final class LabyrinthClient {
 
         LabyrinthMusic.manage();
 
-        // 客户端同步软贴墙滑动（与服务端边界一致，消除疾跑贴墙瞬间穿柱与服务端拉回闪回）
-        if (!mc.player.isSpectator() && (stage() == CORRIDOR || stage() == FIGHT || stage() == VICTORY)) {
-            applyClientSoftBounds(mc.player, stage() >= FIGHT);
-        }
+        // 处理跳过发包流程或在移动包之后直接改坐标的情况。
+        applyBounds(mc.player);
 
         // 长廊徒步期间间歇随机出现 Glitch 故障效果（越靠近大厅越频繁/明显）
         if (stage() == CORRIDOR && mc.player.getZ() < HALL_JOIN_Z + 8.0D) {
@@ -224,60 +223,28 @@ public final class LabyrinthClient {
         }
     }
 
-    /** 客户端同步软贴墙滑动（与服务端边界完全同源，贴墙行走只抵消法向速度、不回弹不穿柱）。 */
-    private static void applyClientSoftBounds(LocalPlayer player, boolean hallOnly) {
+    private static boolean boundsActive(LocalPlayer player) {
+        int st = stage();
+        return (st == CORRIDOR || st == FIGHT || st == VICTORY)
+                && player == mc().player && in(player.level()) && player.isAlive() && !player.isSpectator();
+    }
+
+    public static Vec3 clipMove(LocalPlayer player, Vec3 movement) {
+        if (!boundsActive(player)) return movement;
+        return LabyrinthBounds.clipMove(player.position(), movement, originX(), stage() >= FIGHT);
+    }
+
+    public static void applyBounds(LocalPlayer player) {
+        if (!boundsActive(player)) return;
+        boolean hallOnly = stage() >= FIGHT;
         double cx = originX();
-        double px = player.getX();
-        double py = player.getY();
-        double pz = player.getZ();
-
-        double targetX = px;
-        double targetZ = pz;
-        double targetY = Mth.clamp(py, FLOOR, FLOOR + (pz < JOIN_Z ? 5.6D : 11.2D));
-        double hallMaxR = WALK_HALL_R;
-        double corHW = WALK_CORRIDOR_HW;
-        double gateZ = FIGHT_GATE_Z + 0.55D;
-
-        double dx = px - cx;
-        double dz = pz - CENTRE_Z;
-        double dist = Math.hypot(dx, dz);
-
-        if (hallOnly) {
-            if (dist > hallMaxR) {
-                double k = hallMaxR / dist;
-                targetX = cx + dx * k;
-                targetZ = CENTRE_Z + dz * k;
-            }
-            if (targetZ < gateZ) {
-                targetZ = gateZ;
-            }
-        } else {
-            boolean inCorridor = pz >= WALK_CORRIDOR_MIN_Z && pz <= CENTRE_Z && Math.abs(dx) <= corHW;
-            boolean inHall = dist <= hallMaxR;
-            if (!inCorridor && !inHall) {
-                double joinThreshold = CENTRE_Z - Math.sqrt(Math.max(1.0D, hallMaxR * hallMaxR - corHW * corHW));
-                if (pz < joinThreshold) {
-                    targetX = Mth.clamp(px, cx - corHW, cx + corHW);
-                    targetZ = Math.max(pz, WALK_CORRIDOR_MIN_Z);
-                } else {
-                    double k = hallMaxR / Math.max(0.001D, dist);
-                    targetX = cx + dx * k;
-                    targetZ = CENTRE_Z + dz * k;
-                }
-            }
-        }
-
-        double corrX = targetX - px;
-        double corrZ = targetZ - pz;
-        if (Math.abs(corrX) > 1.0E-4D || Math.abs(corrZ) > 1.0E-4D || Math.abs(targetY - py) > 1.0E-3D) {
-            player.setPos(targetX, targetY, targetZ);
-            Vec3 vel = player.getDeltaMovement();
-            double vx = vel.x, vy = vel.y, vz = vel.z;
-            if (corrX * vx < 0.0D) vx = 0.0D;
-            if (corrZ * vz < 0.0D) vz = 0.0D;
-            if ((targetY - py) * vy < 0.0D) vy = 0.0D;
-            player.setDeltaMovement(vx, vy, vz);
-        }
+        Vec3 pos = player.position();
+        Vec3 target = LabyrinthBounds.limit(pos, cx, hallOnly);
+        if (target.distanceToSqr(pos) > 1.0E-12D) player.setPos(target);
+        Vec3 velocity = player.getDeltaMovement();
+        Vec3 slide = LabyrinthBounds.slide(target, velocity, cx, hallOnly);
+        if (pos.y < FLOOR && slide.y < 0) slide = new Vec3(slide.x, 0, slide.z);
+        if (slide != velocity) player.setDeltaMovement(slide);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

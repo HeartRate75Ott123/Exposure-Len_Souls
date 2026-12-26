@@ -654,60 +654,28 @@ public final class LabyrinthServer {
             }
         }
 
-        /** 无缝走廊 + 大厅软碰撞边界（走廊矩形与圆厅圆盘平滑并集，扣除人物碰撞半径后绝不擦柱/擦柜，且不抢鼠标朝向）。 */
+        /** 正常贴墙由本地移动预测完成。仅对越过容差的异常位置发传送包。 */
         void applySeamlessBounds(boolean hallOnly) {
-            double px = player.getX();
-            double pz = player.getZ();
-            double py = player.getY();
-            double cx = x();
+            Vec3 pos = player.position();
+            Vec3 target = LabyrinthBounds.limit(pos, x(), hallOnly);
+            Vec3 velocity = player.getDeltaMovement();
+            Vec3 slide = LabyrinthBounds.slide(target, velocity, x(), hallOnly);
+            if (pos.y < FLOOR && slide.y < 0) slide = new Vec3(slide.x, 0, slide.z);
+            if (slide != velocity) player.setDeltaMovement(slide);
 
-            double targetX = px;
-            double targetZ = pz;
-            double targetY = Mth.clamp(py, FLOOR, FLOOR + (pz < JOIN_Z ? 5.6D : 11.2D));
-            double hallMaxR = WALK_HALL_R;          // 28.40（+0.30 半径 = 28.70 < 档案架前沿 29.36）
-            double corHW = WALK_CORRIDOR_HW;        // 4.25（+0.30 半径 = 4.55 < 立柱前沿 4.83）
-            double gateZ = FIGHT_GATE_Z + 0.55D;    // 战斗封锁光幕内侧安全线
+            boolean horizontal = Math.hypot(target.x - pos.x, target.z - pos.z) > 0.04D;
+            boolean vertical = Math.abs(target.y - pos.y) > 0.05D;
+            if (!horizontal && !vertical) return;
 
-            double dx = px - cx;
-            double dz = pz - CENTRE_Z;
-            double dist = Math.hypot(dx, dz);
-
-            if (hallOnly) {
-                if (dist > hallMaxR) {
-                    double k = hallMaxR / dist;
-                    targetX = cx + dx * k;
-                    targetZ = CENTRE_Z + dz * k;
-                }
-                if (targetZ < gateZ) {
-                    targetZ = gateZ;
-                }
-            } else {
-                // 并集判定：在走廊通道内（含延伸入圆厅的门洞喉道）或在圆厅圆盘内均合法
-                boolean inCorridor = pz >= WALK_CORRIDOR_MIN_Z && pz <= CENTRE_Z && Math.abs(dx) <= corHW;
-                boolean inHall = dist <= hallMaxR;
-                if (!inCorridor && !inHall) {
-                    double joinThreshold = CENTRE_Z - Math.sqrt(Math.max(1.0D, hallMaxR * hallMaxR - corHW * corHW));
-                    if (pz < joinThreshold) {
-                        targetX = Mth.clamp(px, cx - corHW, cx + corHW);
-                        targetZ = Math.max(pz, WALK_CORRIDOR_MIN_Z);
-                    } else {
-                        double k = hallMaxR / Math.max(0.001D, dist);
-                        targetX = cx + dx * k;
-                        targetZ = CENTRE_Z + dz * k;
-                    }
-                }
+            // 1.21.1 teleport 接收绝对目标，RelativeMovement 只决定发包时相对哪个轴。
+            var flags = EnumSet.of(RelativeMovement.Y_ROT, RelativeMovement.X_ROT);
+            if (!vertical) flags.add(RelativeMovement.Y);
+            if (!horizontal) {
+                flags.add(RelativeMovement.X);
+                flags.add(RelativeMovement.Z);
             }
-
-            if (Math.abs(targetX - px) > 0.04D || Math.abs(targetZ - pz) > 0.04D) {
-                player.setPos(targetX, targetY, targetZ);
-                // 保持客户端视角绝对不受影响（相对朝向偏移 = 0），彻底消灭贴墙转视角鬼畜抖动
-                player.connection.teleport(targetX, targetY, targetZ, 0.0F, 0.0F,
-                        Set.of(RelativeMovement.Y_ROT, RelativeMovement.X_ROT));
-                player.hurtMarked = true;
-            } else if (Math.abs(targetY - py) > 0.05D) {
-                player.connection.teleport(0, targetY, 0, 0, 0, Set.of(
-                        RelativeMovement.X, RelativeMovement.Z, RelativeMovement.Y_ROT, RelativeMovement.X_ROT));
-            }
+            player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot(), flags);
+            if (horizontal) player.hurtMarked = true;
         }
     }
 }

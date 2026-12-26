@@ -47,6 +47,7 @@
     "client.VirtualHandCameraMixin",
     "client.VirtualHandPlayerMixin",
     "client.PlayerClientMixin",
+    "client.LabyrinthMovementMixin",
     "client.MultiPlayerGameModeMixin",
     "client.GameRendererFrameEndMixin",
     "client.LevelRendererMixin",

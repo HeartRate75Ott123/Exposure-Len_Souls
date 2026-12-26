@@ -1,0 +1,15 @@
+{
+    "vertex": "lensouls:spatial_warp_dome",
+    "fragment": "lensouls:spatial_warp_dome",
+    "samplers": [],
+    "attributes": [ "Position", "UV0" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "SwCenter", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "SwTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SwAlpha", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SwOpen", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "SwInside", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

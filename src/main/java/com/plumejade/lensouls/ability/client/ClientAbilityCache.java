@@ -160,7 +160,7 @@ public class ClientAbilityCache {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
         if (!mc.player.level().dimension().location().toString().equals(warpDimension)) return false;
-        double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+        double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) * 2.0;
         return target.distanceToSqr(warpCenter) <= range * range;
     }
 
@@ -173,7 +173,7 @@ public class ClientAbilityCache {
         if (mc.player == null) return 0;
         if (!mc.player.level().dimension().location().toString().equals(warpDimension)) return 0;
         double playerDist = mc.player.position().distanceTo(warpCenter);
-        double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+        double range = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) * 2.0;
         return playerDist + range;
     }
 
@@ -184,7 +184,7 @@ public class ClientAbilityCache {
         if (mc.player == null) return 0;
         if (!mc.player.level().dimension().location().toString().equals(warpDimension)) return 0;
         double playerDist = mc.player.position().distanceTo(warpCenter);
-        double range = mc.player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        double range = mc.player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) * 2.0;
         return playerDist + range;
     }
 }

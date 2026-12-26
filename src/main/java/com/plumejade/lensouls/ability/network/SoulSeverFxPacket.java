@@ -21,13 +21,15 @@ public class SoulSeverFxPacket implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf, SoulSeverFxPacket> STREAM_CODEC =
             StreamCodec.ofMember(SoulSeverFxPacket::encode, SoulSeverFxPacket::new);
 
+    private final int targetId;
     private final double x;
     private final double y;
     private final double z;
     private final float height;
     private final boolean success;
 
-    public SoulSeverFxPacket(double x, double y, double z, float height, boolean success) {
+    public SoulSeverFxPacket(int targetId, double x, double y, double z, float height, boolean success) {
+        this.targetId = targetId;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -36,6 +38,7 @@ public class SoulSeverFxPacket implements CustomPacketPayload {
     }
 
     private SoulSeverFxPacket(FriendlyByteBuf buf) {
+        this.targetId = buf.readVarInt();
         this.x = buf.readDouble();
         this.y = buf.readDouble();
         this.z = buf.readDouble();
@@ -44,6 +47,7 @@ public class SoulSeverFxPacket implements CustomPacketPayload {
     }
 
     private void encode(FriendlyByteBuf buf) {
+        buf.writeVarInt(targetId);
         buf.writeDouble(x);
         buf.writeDouble(y);
         buf.writeDouble(z);
@@ -65,11 +69,12 @@ public class SoulSeverFxPacket implements CustomPacketPayload {
                 var pos = new net.minecraft.world.phys.Vec3(packet.x, packet.y, packet.z);
 
                 // 世界空间：魂火环 + 魂丝
-                com.plumejade.lensouls.client.fx.WorldFxBursts.soulSever(level, pos, packet.height, packet.success);
+                com.plumejade.lensouls.client.fx.WorldFxBursts.soulSever(level, packet.targetId, pos, packet.height, packet.success);
                 // 屏幕空间：绿色魂雾 + 从目标扩散的绿环（环心 = 身体中心，见 SoulSeverScreenFx）
                 com.plumejade.lensouls.client.fx.ScreenFxManager.push(
-                        new com.plumejade.lensouls.client.fx.SoulSeverScreenFx(pos, packet.height, packet.success));
-            } catch (Throwable ignored) {
+                        new com.plumejade.lensouls.client.fx.SoulSeverScreenFx(packet.targetId, pos, packet.height, packet.success));
+            } catch (RuntimeException ex) {
+                com.plumejade.lensouls.LenSouls.LOGGER.error("Soul sever FX", ex);
             }
         });
     }

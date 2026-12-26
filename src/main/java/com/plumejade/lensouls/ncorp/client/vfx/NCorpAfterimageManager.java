@@ -107,13 +107,15 @@ public final class NCorpAfterimageManager {
         Matrix4f id = new Matrix4f();
         float cx = (float) cam.x, cy = (float) cam.y, cz = (float) cam.z;
 
+        RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.depthMask(false);
         RenderSystem.enableCull();
 
         if (shader != null) {
             WenJingShaders.setUniform(shader, "Time", timeSec);
             WenJingShaders.setUniform(shader, "Mode", 0.0F);
-            WenJingShaders.setUniform(shader, "Intensity", 0.96F);
+            WenJingShaders.setUniform(shader, "Intensity", 1.18F);
         }
 
         Iterator<Ghost> it = GHOSTS.iterator();
@@ -124,9 +126,9 @@ public final class NCorpAfterimageManager {
                 it.remove();
                 continue;
             }
-            float fadeIn = Mth.clamp(t / 0.12F, 0.0F, 1.0F);
-            float fadeOut = (1.0F - t) * (1.0F - t * 0.55F);
-            float alpha = 0.68F * fadeIn * fadeOut;
+            float fadeIn = Mth.clamp(t / 0.10F, 0.0F, 1.0F);
+            float fadeOut = (1.0F - t) * (1.0F - t * 0.45F);
+            float alpha = 0.84F * fadeIn * fadeOut;
             if (alpha <= 0.02F) continue;
 
             float r = ((g.color >> 16) & 0xFF) / 255.0F;

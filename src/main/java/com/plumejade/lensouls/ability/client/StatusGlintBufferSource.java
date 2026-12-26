@@ -2,114 +2,88 @@ package com.plumejade.lensouls.ability.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.logging.LogUtils;
+import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.plumejade.lensouls.boss.BossToughnessClientCache;
-import com.plumejade.lensouls.boss.InvincibleGlintRenderTypes;
 import com.plumejade.lensouls.boss.StunGlintRenderTypes;
+import com.plumejade.lensouls.client.fx.TimeStopEntityRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import org.joml.Matrix4f;
-import org.slf4j.Logger;
 
 /**
- * 状态光效 BufferSource 包装器（顶点双写方案）。
+ * 实体贴身能量流光包裹 BufferSource 包装器（破定红态 + 时停蓝态同构镜像）。
  * <p>
- * 仿原版 {@code OutlineBufferSource}（光灵箭发光）：在 {@code getBuffer} 层把
- * 实体的每个顶点同时写入主渲染类型与状态光效类型，对任何渲染器（原版、
- * GeckoLib、多部件 BOSS 等）一视同仁，不依赖具体渲染器实现。
- * <p>
- * 由 {@link com.plumejade.lensouls.mixin.client.EntityRenderDispatcherMixin} 在
- * {@code EntityRenderDispatcher.render()} 中对 {@code EntityRenderer.render} 的参数
- * buffer 做替换。
- * <p>
- * 顺序保证：{@code MultiBufferSource.BufferSource} 在类型切换时立即 endBatch
- * （共享 buffer + lastSharedType），因此先取主类型、后取 glint 类型即保证
- * 主模型先绘制、glint 叠加其上。
+ * 优先级：<b>时停蓝态（2.4s 窗口内） &gt; 破定红态</b>；
+ * 双状态并存时优先挂载蓝态，随蓝态淡出平滑过渡为红态，反之破定先退则由蓝态维持至结束。
  */
 @OnlyIn(Dist.CLIENT)
 public class StatusGlintBufferSource implements MultiBufferSource {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    /** 状态互斥顺序：破定 > 无敌 > 定格。 */
     public enum State {
-        NONE, STUNNED, INVINCIBLE, FROZEN
+        NONE, STUNNED, FROZEN
+    }
+
+    public record GlintSpec(State state, float blueTone, float strength) {
+        public static final GlintSpec NONE = new GlintSpec(State.NONE, 0.0F, 0.0F);
+        public static final GlintSpec PURE_RED = new GlintSpec(State.STUNNED, 0.0F, 1.0F);
+
+        public boolean isActive() {
+            return state != State.NONE && strength > 0.015F;
+        }
     }
 
     private final MultiBufferSource delegate;
-    private final State state;
-    /** 是否写入冻结描边 mask（纯冻结判定，与 glint 颜色分离——冻结中破韧 = 蓝描边 + 红 glint）。 */
-    private final boolean maskActive;
+    private final GlintSpec spec;
 
-    public StatusGlintBufferSource(MultiBufferSource delegate, State state, boolean maskActive) {
-        this.delegate = delegate;
-        this.state = state;
-        this.maskActive = maskActive;
+    public StatusGlintBufferSource(MultiBufferSource delegate, State state) {
+        this(delegate, state == State.STUNNED ? GlintSpec.PURE_RED
+                : (state == State.FROZEN ? new GlintSpec(State.FROZEN, 1.0F, 1.0F) : GlintSpec.NONE));
     }
 
-    /** 解析实体状态，互斥顺序：破定 > 定格 > 无敌（冻结优先于白霸体）。 */
+    public StatusGlintBufferSource(MultiBufferSource delegate, GlintSpec spec) {
+        this.delegate = delegate;
+        this.spec = spec != null ? spec : GlintSpec.NONE;
+    }
+
     public static State resolveState(Entity entity) {
-        if (entity == null) return State.NONE;
+        return resolve(entity).state();
+    }
+
+    public static GlintSpec resolve(Entity entity) {
+        if (entity == null) return GlintSpec.NONE;
         int id = entity.getId();
+        float blueWeight = TimeStopEntityRenderer.getVisualWeight(id);
         var entry = BossToughnessClientCache.find(id);
-        if (entry != null && entry.broken()) return State.STUNNED;
-        if (ClientFreezeCache.isFrozen(id)) return State.FROZEN;
-        if (entry != null && entry.invincible()) return State.INVINCIBLE;
-        return State.NONE;
+        boolean broken = entry != null && entry.broken();
+
+        if (blueWeight > 0.02F) {
+            if (broken) {
+                // 时停与破定并存：优先蓝态，蓝态褪去时 blueWeight 1->0 平滑混色交接给红态
+                return new GlintSpec(State.FROZEN, blueWeight, 1.0F);
+            }
+            return new GlintSpec(State.FROZEN, 1.0F, blueWeight);
+        }
+        if (broken) return GlintSpec.PURE_RED;
+        return GlintSpec.NONE;
     }
 
     @Override
     public VertexConsumer getBuffer(RenderType type) {
-        if (state == State.NONE) return delegate.getBuffer(type);
-        if (type.isOutline()) return delegate.getBuffer(type);
+        if (!spec.isActive() || type.isOutline()) return delegate.getBuffer(type);
         VertexFormat format = type.format();
-        // 只双写实体模型格式（含眼睛/发光部位），跳过线条、方块等杂项
         if (format != DefaultVertexFormat.NEW_ENTITY
                 && format != DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) {
             return delegate.getBuffer(type);
         }
-        // per-纹理方案：每层类型即时提取该层纹理（反射缓存，失败白像素兜底）。
-        // mask/glint 类型按纹理区分，BufferSource 层切换即 flush——
-        // 多纹理实体（焰魔身体+盾牌、斯库拉身体+剑）每层用自己纹理做 alpha 测试
         int textureId = CaptureState.entityTextureId(type);
-        // 先取主类型：BufferSource 类型切换即 endBatch，先主后 glint = 先画主后画光效。
-        // 顶点双写进批次（53442bf 方案）：模型适配全覆盖；光影下 shader 由各工厂
-        // 动态切原版 glint shader（Iris 接管渲染），非光影用自定义双采样 shader
         VertexConsumer main = delegate.getBuffer(type);
-        VertexConsumer glint = delegate.getBuffer(glintType(textureId));
-        if (maskActive && format == DefaultVertexFormat.NEW_ENTITY) {
-            // 冰蓝描边 mask（独立 buffer，由 dispatcher RETURN 的 flushMask 提交）。
-            // 只双写实体模型格式：eyes 类发光层（POSITION_COLOR_TEX_LIGHTMAP）不进 mask
-            // （原版光灵箭 outline 同样排除），避免异常坐标/颜色污染描边；
-            // 手持物品用 alpha 测试类型，避免透明纹理区域产生方框
-            RenderType maskType = ItemRenderTracker.isRenderingItem()
-                    ? MaskRenderTypes.MASK_TYPE_ITEM : MaskRenderTypes.maskTypeForEntity(textureId);
-            // mask 顶点颜色强制白色（仿原版 EntityOutlineGenerator：丢弃 setColor 等），
-            // sobel 边缘检测只对形状边缘响应
-            VertexConsumer mask = new CaptureState.MaskColorConsumer(maskType);
-            // 必须嵌套 Double：GeckoLib 只重建 VertexMultiConsumer.Double，
-            // Multiple（3+ consumer）不会被重建，flush 后写入已关闭 buffer 会崩溃
-            return VertexMultiConsumer.create(VertexMultiConsumer.create(main, glint), mask);
-        }
+        RenderType glintType = spec.state() == State.STUNNED
+                ? StunGlintRenderTypes.bodyGlint(textureId)
+                : FrozenBlueGlintRenderTypes.bodyGlint(textureId, spec.blueTone(), spec.strength());
+        VertexConsumer glint = delegate.getBuffer(glintType);
         return VertexMultiConsumer.create(main, glint);
-    }
-
-    private RenderType glintType(int textureId) {
-        // 手持物品：物品模型是方块网格，纹理含透明像素——
-        // 必须用带图集 alpha 测试的类型，否则透明区域也铺上光效形成完整方片
-        if (ItemRenderTracker.isRenderingItem()) {
-            return StatusGlintItemRenderTypes.itemGlint(state);
-        }
-        return switch (state) {
-            case STUNNED -> StunGlintRenderTypes.bodyGlint(textureId);
-            case INVINCIBLE -> InvincibleGlintRenderTypes.bodyGlint(textureId);
-            case FROZEN -> FrozenBlueGlintRenderTypes.bodyGlint(textureId);
-            default -> throw new IllegalStateException("NONE 已在 getBuffer 提前返回");
-        };
     }
 }

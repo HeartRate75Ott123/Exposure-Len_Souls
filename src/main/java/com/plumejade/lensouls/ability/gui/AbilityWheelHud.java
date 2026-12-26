@@ -39,7 +39,12 @@ public class AbilityWheelHud {
 
     private static final int ROW_WIDTH = 132;
     private static final int ROW_HEIGHT = 22;
-    private static final int MARGIN_RIGHT = 8;
+    /** 整体缩放比例（缩小至原先 75%，为右上角 Xaero 小地图与右下角 Terra 信息栏让位） */
+    private static final float HUD_SCALE = 0.75f;
+    /** 右边距（缩放后 GUI 像素）：略微右移同时让能力文字保持在 Terra 信息栏左侧 */
+    private static final int MARGIN_RIGHT = 28;
+    /** 垂直中心相对屏幕高度的比例（下移避开右上角 Xaero 小地图及坐标文字） */
+    private static final float CENTER_Y_RATIO = 0.57f;
     /** 中心上下最多各几行（列表最多 2*WINDOW_MAX+1 = 5 行） */
     private static final int WINDOW_MAX = 2;
     /** 滚动插值系数（0~1，越大跟手越快，0.2 ≈ 9 tick 滑完一格） */
@@ -196,58 +201,65 @@ public class AbilityWheelHud {
 
         GuiGraphics g = event.getGuiGraphics();
         int size = list.size();
-        int x = g.guiWidth() - ROW_WIDTH - MARGIN_RIGHT;
-        int centerY = g.guiHeight() / 2;
+        float originX = g.guiWidth() - ROW_WIDTH * HUD_SCALE - MARGIN_RIGHT;
+        float originY = g.guiHeight() * CENTER_Y_RATIO;
 
         // 窗口按实际能力数排版（中心对称，多余行放下方），最多 5 行：
         // 1行→[0]；2行→[0..1]；3行→[-1..1]；4行→[-1..2]；≥5行→[-2..2]
         int up = Math.min(WINDOW_MAX, (size - 1) / 2);
         int down = Math.min(WINDOW_MAX, size - 1 - up);
 
-        // 提示文字（列表上方，&a 绿色）：轮盘 / 左键打开界面 / 潜行滚轮切换
-        int hintTop = centerY - up * ROW_HEIGHT - ROW_HEIGHT / 2 - 38;
-        g.drawCenteredString(mc.font,
-                Component.translatable(KEY_HINT_WHEEL,
-                        com.plumejade.lensouls.key.KeyBindings.abilityWheelKeyName()),
-                x + ROW_WIDTH / 2, hintTop, 0xFF55FF55);
-        g.drawCenteredString(mc.font, Component.translatable(KEY_HINT_OPEN),
-                x + ROW_WIDTH / 2, hintTop + 11, 0xFF55FF55);
-        g.drawCenteredString(mc.font, Component.translatable(KEY_HINT,
-                        com.plumejade.lensouls.key.KeyBindings.abilityScrollModKeyName()),
-                x + ROW_WIDTH / 2, hintTop + 22, 0xFF55FF55);
+        g.pose().pushPose();
+        g.pose().translate(originX, originY, 0f);
+        g.pose().scale(HUD_SCALE, HUD_SCALE, 1f);
+        try {
+            // 提示文字（列表上方，&a 绿色）：轮盘 / 左键打开界面 / 潜行滚轮切换
+            int hintTop = -up * ROW_HEIGHT - ROW_HEIGHT / 2 - 38;
+            g.drawCenteredString(mc.font,
+                    Component.translatable(KEY_HINT_WHEEL,
+                            com.plumejade.lensouls.key.KeyBindings.abilityWheelKeyName()),
+                    ROW_WIDTH / 2, hintTop, 0xFF55FF55);
+            g.drawCenteredString(mc.font, Component.translatable(KEY_HINT_OPEN),
+                    ROW_WIDTH / 2, hintTop + 11, 0xFF55FF55);
+            g.drawCenteredString(mc.font, Component.translatable(KEY_HINT,
+                            com.plumejade.lensouls.key.KeyBindings.abilityScrollModKeyName()),
+                    ROW_WIDTH / 2, hintTop + 22, 0xFF55FF55);
 
-        // 帧级补间：只把 tick 步进（prev→curr）平滑成连续动画，不插向 target，
-        // partialTick 单调递增，永不回跳（修复回跳导致的抽搐与残影）
-        float framePos = prevScrollPos + (scrollPos - prevScrollPos)
-                * event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            // 帧级补间：只把 tick 步进（prev→curr）平滑成连续动画，不插向 target，
+            // partialTick 单调递增，永不回跳（修复回跳导致的抽搐与残影）
+            float framePos = prevScrollPos + (scrollPos - prevScrollPos)
+                    * event.getPartialTick().getGameTimeDeltaPartialTick(false);
 
-        // 平滑滚动：行位置由滚动偏移 slide 驱动（[-0.5, +0.5] 过渡），内容索引取整切换
-        float rounded = (float) Math.floor(framePos + 0.5f);
-        int centerIdx = Math.floorMod((int) rounded, size);
-        float slide = rounded - framePos;
+            // 平滑滚动：行位置由滚动偏移 slide 驱动（[-0.5, +0.5] 过渡），内容索引取整切换
+            float rounded = (float) Math.floor(framePos + 0.5f);
+            int centerIdx = Math.floorMod((int) rounded, size);
+            float slide = rounded - framePos;
 
-        // 渲染范围含上下各 1 格缓冲行：滑入/滑出的行全程渲染，
-        // 透明度由 rowAlpha 连续曲线给出，窗口边界处无跳变、无残留消失
-        for (int offset = -up - 1; offset <= down + 1; offset++) {
-            int idx = Math.floorMod(centerIdx + offset, size);
-            float rel = offset + slide;
-            AbilityType type = list.get(idx);
-            float alpha = rowAlpha(rel, up, down);
-            int rowY = Math.round(centerY + rel * ROW_HEIGHT - ROW_HEIGHT / 2f);
+            // 渲染范围含上下各 1 格缓冲行：滑入/滑出的行全程渲染，
+            // 透明度由 rowAlpha 连续曲线给出，窗口边界处无跳变、无残留消失
+            for (int offset = -up - 1; offset <= down + 1; offset++) {
+                int idx = Math.floorMod(centerIdx + offset, size);
+                float rel = offset + slide;
+                AbilityType type = list.get(idx);
+                float alpha = rowAlpha(rel, up, down);
+                int rowY = Math.round(rel * ROW_HEIGHT - ROW_HEIGHT / 2f);
 
-            // 选中项高亮：白色横条，水平渐变 30%（左）→ 0%（右）。
-            // 仅在手持相机确有选中能力时绘制——取消选择后白框不渲染，潜行滚动选定后自动浮现。
-            if (Math.abs(rel) <= 0.5f && ClientAbilityCache.getEnabled() != null) {
-                drawHighlight(g, x, rowY);
+                // 选中项高亮：白色横条，水平渐变 30%（左）→ 0%（右）。
+                // 仅在手持相机确有选中能力时绘制——取消选择后白框不渲染，潜行滚动选定后自动浮现。
+                if (Math.abs(rel) <= 0.5f && ClientAbilityCache.getEnabled() != null) {
+                    drawHighlight(g, 0, rowY);
+                }
+
+                // 图标与文字用同一 setColor 控制透明度（颜色 alpha 位固定不透明），
+                // 两者必然同步渐隐——避免 drawString 颜色 alpha 位失效导致文字不透明
+                g.setColor(1f, 1f, 1f, alpha);
+                g.renderItem(getIcon(type), 5, rowY + 3);
+                g.drawString(mc.font, Component.translatable(type.getNameKey()),
+                        27, rowY + (ROW_HEIGHT - 9) / 2, 0xFFFFFFFF);
+                g.setColor(1f, 1f, 1f, 1f);
             }
-
-            // 图标与文字用同一 setColor 控制透明度（颜色 alpha 位固定不透明），
-            // 两者必然同步渐隐——避免 drawString 颜色 alpha 位失效导致文字不透明
-            g.setColor(1f, 1f, 1f, alpha);
-            g.renderItem(getIcon(type), x + 5, rowY + 3);
-            g.drawString(mc.font, Component.translatable(type.getNameKey()),
-                    x + 27, rowY + (ROW_HEIGHT - 9) / 2, 0xFFFFFFFF);
-            g.setColor(1f, 1f, 1f, 1f);
+        } finally {
+            g.pose().popPose();
         }
     }
 

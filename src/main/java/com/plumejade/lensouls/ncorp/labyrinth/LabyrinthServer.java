@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -190,6 +191,7 @@ public final class LabyrinthServer {
                 PENDING_CONSUME.remove(id);
                 ServerLevel target = server.getLevel(KEY);
                 if (target == null) continue;
+                removeRun(id);
                 Run run = new Run(player, target);
                 try {
                     if (run.arrive()) {
@@ -272,6 +274,10 @@ public final class LabyrinthServer {
     @SubscribeEvent
     public static void onProtect(LivingIncomingDamageEvent e) {
         if (!in(e.getEntity().level()) || e.getEntity().level().isClientSide) return;
+        if (e.getEntity() instanceof Level2StaffBossEntity boss && boss.isPhaseTransitionInvulnerable()) {
+            e.setCanceled(true);
+            return;
+        }
         Entity source = e.getSource().getEntity();
         if (e.getEntity() instanceof ServerPlayer p) {
             Run run = RUNS.get(p.getUUID());
@@ -283,6 +289,50 @@ public final class LabyrinthServer {
             if (run.stage != FIGHT && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 e.setCanceled(true);
             }
+        }
+    }
+
+    /** 将目标坐标严格钳制在镜像迷宫战斗大厅内部（供瞬移与假身生成前调用）。 */
+    public static Vec3 clampBossPosIfInLabyrinth(Entity entity, double nx, double ny, double nz) {
+        if (entity == null || !in(entity.level())) {
+            return new Vec3(nx, ny, nz);
+        }
+        double ox = Math.round((entity.getX() - 0.5D) / SPACING) * (double) SPACING + 0.5D;
+        for (Run run : RUNS.values()) {
+            if (run.boss == entity || run.children.contains(entity)) {
+                ox = run.x();
+                break;
+            }
+        }
+        return clampHallPos(ox, nx, ny, nz);
+    }
+
+    private static Vec3 clampHallPos(double originX, double px, double py, double pz) {
+        double ty = Mth.clamp(py, FLOOR, FLOOR + 10.5D);
+        double minGateZ = FIGHT_GATE_Z + 1.0D;
+        double tz = Math.max(pz, minGateZ);
+        double dx = px - originX;
+        double dz = tz - CENTRE_Z;
+        double maxR = BOSS_HALL_R;
+        double dist = Math.hypot(dx, dz);
+        double tx = px;
+        if (dist > maxR) {
+            double k = maxR / dist;
+            tx = originX + dx * k;
+            tz = CENTRE_Z + dz * k;
+            tz = Math.max(tz, minGateZ);
+        }
+        return new Vec3(tx, ty, tz);
+    }
+
+    private static void clampEntityToHall(Entity e, double originX) {
+        if (e == null || e.isRemoved()) return;
+        Vec3 clamped = clampHallPos(originX, e.getX(), e.getY(), e.getZ());
+        if (clamped.distanceToSqr(e.getX(), e.getY(), e.getZ()) > 0.02D) {
+            e.setDeltaMovement(Vec3.ZERO);
+            e.fallDistance = 0.0F;
+            e.teleportTo(clamped.x, clamped.y, clamped.z);
+            e.hurtMarked = true;
         }
     }
 
@@ -313,7 +363,7 @@ public final class LabyrinthServer {
     public static void onNoAttack(AttackEntityEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Run r = RUNS.get(p.getUUID());
-            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH)) e.setCanceled(true);
+            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH || r.stage == LEAVE)) e.setCanceled(true);
         }
     }
 
@@ -321,7 +371,23 @@ public final class LabyrinthServer {
     public static void onNoItemUse(PlayerInteractEvent.RightClickItem e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Run r = RUNS.get(p.getUUID());
-            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH)) e.setCanceled(true);
+            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH || r.stage == LEAVE)) e.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onNoBlockInteract(PlayerInteractEvent.RightClickBlock e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Run r = RUNS.get(p.getUUID());
+            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH || r.stage == LEAVE)) e.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onNoEntityInteract(PlayerInteractEvent.EntityInteract e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Run r = RUNS.get(p.getUUID());
+            if (r != null && (r.stage == ARRIVE || r.stage == TALK || r.stage == TWITCH || r.stage == LEAVE)) e.setCanceled(true);
         }
     }
 
@@ -386,15 +452,30 @@ public final class LabyrinthServer {
             }
         }
 
+        void sweepOrbitActors(Entity keep) {
+            AABB box = new AABB(
+                    x() - HALL_RADIUS - 32.0D, FLOOR - 16.0D, -32.0D,
+                    x() + HALL_RADIUS + 32.0D, FLOOR + 48.0D, EXIT_GATE_Z + 48.0D);
+            for (Entity ent : world.getEntities((Entity) null, box, e ->
+                    e != keep && !(e instanceof ServerPlayer) && (
+                            e instanceof LabyrinthGuideEntity
+                                    || e instanceof Level2StaffBossEntity
+                                    || e instanceof Level2StaffCloneEntity
+                                    || e.getTags().contains(ACTOR_TAG)))) {
+                ent.discard();
+            }
+        }
+
         boolean arrive() {
             world.getChunkAt(BlockPos.containing(x(), FLOOR, SPAWN_Z));
+            world.getChunkAt(BlockPos.containing(x(), FLOOR, CENTRE_Z));
+            sweepOrbitActors(null);
             reserve(SPAWN_Z);
             player.stopRiding();
             player.teleportTo(world, x(), FLOOR, SPAWN_Z, 0.0F, 0.0F);
             if (player.level() != world) return false;
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0.0F;
-            spawnGuide();
             stamp = clock(player.server);
             return true;
         }
@@ -436,6 +517,8 @@ public final class LabyrinthServer {
 
         void spawnGuide() {
             if (guide != null && !guide.isRemoved()) return;
+            world.getChunkAt(BlockPos.containing(x(), FLOOR, CENTRE_Z));
+            sweepOrbitActors(null);
             LabyrinthGuideEntity npc = new LabyrinthGuideEntity(GUIDE.get(), world);
             npc.addTag(ACTOR_TAG);
             npc.moveTo(x(), FLOOR, CENTRE_Z, 180.0F, 0.0F);
@@ -447,6 +530,9 @@ public final class LabyrinthServer {
         }
 
         void startBattle() {
+            world.getChunkAt(BlockPos.containing(x(), FLOOR, CENTRE_Z));
+            sweepOrbitActors(null);
+            guide = null;
             Level2StaffBossEntity b = ModEntities.LEVEL2_STAFF_BOSS.get().create(world);
             if (b == null) {
                 change(CORRIDOR);
@@ -483,6 +569,7 @@ public final class LabyrinthServer {
                 if (boss != null && !boss.isRemoved()) boss.discard();
                 guide = null;
                 boss = null;
+                sweepOrbitActors(null);
             }
             for (Entity child : children) {
                 if (!child.isRemoved()) child.discard();
@@ -547,11 +634,12 @@ public final class LabyrinthServer {
                     change(CORRIDOR);
                     return;
                 }
-                // 防 Boss 被打飞出大厅边界
-                double dx = boss.getX() - x();
-                double dz = boss.getZ() - CENTRE_Z;
-                if (Math.hypot(dx, dz) > HALL_RADIUS - 1.5D || boss.getY() < FLOOR - 1.0D) {
-                    boss.teleportTo(x(), FLOOR + 0.1D, CENTRE_Z);
+                // 严格钳制 Boss 与所有假身在大厅边界内（含走廊门洞与高度），彻底杜绝穿模飞出
+                clampEntityToHall(boss, x());
+                for (Entity child : children) {
+                    if (child.isAlive()) {
+                        clampEntityToHall(child, x());
+                    }
                 }
             } else if (stage == VICTORY) {
                 applySeamlessBounds(true);
@@ -567,7 +655,7 @@ public final class LabyrinthServer {
             }
         }
 
-        /** 无缝走廊 + 大厅软碰撞边界（绝不锁死往回走的路径）。 */
+        /** 无缝走廊 + 大厅软碰撞边界（走廊矩形与圆厅圆盘平滑并集，扣除人物碰撞半径后绝不擦柱/擦柜，且不抢鼠标朝向）。 */
         void applySeamlessBounds(boolean hallOnly) {
             double px = player.getX();
             double pz = player.getZ();
@@ -576,31 +664,46 @@ public final class LabyrinthServer {
 
             double targetX = px;
             double targetZ = pz;
-            double targetY = Mth.clamp(py, FLOOR, FLOOR + 12.0D);
+            double targetY = Mth.clamp(py, FLOOR, FLOOR + (pz < JOIN_Z ? 5.6D : 11.2D));
+            double hallMaxR = WALK_HALL_R;          // 28.40（+0.30 半径 = 28.70 < 档案架前沿 29.36）
+            double corHW = WALK_CORRIDOR_HW;        // 4.25（+0.30 半径 = 4.55 < 立柱前沿 4.83）
+            double gateZ = FIGHT_GATE_Z + 0.55D;    // 战斗封锁光幕内侧安全线
 
-            if (!hallOnly && pz < HALL_JOIN_Z + 4.0D) {
-                // 走廊段
-                targetX = Mth.clamp(px, cx - CORRIDOR_HALF_W, cx + CORRIDOR_HALF_W);
-                targetZ = Mth.clamp(pz, 1.5D, EXIT_GATE_Z + 0.5D);
-            } else {
-                // 圆形大厅段（向走廊入口开口，保留无缝往回走的通道）
-                double dx = px - cx;
-                double dz = pz - CENTRE_Z;
-                double dist = Math.hypot(dx, dz);
-                boolean inDoorway = !hallOnly && dz < 0.0D && Math.abs(dx) <= CORRIDOR_HALF_W;
-                if (!inDoorway && dist > HALL_RADIUS - 1.0D) {
-                    double k = (HALL_RADIUS - 1.0D) / dist;
+            double dx = px - cx;
+            double dz = pz - CENTRE_Z;
+            double dist = Math.hypot(dx, dz);
+
+            if (hallOnly) {
+                if (dist > hallMaxR) {
+                    double k = hallMaxR / dist;
                     targetX = cx + dx * k;
                     targetZ = CENTRE_Z + dz * k;
                 }
-                if (hallOnly) {
-                    targetZ = Math.max(targetZ, HALL_JOIN_Z + 1.5D);
+                if (targetZ < gateZ) {
+                    targetZ = gateZ;
+                }
+            } else {
+                // 并集判定：在走廊通道内（含延伸入圆厅的门洞喉道）或在圆厅圆盘内均合法
+                boolean inCorridor = pz >= WALK_CORRIDOR_MIN_Z && pz <= CENTRE_Z && Math.abs(dx) <= corHW;
+                boolean inHall = dist <= hallMaxR;
+                if (!inCorridor && !inHall) {
+                    double joinThreshold = CENTRE_Z - Math.sqrt(Math.max(1.0D, hallMaxR * hallMaxR - corHW * corHW));
+                    if (pz < joinThreshold) {
+                        targetX = Mth.clamp(px, cx - corHW, cx + corHW);
+                        targetZ = Math.max(pz, WALK_CORRIDOR_MIN_Z);
+                    } else {
+                        double k = hallMaxR / Math.max(0.001D, dist);
+                        targetX = cx + dx * k;
+                        targetZ = CENTRE_Z + dz * k;
+                    }
                 }
             }
 
             if (Math.abs(targetX - px) > 0.04D || Math.abs(targetZ - pz) > 0.04D) {
                 player.setPos(targetX, targetY, targetZ);
-                player.connection.teleport(targetX, targetY, targetZ, player.getYRot(), player.getXRot());
+                // 保持客户端视角绝对不受影响（相对朝向偏移 = 0），彻底消灭贴墙转视角鬼畜抖动
+                player.connection.teleport(targetX, targetY, targetZ, 0.0F, 0.0F,
+                        Set.of(RelativeMovement.Y_ROT, RelativeMovement.X_ROT));
                 player.hurtMarked = true;
             } else if (Math.abs(targetY - py) > 0.05D) {
                 player.connection.teleport(0, targetY, 0, 0, 0, Set.of(

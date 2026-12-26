@@ -26,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -47,16 +46,11 @@ import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * 镜魂整合包特化版实体信息显示区（方案 A：终末地 × 终焉莉莉「折角战术玻璃」）。
- * <p>
- * 位置严格贴合左上角预留区域（下边界延伸至药水栏下界，超出后开启简谐上下循环滚动）。
- * 全部文字均走原版 {@link Font}（完全兼容 Modern UI 字体替换）；护甲使用原版 {@code hud/armor_full}，
- * 盔甲韧性使用同源 9×9 原版像素风 {@code lensouls:hud/armor_toughness}。
- */
+/** Target readout and separately clipped effect tray. */
 public final class EntityInfoHudOverlay {
 
     private static final double MAX_RAY_RANGE = 32.0;
@@ -64,12 +58,10 @@ public final class EntityInfoHudOverlay {
     private static final float FADE_IN_SPEED = 8.0f;
     private static final float FADE_OUT_SPEED = 3.2f;
 
-    /** 原版护甲图标 sprite */
-    private static final ResourceLocation VANILLA_ARMOR_SPRITE =
-            ResourceLocation.withDefaultNamespace("hud/armor_full");
-    /** 原版像素风盔甲韧性图标 sprite（9×9） */
+    private static final ResourceLocation ARMOR_SPRITE =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "hud/target_shield");
     private static final ResourceLocation ARMOR_TOUGHNESS_SPRITE =
-            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "hud/armor_toughness");
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "hud/target_diamond");
 
     private static final ElementDamage[] DISPLAY_ELEMENTS = {
             ElementDamage.FIRE, ElementDamage.WATER, ElementDamage.EARTH, ElementDamage.ENDER
@@ -96,7 +88,10 @@ public final class EntityInfoHudOverlay {
     private static float toughHurtFlash = 0f;
 
     private static long lastFrameNanos = 0L;
-    private static float scrollClock = 0f;
+    private static Readout current = new Readout();
+    private static Readout previous;
+    private static float frameDt, rowProgress;
+    private static double animationTime;
 
     private EntityInfoHudOverlay() {}
 
@@ -110,7 +105,10 @@ public final class EntityInfoHudOverlay {
         lastRawHp = -1f;
         lastRawTough = -1f;
         lastFrameNanos = 0L;
-        scrollClock = 0f;
+        current = new Readout();
+        previous = null;
+        rowProgress = 0;
+        animationTime = 0;
         TargetHudClientCache.clear();
     }
 
@@ -135,8 +133,8 @@ public final class EntityInfoHudOverlay {
         if (looked != null) {
             if (looked.getId() != trackedEntityId) {
                 switchTarget(looked);
-            } else {
-                trackedRef = new WeakReference<>(looked);
+            } else if (trackedRef == null || trackedRef.get() != looked) {
+                switchTarget(looked);
             }
             lingerRemaining = LINGER_SECONDS;
         } else {
@@ -166,7 +164,8 @@ public final class EntityInfoHudOverlay {
         }
 
         if (target == null) return;
-        scrollClock += dt;
+        frameDt = dt;
+        animationTime += dt;
 
         // 2. 收集数据（优先使用服务端单目标快照，未到达前平滑兜底客户端实体属性）
         TargetHudClientCache.Snapshot snap = TargetHudClientCache.getForEntity(target.getId());
@@ -188,229 +187,350 @@ public final class EntityInfoHudOverlay {
         // 血条与韧性条丝滑动画更新
         updateBarAnimations(dt, hp, maxHp, hasBossTough, toughCur, toughMax);
 
-        // 活性（实体固有元素）与弱点（显式配置，已排除弹射物）
-        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
-        List<ActivityItem> activities = collectActivities(entityId);
-        List<ElementDamage> weaknesses = collectWeaknesses(entityId);
-
-        // 药水列表（服务端同步，客户端帧间平滑倒计时）
-        List<RenderedEffect> effects = collectEffects(snap, now);
-
-        // 3. 布局计算（严格对齐图 1 红色预留区域）
+        boolean newTarget = current.name == null;
+        current.update(target, snap, hp, maxHp, armor, armorTough, toughCur, toughMax,
+                hasBossTough && bossTough.invincible(), dt);
+        float blend = previous == null ? 1 : smooth(current.age / 0.11f);
+        if (blend >= 1) previous = null;
+        float goal = hasBossTough || armor > 0.05f || armorTough > 0.05f ? 1 : 0;
+        rowProgress = newTarget && previous == null ? goal : stepTo(rowProgress, goal, dt / 0.15f);
+        float topH = 30 + smooth(rowProgress) * 10;
         GuiGraphics g = event.getGuiGraphics();
-        Font font = mc.font;
-        int guiW = g.guiWidth();
-        int guiH = g.guiHeight();
-
-        // 平滑缓出微移（形态推进 + 透明度淡入双手法）
-        float easedSlide = 1f - (1f - slideProgress) * (1f - slideProgress);
-        int baseX = 8 - Math.round((1f - easedSlide) * 6f);
-        int baseY = 8;
-        int hudW = Mth.clamp(Math.round(guiW * 0.272f), 168, 240);
-        // 图 1 预留区下界：约 41.5% 屏幕高度（紧邻左侧玩家药水栏上方），药水列表最长可撑满至此才滚动
-        int maxBottomY = Math.round(guiH * 0.415f);
-
-        boolean hasRow3 = hasBossTough || armor > 0.05f || armorTough > 0.05f;
-        boolean hasSquare = !activities.isEmpty() || !weaknesses.isEmpty();
-        int topH = (hasSquare || hasRow3) ? 42 : 32;
-        int gapMod = 4;
-        int sqSize = topH;
-
-        int panelX = hasSquare ? (baseX + sqSize + gapMod) : baseX;
-        int panelW = hasSquare ? (hudW - sqSize - gapMod) : hudW;
-
-        float timeSec = (now % 1_000_000_000_000L) / 1.0e9f;
-        int alphaByte = Mth.clamp(Math.round(hudAlpha * 255f), 0, 255);
-        // MC Font.adjustColor 对 alpha < 4 会强制改成不透明 255，阈值设 5 避免淡出尾帧闪字
-        if (alphaByte < 5) return;
-
-        // ── 4. 上半区域绘制 ──
+        int inset = Math.min(8, g.guiWidth() / 80);
+        int budget = Math.min(228, (int) (g.guiWidth() * 0.265) - inset);
+        int width = Math.max(176, budget);
+        float scale = Math.min(budget / (float) width, g.guiHeight() / 378f);
+        float alpha = smooth(hudAlpha);
+        if (scale <= 0 || alpha < 0.02f) return;
+        float bottom = (g.guiHeight() * 0.415f - inset) / scale;
         g.flush();
-        if (hasSquare) {
-            drawElementSquare(g, baseX, baseY, sqSize, timeSec, activities, weaknesses, hudAlpha);
-            // 元素方块与右侧信息框之间的 1px 战术连接细线
-            int lineColor = (Math.round(hudAlpha * 165f) << 24) | 0xC6D4E6;
-            g.fill(baseX + sqSize, baseY + topH / 2, panelX, baseY + topH / 2 + 1, lineColor);
+        g.pose().pushPose();
+        try {
+            g.pose().translate(inset * smooth(slideProgress), inset, 0);
+            g.pose().scale(scale, scale, 1);
+            drawPanelQuad(g, 0, 0, width, topH, 6, alpha, 1 - smooth(current.age / 0.32f));
+            if (previous != null) previous.draw(g, mc.font, width, topH, bottom,
+                    (float) animationTime, alpha * (1 - blend));
+            current.draw(g, mc.font, width, topH, bottom, (float) animationTime, alpha * blend);
+        } finally {
+            g.pose().popPose();
+        }
+    }
+
+    private static final class Readout {
+        Component name;
+        final float[] activityCodes = new float[4], weaknessCodes = new float[4];
+        List<ActivityItem> activities = List.of();
+        List<ElementDamage> weaknesses = List.of();
+        final EffectTray tray = new EffectTray();
+        float hp, hpTrail, hit, poise, poiseTrail, impact, immunity, emptyAge = -1, rim;
+        float armorAlpha, resistAlpha, poiseAlpha, age;
+        float lastHp = -1, lastMax, lastPoise = -1, lastLimit, lastArmor, lastResist;
+        String health = "", toughness = "", defense = "", resistance = "";
+        boolean blindHp;
+        int nextRefresh;
+
+        private static final String[] GLITCH_HP_TEXTS = {
+                "??? / ???", "ERR / ???", "##? / ?##", "??# / ???", "N-02 / ???", "??? / ##?"
+        };
+
+        private static boolean isBlindTarget(LivingEntity target) {
+            if (target instanceof com.plumejade.lensouls.entity.Level2StaffBossEntity staff) {
+                return staff.getPhase() >= 2;
+            }
+            return target instanceof com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity;
         }
 
-        // 右侧信息长方形底板（方案 A 折角战术玻璃）
-        g.flush();
-        drawPanelQuad(g, panelX, baseY, panelW, topH, 5.0f, timeSec, hudAlpha);
-
-        // 左侧方块上的活性阿拉伯数字等级（原版 mc.font，兼容 Modern UI）
-        if (!activities.isEmpty()) {
-            drawActivityLevels(g, font, baseX, baseY, sqSize, activities, !weaknesses.isEmpty(), alphaByte);
+        void update(LivingEntity target, TargetHudClientCache.Snapshot snap, float value, float max,
+                    float armor, float resist, float remaining, float limit, boolean immune, float dt) {
+            boolean first = name == null;
+            age += dt;
+            if (first || target.tickCount >= nextRefresh) {
+                nextRefresh = target.tickCount + 10;
+                ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
+                activities = collectActivities(id);
+                weaknesses = collectWeaknesses(id);
+                for (int i = 0; i < 4; i++) {
+                    activityCodes[i] = i < activities.size() ? elemCode(activities.get(i).element()) : 0;
+                    weaknessCodes[i] = i < weaknesses.size() ? elemCode(weaknesses.get(i)) : 0;
+                }
+            }
+            name = target.getDisplayName();
+            blindHp = isBlindTarget(target);
+            if (blindHp) {
+                int idx = Math.floorMod((int) Math.floor(animationTime * 14.0), GLITCH_HP_TEXTS.length);
+                health = GLITCH_HP_TEXTS[idx];
+                lastHp = -1f;
+                lastMax = -1f;
+            } else if (lastHp != value || lastMax != max) {
+                health = formatPair(value, max);
+                lastHp = value;
+                lastMax = max;
+            }
+            hp = displayHpRatio;
+            hpTrail = ghostHpRatio;
+            hit = hpHurtFlash;
+            boolean hasPoise = limit > 0;
+            if (hasPoise) {
+                if (remaining != lastPoise || limit != lastLimit) toughness = formatPair(remaining, limit);
+                if (remaining <= 0 && lastPoise != 0) {
+                    // Never replay a breaking hit on acquisition.
+                    emptyAge = lastPoise > 0 ? 0 : 1.6f;
+                } else if (emptyAge >= 0) {
+                    emptyAge += dt;
+                }
+                rim = remaining <= 0 ? 1 : Math.max(0, rim - dt / 0.18f);
+                if (rim == 0) emptyAge = -1;
+                float goal = immune && remaining > 0 ? 1f : 0f;
+                immunity = lastPoise < 0 || remaining <= 0 ? goal : stepTo(immunity, goal, dt / 0.12f);
+                lastPoise = remaining;
+                lastLimit = limit;
+                poise = displayToughRatio;
+                poiseTrail = ghostToughRatio;
+                impact = toughHurtFlash;
+            } else {
+                lastPoise = -1;
+            }
+            if (armor > 0.05f && armor != lastArmor) defense = formatNumber(armor);
+            if (resist > 0.05f && resist != lastResist) resistance = formatNumber(resist);
+            lastArmor = armor;
+            lastResist = resist;
+            float step = first ? 1f : dt / 0.15f;
+            armorAlpha = stepTo(armorAlpha, armor > 0.05f ? 1 : 0, step);
+            resistAlpha = stepTo(resistAlpha, resist > 0.05f ? 1 : 0, step);
+            poiseAlpha = stepTo(poiseAlpha, hasPoise ? 1 : 0, step);
+            tray.update(snap, dt);
         }
 
-        // 右侧三行信息内容
-        int rx = panelX + 6;
-        int rw = panelW - 12;
-
-        // 第 1 行：生物名称（超宽自动左右简谐缓动；无第 3 行且带左侧方块时自动居中对齐更匀称）
-        int nameY = (!hasRow3 && hasSquare) ? (baseY + 8) : (baseY + 4);
-        Component displayName = target.getDisplayName();
-        drawHarmonicText(g, font, displayName, rx, nameY, rw, 10, 1.0f,
-                (alphaByte << 24) | 0xF4F7FC, scrollClock);
-
-        // 第 2 行：红色液态血条 + 中央 s/x 数字（精确 1 位小数，整数省略 .0，无标签字）
-        int hpY = (!hasRow3 && hasSquare) ? (baseY + 21) : (baseY + 16);
-        int hpH = 11;
-        g.flush();
-        drawBarQuad(g, rx, hpY, rw, hpH, timeSec, displayHpRatio, ghostHpRatio, 0.0f, hpHurtFlash, hudAlpha);
-        String hpText = formatPair(hp, maxHp);
-        drawCenteredScaledText(g, font, hpText, rx, hpY, rw, hpH, 0.78f, (alphaByte << 24) | 0xFFFFFF);
-
-        // 第 3 行：生物韧性条（固定为血条一半）+ 护甲 / 原版韧性（原版图标 + 数字，0 时不显示）
-        int row3Y = baseY + 30;
-        int row3H = 9;
-        int statX = rx;
-
-        if (hasBossTough) {
-            int tbW = rw / 2;
-            float toughMode = bossTough.broken() ? 2.0f : (bossTough.invincible() ? 3.0f : 1.0f);
+        void draw(GuiGraphics g, Font font, int width, float topH, float bottom, float time, float alpha) {
+            int opacity = Math.round(alpha * 255);
+            if (opacity < 5) return;
+            boolean square = !activities.isEmpty() || !weaknesses.isEmpty();
+            float size = topH - 10;
+            if (square) {
+                g.flush();
+                drawElementSquare(g, 5, 5, size, time, activityCodes, weaknessCodes, activities.size(), weaknesses.size(), alpha);
+                g.pose().pushPose();
+                g.pose().translate(5, 5, 0);
+                g.pose().scale(size / 30, size / 30, 1);
+                drawActivityLevels(g, font, 0, 0, 30, activities, !weaknesses.isEmpty(), opacity);
+                g.pose().popPose();
+            }
+            float left = square ? size + 11 : 6;
+            int w = width - (square ? 41 : 6) - 7;
+            g.pose().pushPose();
+            g.pose().translate(left, 0, 0);
+            g.pose().scale((width - left - 7) / w, 1, 1);
+            drawHarmonicText(g, font, name, 0, 4, w, 10, 1, (opacity << 24) | 0xF4F7FC, age);
             g.flush();
-            drawBarQuad(g, rx, row3Y, tbW, row3H, timeSec,
-                    displayToughRatio, ghostToughRatio, toughMode, toughHurtFlash, hudAlpha);
-            String toughText = formatPair(toughCur, toughMax);
-            drawCenteredScaledText(g, font, toughText, rx, row3Y, tbW, row3H, 0.72f, (alphaByte << 24) | 0xFFFBF0);
-            statX = rx + tbW + 5;
-        }
-
-        // 护甲 & 原版盔甲韧性（缺失生物韧性时自动左对齐到血条左端；为 0 不显示）
-        if (armor > 0.05f) {
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1f, 1f, 1f, hudAlpha);
-            g.blitSprite(VANILLA_ARMOR_SPRITE, statX, row3Y, 9, 9);
-            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-            statX += 11;
-
-            String armorStr = formatNumber(armor);
-            statX += drawScaledString(g, font, armorStr, statX, row3Y + 1.2f, 0.80f,
-                    (alphaByte << 24) | 0xD8E8FA) + 6;
-        }
-        if (armorTough > 0.05f) {
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1f, 1f, 1f, hudAlpha);
-            g.blitSprite(ARMOR_TOUGHNESS_SPRITE, statX, row3Y, 9, 9);
-            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-            statX += 11;
-
-            String toughStatStr = formatNumber(armorTough);
-            drawScaledString(g, font, toughStatStr, statX, row3Y + 1.2f, 0.80f,
-                    (alphaByte << 24) | 0xC6F2FA);
-        }
-
-        // ── 5. 下半区域：两栏紧凑药水框（无药水不显示；最长可走到底部预留界，超出才上下循环滚动） ──
-        if (!effects.isEmpty()) {
-            int potY = baseY + topH + 3;
-            int availMaxH = maxBottomY - potY;
-            if (availMaxH >= 18) {
-                drawPotionBox(g, font, baseX, potY, hudW, availMaxH, timeSec, effects, hudAlpha, alphaByte);
+            if (blindHp) {
+                // 二阶段真身与假身盲打伪装：血条进度乱跳 + 微幅抖动，无法读出真实血量或区分真假身
+                double tick = Math.floor(time * 16.0);
+                float fakeHp = 0.14f + 0.80f * (float) Math.abs(Math.sin(tick * 12.9898 + 1.37) * 43758.5453 % 1.0);
+                float fakeTrail = Mth.clamp(fakeHp + 0.16f * (float) Math.abs(Math.cos(tick * 7.13)), 0.0f, 1.0f);
+                float gx = (float) Math.sin(time * 63.0) * 1.4f;
+                float gy = (float) Math.cos(time * 47.0) * 0.7f;
+                drawBarQuad(g, gx, 15 + gy, w, 10, time, fakeHp, fakeTrail, 0, hit * 0.35f, alpha, -1, 0);
+                drawCenteredScaledText(g, font, health, Math.round(gx), 15 + Math.round(gy), w, 10, 0.78f, (opacity << 24) | 0xFF9EA8);
+            } else {
+                drawBarQuad(g, 0, 15, w, 10, time, hp, hpTrail, 0, hit, alpha, -1, 0);
+                drawCenteredScaledText(g, font, health, 0, 15, w, 10, 0.78f, (opacity << 24) | 0xFFFFFF);
             }
+
+            float row = smooth((topH - 30) / 10);
+            float poiseShow = smooth(poiseAlpha);
+            float barAlpha = alpha * row * poiseShow;
+            int barWidth = w / 2;
+            g.pose().pushPose();
+            g.pose().translate(0, 28 - 3 * (1 - row), 0);
+            if (barAlpha >= 0.02f) {
+                g.flush();
+                drawBarQuad(g, 0, 0, barWidth, 8, time, poise, poiseTrail,
+                        1 + 2 * smooth(immunity), impact, barAlpha, emptyAge, smooth(rim));
+                drawCenteredScaledText(g, font, toughness, 0, 0, barWidth, 8, 0.72f,
+                        (Math.round(barAlpha * 255) << 24) | 0xF1F4FB);
+            }
+            float statX = (barWidth + 5) * poiseShow;
+            float armorShow = smooth(armorAlpha), resistShow = smooth(resistAlpha);
+            float secondX = statWidth(font, defense) * armorShow;
+            float total = Math.max(armorShow > 0 ? statWidth(font, defense) : 0,
+                    secondX + (resistShow > 0 ? statWidth(font, resistance) : 0));
+            if (total > 0 && row > 0) {
+                float fit = Math.min(1f, (w - statX) / total);
+                g.pose().translate(statX, (1 - fit) * 4, 0);
+                g.pose().scale(fit, fit, 1);
+                drawStat(g, font, defense, ARMOR_SPRITE, 0, alpha * row, armorShow, 0xCCDCEB);
+                drawStat(g, font, resistance, ARMOR_TOUGHNESS_SPRITE, secondX, alpha * row, resistShow, 0xD4CDEA);
+            }
+            g.pose().popPose();
+            g.pose().popPose();
+            tray.draw(g, font, width, topH + 5, bottom, alpha);
         }
     }
 
-    // ==================== 药水栏（两栏紧凑 + 左右/上下简谐运动） ====================
+    private static float smooth(float t) {
+        t = Mth.clamp(t, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
 
-    private static void drawPotionBox(GuiGraphics g, Font font, int x, int y, int width, int maxH,
-                                      float timeSec, List<RenderedEffect> effects,
-                                      float alpha, int alphaByte) {
-        int padX = 6;
-        int padY = 5;
-        int colGap = 7;
-        int rowH = 10;
-        float textScale = 0.72f;
+    private static float stepTo(float from, float to, float step) {
+        return from + Mth.clamp(to - from, -step, step);
+    }
 
-        int rowCount = (effects.size() + 1) / 2;
-        int contentH = rowCount * rowH;
-        int naturalH = padY * 2 + contentH;
-        int boxH = Math.min(naturalH, maxH);
-        int innerH = Math.max(rowH, boxH - padY * 2);
-        int overflowY = Math.max(0, contentH - innerH);
+    private static int statWidth(Font font, String text) {
+        return text.isEmpty() ? 0 : 14 + (int) Math.ceil(font.width(text) * 0.8f);
+    }
 
-        // 底板（方案 A 折角战术玻璃）
+    private static void drawStat(GuiGraphics g, Font font, String text, ResourceLocation sprite,
+                                 float x, float alpha, float show, int rgb) {
+        int opacity = Math.round(255 * alpha * show);
+        if (text.isEmpty() || opacity < 5) return;
         g.flush();
-        drawPanelQuad(g, x, y, width, boxH, 4.5f, timeSec, alpha);
+        g.pose().pushPose();
+        g.pose().translate(x, 2 * (1 - show), 0);
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(1f, 1f, 1f, opacity / 255f);
+        g.blitSprite(sprite, 0, 0, 8, 8);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        drawScaledString(g, font, text, 10, 0.8f, 0.8f, (opacity << 24) | rgb);
+        g.pose().popPose();
+    }
 
-        // 两栏中央极细分割线
-        int midX = x + width / 2;
-        int divCol = (Math.round(alpha * 58f) << 24) | 0xB8C6DA;
-        g.fill(midX, y + padY, midX + 1, y + boxH - padY, divCol);
+    // GuiGraphics in 1.21.1 takes absolute GUI coordinates for scissors.
+    private static void clip(GuiGraphics g, int x, int y, int right, int bottom) {
+        Matrix4f m = g.pose().last().pose();
+        g.enableScissor(Mth.floor(m.m30() + m.m00() * x), Mth.floor(m.m31() + m.m11() * y),
+                Mth.ceil(m.m30() + m.m00() * right), Mth.ceil(m.m31() + m.m11() * bottom));
+    }
 
-        // 垂直简谐滚动（从上缓动滚到底，再缓动回到上）
-        float scrollY = 0f;
-        if (overflowY > 0) {
-            float omegaY = Mth.clamp(22.0f / (overflowY + 18.0f), 0.35f, 1.15f);
-            scrollY = overflowY * (0.5f - 0.5f * (float) Math.cos(scrollClock * omegaY));
-        }
+    private static final class EffectRow {
+        Component label;
+        String duration = "";
+        int rgb, amplifier = -1, seconds = -2, slot = -1;
+        float x, y, opacity, travel;
+        double expires;
+        boolean active;
 
-        int colW = (width - padX * 2 - colGap - (overflowY > 0 ? 3 : 0)) / 2;
-        int clipTop = y + padY;
-        int clipBot = y + boxH - padY;
-
-        for (int i = 0; i < effects.size(); i++) {
-            int col = i & 1;
-            int row = i >> 1;
-            int cellX = x + padX + col * (colW + colGap);
-            float cellY = clipTop + row * rowH - scrollY;
-
-            // 快速剔除完全在可见框之外的行
-            if (cellY + rowH < clipTop - 1 || cellY > clipBot + 1) continue;
-
-            RenderedEffect eff = effects.get(i);
-            int dotCol = (alphaByte << 24) | eff.dotRgb();
-            int txtCol = (alphaByte << 24) | eff.textRgb();
-
-            // 单元格水平与垂直联合裁切（既不串栏也不越出药水框上下边界）
-            int scX0 = cellX;
-            int scX1 = cellX + colW;
-            int scY0 = Math.max(clipTop, (int) Math.floor(cellY) - 1);
-            int scY1 = Math.min(clipBot, (int) Math.ceil(cellY + rowH) + 1);
-            if (scX1 <= scX0 || scY1 <= scY0) continue;
-
-            g.enableScissor(scX0, scY0, scX1, scY1);
-
-            // 左侧 2×5 状态色标点
-            int dotY = Math.round(cellY) + 2;
-            g.fill(cellX, dotY, cellX + 2, dotY + 5, dotCol);
-
-            int textX = cellX + 4;
-            int availTextW = Math.max(10, colW - 4);
-            float rawTextW = font.width(eff.label()) * textScale;
-            float offsetX = 0f;
-            if (rawTextW > availTextW) {
-                float overflowX = rawTextW - availTextW;
-                // 单格超长自动左右简谐运动缓动
-                float omegaX = Mth.clamp(28.0f / (overflowX + 16.0f), 0.55f, 1.55f);
-                offsetX = overflowX * (0.5f - 0.5f * (float) Math.cos(scrollClock * omegaX + i * 0.7f));
+        void assign(TargetHudSyncPacket.EffectEntry entry, MobEffect effect, int index, double now) {
+            if (slot < 0) {
+                x = index & 1;
+                y = index / 2;
             }
-
-            // 在单元格文本区再做一次更精准的左边界裁切，避免滚过左端色标点
-            g.disableScissor();
-            g.enableScissor(textX, scY0, scX1, scY1);
-            PoseStack pose = g.pose();
-            pose.pushPose();
-            pose.translate(textX - offsetX, cellY + 1.5f, 0f);
-            pose.scale(textScale, textScale, 1f);
-            g.drawString(font, eff.label(), 0, 0, txtCol, true);
-            pose.popPose();
-            g.disableScissor();
-        }
-
-        // 若触发上下滚动，在右侧内缘画 1px 极细战术滚动进度条
-        if (overflowY > 0) {
-            int trackX = x + width - 3;
-            int trackH = Math.max(8, clipBot - clipTop);
-            int thumbH = Math.max(6, Math.round(trackH * (innerH / (float) contentH)));
-            int thumbY = clipTop + Math.round((trackH - thumbH) * (scrollY / overflowY));
-            int trackCol = (Math.round(alpha * 60f) << 24) | 0x98AAC0;
-            int thumbCol = (Math.round(alpha * 215f) << 24) | 0xECF4FF;
-            g.fill(trackX, clipTop, trackX + 1, clipBot, trackCol);
-            g.fill(trackX, thumbY, trackX + 1, thumbY + thumbH, thumbCol);
+            active = true;
+            slot = index;
+            if (label == null || amplifier != entry.amplifier()) {
+                amplifier = entry.amplifier();
+                label = Component.translatable(effect.getDescriptionId()).append(" " + toRoman(amplifier + 1));
+                rgb = switch (effect.getCategory()) {
+                    case HARMFUL -> 0xFF9385;
+                    case BENEFICIAL -> 0xA4E7B9;
+                    default -> 0xB8E0FA;
+                };
+            }
+            expires = entry.durationTicks() < 0 ? -1 : now + entry.durationTicks() / 20.0;
         }
     }
 
-    // ==================== 左侧方块活性阿拉伯数字等级 ====================
+    private static final class EffectTray {
+        final Map<ResourceLocation, EffectRow> rows = new LinkedHashMap<>();
+        TargetHudClientCache.Snapshot last;
+        double clock;
+        float visibility, height, scroll, phase;
+        int count;
+
+        void update(TargetHudClientCache.Snapshot snap, float dt) {
+            clock += dt;
+            if (last != snap) {
+                last = snap;
+                for (EffectRow r : rows.values()) r.active = false;
+                count = 0;
+                if (snap != null) {
+                    double received = clock - (System.nanoTime() - snap.receivedNanos()) * 1e-9;
+                    for (var entry : snap.effects()) {
+                        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(entry.effectId());
+                        if (effect == null) continue;
+                        rows.computeIfAbsent(entry.effectId(), id -> new EffectRow())
+                                .assign(entry, effect, count++, received);
+                    }
+                }
+            }
+            visibility = stepTo(visibility, count > 0 ? 1 : 0, dt / 0.16f);
+            float target = 8 + ((count + 1) / 2) * 10;
+            float lerp = 1 - (float) Math.exp(-dt * 24);
+            height = height == 0 ? target : Mth.lerp(lerp, height, target);
+            if (Math.abs(height - target) < 0.01f) height = target;
+            for (var it = rows.values().iterator(); it.hasNext();) {
+                EffectRow r = it.next();
+                r.opacity = stepTo(r.opacity, r.active ? 1 : 0, dt / 0.12f);
+                if (!r.active && r.opacity == 0) {
+                    it.remove();
+                    continue;
+                }
+                r.x = Mth.lerp(lerp, r.x, r.slot & 1);
+                r.y = Mth.lerp(lerp, r.y, r.slot / 2);
+                int seconds = r.expires < 0 ? -1 : (int) Math.max(0, r.expires - clock);
+                if (seconds != r.seconds) {
+                    r.seconds = seconds;
+                    r.duration = formatDuration(seconds * 20);
+                }
+            }
+            if (visibility == 0) height = scroll = phase = 0;
+        }
+
+        void draw(GuiGraphics g, Font font, int width, float y, float bottom, float alpha) {
+            float show = smooth(visibility);
+            float h = Math.min(bottom - y, height * show);
+            if (h <= 1 || alpha * show < 0.02f) return;
+            g.flush();
+            drawPanelQuad(g, 0, y, width, h, 0, alpha * show, 0);
+            if (h <= 8) return;
+            float content = ((count + 1) / 2) * 10;
+            float overflow = Math.max(0, content - (h - 8));
+            float dt = this == current.tray ? frameDt : 0;
+            if (overflow > 0 && show == 1) phase += dt * Math.min(1.15f, 22 / (overflow + 18));
+            scroll = Mth.lerp(1 - (float) Math.exp(-dt * 19), scroll,
+                    overflow * (0.5f - 0.5f * (float) Math.cos(phase)));
+            g.pose().pushPose();
+            g.pose().translate(0, y + 4, 0);
+            int colW = (width - 22) / 2;
+            int clipH = Mth.ceil(h - 8);
+            clip(g, 5, 0, width - 5, clipH);
+            for (EffectRow r : rows.values()) {
+                float opacity = smooth(r.opacity);
+                float line = r.y * 10 - scroll + 1.5f + (1 - opacity) * 2;
+                int a = Math.round(255 * alpha * show * opacity);
+                if (line < -9 || line >= clipH || a < 5) continue;
+                float left = 6 + r.x * (colW + 8);
+                float durationW = font.width(r.duration) * 0.72f;
+                float available = colW - durationW - 4;
+                float excess = font.width(r.label) * 0.72f - available;
+                drawScaledString(g, font, r.duration, left + colW - durationW, line,
+                        0.72f, (a << 24) | 0xBCC7D3);
+                float shift = 0;
+                if (excess > 0) {
+                    r.travel += dt * Math.min(1.55f, 28 / (excess + 16));
+                    shift = excess * (0.5f - 0.5f * (float) Math.cos(r.travel));
+                    clip(g, Mth.floor(left), 0, Mth.ceil(left + available), clipH);
+                }
+                g.pose().pushPose();
+                g.pose().translate(left - shift, line, 0);
+                g.pose().scale(0.72f, 0.72f, 1);
+                g.drawString(font, r.label, 0, 0, (a << 24) | r.rgb, true);
+                g.pose().popPose();
+                if (excess > 0) g.disableScissor();
+            }
+            g.disableScissor();
+            if (overflow > 0 && show == 1) {
+                float track = h - 8;
+                float thumb = Math.min(track, Math.max(6, track * track / content));
+                float pixel = 1f / ((float) Minecraft.getInstance().getWindow().getGuiScale() * g.pose().last().pose().m00());
+                g.pose().translate(width - 3, (track - thumb) * Mth.clamp(scroll / overflow, 0, 1), 0);
+                g.pose().scale(pixel, thumb, 1);
+                g.fill(0, 0, 1, 1, (Math.round(alpha * 165) << 24) | 0xCCD7E6);
+            }
+            g.pose().popPose();
+        }
+    }
 
     private static void drawActivityLevels(GuiGraphics g, Font font, int sqX, int sqY, int sqSize,
                                            List<ActivityItem> activities, boolean hasWeakness, int alphaByte) {
@@ -459,7 +579,7 @@ public final class EntityInfoHudOverlay {
                 }
             }
 
-            String num = String.valueOf(activities.get(i).level());
+            String num = activities.get(i).level();
             float w = font.width(num) * scale;
             float h = font.lineHeight * scale;
             float tx = cx - w * 0.5f;
@@ -482,15 +602,15 @@ public final class EntityInfoHudOverlay {
     // ==================== 着色器 Quad 绘制 ====================
 
     private static void drawPanelQuad(GuiGraphics g, float x, float y, float w, float h,
-                                      float chamfer, float timeSec, float alpha) {
+                                      float chamfer, float alpha, float focus) {
         ShaderInstance shader = EntityHudShaders.panelShader;
         if (shader == null) {
             int bg = (Math.round(alpha * 200f) << 24) | 0x0E121A;
             g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), bg);
             return;
         }
-        EntityHudShaders.setFloat(shader, "HudTime", timeSec);
         EntityHudShaders.setVec2(shader, "HudPanelSize", w, h);
+        EntityHudShaders.setFloat(shader, "HudFocus", focus);
         EntityHudShaders.setFloat(shader, "HudChamfer", chamfer);
         EntityHudShaders.setFloat(shader, "HudAlpha", alpha);
         drawTexturedShaderQuad(g, shader, x, y, x + w, y + h);
@@ -498,11 +618,11 @@ public final class EntityInfoHudOverlay {
 
     private static void drawBarQuad(GuiGraphics g, float x, float y, float w, float h,
                                     float timeSec, float fillRatio, float ghostRatio,
-                                    float mode, float hurtFlash, float alpha) {
+                                    float mode, float hurtFlash, float alpha, float emptyAge, float rim) {
         ShaderInstance shader = EntityHudShaders.barShader;
         if (shader == null) {
             int bg = (Math.round(alpha * 200f) << 24) | 0x101218;
-            int fg = (Math.round(alpha * 235f) << 24) | (mode < 0.5f ? 0xD82030 : 0xE8AE30);
+            int fg = (Math.round(alpha * 235f) << 24) | (mode < 0.5f ? 0xD82030 : mode > 2.5f ? 0x994BEA : 0x168AE5);
             g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), bg);
             g.fill((int) x, (int) y, (int) (x + w * fillRatio), (int) (y + h), fg);
             return;
@@ -510,6 +630,8 @@ public final class EntityInfoHudOverlay {
         EntityHudShaders.setFloat(shader, "HudTime", timeSec);
         EntityHudShaders.setFloat(shader, "HudFillRatio", Mth.clamp(fillRatio, 0f, 1f));
         EntityHudShaders.setFloat(shader, "HudGhostRatio", Mth.clamp(ghostRatio, 0f, 1f));
+        EntityHudShaders.setFloat(shader, "HudEmptyAge", emptyAge);
+        EntityHudShaders.setFloat(shader, "HudRim", rim);
         EntityHudShaders.setFloat(shader, "HudBarMode", mode);
         EntityHudShaders.setFloat(shader, "HudHurtFlash", Mth.clamp(hurtFlash, 0f, 1f));
         EntityHudShaders.setVec2(shader, "HudBarSize", w, h);
@@ -518,22 +640,17 @@ public final class EntityInfoHudOverlay {
     }
 
     private static void drawElementSquare(GuiGraphics g, float x, float y, float size, float timeSec,
-                                          List<ActivityItem> acts, List<ElementDamage> weaks, float alpha) {
+                                          float[] aArr, float[] wArr, int acts, int weaks, float alpha) {
         ShaderInstance shader = EntityHudShaders.elementShader;
         if (shader == null) {
             int bg = (Math.round(alpha * 210f) << 24) | 0x1A202C;
             g.fill((int) x, (int) y, (int) (x + size), (int) (y + size), bg);
             return;
         }
-        float[] aArr = new float[4];
-        for (int i = 0; i < Math.min(4, acts.size()); i++) aArr[i] = elemCode(acts.get(i).element());
-        float[] wArr = new float[4];
-        for (int i = 0; i < Math.min(4, weaks.size()); i++) wArr[i] = elemCode(weaks.get(i));
-
         EntityHudShaders.setFloat(shader, "HudTime", timeSec);
         EntityHudShaders.setVec2(shader, "HudBoxSize", size, size);
-        EntityHudShaders.setFloat(shader, "HudActCount", Math.min(4, acts.size()));
-        EntityHudShaders.setFloat(shader, "HudWeakCount", Math.min(4, weaks.size()));
+        EntityHudShaders.setFloat(shader, "HudActCount", Math.min(4, acts));
+        EntityHudShaders.setFloat(shader, "HudWeakCount", Math.min(4, weaks));
         EntityHudShaders.setVec4(shader, "HudActElems", aArr[0], aArr[1], aArr[2], aArr[3]);
         EntityHudShaders.setVec4(shader, "HudWeakElems", wArr[0], wArr[1], wArr[2], wArr[3]);
         EntityHudShaders.setFloat(shader, "HudAlpha", alpha);
@@ -572,7 +689,7 @@ public final class EntityInfoHudOverlay {
             float excess = textW - maxW;
             float omega = Mth.clamp(26.0f / (excess + 18.0f), 0.45f, 1.45f);
             offsetX = excess * (0.5f - 0.5f * (float) Math.cos(clockSec * omega));
-            g.enableScissor(x, y - 1, x + maxW, y + clipH);
+            clip(g, x, y - 1, x + maxW, y + clipH);
         }
         PoseStack pose = g.pose();
         pose.pushPose();
@@ -587,6 +704,7 @@ public final class EntityInfoHudOverlay {
 
     private static void drawCenteredScaledText(GuiGraphics g, Font font, String text,
                                                int x, int y, int w, int h, float scale, int color) {
+        scale = Math.min(scale, (w - 2f) / Math.max(1, font.width(text)));
         float tw = font.width(text) * scale;
         float th = font.lineHeight * scale;
         float tx = x + (w - tw) * 0.5f;
@@ -636,7 +754,12 @@ public final class EntityInfoHudOverlay {
             lastRawTough = -1f;
         }
         toughHurtFlash = 0f;
-        scrollClock = 0f;
+        if (current.name != null && hudAlpha > 0.02f && (previous == null || current.age >= 0.055f)) {
+            previous = current;
+        } else if (hudAlpha <= 0.02f) {
+            previous = null;
+        }
+        current = new Readout();
     }
 
     private static void updateBarAnimations(float dt, float hp, float maxHp,
@@ -659,12 +782,21 @@ public final class EntityInfoHudOverlay {
         } else if (ghostHpHold > 0f) {
             ghostHpHold = Math.max(0f, ghostHpHold - dt);
         } else {
-            ghostHpRatio = Math.max(displayHpRatio, ghostHpRatio - dt * 0.34f);
+            ghostHpRatio = decayTrail(ghostHpRatio, displayHpRatio, dt);
         }
         hpHurtFlash = Math.max(0f, hpHurtFlash - dt * 4.5f);
 
         if (hasTough) {
             float targetToughRatio = Mth.clamp(toughCur / Math.max(0.001f, toughMax), 0f, 1f);
+            // A breaking hit can still carry the immunity flag. Empty the slot immediately.
+            if (lastRawTough < 0) {
+                displayToughRatio = ghostToughRatio = targetToughRatio;
+                toughHurtFlash = 0;
+            }
+            if (targetToughRatio <= 0f) {
+                lastRawTough = displayToughRatio = ghostToughRatio = toughHurtFlash = 0f;
+                return;
+            }
             if (lastRawTough >= 0f && targetToughRatio < lastRawTough - 0.005f) {
                 toughHurtFlash = 1.0f;
             }
@@ -674,10 +806,17 @@ public final class EntityInfoHudOverlay {
             if (ghostToughRatio < displayToughRatio) {
                 ghostToughRatio = displayToughRatio;
             } else {
-                ghostToughRatio = Math.max(displayToughRatio, ghostToughRatio - dt * 0.32f);
+                ghostToughRatio = decayTrail(ghostToughRatio, displayToughRatio, dt);
             }
             toughHurtFlash = Math.max(0f, toughHurtFlash - dt * 4.5f);
+        } else {
+            lastRawTough = -1;
         }
+    }
+
+    private static float decayTrail(float trail, float fill, float dt) {
+        float gap = trail - fill;
+        return gap < 0.0008f ? fill : trail - Math.min(dt * 0.40f, gap * (1 - (float) Math.exp(-dt * 9)));
     }
 
     private static void updateSubscription(int entityId) {
@@ -736,9 +875,8 @@ public final class EntityInfoHudOverlay {
 
     // ==================== 活性、弱点与药水格式化 ====================
 
-    private record ActivityItem(ElementDamage element, int level) {}
+    private record ActivityItem(ElementDamage element, String level) {}
 
-    private record RenderedEffect(Component label, int dotRgb, int textRgb) {}
 
     private static List<ActivityItem> collectActivities(ResourceLocation entityId) {
         Map<ElementDamage, Integer> levels = AttackerElementLoader.getLevels(entityId);
@@ -747,7 +885,7 @@ public final class EntityInfoHudOverlay {
         for (ElementDamage el : DISPLAY_ELEMENTS) {
             Integer lv = levels.get(el);
             if (lv != null && lv > 0) {
-                out.add(new ActivityItem(el, lv));
+                out.add(new ActivityItem(el, lv.toString()));
             }
         }
         return out;
@@ -765,38 +903,6 @@ public final class EntityInfoHudOverlay {
             if (mult != null && mult > 0f) {
                 out.add(el);
             }
-        }
-        return out;
-    }
-
-    private static List<RenderedEffect> collectEffects(@Nullable TargetHudClientCache.Snapshot snap, long nowNanos) {
-        if (snap == null || snap.effects().isEmpty()) return List.of();
-        int elapsedTicks = (int) Math.max(0L, (nowNanos - snap.receivedNanos()) / 50_000_000L);
-        List<RenderedEffect> out = new ArrayList<>(snap.effects().size());
-        for (TargetHudSyncPacket.EffectEntry entry : snap.effects()) {
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(entry.effectId());
-            if (effect == null) continue;
-
-            int remTicks = entry.durationTicks() < 0 ? -1 : Math.max(0, entry.durationTicks() - elapsedTicks);
-            String roman = toRoman(entry.amplifier() + 1);
-            String timeStr = formatDuration(remTicks);
-            Component label = Component.translatable(effect.getDescriptionId())
-                    .append(" " + roman + " (" + timeStr + ")");
-
-            MobEffectCategory cat = effect.getCategory();
-            int dotRgb;
-            int textRgb;
-            if (cat == MobEffectCategory.HARMFUL) {
-                dotRgb = 0xF05C64;
-                textRgb = 0xF88288;
-            } else if (cat == MobEffectCategory.BENEFICIAL) {
-                dotRgb = 0x62DC8A;
-                textRgb = 0x8CEAA8;
-            } else {
-                dotRgb = 0x7EC8F5;
-                textRgb = 0xB8E0FA;
-            }
-            out.add(new RenderedEffect(label, dotRgb, textRgb));
         }
         return out;
     }

@@ -1,71 +1,47 @@
 package com.plumejade.lensouls.client.particle;
 
+import com.plumejade.lensouls.client.fx.ElementAuraRenderer;
+import com.plumejade.lensouls.client.fx.WorldFxBursts;
 import com.plumejade.lensouls.damage.ElementDamage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * 客户端元素增伤爆发粒子 — 从受击实体中心向外爆炸扩散。
+ * 客户端元素活性命中爆发分派器（已移除旧版 UP 粒子与 Photon 默认圆点辅助）。
+ * <p>
+ * 按火 / 水 / 土 / 末影 / 弱点透镜从命中点播放 3A 专属着色器斩击 + 冲击阵 + 切向 GPU 程序化微粒。
  */
 public class ClientElementSpiralHandler {
 
     private static final ClientElementSpiralHandler INSTANCE = new ClientElementSpiralHandler();
 
-    public static ClientElementSpiralHandler getInstance() { return INSTANCE; }
+    public static ClientElementSpiralHandler getInstance() {
+        return INSTANCE;
+    }
 
     public void startSpiral(int entityId, int elementOrdinal, boolean weaknessLens) {
         Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
+        if (!(mc.level instanceof ClientLevel level)) return;
 
         Entity entity = level.getEntity(entityId);
         if (!(entity instanceof LivingEntity le) || !le.isAlive()) return;
 
         ElementDamage element = null;
         if (!weaknessLens) {
-            if (elementOrdinal >= 0 && elementOrdinal < ElementDamage.ALL.size())
+            if (elementOrdinal >= 0 && elementOrdinal < ElementDamage.ALL.size()) {
                 element = ElementDamage.ALL.get(elementOrdinal);
+            }
+            if (element == ElementDamage.PROJECTILE) return; // 弹射物弱点已移除
         }
 
-        SimpleParticleType type = getParticleType(element, weaknessLens);
-        var random = level.random;
-        double cx = le.getX(), cy = le.getY() + le.getBbHeight() * 0.5, cz = le.getZ();
-
-        for (int i = 0; i < 5; i++) {
-            double theta = random.nextDouble() * 2 * Math.PI;
-            double phi = random.nextDouble() * Math.PI;
-            double speed = 0.15 + random.nextDouble() * 0.25;
-
-            double sinPhi = Math.sin(phi);
-            double vx = sinPhi * Math.cos(theta) * speed;
-            double vy = Math.cos(phi) * speed * 0.6;
-            double vz = sinPhi * Math.sin(theta) * speed;
-
-            level.addParticle(type, cx, cy, cz, vx, vy, vz);
-        }
+        int elId = weaknessLens ? 4 : ElementAuraRenderer.elementId(element);
+        int rgb = weaknessLens ? 0x62E2F4 : ElementAuraRenderer.elementRgb(element);
+        WorldFxBursts.elementHitSplash(level, le, elId, rgb);
     }
 
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
-        // no-op
-    }
-
-    private SimpleParticleType getParticleType(ElementDamage element, boolean weaknessLens) {
-        if (weaknessLens)
-            return com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_WEAKNESS.get();
-        if (element == null)
-            return com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_FIRE.get();
-        return switch (element) {
-            case FIRE -> com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_FIRE.get();
-            case WATER -> com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_WATER.get();
-            case EARTH -> com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_EARTH.get();
-            case ENDER -> com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_ENDER.get();
-            case PROJECTILE -> com.plumejade.lensouls.particle.ModParticleTypes.ELEMENT_SPIRAL_PROJECTILE.get();
-        };
+        // 已迁移至 WorldFxPass 逐帧驱动
     }
 }

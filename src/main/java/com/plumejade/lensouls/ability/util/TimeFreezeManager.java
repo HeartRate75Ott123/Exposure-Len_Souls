@@ -41,6 +41,8 @@ public class TimeFreezeManager {
     private MinecraftServer server;
     private UUID sourcePlayerId;
     private int remainingTicks;
+    /** 触发本次时停的服务器 tick：同一 tick 允许当次快门照常削韧（支持与破定同时触发），之后期间禁削韧 */
+    private long freezeStartTick = Long.MIN_VALUE;
     private final IntOpenHashSet frozenEntities = new IntOpenHashSet();
     /** 定身期间每个实体实际受到的伤害累计（键 = 实体 id，供「伤害达标提前解冻」用） */
     private final it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap accumulatedDamage =
@@ -56,6 +58,7 @@ public class TimeFreezeManager {
         this.server = srv;
         this.sourcePlayerId = source.getUUID();
         this.remainingTicks = 100;
+        this.freezeStartTick = srv.getTickCount();
         frozenEntities.clear();
         accumulatedDamage.clear();
         boolean anyRejected = false;
@@ -173,6 +176,11 @@ public class TimeFreezeManager {
         return isFrozen() && frozenEntities.contains(entity.getId());
     }
 
+    /** 时停期间禁止造成韧性伤害（同一触发 tick 放行，使当次拍照可同时触发韧性清空与时停）。 */
+    public boolean isBlockingToughness(Entity entity) {
+        return isEntityFrozen(entity) && server != null && server.getTickCount() > freezeStartTick;
+    }
+
     /** 玩家退出时清理（仅当其为冻结来源时解除定身）。 */
     public void unfreezePlayerSource(ServerPlayer player) {
         if (isFrozen() && sourcePlayerId != null && sourcePlayerId.equals(player.getUUID())) {
@@ -187,6 +195,7 @@ public class TimeFreezeManager {
         server = null;
         sourcePlayerId = null;
         remainingTicks = 0;
+        freezeStartTick = Long.MIN_VALUE;
         broadcast(false);
     }
 
@@ -196,11 +205,14 @@ public class TimeFreezeManager {
         server = null;
         sourcePlayerId = null;
         remainingTicks = 0;
+        freezeStartTick = Long.MIN_VALUE;
     }
 
     private void broadcast(boolean frozen) {
         PacketDistributor.sendToAllPlayers(new FreezeSyncPacket(frozen,
                 frozen ? frozenEntities.toIntArray() : new int[0],
-                frozen ? sourcePlayerId : null));
+                frozen ? sourcePlayerId : null,
+                frozen ? remainingTicks : 0,
+                100));
     }
 }

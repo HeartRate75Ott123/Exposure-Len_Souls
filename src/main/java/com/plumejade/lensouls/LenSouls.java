@@ -142,6 +142,7 @@ public class LenSouls {
         // BOSS 韧性系统（注册实例，所有 @SubscribeEvent 用非静态方法）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.ToughnessPhotoHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.BossToughnessManager.getInstance());
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.BossCounterWindowDetector.class);
 
         // ---- 元素系统 ----
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.AnvilUpgradeHandler.class);

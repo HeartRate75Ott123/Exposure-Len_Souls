@@ -22,7 +22,8 @@ public abstract class MinecraftSwingMixin {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void lensouls$onStartAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (ArenaCutsceneClient.isCutsceneActive()) {
+        if (ArenaCutsceneClient.isCutsceneActive()
+                || com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.isCutsceneLocked()) {
             cir.setReturnValue(false);
             return;
         }
@@ -54,7 +55,8 @@ public abstract class MinecraftSwingMixin {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void lensouls$blockUseItemDuringCutscene(CallbackInfo ci) {
-        if (ArenaCutsceneClient.isCutsceneActive()) {
+        if (ArenaCutsceneClient.isCutsceneActive()
+                || com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.isCutsceneLocked()) {
             ci.cancel();
         }
     }

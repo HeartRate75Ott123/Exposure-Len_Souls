@@ -74,17 +74,17 @@ public record NCorpVfxPacket(int kind, double x, double y, double z,
                 case KIND_AFTERIMAGE -> NCorpAfterimageManager.queueCapture(p.extraId, Math.max(0.26F, p.scale));
                 case KIND_SLASH_ARC -> Level2StaffFx.slashArc(a, b, p.scale, p.extraId);
                 case KIND_VIEWFINDER_3D -> Level2StaffFx.viewfinder3D(a, p.scale, p.extraId != 0);
-                case KIND_SHUTTER_CONE -> Level2StaffFx.shutterCone(a, b, p.scale);
+                case KIND_SHUTTER_CONE -> Level2StaffFx.shutterCone(Level2StaffFx.lensOrigin(p.extraId, a), b, p.scale);
                 case KIND_CAMERA_CHAIN -> {
                     Entity e = mc.level.getEntity(p.extraId);
                     if (e != null) NCorpAudioChain.playCombatCameraChain(e, p.scale > 0.01F ? p.scale : 1.35F, 1.0F);
                 }
                 case KIND_CAMERA_CANCEL -> NCorpAudioChain.cancelForEntity(p.extraId);
-                case KIND_SLIME_TENDRIL -> Level2StaffFx.slimeTendril(a, b, p.scale);
+                case KIND_SLIME_TENDRIL -> Level2StaffFx.slimeTendril(mc.level, a, b, p.scale);
                 case KIND_PLASMA_BURST -> Level2StaffFx.plasmaBurst(mc.level, a, p.scale);
                 case KIND_SWAP_GLITCH -> {
                     ScreenFxManager.push(new LabyrinthGlitchScreenFx(0.24F, 0.78F));
-                    Level2StaffFx.slimeTendril(a, b, 1.0F);
+                    Level2StaffFx.slimeTendril(mc.level, a, b, 1.0F);
                 }
                 case KIND_PHOTO_SCREEN -> ScreenFxManager.push(new PhotoShotScreenFx());
                 case KIND_SHAKE -> CameraShake.trigger(p.scale > 0.5F);

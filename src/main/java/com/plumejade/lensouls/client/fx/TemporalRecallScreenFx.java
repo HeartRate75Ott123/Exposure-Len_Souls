@@ -92,16 +92,18 @@ public final class TemporalRecallScreenFx implements ScreenFxEffect {
 
     @Override
     public boolean update(float dt) {
-        if (arriving) {
-            arriveT += dt;
-            return arriveT < ARRIVE_SECONDS;
-        }
-        t += dt;
-        return t < ORPHAN_SECONDS;
+        if (current != this) return false;
+        if (arriving) arriveT += dt;
+        else t += dt;
+        boolean alive = arriving ? arriveT < ARRIVE_SECONDS : t < ORPHAN_SECONDS;
+        if (!alive) current = null;
+        return alive;
     }
 
     @Override
     public void apply(ScreenFxManager.State s) {
+        s.recall = this;
+        s.captureRecall = !arriving;
         s.flashR = 0.96F;
         s.flashG = 0.99F;
         s.flashB = 1.00F;
@@ -135,7 +137,7 @@ public final class TemporalRecallScreenFx implements ScreenFxEffect {
             s.prism = 1.0F;
             s.chroma = 0.85F * ease * easeIn * tail;
             s.streak = 0.26F * ease * easeIn * tail;
-            s.flash = smoothstep(0.70F, 1.0F, k) * tail;   // 末段拉到全白
+            s.flash = smoothstep(0.84F, 1.0F, k) * tail;   // 末段拉到全白
 
             // 椭圆蒙版：前沿从 FAR 收到 NEAR —— 画面四角先被特效盖住，再逐圈漫向屏心。
             // 再叠一层整层不透明度淡入（0 → 1）：前沿只是"盖到哪"，这一层决定"盖到的地方有多实"，
@@ -160,7 +162,7 @@ public final class TemporalRecallScreenFx implements ScreenFxEffect {
         s.maskAlpha = 1.0F;
 
         // 1) 白闪：传送那一帧是全白，0.22 内揭开新场景
-        s.flash = 1.0F - smoothstep(0.0F, 0.22F, u);
+        s.flash = 1.0F - smoothstep(0.0F, 0.12F, u);
 
         // 2) 碎块：先继续向外飘一点（0~0.30），随后"滑回原位"——
         //    错位偏移与裂缝由 restore 一起收拢（这才是"错位平滑撤走"），
@@ -170,11 +172,11 @@ public final class TemporalRecallScreenFx implements ScreenFxEffect {
         //   0.45~0.90  restore 0 → 1  ：错位/裂缝平滑收回原位
         //   0.72~1.00  shard  1 → 0   ：残余裂纹淡掉（窗口后半段才收，
         //                              让蒙版前沿推出去时外圈还有东西可看）
-        float drift = smoothstep(0.0F, 0.45F, u);
-        s.shardPhase = 1.0F + 0.45F * drift;
-        s.shardRestore = smoothstep(0.45F, 0.90F, u);
-        s.shard = 0.95F * (1.0F - smoothstep(0.72F, 1.00F, u));
-        s.prism = (1.0F - u * 0.70F);
+        float drift = smoothstep(0.0F, 0.78F, u);
+        s.shardPhase = 1.0F + 1.15F * drift;
+        s.shardRestore = 0.0F;
+        s.shard = 0.92F * (1.0F - smoothstep(0.55F, 0.98F, u));
+        s.prism = 0.25F * (1.0F - u);
 
         // 3) 拉伸/色散：临界阻尼回收（单调、无过冲），后段再叠一层收尾窗
         float omega = 3.2F;

@@ -1,6 +1,5 @@
 package com.plumejade.lensouls.mixin.client;
 
-import com.plumejade.lensouls.ability.client.FrozenOutlineManager;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -15,29 +14,21 @@ public class GameRendererFrameEndMixin {
     @Inject(method = "render", at = @At("HEAD"), require = 1)
     private void lensouls$beginFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
         com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
-        FrozenOutlineManager.resetFrame();
         com.plumejade.lensouls.client.fx.ScreenFxManager.beginFrame();
-        com.plumejade.lensouls.client.itemoutline.ItemOutlinePostProcessor.beginFrame();
     }
 
     @Inject(method = "render", at = @At("RETURN"), require = 1)
     private void lensouls$compositeAtFrameEnd(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
         com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
         com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.ensureTransientHideGuiRestored();
-        Minecraft minecraft = Minecraft.getInstance();
-        var mainTarget = minecraft.getMainRenderTarget();
-        if (mainTarget == null) return;
-
-        FrozenOutlineManager.compositeIfNeeded(minecraft, mainTarget);
+        com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.ensureTransientHideGuiRestored();
     }
 
     /**
-     * HUD 之上的叠加层（相机冷却禁止符 / 取景器提示文字）。
+     * HUD 之上的叠加层（取景器色晕 / 时停冷却指示 / 取景器提示文字 / 轮盘）。
      * <p>
      * 注入点 = vanilla 把 HUD / 屏幕 / toast 全部画完之后那一次 {@code GuiGraphics.flush()} 之后：
-     * 此时 GUI 正交矩阵还没弹出（{@code RoundedRect} 依赖它），画的东西必然压在所有 GUI 之上。
-     * <b>不能用 {@code RenderGuiEvent}</b>：它由 {@code GuiLayerManager} 在 {@code Gui.render} 内部派发，
-     * 而 Exposure 打开取景器时会 cancel 掉整个 {@code Gui.render}，事件根本不会发。
+     * 此时 GUI 正交矩阵还没弹出，画的东西必然压在所有 GUI 之上。
      */
     @Inject(method = "render",
             at = @At(value = "INVOKE",
@@ -45,16 +36,15 @@ public class GameRendererFrameEndMixin {
                     shift = At.Shift.AFTER),
             require = 1)
     private void lensouls$hudTopOverlay(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        if (com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()) {
+        if (com.plumejade.lensouls.jicanggui.client.arena.ArenaCutsceneClient.isCutsceneActive()
+                || com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.isCinematicHudHidden()) {
             return;
         }
-        // 能力取景框色晕：同一注入点里最先画 —— 压住 Exposure 取景框，但不压后面的提示文字/禁止符
+        // 能力取景框色晕：压住 Exposure 取景框，但不压后面的提示文字/冷却环
         com.plumejade.lensouls.client.fx.AbilityViewfinderFx.render();
+        // 时间定格冷却取景框叠加层（方案 A：冷银霜角 + 12 刻度环 + 剩余弧线，切能力平滑淡出）
+        com.plumejade.lensouls.client.hud.TimeStopCooldownOverlay.render();
         com.plumejade.lensouls.client.hud.ViewfinderOverlay.render();
-        // 要害打击白霸体失败的故障叉号：同一注入点，但它是独立叠加层，不依赖取景器状态
-        com.plumejade.lensouls.client.hud.VitalDenyOverlay.render();
-        // 同一件事的默认形态（没装机械眼时）：屏幕上方正中一枚原版虚弱小图标，0.3s
-        com.plumejade.lensouls.client.hud.HyperArmorDenyIcon.render();
         // 取景器里的能力轮盘：必须在所有 GUI 之后画，取景器打开时才看得见
         com.plumejade.lensouls.ability.gui.AbilityWheelOverlay.render();
     }

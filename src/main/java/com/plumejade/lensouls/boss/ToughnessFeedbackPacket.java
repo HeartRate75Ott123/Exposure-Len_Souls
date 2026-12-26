@@ -10,15 +10,16 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * S2C：削韧命中的**屏幕反馈**（只发给造成这次韧性伤害的玩家）。
- * <p>
- * 与广播给所有追踪者的 {@link ToughnessHitSoundPacket} 刻意分开：
- * 音效/粒子是"谁都看得见的世界事件"，而屏幕抖动 + 镜面炸碎是"出手那个人的手感反馈"，
- * 旁观者不该跟着抖屏。
- * <p>
- * {@code stun=true} 表示这一下把韧性打空、触发了定身 —— 客户端据此加大幅度。
+ * S2C：韧性核心受拍爆发反馈（广播给追踪者；仅 {@code shooterEntityId == 本地玩家} 触发镜头震动）。
  */
 public class ToughnessFeedbackPacket implements CustomPacketPayload {
+
+    public static final byte KIND_GRAY = 0;
+    public static final byte KIND_GOLD = 1;
+    public static final byte KIND_BREAK = 2;
+    public static final byte KIND_IMMUNE = 3;
+    public static final byte KIND_VITAL = 4;
+    public static final byte KIND_STUNNED_HIT = 5;
 
     public static final CustomPacketPayload.Type<ToughnessFeedbackPacket> TYPE =
             new CustomPacketPayload.Type<>(
@@ -28,21 +29,38 @@ public class ToughnessFeedbackPacket implements CustomPacketPayload {
             StreamCodec.ofMember(ToughnessFeedbackPacket::encode, ToughnessFeedbackPacket::new);
 
     private final int entityId;
-    private final boolean stun;
+    private final int shooterEntityId;
+    private final byte hitKind;
+    private final float power;
+    private final float gold;
+    public float gold() { return gold; }
 
-    public ToughnessFeedbackPacket(int entityId, boolean stun) {
+    public ToughnessFeedbackPacket(int entityId, int shooterEntityId, byte hitKind, float power) {
+        this(entityId, shooterEntityId, hitKind, power, 0F);
+    }
+
+    public ToughnessFeedbackPacket(int entityId, int shooterEntityId, byte hitKind, float power, float gold) {
+        this.gold = gold;
         this.entityId = entityId;
-        this.stun = stun;
+        this.shooterEntityId = shooterEntityId;
+        this.hitKind = hitKind;
+        this.power = power;
     }
 
     private ToughnessFeedbackPacket(RegistryFriendlyByteBuf buf) {
         this.entityId = buf.readInt();
-        this.stun = buf.readBoolean();
+        this.shooterEntityId = buf.readInt();
+        this.hitKind = buf.readByte();
+        this.power = buf.readFloat();
+        gold = buf.readFloat();
     }
 
     private void encode(RegistryFriendlyByteBuf buf) {
         buf.writeInt(entityId);
-        buf.writeBoolean(stun);
+        buf.writeInt(shooterEntityId);
+        buf.writeByte(hitKind);
+        buf.writeFloat(power);
+        buf.writeFloat(gold);
     }
 
     @Override
@@ -55,9 +73,16 @@ public class ToughnessFeedbackPacket implements CustomPacketPayload {
         return entityId;
     }
 
-    /** 这一下是否触发了定身（韧性刚好被打空） */
-    public boolean isStun() {
-        return stun;
+    public int getShooterEntityId() {
+        return shooterEntityId;
+    }
+
+    public byte getHitKind() {
+        return hitKind;
+    }
+
+    public float getPower() {
+        return power;
     }
 
     public static void handle(ToughnessFeedbackPacket packet, IPayloadContext context) {

@@ -35,8 +35,7 @@ public abstract class EntityBossOutlineMixin {
         LivingEntity le = lensouls$outlineOwner((Entity) (Object) this);
         if (le != null && !lensouls$freezeTakesOver(le)) {
             StatusGlintBufferSource.State state = StatusGlintBufferSource.resolveState(le);
-            if (state == StatusGlintBufferSource.State.STUNNED
-                    || state == StatusGlintBufferSource.State.INVINCIBLE) {
+            if (state == StatusGlintBufferSource.State.STUNNED) {
                 cir.setReturnValue(true);
                 return;
             }
@@ -54,10 +53,6 @@ public abstract class EntityBossOutlineMixin {
             if (state == StatusGlintBufferSource.State.STUNNED) {
                 // 与原版 ChatFormatting.RED 色值一致
                 cir.setReturnValue(0xFF5555);
-                return;
-            }
-            if (state == StatusGlintBufferSource.State.INVINCIBLE) {
-                cir.setReturnValue(0xFFFFFF);
                 return;
             }
             BossOutlineColors colors = BossOutlineColors.fromEntity(le);

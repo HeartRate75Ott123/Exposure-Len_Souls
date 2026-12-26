@@ -34,6 +34,21 @@ public class SoulSeverHandler {
      * 所以这个能力永远只是「把目标打到半血」的控场手段，不会自己把人打死。
      */
     private static final float SEVER_FLOOR_RATIO = 0.5f;
+    private static final float SEVER_MIN_DAMAGE = 20.0f;
+    /** 连续未命中保底：第 6 次有效判定必触发（期间触发则清零） */
+    private static final int PITY_THRESHOLD = 6;
+    private static final java.util.Map<java.util.UUID, Integer> FAIL_STREAK =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    public static void onPlayerLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        FAIL_STREAK.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        FAIL_STREAK.clear();
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRightClickCamera(PlayerInteractEvent.RightClickItem event) {
@@ -84,20 +99,24 @@ public class SoulSeverHandler {
             return;
         }
 
-        if (player.getRandom().nextDouble() < 0.3) {
+        int streak = FAIL_STREAK.getOrDefault(player.getUUID(), 0);
+        boolean guaranteed = (streak + 1) >= PITY_THRESHOLD;
+        if (guaranteed || player.getRandom().nextDouble() < 0.3) {
+            FAIL_STREAK.remove(player.getUUID());
             float current = target.getHealth();
             float ratio = 0.1f + player.getRandom().nextFloat() * 0.1f;
+            float dmg = Math.max(SEVER_MIN_DAMAGE, current * ratio);
             // 夹在 50% 下限之上：这一刀最多把血削到线，绝不穿透
             float before = current;
-            target.setHealth(Math.max(floor, current - current * ratio));
+            target.setHealth(Math.max(floor, current - dmg));
             // ⑤ 铁序·缚己 的反转条件：护甲 ≥30 时用夺魂索命累计造成 10000 点伤害
-            // （夺魂索命直接 setHealth，不走伤害事件，所以必须在这里回报）
             com.plumejade.lensouls.handler.curse.TimecoreCurse.onSoulSever(player, before - target.getHealth());
             sendFx(player, target, true);
             player.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                     SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 1.0f, 1.0f);
             player.getCooldowns().addCooldown(stack.getItem(), 200);
         } else {
+            FAIL_STREAK.put(player.getUUID(), streak + 1);
             failSound(player, target.getX(), target.getY(), target.getZ());
             sendFx(player, target, false);
             player.getCooldowns().addCooldown(stack.getItem(), 10);
@@ -121,7 +140,7 @@ public class SoulSeverHandler {
         float height = target != null ? target.getBbHeight() : 1.8f;
         net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(
                 new com.plumejade.lensouls.ability.network.SoulSeverFxPacket(
-                        pos.x, pos.y, pos.z, height, success));
+                        target == null ? player.getId() : target.getId(), pos.x, pos.y, pos.z, height, success));
     }
 
     private static boolean isCamera(ItemStack stack) {

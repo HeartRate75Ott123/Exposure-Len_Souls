@@ -48,9 +48,9 @@ public final class NCorpAudioChain {
     private NCorpAudioChain() {
     }
 
-    /** 战斗用蓄焦（1.85s）→ 无缝衔接快门释放（camera_shot）。 */
+    /** 战斗用蓄焦（1.20s，对齐 2.00s 三段式聚焦拍摄 tick 5 -> tick 29）→ 无缝衔接快门释放（camera_shot）。 */
     public static void playCombatCameraChain(Entity entity, float volume, float pitch) {
-        playEntityChain(entity, ModSounds.LEVEL2_STAFF_CAMERA_CHARGE_COMBAT.get(), 1.82F, volume, pitch);
+        playEntityChain(entity, ModSounds.LEVEL2_STAFF_CAMERA_CHARGE_COMBAT.get(), 1.20F, volume, pitch * 1.38F);
     }
 
     /** 进维演出用蓄焦（2.80s）→ 无缝衔接快门释放（camera_shot），走 UI 声道。 */
@@ -116,10 +116,13 @@ public final class NCorpAudioChain {
                     continue;
                 }
                 if (now >= p.triggerAtNanos) {
+                    if (p.chargeInstance != null && mc.getSoundManager() != null) {
+                        mc.getSoundManager().stop(p.chargeInstance);
+                    }
                     it.remove();
                     SimpleSoundInstance shot = new SimpleSoundInstance(
                             ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(), SoundSource.HOSTILE,
-                            p.volume * 1.15F, p.pitch, mc.level.random,
+                            p.volume * 1.15F, 1.0F, mc.level.random,
                             e.getX(), e.getEyeY(), e.getZ());
                     mc.getSoundManager().play(shot);
                 }

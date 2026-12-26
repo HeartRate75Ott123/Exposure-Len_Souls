@@ -1,0 +1,14 @@
+{
+    "vertex": "lensouls:timestop_cooldown",
+    "fragment": "lensouls:timestop_cooldown",
+    "samplers": [],
+    "attributes": [
+        "Position"
+    ],
+    "uniforms": [
+        { "name": "TsScreenSize", "type": "float", "count": 2, "values": [ 1920.0, 1080.0 ] },
+        { "name": "TsTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TsAlpha", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TsProgress", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

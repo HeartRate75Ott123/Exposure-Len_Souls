@@ -60,12 +60,53 @@ float vnoise(vec3 p) {
 }
 
 void main() {
-    float along  = vUV.x;
+    float lsMat = floor((vUV.x + 0.25) * 0.5);
+    float along = clamp(vUV.x - 2.0 * lsMat, 0.0, 1.0);
     float across = vUV.y;
 
     // 只有正在"生长"（FxGrow < 1）时才做末端淡出与裁切；
     // 静态线（FxGrow = 1）必须两端一样亮 —— 否则闭合环会在接缝处出现
     // "末端淡出、起始全亮"的硬接，也就是"绕一圈回来不连续"的观感。
+    // Material coordinates are local to the moving ribbon, independent of camera motion.
+    if (lsMat > 0.5) {
+        float lsX = across * 2.0 - 1.0;
+        float lsTravel = along * 5.2 - FxTime * (lsMat == 1.0 ? 3.2 : 1.25);
+        float lsFlow = vnoise(vec3(lsTravel, lsX * 1.6, FxTime * 0.61)) - 0.5;
+        float lsWisp = vnoise(vec3(lsTravel * 1.77, lsX * 4.2, 8.0 + FxTime * 0.75)) - 0.5;
+        float lsSpine = lsX + lsFlow * 0.46;
+        float lsDist = abs(lsSpine);
+        float lsWidth = 0.78;
+        float lsLight = 0.0;
+        if (lsMat == 1.0) {
+            lsWidth = (0.90 - 0.59 * along * along) + lsFlow * 0.58 + lsWisp * 0.39;
+            lsDist = min(lsDist, abs(lsSpine - 0.48 + 0.24 * sin(lsTravel)) + 0.33);
+            lsLight = (1.0 - smoothstep(0.02, 0.48, lsDist)) * (1.0 - along * 0.58);
+        } else if (lsMat == 2.0) {
+            lsDist = abs(lsSpine + 0.13 * sin(lsTravel * 1.8));
+            lsWidth = 0.69 + 0.13 * sin(lsTravel + lsX);
+            lsLight = exp(-abs(lsDist - 0.42 - 0.16 * lsFlow) * 21.0) + 0.16;
+        } else if (lsMat == 3.0) {
+            float lsFacet = abs(fract(along * 4.0 - FxTime * 0.29 + lsX * 0.36) - 0.5);
+            lsWidth = 0.82 - lsFacet * 0.41;
+            lsLight = 0.12 + 0.57 * smoothstep(0.28, 0.33, lsFacet);
+        } else if (lsMat == 4.0) {
+            lsDist = abs(lsSpine + 0.14 * sin(lsTravel * 2.1));
+            lsWidth = 0.53 + 0.31 * sin(lsTravel * 1.55) + 0.32 * lsWisp;
+            lsLight = 0.62 * (1.0 - smoothstep(0.0, 0.18, lsDist));
+        } else {
+            lsDist = abs(lsX + 0.34 * lsFlow + 0.16 * sin(2.8 * along - FxTime * 1.5));
+            lsWidth = 0.81 + 0.28 * lsWisp;
+            lsLight = exp(-abs(lsDist - 0.16 - 0.22 * lsFlow) * 12.0);
+        }
+        float lsFeather = lsMat == 5.0 ? 0.61 : 0.19;
+        float lsBody = (1.0 - smoothstep(lsWidth - lsFeather, lsWidth + 0.09, lsDist))
+                     * (1.0 - smoothstep(0.76, 1.0, abs(lsX)));
+        float lsAlpha = clamp(lsBody * vColor.a * FxAlpha * (0.81 + lsLight * 0.25 + lsFlow * 0.28), 0.0, 1.0);
+        vec3 lsLit = lsMat == 1.0 ? vec3(1.0, 0.84, 0.24) : mix(vColor.rgb, vec3(1.0), 0.64);
+        vec3 lsColor = mix(vColor.rgb * (0.79 + 0.26 * lsBody), lsLit, clamp(lsLight, 0.0, 1.0));
+        fragColor = vec4(min(lsColor, vec3(1.0)) * lsAlpha, lsAlpha);
+        return;
+    }
     float growFade = 1.0;
     if (FxGrow < 0.999) {
         if (along > FxGrow) discard;
@@ -79,8 +120,8 @@ void main() {
     // 再乘一道"内侧归零带"（最外 6% 恒为 0）：可见的羽化必须完全发生在四边形**内部**，
     // 这样几何边界 / 光栅化永远切不到可见像素 —— 两侧都是羽化，不会出现"一侧硬边"。
     float edge = 1.0 - abs(across * 2.0 - 1.0);
-    edge = pow(clamp(edge, 0.0, 1.0), FxEdgeSoft);
-    edge *= smoothstep(0.0, 0.06, across) * smoothstep(1.0, 0.94, across);
+    edge = pow(clamp(edge, 0.0, 1.0), max(0.48, FxEdgeSoft * 0.55));
+    edge *= smoothstep(0.0, 0.06, across) * (1.0 - smoothstep(0.94, 1.0, across));
     edge *= thin;
 
     float core = pow(clamp(edge * 1.55 - 0.55, 0.0, 1.0), 2.2) * FxCoreBoost;
@@ -103,10 +144,9 @@ void main() {
     float flick = 1.0 + FxFlicker * (vnoise(vec3(along * 9.0, FxTime * 7.0, abs(across - 0.5) * 4.0)) - 0.5);
 
     vec3 tint = vColor.rgb;
-    vec3 col = tint * (0.42 + 0.58 * edge);
-    col += mix(tint, vec3(1.0), 0.50) * pulse * (0.30 + 0.70 * edge) * 1.20;
-    col += vec3(1.0) * core * (0.35 + 0.65 * pulse) * 0.42;
-
-    float alpha = edge * vColor.a * flick * FxAlpha * growFade;
-    fragColor = vec4(max(col, 0.0) * clamp(alpha, 0.0, 1.0), 1.0);
+    float body = smoothstep(0.14, 0.54, edge);
+    vec3 col = tint * (0.38 + 0.57 * body + 0.15 * pulse);
+    col = mix(col, mix(tint, vec3(1.0), 0.32), clamp(core * (0.42 + 0.48 * pulse), 0.0, 1.0));
+    float opacity = clamp((edge * 0.72 + body * 0.36) * vColor.a * flick * FxAlpha * growFade, 0.0, 1.0);
+    fragColor = vec4(min(col, vec3(1.0)) * opacity, opacity);
 }

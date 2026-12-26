@@ -50,6 +50,23 @@ public final class Labyrinth {
     public static final double EXIT_GATE_Z = 171.5D;
     public static final int SPACING = 1024;
 
+    // 统一建筑壳体与零穿模通行/镜头几何常量（服务端/客户端/渲染器唯一事实源）
+    public static final double COR_SHELL_HW = CORRIDOR_HALF_W + 0.95D; // 5.55
+    public static final double COR_SHELL_H = 8.4D;
+    public static final double COR_SHELL_Z0 = -4.0D;
+    public static final double HALL_SHELL_R = HALL_RADIUS + 0.8D;      // 30.8
+    public static final double HALL_SHELL_H = 13.4D;
+    public static final double JOIN_DZ = Math.sqrt(HALL_SHELL_R * HALL_SHELL_R - COR_SHELL_HW * COR_SHELL_HW);
+    public static final double JOIN_Z = CENTRE_Z - JOIN_DZ;            // 113.7041...
+    public static final double DOOR_HALF_ANG = Math.asin(COR_SHELL_HW / HALL_SHELL_R);
+    public static final double FIGHT_GATE_Z = JOIN_Z + 0.18D;          // 113.884...
+
+    // 安全通行边界（扣除玩家碰撞半径 0.30 后仍与立柱/档案架保持 >=0.28 格净空）
+    public static final double WALK_CORRIDOR_HW = 4.25D;
+    public static final double WALK_CORRIDOR_MIN_Z = 1.5D;
+    public static final double WALK_HALL_R = 28.40D;
+    public static final double BOSS_HALL_R = 27.80D;
+
     // 演出时长
     public static final double ARRIVE_SECONDS = 3.25D;
     public static final double TWITCH_SECONDS = 1.45D;

@@ -9,7 +9,7 @@ import java.util.List;
  * 客户端 BOSS 韧性缓存。
  * <p>
  * 由 S2C 包 {@link ToughnessSyncPacket} 更新，
- * 供 {@link ToughnessBarRenderer} 和定身闪烁渲染读取。
+ * 供 {@link com.plumejade.lensouls.client.fx.ToughnessCoreRenderer} 和定身红光渲染读取。
  */
 public class BossToughnessClientCache {
 
@@ -17,10 +17,16 @@ public class BossToughnessClientCache {
     private static final Int2ObjectOpenHashMap<ToughnessEntry> byId = new Int2ObjectOpenHashMap<>();
 
     public static void update(List<ToughnessEntry> newEntries) {
-        clear();
-        entries.addAll(newEntries);
-        for (ToughnessEntry entry : entries) byId.putIfAbsent(entry.entityId(), entry);
-        if (newEntries.isEmpty()) ToughnessBarRenderer.clear();
+        update(newEntries, false);
+    }
+
+    public static void update(List<ToughnessEntry> newEntries, boolean partial) {
+        if (!partial) clear();
+        for (ToughnessEntry entry : newEntries) {
+            ToughnessEntry old = byId.put(entry.entityId(), entry);
+            if (old == null) entries.add(entry);
+            else entries.set(entries.indexOf(old), entry);
+        }
     }
 
     public static List<ToughnessEntry> getEntries() {

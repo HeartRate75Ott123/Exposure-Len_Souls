@@ -36,7 +36,7 @@ public class PlayerInteractionMixin {
 
         Vec3 blockCenter = Vec3.atCenterOf(pos);
         Vec3 center = AbilityManager.getInstance().getWarpCenter(self);
-        double range = self.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
+        double range = self.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) * 2.0;
         boolean inWarpSphere = blockCenter.distanceToSqr(center) <= range * range;
 
         if (inWarpSphere) {
@@ -56,7 +56,7 @@ public class PlayerInteractionMixin {
         if (!dimensionMatches(self)) return;
 
         Vec3 center = AbilityManager.getInstance().getWarpCenter(self);
-        double range = self.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        double range = self.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) * 2.0;
         boolean inWarpSphere = target.position().distanceToSqr(center) <= range * range;
 
         if (inWarpSphere) {
@@ -80,7 +80,7 @@ public class PlayerInteractionMixin {
         if (!dimensionMatches(self)) return;
 
         Vec3 center = AbilityManager.getInstance().getWarpCenter(self);
-        double range = self.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+        double range = self.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) * 2.0;
         // AABB.distanceToSqr 返回边界框到球心的最短距离平方
         boolean inWarpSphere = boundingBox.distanceToSqr(center) <= range * range;
 

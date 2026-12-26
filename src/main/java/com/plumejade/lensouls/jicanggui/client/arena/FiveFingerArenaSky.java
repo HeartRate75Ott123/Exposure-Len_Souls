@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.plumejade.lensouls.ability.client.sky.TimeFreezeSky;
 import com.plumejade.lensouls.jicanggui.client.shader.JicangguiShaders;
 import net.minecraft.client.Camera;
 import net.minecraft.client.GraphicsStatus;
@@ -28,7 +27,7 @@ import org.lwjgl.opengl.GL11;
 /**
  * 「终焉圣骸 · 五指悬庭」动态天空着色器渲染器。
  * <p>
- * 采用与 {@link TimeFreezeSky} 一致的 {@code AFTER_LEVEL}（Fabulous 用 {@code AFTER_SKY}）
+ * 采用 {@code AFTER_LEVEL}（Fabulous 用 {@code AFTER_SKY}）
  * 远平面 {@code z = 1.0 + GL_LEQUAL} 深度掩码全屏 pass：
  * <ul>
  *   <li>无需修改 Iris G-Buffer 或引入 Iris 编译期依赖，在原版 / Sodium / Iris 1.8.14 光影下均稳定工作；</li>
@@ -62,7 +61,6 @@ public final class FiveFingerArenaSky {
 
         float intensity = FiveFingerArenaAtmosphere.advanceRenderIntensity();
         if (intensity <= EPSILON) return;
-        if (TimeFreezeSky.isSkyActive()) return;
         if (!canRenderSky(mc)) return;
 
         ShaderInstance shader = JicangguiShaders.arenaSkyShader;

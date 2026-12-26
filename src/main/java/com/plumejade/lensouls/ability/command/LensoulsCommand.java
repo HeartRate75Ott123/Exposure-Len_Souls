@@ -334,8 +334,12 @@ public class LensoulsCommand {
                                             int inv = BossToughnessAttributes.getInvincibleTicks(le);
                                             BossToughnessData data = BossToughnessManager.getInstance().get(le);
                                             if (data != null) {
+                                                float cur = data.getCurrentHits();
+                                                String curStr = Math.abs(cur - Math.round(cur)) < 0.05f
+                                                        ? String.valueOf(Math.round(cur))
+                                                        : String.format(java.util.Locale.ROOT, "%.1f", cur);
                                                 ctx.getSource().sendSuccess(() -> Component.literal(
-                                                        "§6" + id + " §7削韧次数: §e" + hits + "§7 定身: §e" + stun + "§7tick 间隔: §e" + inv + "§7tick 当前: §e" + data.getCurrentHits() + "/" + data.getRequiredHits()), false);
+                                                        "§6" + id + " §7削韧次数: §e" + hits + "§7 定身: §e" + stun + "§7tick 间隔: §e" + inv + "§7tick 当前: §e" + curStr + "/" + data.getRequiredHits()), false);
                                             } else {
                                                 ctx.getSource().sendSuccess(() -> Component.literal(
                                                         "§6" + id + " §7削韧次数: §e" + hits + "§7 定身: §e" + stun + "§7tick 间隔: §e" + inv + "§7tick (未注册)"), false);

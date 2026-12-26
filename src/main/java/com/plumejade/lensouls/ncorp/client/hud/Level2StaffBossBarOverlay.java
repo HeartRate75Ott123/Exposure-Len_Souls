@@ -111,13 +111,22 @@ public final class Level2StaffBossBarOverlay {
         st.hurtFlash = Math.max(0.0F, st.hurtFlash - dt * 3.8F);
         st.ghostHp = hp > st.ghostHp ? hp : Mth.lerp(Math.min(1.0F, dt * 2.2F), st.ghostHp, hp);
 
-        float targetPhase = (boss != null && boss.getPhase() >= 2) ? 1.0F : 0.0F;
-        st.phaseMix = Mth.lerp(Math.min(1.0F, dt * 3.5F), st.phaseMix, targetPhase);
+        float targetPhase = boss != null
+                ? (boss.getPhase() >= 2 ? 1.0F : 0.0F)
+                : (hp <= 0.5501F ? 1.0F : 0.0F);
+        st.phaseMix = Mth.lerp(Math.min(1.0F, dt * 4.5F), st.phaseMix, targetPhase);
 
         double timeSec = now / 1.0E9D;
-        // 二阶段整条血条本身也会高频抽搐抖动偏移！
-        int jx = st.phaseMix > 0.25F ? Math.round((float) (Math.sin(timeSec * 58.0) * 3.2 + Math.cos(timeSec * 93.0) * 1.8) * st.phaseMix) : 0;
-        int jy = st.phaseMix > 0.25F ? Math.round((float) (Math.sin(timeSec * 71.0) * 1.9) * st.phaseMix) : 0;
+        // 二阶段整条血条本体高频抽搐偏移 + 偶发强撕裂脉冲
+        float burst = st.phaseMix > 0.25F
+                ? (hash1D((int) Math.floor(timeSec * 14.0D)) > 0.72F ? 1.85F : 1.0F)
+                : 0.0F;
+        int jx = st.phaseMix > 0.15F
+                ? Math.round((float) (Math.sin(timeSec * 61.0D) * 3.4D + Math.cos(timeSec * 97.0D) * 2.2D) * st.phaseMix * burst)
+                : 0;
+        int jy = st.phaseMix > 0.15F
+                ? Math.round((float) (Math.sin(timeSec * 73.0D) * 2.1D + Math.cos(timeSec * 41.0D) * 1.1D) * st.phaseMix * burst)
+                : 0;
 
         GuiGraphics g = event.getGuiGraphics();
         int sw = mc.getWindow().getGuiScaledWidth();
@@ -131,11 +140,53 @@ public final class Level2StaffBossBarOverlay {
         float fy1 = y + DRAW_H * TROUGH_V1;
         drawInnerBar(g, fx0, fy0, fx1, fy1, (float) (timeSec % 1000.0), hp, st.ghostHp, st.phaseMix, st.hurtFlash);
 
-        // 2. 叠加绘制原生 203×38（0.75× 零缩放像素绘制）冷钢暗房外框
+        // 2. 叠加绘制冷钢暗房外框（二阶段按水平切片错位撕裂 + 猩红/冷青色偏重影，彻底扭曲外框）
+        drawGlitchFrame(g, x, y, st.phaseMix, timeSec, burst);
+    }
+
+    private static void drawGlitchFrame(GuiGraphics g, int x, int y, float phaseMix, double timeSec, float burst) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, TEX_W, TEX_H, TEX_W, TEX_H);
+        if (phaseMix <= 0.12F) {
+            g.blit(FRAME_TEX, x, y, DRAW_W, DRAW_H, 0.0F, 0.0F, TEX_W, TEX_H, TEX_W, TEX_H);
+            RenderSystem.disableBlend();
+            return;
+        }
+        int tick = (int) Math.floor(timeSec * 22.0D);
+        int slices = 7;
+        for (int i = 0; i < slices; i++) {
+            int dy0 = (DRAW_H * i) / slices;
+            int dy1 = (DRAW_H * (i + 1)) / slices;
+            int dh = dy1 - dy0;
+            float v0 = (TEX_H * (float) i) / slices;
+            float v1 = (TEX_H * (float) (i + 1)) / slices;
+            int vh = Math.max(1, Math.round(v1 - v0));
+
+            float r = hash1D(tick * 31 + i * 17) - 0.5F;
+            float tear = Math.abs(r) > 0.34F ? 2.4F : 0.75F;
+            int dx = Math.round(r * 10.5F * phaseMix * tear * burst);
+
+            // 偶发色偏重影切片（猩红左偏 + 暗青右偏）
+            if (Math.abs(dx) >= 2) {
+                RenderSystem.setShaderColor(1.0F, 0.22F, 0.28F, 0.42F * phaseMix);
+                g.blit(FRAME_TEX, x + dx - 2, y + dy0, DRAW_W, dh, 0.0F, v0, TEX_W, vh, TEX_W, TEX_H);
+                RenderSystem.setShaderColor(0.32F, 0.85F, 1.0F, 0.28F * phaseMix);
+                g.blit(FRAME_TEX, x + dx + 2, y + dy0, DRAW_W, dh, 0.0F, v0, TEX_W, vh, TEX_W, TEX_H);
+            }
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            g.blit(FRAME_TEX, x + dx, y + dy0, DRAW_W, dh, 0.0F, v0, TEX_W, vh, TEX_W, TEX_H);
+        }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
+    }
+
+    private static float hash1D(int n) {
+        int x = (n ^ 61) ^ (n >>> 16);
+        x = x + (x << 3);
+        x = x ^ (x >>> 4);
+        x = x * 0x27d4eb2d;
+        x = x ^ (x >>> 15);
+        return (x & 0x7FFFFFFF) / (float) 0x7FFFFFFF;
     }
 
     private static void drawInnerBar(GuiGraphics g, float x0, float y0, float x1, float y1,
@@ -175,12 +226,23 @@ public final class Level2StaffBossBarOverlay {
     @Nullable
     private static Level2StaffBossEntity findBoss(Minecraft mc, UUID barId) {
         if (mc.level == null) return null;
+        Level2StaffBossEntity nearest = null;
+        double bestDistSq = Double.MAX_VALUE;
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof Level2StaffBossEntity b && barId.equals(b.getBossBarId())) {
-                return b;
+            if (e instanceof Level2StaffBossEntity b) {
+                if (barId.equals(b.getBossBarId())) {
+                    return b;
+                }
+                if (b.isAlive() && mc.player != null) {
+                    double d = b.distanceToSqr(mc.player);
+                    if (d < bestDistSq) {
+                        bestDistSq = d;
+                        nearest = b;
+                    }
+                }
             }
         }
-        return null;
+        return nearest;
     }
 
     private static boolean isBossBarName(LerpingBossEvent bar) {

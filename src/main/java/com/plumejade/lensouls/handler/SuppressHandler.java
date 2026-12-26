@@ -10,6 +10,8 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.Map;
+import com.plumejade.lensouls.network.ElementStatePacket;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 元素抑制效果运行时逻辑。
@@ -68,11 +70,33 @@ public class SuppressHandler {
         }
     }
 
+    private static final Map<LivingEntity, Integer> lastMasks = new java.util.WeakHashMap<>();
+
+    @SubscribeEvent
+    public static void onTracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer viewer
+                && event.getTarget() instanceof LivingEntity le) {
+            int mask = ElementStatePacket.capture(le);
+            if (mask != 0) PacketDistributor.sendToPlayer(viewer, new ElementStatePacket(le.getId(), mask));
+        }
+    }
+
+    private static void syncVisuals(LivingEntity entity) {
+        int mask = ElementStatePacket.capture(entity);
+        if (lastMasks.getOrDefault(entity, 0) == mask) return;
+        if (mask == 0) lastMasks.remove(entity);
+        else lastMasks.put(entity, mask);
+        PacketDistributor.sendToPlayersTrackingEntity(entity, new ElementStatePacket(entity.getId(), mask));
+    }
+
     @SubscribeEvent
     public static void onLivingTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
         if (entity.level().isClientSide()) return;
-        if (entity.getActiveEffectsMap().isEmpty()) return;
+        if (entity.getActiveEffectsMap().isEmpty()) {
+            if (lastMasks.containsKey(entity)) syncVisuals(entity);
+            return;
+        }
 
         for (int i = 0; i < SUPPRESS_EFFECTS.length; i++) {
             var supInst = entity.getEffect(SUPPRESS_EFFECTS[i]);
@@ -85,5 +109,6 @@ public class SuppressHandler {
                 entity.removeEffect(infusion);
             }
         }
+        syncVisuals(entity);
     }
 }

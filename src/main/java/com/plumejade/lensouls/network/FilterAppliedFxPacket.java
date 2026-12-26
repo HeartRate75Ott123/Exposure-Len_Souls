@@ -9,12 +9,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * S2C：滤镜<b>成功施加到某个生物身上</b>时的世界特效（"对焦收束"）。
- * <p>
- * 只发 {@code entityId + 颜色}，位置由客户端每帧自己向实体取——这样被施加者移动/被击退时，
- * 特效会跟着它平滑滑动，而不是钉在发包那一瞬间的坐标上。
- * <p>
- * 广播范围 {@code sendToPlayersTrackingEntityAndSelf}：世界事件，旁观者与本人（自拍）都该看见。
+ * S2C：药水玻璃板滤镜施加（{@code suppress = false}）与元素抑制（{@code suppress = true}）分流包。
  */
 public class FilterAppliedFxPacket implements CustomPacketPayload {
 
@@ -29,12 +24,18 @@ public class FilterAppliedFxPacket implements CustomPacketPayload {
     private final float r;
     private final float g;
     private final float b;
+    private final boolean suppress;
 
     public FilterAppliedFxPacket(int entityId, float r, float g, float b) {
+        this(entityId, r, g, b, false);
+    }
+
+    public FilterAppliedFxPacket(int entityId, float r, float g, float b, boolean suppress) {
         this.entityId = entityId;
         this.r = r;
         this.g = g;
         this.b = b;
+        this.suppress = suppress;
     }
 
     private FilterAppliedFxPacket(RegistryFriendlyByteBuf buf) {
@@ -42,6 +43,7 @@ public class FilterAppliedFxPacket implements CustomPacketPayload {
         this.r = buf.readFloat();
         this.g = buf.readFloat();
         this.b = buf.readFloat();
+        this.suppress = buf.readBoolean();
     }
 
     private void encode(RegistryFriendlyByteBuf buf) {
@@ -49,6 +51,7 @@ public class FilterAppliedFxPacket implements CustomPacketPayload {
         buf.writeFloat(r);
         buf.writeFloat(g);
         buf.writeFloat(b);
+        buf.writeBoolean(suppress);
     }
 
     @Override
@@ -73,11 +76,16 @@ public class FilterAppliedFxPacket implements CustomPacketPayload {
         return b;
     }
 
+    public boolean isSuppress() {
+        return suppress;
+    }
+
     public static void handle(FilterAppliedFxPacket packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             try {
                 com.plumejade.lensouls.client.ClientPacketHandlers.handleFilterAppliedFx(packet);
-            } catch (Throwable ignored) {
+            } catch (RuntimeException ex) {
+                com.plumejade.lensouls.LenSouls.LOGGER.error("Filter/suppression FX", ex);
             }
         });
     }

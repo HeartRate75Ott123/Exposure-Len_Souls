@@ -1,0 +1,21 @@
+{
+    "vertex": "lensouls:toughness_core",
+    "fragment": "lensouls:toughness_core",
+    "attributes": [ "Position", "UV0" ],
+    "uniforms": [
+        { "name": "TcAlign", "type": "float", "count": 1, "values": [0.0] },
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "TcTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcProgress", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcState", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcGold", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcAlpha", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "TcPulse", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcFlareShift", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcFlareOpen", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "TcCrack", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcBlue", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "TcBlueCrack", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

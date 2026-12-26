@@ -13,18 +13,37 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 
 /**
- * 转换器——9 槽镜魂容器。
+ * 转换器——9 槽镜魂容器，Curios 任意槽位饰品。
  * <p>
- * 右键打开 GUI 放入镜魂，背包内通过快捷键激活第一个可用的镜魂。
+ * 右键打开 GUI 放入镜魂，背包或饰品栏内通过快捷键激活第一个可用的镜魂。
  */
-public class ConverterItem extends Item {
+public class ConverterItem extends Item implements ICurioItem {
 
     public ConverterItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
+        return false;
+    }
+
+    /** 栏位提示：替换 Curios 生成的槽位列表，统一显示「任意饰品栏」 */
+    @Override
+    public List<Component> getSlotsTooltip(List<Component> tooltips, TooltipContext context, ItemStack stack) {
+        return List.of(Component.translatable("item.lensouls.curio_any_slot")
+                .withStyle(ChatFormatting.GOLD));
     }
 
     @Override

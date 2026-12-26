@@ -89,7 +89,8 @@
     "AnnihilationExplosionRoundMixin",
     "AaaParticlesStencilAlignMixin",
     "ExposureCaptureStencilMixin",
-    "Ldlib2HdrTargetStencilMixin"
+    "Ldlib2HdrTargetStencilMixin",
+    "GeckoLibFrozenAnimationMixin"
   ],
   "injectors": {
     "defaultRequire": 0

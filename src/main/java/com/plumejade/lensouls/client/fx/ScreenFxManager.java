@@ -42,6 +42,9 @@ public final class ScreenFxManager {
     private static final List<ScreenFxEffect> EFFECTS = new ArrayList<>();
 
     private static RenderTarget colorCopy;
+    private static RenderTarget recallCopy;
+    private static TemporalRecallScreenFx recallOwner;
+    private static com.mojang.blaze3d.shaders.Uniform uHistory, uShutter;
     private static long lastNanos;
     private static float time;
     /** 本次会话里是否已经打过"pass 生效"的诊断日志（只打一次，避免刷屏） */
@@ -65,6 +68,13 @@ public final class ScreenFxManager {
 
     public static void clear() {
         EFFECTS.clear();
+        RenderTarget previous = recallCopy;
+        recallOwner = null;
+        recallCopy = null;
+        if (previous != null) {
+            if (RenderSystem.isOnRenderThread()) previous.destroyBuffers();
+            else RenderSystem.recordRenderCall(previous::destroyBuffers);
+        }
         RenderTarget target = colorCopy;
         colorCopy = null;
         if (target != null) {
@@ -104,7 +114,8 @@ public final class ScreenFxManager {
      */
     @SubscribeEvent
     public static void onCaptureProjector(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL
+                || com.plumejade.lensouls.integration.IrisCompat.isRenderingShadowPass()) return;
         ScreenProjector.update(event.getProjectionMatrix(), event.getModelViewMatrix(),
                 event.getCamera().getPosition());
     }
@@ -129,7 +140,7 @@ public final class ScreenFxManager {
 
         // ② 同一帧里被调用多次只画一次。判据是"帧标志"而不是墙钟（见 beginFrame 的注释）：
         //    墙钟 5ms 去重会在高刷/掉帧时把真帧当成同帧跳过 → 特效频闪。
-        if (drawnThisFrame) return;
+        if (drawnThisFrame || com.plumejade.lensouls.integration.IrisCompat.isRenderingShadowPass()) return;
         drawnThisFrame = true;
 
         long now = System.nanoTime();
@@ -151,9 +162,17 @@ public final class ScreenFxManager {
             }
             effect.apply(state);
         }
-        if (EFFECTS.isEmpty() || state.isEmpty() || shader == null) return;
-
-        render(mc, state);
+        boolean release = recallCopy != null && state.recall != recallOwner;
+        boolean draw = !EFFECTS.isEmpty() && !state.isEmpty() && shader != null;
+        if (!draw && !release) return;
+        try (FxRenderScope scope = new FxRenderScope()) {
+            if (release) {
+                recallCopy.destroyBuffers();
+                recallCopy = null;
+                recallOwner = null;
+            }
+            if (draw) render(mc, state);
+        }
     }
 
     // =====================================================================
@@ -164,8 +183,20 @@ public final class ScreenFxManager {
         RenderTarget main = mc.getMainRenderTarget();
         if (main.width <= 0 || main.height <= 0) return;
 
+        RenderSystem.disableScissor();
         ensureCopy(main);
         blit(main, colorCopy);
+        // Store one pre-teleport frame, never sample the active draw attachment.
+        if (recallCopy != null && (recallCopy.width != main.width || recallCopy.height != main.height)) {
+            recallCopy.destroyBuffers();
+            recallCopy = null;
+            recallOwner = null;
+        }
+        if (state.captureRecall && recallCopy == null) {
+            recallCopy = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            blit(colorCopy, recallCopy);
+            recallOwner = state.recall;
+        }
 
         main.bindWrite(true);
 
@@ -186,6 +217,10 @@ public final class ScreenFxManager {
 
         ensureUniforms();
         shader.setSampler("DiffuseSampler", colorCopy.getColorTextureId());
+        boolean history = recallCopy != null && recallOwner == state.recall && !state.captureRecall;
+        shader.setSampler("RecallSampler", (history ? recallCopy : colorCopy).getColorTextureId());
+        if (uHistory != null) uHistory.set(history ? 1F : 0F);
+        if (uShutter != null) uShutter.set(state.shutterX, state.shutterY, state.shutterPhase, state.shutterPower);
         if (uScreenSize != null) uScreenSize.set((float) main.width, (float) main.height);
         if (uTime != null) uTime.set(time);
         if (uWarp != null) uWarp.set(state.warp);
@@ -223,10 +258,6 @@ public final class ScreenFxManager {
         buffer.addVertex(-1.0F, 1.0F, 0.0F);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private static void ensureCopy(RenderTarget main) {
@@ -243,18 +274,22 @@ public final class ScreenFxManager {
     private static void blit(RenderTarget main, RenderTarget copy) {
         int prevRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
-        GL30.glBlitFramebuffer(0, 0, main.width, main.height,
-                0, 0, copy.width, copy.height,
-                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevRead);
-        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDraw);
+        try {
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
+            GL30.glBlitFramebuffer(0, 0, main.width, main.height,
+                    0, 0, copy.width, copy.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        } finally {
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, prevRead);
+            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevDraw);
+        }
     }
 
     private static void ensureUniforms() {
         if (cachedUniformShader == shader) return;
         cachedUniformShader = shader;
+        uHistory = shader.getUniform("FxHistory");
+        uShutter = shader.getUniform("FxShutter");
         uScreenSize = shader.getUniform("FxScreenSize");
         uTime = shader.getUniform("FxTime");
         uWarp = shader.getUniform("FxWarp");
@@ -291,6 +326,9 @@ public final class ScreenFxManager {
 
     /** 一帧内所有屏幕特效叠加后的参数（各特效写自己的那一部分）。 */
     public static final class State {
+        TemporalRecallScreenFx recall;
+        boolean captureRecall;
+        float shutterX, shutterY, shutterPhase, shutterPower;
         public float warp;
         public float warpCenterX = 0.5F;
         public float warpCenterY = 0.5F;
@@ -323,6 +361,9 @@ public final class ScreenFxManager {
         public float fadeBlur;
 
         void reset() {
+            recall = null;
+            captureRecall = false;
+            shutterPower = shutterPhase = 0F;
             warp = 0.0F;
             warpCenterX = 0.5F;
             warpCenterY = 0.5F;
@@ -355,7 +396,7 @@ public final class ScreenFxManager {
         }
 
         public boolean isEmpty() {
-            return warp <= 0.001F && chroma <= 0.001F && streak <= 0.001F && shard <= 0.001F
+            return shutterPower <= 0.001F && warp <= 0.001F && chroma <= 0.001F && streak <= 0.001F && shard <= 0.001F
                     && flash <= 0.001F && tintA <= 0.001F && rippleStrength <= 0.001F
                     && blurH <= 0.001F && viewfinder <= 0.001F && rgb <= 0.001F
                     && nauseaWarp <= 0.001F && glitch <= 0.001F && fadeBlur <= 0.001F;

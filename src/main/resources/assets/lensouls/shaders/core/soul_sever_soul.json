@@ -1,0 +1,17 @@
+{
+    "vertex": "lensouls:soul_sever_soul",
+    "fragment": "lensouls:soul_sever_soul",
+    "attributes": [ "Position", "UV0" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "SsTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SsProgress", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SsMode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SsSuccess", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "SsAlpha", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "SsSeed", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SsAspect", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "SsSnap", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

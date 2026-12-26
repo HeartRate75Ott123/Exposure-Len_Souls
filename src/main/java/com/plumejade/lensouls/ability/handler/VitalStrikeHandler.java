@@ -115,14 +115,10 @@ public class VitalStrikeHandler {
             boolean wasBroken = before != null && before.isBroken();
             boolean wasInvincible = before != null && before.isInvincible() && !wasBroken;
 
-            var result = manager.hitEx(boss, player);
+            var result = manager.hitEx(boss, player, true);
             if (result.data() == null) continue;
             if (result.dealt()) {
                 anyDealt = true;
-                com.plumejade.lensouls.network.VitalStrikeFxPacket.send(boss);
-                // "这次白霸体时长缩短 50%" 只对**真的打进去的**那一下生效。
-                // 原来这段在 dealt/没 dealt 之外无条件执行，于是白霸体期间右键虽然削不动，
-                // 却会把剩余无敌时长重新写成长度的一半 —— 表现为"miss 反而刷新了白霸体"（已修）。
                 int interval = BossToughnessAttributes.getInvincibleTicks(boss);
                 int playerInterval = com.plumejade.lensouls.integration.TrophyModifierHandler
                         .applyInvincibleModifier(player, interval);
@@ -131,19 +127,7 @@ public class VitalStrikeHandler {
                 blockedByHyperArmor = true;
             }
         }
-
-        // 失败反馈聚合：视锥内只要有一只成功削到韧性就不弹；没有目标（前面已 return）或
-        // 全部是定身/倍率0 这类"无需解释"的情况也不弹。
-        // 弹哪一种由服务端一次定死（客户端只看得到自己手上的相机）：
-        //   闪光灯槽装着「机械眼」→ 沿用旧的大故障叉号；
-        //   否则 / 以及四个静默能力（能力窃取·弱点透镜·空间扭曲·时空回溯）→ 原版虚弱小图标。
-        // 四个静默能力仍<b>不弹大叉号</b>（用户定：那四个不是在建韧），但小图标照弹。
-        if (!anyDealt && blockedByHyperArmor) {
-            boolean mechanicalEye = com.plumejade.lensouls.integration.ExposureHelper.hasMechanicalEye(stack);
-            boolean cross = mechanicalEye
-                    && !com.plumejade.lensouls.boss.ToughnessFailureGate.silenceFailure(player);
-            com.plumejade.lensouls.network.VitalStrikeRejectPacket.send(player, cross);
-        }
+        // 已收束到胸口菱形核心的紫色/红色微电反馈，不再弹出旧白霸体 HUD 叉号或虚弱图标
     }
 
     // ========== 工具方法 ==========

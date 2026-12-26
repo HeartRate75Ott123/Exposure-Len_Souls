@@ -16,9 +16,6 @@ public class ItemOutlineCompatEvents {
 
     @SubscribeEvent
     public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
-        Minecraft mc = Minecraft.getInstance();
-        RenderTarget main = mc.getMainRenderTarget();
-        if (main == null) return;
-        ItemOutlinePostProcessor.composite(mc, main);
+        // 第一人称手持物描边已随镜魂 DoT 刀光重构停用
     }
 }

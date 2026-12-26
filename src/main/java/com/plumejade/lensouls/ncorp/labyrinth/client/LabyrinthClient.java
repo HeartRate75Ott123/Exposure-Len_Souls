@@ -13,17 +13,27 @@ import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthWire;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Random;
@@ -45,6 +55,8 @@ public final class LabyrinthClient {
     private static double redTextStart = -10.0D;
     private static int nextGlitchTicks = 60;
     private static boolean twitchGlitch1, twitchGlitch2;
+    private static boolean transientHideGuiActive;
+    private static boolean savedHideGui;
     private static final Random RNG = new Random();
 
     private LabyrinthClient() {}
@@ -54,10 +66,32 @@ public final class LabyrinthClient {
     static double originX() { return state == null ? 0.5D : state.origin() + 0.5D; }
     static double stageElapsed() { return stageTime; }
 
+    /** 运镜/演出锁定阶段（入维俯冲、对话、抽搐、离场）：隐藏物品栏与手臂、屏蔽左右键交互与移动。 */
+    public static boolean isCutsceneLocked() {
+        Minecraft mc = mc();
+        if (mc == null || !in(mc.level) || state == null) return false;
+        int st = stage();
+        return st == ARRIVE || st == TALK || st == TWITCH || st == LEAVE;
+    }
+
+    public static boolean isCinematicHudHidden() {
+        return isCutsceneLocked();
+    }
+
+    public static void ensureTransientHideGuiRestored() {
+        if (!transientHideGuiActive) return;
+        Minecraft mc = mc();
+        if (mc != null && mc.options != null) {
+            mc.options.hideGui = savedHideGui;
+        }
+        transientHideGuiActive = false;
+    }
+
     public static void init(IEventBus modBus) {
         LabyrinthWire.onState = LabyrinthClient::accept;
         LabyrinthWire.onEntryPreFx = LabyrinthClient::playEntryPreFx;
         modBus.addListener(LabyrinthArt::registerShaders);
+        modBus.addListener(com.plumejade.lensouls.client.fx.Level2StaffFx::registerShaders);
         modBus.addListener(LabyrinthArt::registerDimensionEffects);
         modBus.addListener(LabyrinthGuideRenderer::register);
         NeoForge.EVENT_BUS.register(LabyrinthClient.class);
@@ -155,6 +189,11 @@ public final class LabyrinthClient {
 
         LabyrinthMusic.manage();
 
+        // 客户端同步软贴墙滑动（与服务端边界一致，消除疾跑贴墙瞬间穿柱与服务端拉回闪回）
+        if (!mc.player.isSpectator() && (stage() == CORRIDOR || stage() == FIGHT || stage() == VICTORY)) {
+            applyClientSoftBounds(mc.player, stage() >= FIGHT);
+        }
+
         // 长廊徒步期间间歇随机出现 Glitch 故障效果（越靠近大厅越频繁/明显）
         if (stage() == CORRIDOR && mc.player.getZ() < HALL_JOIN_Z + 8.0D) {
             if (--nextGlitchTicks <= 0) {
@@ -179,6 +218,145 @@ public final class LabyrinthClient {
                 CameraShake.trigger(true);
             }
         }
+    }
+
+    /** 客户端同步软贴墙滑动（与服务端边界完全同源，贴墙行走只抵消法向速度、不回弹不穿柱）。 */
+    private static void applyClientSoftBounds(LocalPlayer player, boolean hallOnly) {
+        double cx = originX();
+        double px = player.getX();
+        double py = player.getY();
+        double pz = player.getZ();
+
+        double targetX = px;
+        double targetZ = pz;
+        double targetY = Mth.clamp(py, FLOOR, FLOOR + (pz < JOIN_Z ? 5.6D : 11.2D));
+        double hallMaxR = WALK_HALL_R;
+        double corHW = WALK_CORRIDOR_HW;
+        double gateZ = FIGHT_GATE_Z + 0.55D;
+
+        double dx = px - cx;
+        double dz = pz - CENTRE_Z;
+        double dist = Math.hypot(dx, dz);
+
+        if (hallOnly) {
+            if (dist > hallMaxR) {
+                double k = hallMaxR / dist;
+                targetX = cx + dx * k;
+                targetZ = CENTRE_Z + dz * k;
+            }
+            if (targetZ < gateZ) {
+                targetZ = gateZ;
+            }
+        } else {
+            boolean inCorridor = pz >= WALK_CORRIDOR_MIN_Z && pz <= CENTRE_Z && Math.abs(dx) <= corHW;
+            boolean inHall = dist <= hallMaxR;
+            if (!inCorridor && !inHall) {
+                double joinThreshold = CENTRE_Z - Math.sqrt(Math.max(1.0D, hallMaxR * hallMaxR - corHW * corHW));
+                if (pz < joinThreshold) {
+                    targetX = Mth.clamp(px, cx - corHW, cx + corHW);
+                    targetZ = Math.max(pz, WALK_CORRIDOR_MIN_Z);
+                } else {
+                    double k = hallMaxR / Math.max(0.001D, dist);
+                    targetX = cx + dx * k;
+                    targetZ = CENTRE_Z + dz * k;
+                }
+            }
+        }
+
+        double corrX = targetX - px;
+        double corrZ = targetZ - pz;
+        if (Math.abs(corrX) > 1.0E-4D || Math.abs(corrZ) > 1.0E-4D || Math.abs(targetY - py) > 1.0E-3D) {
+            player.setPos(targetX, targetY, targetZ);
+            Vec3 vel = player.getDeltaMovement();
+            double vx = vel.x, vy = vel.y, vz = vel.z;
+            if (corrX * vx < 0.0D) vx = 0.0D;
+            if (corrZ * vz < 0.0D) vz = 0.0D;
+            if ((targetY - py) * vy < 0.0D) vy = 0.0D;
+            player.setDeltaMovement(vx, vy, vz);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
+        if (isCinematicHudHidden()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderGuiPostHideTransient(RenderGuiEvent.Post event) {
+        if (!isCinematicHudHidden()) {
+            ensureTransientHideGuiRestored();
+            return;
+        }
+        Minecraft mc = mc();
+        if (!transientHideGuiActive && mc != null && mc.options != null) {
+            savedHideGui = mc.options.hideGui;
+            mc.options.hideGui = true;
+            transientHideGuiActive = true;
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderGuiPostRestoreTransient(RenderGuiEvent.Post event) {
+        ensureTransientHideGuiRestored();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderHand(RenderHandEvent event) {
+        if (isCutsceneLocked()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        if (event.getEntity() == mc().player && LabyrinthCamera.shouldHidePlayer()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderNameTag(RenderNameTagEvent event) {
+        if (isCutsceneLocked()) {
+            event.setCanRender(TriState.FALSE);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (isCutsceneLocked()) {
+            event.setSwingHand(false);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {
+        if (isCutsceneLocked() && mc().screen == null) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
+        if (isCutsceneLocked() && mc().screen == null) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        if (!isCutsceneLocked()) return;
+        var input = event.getInput();
+        input.forwardImpulse = 0.0F;
+        input.leftImpulse = 0.0F;
+        input.up = false;
+        input.down = false;
+        input.left = false;
+        input.right = false;
+        input.jumping = false;
+        input.shiftKeyDown = false;
     }
 
     @SubscribeEvent
@@ -223,6 +401,7 @@ public final class LabyrinthClient {
     }
 
     public static void clear() {
+        ensureTransientHideGuiRestored();
         state = null;
         redTextStart = -10.0D;
         LabyrinthCamera.clear();

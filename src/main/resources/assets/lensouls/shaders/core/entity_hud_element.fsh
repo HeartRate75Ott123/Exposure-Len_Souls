@@ -28,8 +28,8 @@ float hudHash21(vec2 p) {
 }
 
 vec2 hudHash22(vec2 p) {
-    float n = sin(dot(p, vec2(127.1, 311.7))) * 43758.5453;
-    float m = sin(dot(p, vec2(269.5, 183.3))) * 43758.5453;
+    float n = hudHash21(p + 17.2);
+    float m = hudHash21(p.yx + 51.7);
     return fract(vec2(n, m));
 }
 
@@ -56,7 +56,8 @@ float hudFbm2(vec2 p) {
 }
 
 // Voronoi 最近距离 & 次近与最近差值（x=F1，y=F2-F1 用于水焦散与弱点晶裂！）
-vec2 hudVoronoi(vec2 x, float jitter, float animSpd) {
+vec2 hudCells(vec2 x, float jitter, float animSpd, out vec2 face) {
+    vec2 nearest = vec2(0.0), runner = vec2(0.0);
     vec2 n = floor(x);
     vec2 f = fract(x);
     float md1 = 8.0;
@@ -73,14 +74,23 @@ vec2 hudVoronoi(vec2 x, float jitter, float animSpd) {
             vec2 r = g + o - f;
             float d = dot(r, r);
             if (d < md1) {
+                runner = nearest;
+                nearest = r;
                 md2 = md1;
                 md1 = d;
             } else if (d < md2) {
+                runner = r;
                 md2 = d;
             }
         }
     }
+    face = runner - nearest;
     return vec2(sqrt(md1), sqrt(md2) - sqrt(md1));
+}
+
+vec2 hudVoronoi(vec2 x, float jitter, float animSpd) {
+    vec2 unusedFace;
+    return hudCells(x, jitter, animSpd, unusedFace);
 }
 
 // 点到线段的像素距离（用于无锯齿内部分割线）
@@ -111,7 +121,7 @@ vec3 hudElemColor(int elemId, vec2 uv, out vec3 glowAccent) {
         // 炽热流光火纹 + 上升火星
         float dRidge = (w2 - 0.56) / 0.09;
         float ridge = exp(-(dRidge * dRidge));
-        res += vec3(1.00, 0.96, 0.72) * ridge * 0.45;
+        res += vec3(1.00, 0.96, 0.72) * ridge * 0.24;
         vec2 spG = vec2(uv.x * 9.0 + sin(t * 2.0 + uv.y * 6.0) * 0.35, uv.y * 9.0 + t * 2.8);
         vec2 spF = fract(spG) - 0.5;
         float spR = hudHash21(floor(spG));
@@ -131,7 +141,7 @@ vec3 hudElemColor(int elemId, vec2 uv, out vec3 glowAccent) {
         vec3 c1 = vec3(0.10, 0.72, 0.98);
         vec3 c2 = vec3(0.76, 0.97, 1.00);
         vec3 res = mix(c0, c1, smoothstep(0.15, 0.82, swell));
-        res += mix(c1, c2, 0.65) * clamp(caust1 * 0.85 + caust2 * 0.55, 0.0, 1.2);
+        res += mix(c1, c2, 0.65) * clamp(caust1 * 0.55 + caust2 * 0.36, 0.0, 1.2);
 
         // 流动高光细波
         float dSheen = (uv.y - (0.5 + 0.22 * sin(uv.x * 8.0 - t * 2.2))) / 0.14;
@@ -151,7 +161,7 @@ vec3 hudElemColor(int elemId, vec2 uv, out vec3 glowAccent) {
 
         vec3 cRock = mix(vec3(0.34, 0.21, 0.09), vec3(0.74, 0.50, 0.18), facet);
         vec3 cGold = vec3(1.00, 0.86, 0.36);
-        vec3 res = cRock + cGold * goldVein * 0.95;
+        vec3 res = cRock + cGold * goldVein * 0.68;
 
         // 棱面斜向流光扫过
         float glintPos = fract(t * 0.32) * 2.6 - 0.8;
@@ -176,7 +186,7 @@ vec3 hudElemColor(int elemId, vec2 uv, out vec3 glowAccent) {
         // 空间极光青紫丝带
         float dRift = (neb - 0.54 + 0.12 * sin(t * 1.9 + uv.x * 6.0)) / 0.085;
         float rift = exp(-(dRift * dRift));
-        res += mix(vec3(0.96, 0.58, 1.00), c2, 0.45) * rift * 0.62;
+        res += mix(vec3(0.96, 0.58, 1.00), c2, 0.45) * rift * 0.44;
 
         // 闪烁星尘微点
         vec2 stG = uv * 10.5;
@@ -279,59 +289,39 @@ void main() {
     vec3 col = hudElemColor(elemId, uv, glowAccent);
 
     // 柔和内暗角 + 顶部清透玻璃光泽（增强立体感而不显脏暗）
-    float edgeV = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x)
-                * smoothstep(0.0, 0.14, uv.y) * smoothstep(1.0, 0.86, uv.y);
-    col *= (0.82 + 0.24 * edgeV);
-    float dGlass = (uv.y - 0.10) / 0.11;
-    float glassTop = exp(-(dGlass * dGlass)) * 0.18;
-    col += vec3(0.95, 0.98, 1.00) * glassTop;
+    float unit = max(fwidth(uv.x), 0.00001);
+    float pitch = unit * sz.x;
+    vec2 rim = min(uv, 1.0 - uv);
+    float edge = min(rim.x, rim.y) / unit;
+    // Roll highlights into the element hue instead of clipping them to white.
+    col = min(col, vec3(0.78)) + 0.21 * (1.0 - exp(-max(col-0.78,0.0)*3.8));
+    col *= 0.76 + 0.24*smoothstep(0.0, 0.105, min(rim.x,rim.y));
 
-    // ── 弱点区：高辨识度晶裂纹路（锐利暗黑裂口 + 裂隙内透出元素灼光） ──
     if (isWeak) {
-        // 轻微压低整体明度 10%，用高亮晶裂高光反衬出“破损脆弱感”
-        col *= 0.88;
-        vec2 warp = vec2(hudNoise2(uv * 8.0) - 0.5, hudNoise2(uv * 8.0 + 17.3) - 0.5) * 0.14;
-        vec2 c1 = hudVoronoi((uv + warp) * 3.6 + vec2(1.4, 2.1), 0.92, 0.0);
-        vec2 c2 = hudVoronoi((uv + warp * 0.7) * 6.8 + vec2(5.2, 3.7), 0.90, 0.0);
-
-        float mainCrack = 1.0 - smoothstep(0.018, 0.055, c1.y);
-        float subCrack  = (1.0 - smoothstep(0.012, 0.042, c2.y)) * smoothstep(0.28, 0.02, c1.y) * 0.85;
-        float crackCore = clamp(max(mainCrack, subCrack), 0.0, 1.0);
-
-        // 裂口边缘炽光微晕（仿佛晶体被击裂透出内能，酷炫且极易识别）
-        float crackGlow = (1.0 - smoothstep(0.04, 0.14, c1.y)) * (1.0 - crackCore);
-        float crackPulse = 0.78 + 0.22 * sin(HudTime * 4.0 + uv.x * 9.0 + uv.y * 7.0);
-        col += mix(glowAccent, vec3(1.00, 0.98, 0.96), 0.45) * crackGlow * 0.62 * crackPulse;
-        col = mix(col, vec3(0.03, 0.03, 0.05), crackCore * 0.92);
+        // Stable low-frequency fractures with short, tapered secondary fissures.
+        vec2 q = uv + 0.044 * (vec2(hudNoise2(uv*7.0),hudNoise2(uv*7.0+17.3))-0.5);
+        q += 0.011 * (vec2(hudNoise2(uv*23.0),hudNoise2(uv*23.0+6.1))-0.5);
+        vec2 face;
+        vec2 cell = hudCells(q*3.25+vec2(1.4,2.1), 0.91, 0.0, face);
+        float branch = hudVoronoi(q*7.8+vec2(5.2,3.7), 0.89, 0.0).y;
+        float reach = (1.0-smoothstep(0.025,0.29,cell.y)) * smoothstep(0.25,0.62,hudNoise2(q*5.8));
+        float d = cell.y / (6.5*unit);
+        float b = branch / (15.6*unit);
+        float width = 0.55 + 0.55*hudNoise2(q*9.0);
+        float core = 1.0-smoothstep(width-0.5,width+0.5,d);
+        float hair = (1.0-smoothstep(0.0,0.92,b))*reach;
+        // One lit bevel and one recessed edge, evaluated in local cell space.
+        float incidence = smoothstep(-0.20,0.20,dot(face,vec2(0.62,0.78)));
+        float lip = exp(-abs(d-width-0.5)*1.6);
+        col *= 1.0 - 0.34*lip*(1.0-incidence);
+        float glint = 0.5+0.5*sin(q.x*8.0+q.y*11.0-HudTime*2.4);
+        col *= 0.77 + 0.18*cell.x;
+        col = mix(col, glowAccent, lip*incidence*(0.34+0.50*glint*glint));
+        col = mix(col, vec3(0.015,0.023,0.042), max(core, hair)*0.94);
     }
-
-    // ── 内部分割线（暗槽 + 银白细线） ──
-    if (minDivDist < 2.2) {
-        float darkSub = 1.0 - smoothstep(0.75, 1.55, minDivDist);
-        float liteSub = 1.0 - smoothstep(0.15, 0.70, minDivDist);
-        col = mix(col, vec3(0.04, 0.05, 0.08), darkSub * 0.88);
-        col = mix(col, vec3(0.86, 0.92, 0.98), liteSub * 0.75);
-    }
-
-    // ── 主对角切割光刃（活性/弱点共存时） ──
-    if (mainDiagDist < 3.0) {
-        float darkMain = 1.0 - smoothstep(1.15, 2.20, mainDiagDist);
-        float liteMain = 1.0 - smoothstep(0.25, 0.95, mainDiagDist);
-        col = mix(col, vec3(0.03, 0.04, 0.06), darkMain * 0.96);
-        col = mix(col, vec3(0.96, 0.98, 1.00), liteMain * 0.95);
-    }
-
-    // ── 方案 A 外框 + 左上/右下亮白 L 型战术角标 ──
-    float dEdge = min(min(px.x, sz.x - px.x), min(px.y, sz.y - px.y));
-    float outerBorder = 1.0 - smoothstep(0.55, 1.25, dEdge);
-    float innerDark = (1.0 - smoothstep(1.30, 2.00, dEdge)) * (1.0 - outerBorder);
-    col = mix(col, vec3(0.04, 0.05, 0.08), innerDark * 0.75);
-    col = mix(col, vec3(0.78, 0.85, 0.94), outerBorder * 0.88);
-
-    float arm = clamp(sz.x * 0.22, 4.0, 9.0);
-    float tlTick = ((px.x < arm && px.y < 1.8) || (px.y < arm && px.x < 1.8)) ? 1.0 : 0.0;
-    float brTick = ((px.x > sz.x - arm && px.y > sz.y - 1.8) || (px.y > sz.y - arm && px.x > sz.x - 1.8)) ? 1.0 : 0.0;
-    col = mix(col, vec3(0.98, 0.99, 1.00), max(tlTick, brTick) * 0.95);
-
+    float split = min(minDivDist,mainDiagDist) / pitch;
+    col = mix(col, vec3(0.026,0.036,0.054), 1.0-smoothstep(0.55,1.65,split));
+    col = mix(col, vec3(0.68,0.78,0.88), 0.69*(1.0-smoothstep(0.0,0.8,split)));
+    col = mix(col, vec3(0.035,0.047,0.064), 1.0-smoothstep(0.5,1.5,edge));
     fragColor = vec4(col, HudAlpha * vColor.a);
 }

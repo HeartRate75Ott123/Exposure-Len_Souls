@@ -12,6 +12,8 @@
         { "name": "HudBarMode", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "HudHurtFlash", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "HudBarSize", "type": "float", "count": 2, "values": [ 120.0, 10.0 ] },
+        { "name": "HudRim", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "HudEmptyAge", "type": "float", "count": 1, "values": [ -1.0 ] },
         { "name": "HudAlpha", "type": "float", "count": 1, "values": [ 1.0 ] }
     ]
 }

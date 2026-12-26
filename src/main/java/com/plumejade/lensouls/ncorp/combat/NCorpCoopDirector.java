@@ -35,7 +35,7 @@ public final class NCorpCoopDirector {
     public boolean tryClaimToken(int who) {
         if (attackTokenOwner == 0 || attackTokenOwner == who) {
             attackTokenOwner = who;
-            tokenCooldown = 36;
+            tokenCooldown = who == 1 ? 60 : 46;
             return true;
         }
         return false;

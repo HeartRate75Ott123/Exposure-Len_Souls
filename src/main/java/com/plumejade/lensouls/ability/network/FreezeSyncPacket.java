@@ -11,11 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.UUID;
 
 /**
- * 时间定格状态同步包 (S2C)。
- * <p>
- * 服务端触发/解除时间定格时广播，告知客户端进入/退出冻结状态，
- * 并携带实际定身实体 id 集（韧性目标 30% 判定后的结果）与<b>触发者 UUID</b>。
- * 触发者 UUID 让"冻结天穹"等纯客户端表现只在该玩家自己的客户端出现。
+ * 时间定格状态同步包 (S2C)，含剩余冷却进度。
  */
 public class FreezeSyncPacket implements CustomPacketPayload {
 
@@ -27,17 +23,22 @@ public class FreezeSyncPacket implements CustomPacketPayload {
 
     private final boolean frozen;
     private final int[] frozenIds;
-    /** 触发者（解除时为 null）。 */
     private final UUID source;
+    private final int cooldownTicks;
+    private final int cooldownMaxTicks;
 
-    /** 编码端构造器 */
     public FreezeSyncPacket(boolean frozen, int[] frozenIds, UUID source) {
+        this(frozen, frozenIds, source, frozen ? 100 : 0, 100);
+    }
+
+    public FreezeSyncPacket(boolean frozen, int[] frozenIds, UUID source, int cooldownTicks, int cooldownMaxTicks) {
         this.frozen = frozen;
         this.frozenIds = frozenIds;
         this.source = source;
+        this.cooldownTicks = Math.max(0, cooldownTicks);
+        this.cooldownMaxTicks = Math.max(1, cooldownMaxTicks);
     }
 
-    /** 解码端构造器 */
     private FreezeSyncPacket(FriendlyByteBuf buf) {
         this.frozen = buf.readBoolean();
         this.frozenIds = new int[buf.readVarInt()];
@@ -45,6 +46,8 @@ public class FreezeSyncPacket implements CustomPacketPayload {
             this.frozenIds[i] = buf.readVarInt();
         }
         this.source = buf.readBoolean() ? buf.readUUID() : null;
+        this.cooldownTicks = buf.readVarInt();
+        this.cooldownMaxTicks = Math.max(1, buf.readVarInt());
     }
 
     private void encode(FriendlyByteBuf buf) {
@@ -57,6 +60,8 @@ public class FreezeSyncPacket implements CustomPacketPayload {
         if (source != null) {
             buf.writeUUID(source);
         }
+        buf.writeVarInt(cooldownTicks);
+        buf.writeVarInt(cooldownMaxTicks);
     }
 
     @Override
@@ -65,6 +70,7 @@ public class FreezeSyncPacket implements CustomPacketPayload {
     }
 
     public static void handle(FreezeSyncPacket pkt, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> ClientFreezeCache.updateFreeze(pkt.frozen, pkt.frozenIds, pkt.source));
+        ctx.enqueueWork(() -> ClientFreezeCache.updateFreeze(
+                pkt.frozen, pkt.frozenIds, pkt.source, pkt.cooldownTicks, pkt.cooldownMaxTicks));
     }
 }

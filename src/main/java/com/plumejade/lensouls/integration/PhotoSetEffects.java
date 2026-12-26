@@ -584,7 +584,7 @@ public class PhotoSetEffects {
             // 玩家被抑制不播 —— 用户 2026-11-20 裁定。
             boolean applied = target.addEffect(new MobEffectInstance(sup, 100, Math.max(0, e.getValue() - 1), false, true, true));
             if (applied && !(target instanceof net.minecraft.world.entity.player.Player)) {
-                com.plumejade.lensouls.handler.FilterAppliedFx.broadcast(target, sup.value().getColor());
+                com.plumejade.lensouls.handler.FilterAppliedFx.broadcastSuppress(target, sup.value().getColor());
             }
         }
     }
@@ -625,7 +625,7 @@ public class PhotoSetEffects {
                 // 同上：非玩家播法印，玩家不播。
                 boolean applied = target.addEffect(new MobEffectInstance(sup, dur, 0, false, true, true));
                 if (applied && !(target instanceof net.minecraft.world.entity.player.Player)) {
-                    com.plumejade.lensouls.handler.FilterAppliedFx.broadcast(target, sup.value().getColor());
+                    com.plumejade.lensouls.handler.FilterAppliedFx.broadcastSuppress(target, sup.value().getColor());
                 }
             }
         }

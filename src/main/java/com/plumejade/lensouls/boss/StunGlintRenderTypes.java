@@ -61,6 +61,12 @@ public class StunGlintRenderTypes {
                     // 原版 glint fsh 乘 GlintAlpha（Iris glint 程序经 iris_GlintAlpha 转换）
                     RenderSystem.setShaderGlintAlpha(1.0F);
                     shaderState.setupRenderState();
+                    if (CaptureState.glintEntityShader != null) {
+                        var uTone = CaptureState.glintEntityShader.getUniform("GlintTone");
+                        if (uTone != null) uTone.set(0.0F);
+                        var uStr = CaptureState.glintEntityShader.getUniform("GlintStrength");
+                        if (uStr != null) uStr.set(1.0F);
+                    }
                     // Sampler1 = 本层实体纹理（alpha==0 剔除透明面；反射失败白像素兜底）
                     RenderSystem.setShaderTexture(1, textureId);
                     blendState.setupRenderState();

@@ -12,6 +12,8 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.network.IContainerFactory;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 /**
  * 模组容器菜单类型注册表。
@@ -61,11 +63,34 @@ public class ModMenus {
                     (IContainerFactory<PhotoGalleryMenu>) (id, inv, buf) -> new PhotoGalleryMenu(id, inv)));
 
     /**
-     * 在玩家背包中查找第一个转换器物品。
-     */    public static ItemStack findConverter(Player player) {
+     * 在玩家身上查找第一个转换器物品（主手 → 副手 → 背包 → 饰品栏）。
+     */
+    public static ItemStack findConverter(Player player) {
+        ItemStack main = player.getMainHandItem();
+        if (main.getItem() instanceof ConverterItem) {
+            return main;
+        }
+        ItemStack off = player.getOffhandItem();
+        if (off.getItem() instanceof ConverterItem) {
+            return off;
+        }
         for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof ConverterItem) {
                 return stack;
+            }
+        }
+        ICuriosItemHandler handler = CuriosApi.getCuriosInventory(player).orElse(null);
+        if (handler != null) {
+            for (var entry : handler.getCurios().entrySet()) {
+                var stacksHandler = entry.getValue();
+                var stacks = stacksHandler.getStacks();
+                int slots = Math.min(stacks.getSlots(), stacksHandler.getSlots());
+                for (int i = 0; i < slots; i++) {
+                    ItemStack stack = stacks.getStackInSlot(i);
+                    if (stack.getItem() instanceof ConverterItem) {
+                        return stack;
+                    }
+                }
             }
         }
         return ItemStack.EMPTY;

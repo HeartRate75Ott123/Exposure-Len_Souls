@@ -37,9 +37,7 @@ public class StatusGlintItemRenderTypes {
     private static RenderType create(StatusGlintBufferSource.State state) {
         ResourceLocation glintTexture = switch (state) {
             case STUNNED -> STUN_TEXTURE;
-            case INVINCIBLE -> INVINCIBLE_TEXTURE;
-            case FROZEN -> FROZEN_BLUE_TEXTURE;
-            default -> throw new IllegalStateException("NONE 涓嶅簲杩涘叆鐗╁搧 glint");
+            default -> throw new IllegalStateException("NONE 不应进入物品 glint");
         };
 
         // 对齐原版 RenderType.glint()：EQUAL 深度测试（主模型 alpha 测试丢弃透明像素不写深度，

@@ -1,6 +1,5 @@
 package com.plumejade.lensouls.mixin.client;
 
-import com.plumejade.lensouls.ability.client.sky.TimeFreezeSky;
 import com.plumejade.lensouls.boss.StunPauseHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -63,8 +62,7 @@ public abstract class LevelRendererMixin {
                                      Matrix4f projection, float partialTick,
                                      double camX, double camY, double camZ,
                                      CallbackInfo ci) {
-        if (TimeFreezeSky.isSkyActive()
-                || com.plumejade.lensouls.jicanggui.client.arena.FiveFingerArenaSky.shouldSuppressVanillaClouds()) {
+        if (com.plumejade.lensouls.jicanggui.client.arena.FiveFingerArenaSky.shouldSuppressVanillaClouds()) {
             ci.cancel();
         }
     }

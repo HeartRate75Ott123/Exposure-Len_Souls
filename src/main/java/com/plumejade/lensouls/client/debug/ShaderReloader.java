@@ -3,7 +3,6 @@ package com.plumejade.lensouls.client.debug;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.plumejade.lensouls.LenSouls;
-import com.plumejade.lensouls.ability.client.FrozenOutlineManager;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -58,30 +57,6 @@ public class ShaderReloader {
 
         int ok = 0, fail = 0;
 
-        // ── 金边复合着色器（Shared Sobel） ──
-        if (reloadOne(provider, "rendertype_gold_outline", DefaultVertexFormat.POSITION_TEX,
-                instance -> FrozenOutlineManager.goldOutlineShader = instance)) {
-            ok++;
-        } else {
-            fail++;
-        }
-
-        // ── 实体蒙版（纯白，NEW_ENTITY 格式） ──
-        if (reloadOne(provider, "rendertype_mask_entity", DefaultVertexFormat.NEW_ENTITY,
-                instance -> FrozenOutlineManager.maskShader = instance)) {
-            ok++;
-        } else {
-            fail++;
-        }
-
-        // ── 物品蒙版（alpha test，NEW_ENTITY 格式） ──
-        if (reloadOne(provider, "rendertype_soul_glow_mask_item", DefaultVertexFormat.NEW_ENTITY,
-                instance -> FrozenOutlineManager.itemMaskShader = instance)) {
-            ok++;
-        } else {
-            fail++;
-        }
-
         long elapsed = (Util.getNanos() - start) / 1_000_000L;
 
         if (fail > 0) {
@@ -118,11 +93,6 @@ public class ShaderReloader {
 
     /** 获取当前着色器实例引用（用于旧实例清理） */
     private static ShaderInstance getCurrentInstance(String name) {
-        return switch (name) {
-            case "rendertype_gold_outline"     -> FrozenOutlineManager.goldOutlineShader;
-            case "rendertype_mask_entity"      -> FrozenOutlineManager.maskShader;
-            case "rendertype_soul_glow_mask_item" -> FrozenOutlineManager.itemMaskShader;
-            default -> null;
-        };
+        return null;
     }
 }

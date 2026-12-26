@@ -124,6 +124,32 @@ public class SoulDotHandler {
     }
 
     /** 添加实例到该元素的队列，队列长度不超过 cap（满时顶掉最老实例）；不同元素互不挤占 */
+    @SubscribeEvent
+    public static void onTrackDot(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer viewer)
+                || !(event.getTarget() instanceof LivingEntity target)) return;
+        DotQueue queue = DOTS.get(target);
+        if (queue == null) return;
+        long now = target.level().getGameTime();
+        queue.layers.forEach((element, dots) -> {
+            long end = now;
+            for (DotInstance dot : dots)
+                end = Math.max(end, dot.nextTickGameTime() + (dot.jumpsLeft() - 1L) * TICK_INTERVAL);
+            if (end > now) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer,
+                    new com.plumejade.lensouls.network.SoulDotVisualPacket(
+                            target.getId(), visualIndex(element), (int) (end - now)));
+        });
+    }
+
+    private static int visualIndex(ElementDamage element) {
+        return switch (element) {
+            case FIRE -> 0;
+            case WATER -> 1;
+            case EARTH -> 2;
+            default -> 3;
+        };
+    }
+
     private static void addDot(LivingEntity target, DotInstance dot, int cap) {
         DotQueue queue = DOTS.computeIfAbsent(target, k -> new DotQueue());
         // 顶掉最老层可能令下次检查提前，但不会延迟剩余层。
@@ -133,6 +159,12 @@ public class SoulDotHandler {
             list.remove(0);
         }
         list.add(dot);
+        if (!target.level().isClientSide) {
+            int elId = visualIndex(dot.element());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(
+                    target, new com.plumejade.lensouls.network.SoulDotVisualPacket(
+                            target.getId(), elId, TICK_INTERVAL * TOTAL_JUMPS));
+        }
     }
 
     // ========== 每 tick 结算 ==========
@@ -210,6 +242,11 @@ public class SoulDotHandler {
         try {
             target.invulnerableTime = 0;   // DoT 跳不被无敌帧吞掉
             target.hurt(source, amount);
+            if (!target.level().isClientSide) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                        target, new com.plumejade.lensouls.network.SoulDotVisualPacket(
+                                target.getId(), visualIndex(dot.element()), 0));
+            }
         } finally {
             applyingDot = false;
             applyingDotElement = null;

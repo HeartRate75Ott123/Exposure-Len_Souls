@@ -91,11 +91,39 @@ public final class WorldFx {
     }
 
     public static void flush(BufferBuilder buffer) {
-        if (shader == null || buffer == null) return;
+        if (buffer == null) return;
         MeshData mesh = buffer.build();
         if (mesh == null) return;
+        if (shader == null) {
+            mesh.close();
+            return;
+        }
         RenderSystem.setShader(() -> shader);
         BufferUploader.drawWithShader(mesh);
+    }
+
+    private static float frameTick;
+    private static float pixelSlope;
+
+    static void prepareFrame(float tick, Matrix4f projection, int height) {
+        frameTick = tick;
+        pixelSlope = 2F / Math.max(1F, Math.abs(projection.m11()) * height);
+    }
+
+    static net.minecraft.world.phys.Vec3 position(net.minecraft.world.entity.Entity entity) {
+        net.minecraft.world.phys.Vec3 frozenPos = FrozenPoseManager.getFrozenPosition(entity);
+        if (frozenPos != null) return frozenPos;
+        if (com.plumejade.lensouls.boss.StunPauseHelper.isStunPaused(entity)
+                || entity.distanceToSqr(entity.xOld, entity.yOld, entity.zOld) > 64)
+            return entity.position();
+        return new net.minecraft.world.phys.Vec3(
+                net.minecraft.util.Mth.lerp(frameTick, entity.xOld, entity.getX()),
+                net.minecraft.util.Mth.lerp(frameTick, entity.yOld, entity.getY()),
+                net.minecraft.util.Mth.lerp(frameTick, entity.zOld, entity.getZ()));
+    }
+
+    private static float readable(float width, Vector3f point) {
+        return Math.max(width, Math.min(width * 2.4F, point.length() * pixelSlope * 1.85F));
     }
 
     private static void set(String name, float value) {
@@ -116,15 +144,22 @@ public final class WorldFx {
 
     public static void polyline(BufferBuilder b, Matrix4f pose, Vector3f[] points, Vector3f[] rights,
                                 float halfWidth, int r, int g, int bl, int a, float[] alphaFactors) {
+        strand(b, pose, points, rights, halfWidth, r, g, bl, a, alphaFactors, 0);
+    }
+
+    // Encode the material in disjoint U intervals, keeping mixed elements in one batch.
+    // 0: optical line, 1..4: fire/water/earth/ender, 5: soul veil.
+    static void strand(BufferBuilder b, Matrix4f pose, Vector3f[] points, Vector3f[] rights,
+                       float halfWidth, int r, int g, int bl, int a, float[] alphaFactors, int material) {
         int n = points.length;
         if (n < 2) return;
         Vector3f[] frames = rights != null ? rights : cameraFacingFrames(points);
-        emitRibbon(b, pose, points, frames, halfWidth, r, g, bl, a, alphaFactors);
+        emitRibbon(b, pose, points, frames, readable(halfWidth, points[n / 2]), r, g, bl, a, alphaFactors, material * 2F);
     }
 
     /** 用给定的截面方向把折线画成一串四边形。 */
     private static void emitRibbon(BufferBuilder b, Matrix4f pose, Vector3f[] points, Vector3f[] frames,
-                                   float halfWidth, int r, int g, int bl, int a, float[] alphaFactors) {
+                                   float halfWidth, int r, int g, int bl, int a, float[] alphaFactors, float uBase) {
         int n = points.length;
         if (frames == null) return;
 
@@ -138,7 +173,7 @@ public final class WorldFx {
             left.set(points[i]).sub(offset);
             right.set(points[i]).add(offset);
             if (prev >= 0) {
-                quad(b, pose, prevLeft, prevRight, left, right, (float) prev / (n - 1), (float) i / (n - 1),
+                quad(b, pose, prevLeft, prevRight, left, right, uBase + (float) prev / (n - 1), uBase + (float) i / (n - 1),
                         r, g, bl, alphaOf(a, alphaFactors, prev), alphaOf(a, alphaFactors, i));
             }
             prevLeft.set(left);
@@ -148,9 +183,21 @@ public final class WorldFx {
     }
 
     /** 圆环（UV.x 沿圆周 → 脉冲绕圈跑）。 */
+    static void arc(BufferBuilder b, Matrix4f pose, Vector3f center, Vector3f right, Vector3f up,
+                    float radius, float start, float sweep, float width, int rgb, int alpha, int steps) {
+        Vector3f[] pts = new Vector3f[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            float angle = start + sweep * i / steps;
+            pts[i] = new Vector3f(center).fma(radius * (float) Math.cos(angle), right)
+                    .fma(radius * (float) Math.sin(angle), up);
+        }
+        polyline(b, pose, pts, null, width, rgb >> 16, rgb >> 8 & 255, rgb & 255, alpha);
+    }
+
     public static void ring(BufferBuilder b, Matrix4f pose, Vector3f center,
                             Vector3f axisA, Vector3f axisB, float radius, float halfWidth,
                             int r, int g, int bl, int a, int segments) {
+        halfWidth = Math.min(radius * 0.45F, readable(halfWidth, center));
         int count = Math.max(8, segments);
         Vector3f firstIn = new Vector3f(), firstOut = new Vector3f();
         Vector3f prevIn = new Vector3f(), prevOut = new Vector3f();

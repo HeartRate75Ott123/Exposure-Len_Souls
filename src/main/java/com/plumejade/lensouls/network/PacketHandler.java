@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  */
 public class PacketHandler {
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(PacketHandler::onRegisterPayloadHandlers);
@@ -361,6 +361,13 @@ public class PacketHandler {
                 ElementSpiralPacket.TYPE,
                 ElementSpiralPacket.STREAM_CODEC,
                 ElementSpiralPacket::handle
+        );
+        registrar.playToClient(
+                ElementStatePacket.TYPE, ElementStatePacket.CODEC, ElementStatePacket::handle);
+        registrar.playToClient(
+                SoulDotVisualPacket.TYPE,
+                SoulDotVisualPacket.STREAM_CODEC,
+                SoulDotVisualPacket::handle
         );
 
         // ---- 扭曲值同步 S2C（左侧 bar） ----

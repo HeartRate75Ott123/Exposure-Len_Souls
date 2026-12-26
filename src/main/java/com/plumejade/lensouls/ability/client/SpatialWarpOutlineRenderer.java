@@ -1,77 +1,54 @@
 package com.plumejade.lensouls.ability.client;
 
-import com.plumejade.lensouls.client.fx.WorldFx;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 /**
- * 空间扭曲「操作场」：一张通电铁丝网。
+ * 空间扭曲黄金 3D 折射穹顶（球半径已扩大为原触及距离的 2×）。
  * <p>
- * 经纬线网格（14 经 × 16 段 + 6 纬环）用发光细缎带绘制，由 {@code fx_ribbon} 叠上
- * <b>沿网格奔跑的金黄色电流</b>（UV 柔边 + 亮包 + 高频闪烁 + 白芯）。
- * 玩家进到球内时整体亮一档，方便观察内部。
- * <p>
- * 绘制时机见 {@link com.plumejade.lensouls.client.fx.WorldFxPass}（AFTER_LEVEL，Iris 兼容）。
+ * 抛弃旧铁丝网球，改为内部极通透、边缘暖金 Fresnel 辉光 + 淡淡玻璃经纬接缝 +
+ * 两道金隙折光；展开与关闭均带平滑淡入淡出与折叠涟漪。
  */
 public class SpatialWarpOutlineRenderer {
 
-    private static final int LONGITUDES = 14;
-    private static final int LAT_SEGMENTS = 16;
-    private static final int LATITUDES = 6;
-    private static final Vector3f[][] MERIDIANS = new Vector3f[LONGITUDES][LAT_SEGMENTS + 1];
-    private static final Vector3f[][] NORMALS = new Vector3f[LONGITUDES][LAT_SEGMENTS + 1];
-    private static final int RING_STEPS = 40;
-    private static final double[] RING_COS = new double[RING_STEPS + 1], RING_SIN = new double[RING_STEPS + 1];
-    private static final Vector3f[][] LAT_UNITS = new Vector3f[LATITUDES][RING_STEPS + 1];
-    private static final Vector3f[][] LAT_NORMALS = new Vector3f[LATITUDES][RING_STEPS + 1];
+    public static ShaderInstance domeShader;
 
-    static {
-        for (int i = 0; i <= RING_STEPS; i++) {
-            double t = Math.PI * 2.0 * i / RING_STEPS;
-            RING_COS[i] = Math.cos(t);
-            RING_SIN[i] = Math.sin(t);
-        }
-        for (int lon = 0; lon < LONGITUDES; lon++) {
-            float theta = (float) (Math.PI * 2.0 * lon / LONGITUDES);
-            for (int i = 0; i <= LAT_SEGMENTS; i++) {
-                double phi = Math.PI * i / LAT_SEGMENTS;
-                Vector3f unit = new Vector3f(
-                        (float) (Math.sin(phi) * Math.cos(theta)),
-                        (float) Math.cos(phi),
-                        (float) (Math.sin(phi) * Math.sin(theta)));
-                MERIDIANS[lon][i] = unit;
-                Vector3f tangent = new Vector3f(
-                        (float) (Math.cos(phi) * Math.cos(theta)),
-                        (float) -Math.sin(phi),
-                        (float) (Math.cos(phi) * Math.sin(theta)));
-                Vector3f r = tangent.cross(unit);
-                NORMALS[lon][i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
-            }
-        }
-        for (int lat = 1; lat <= LATITUDES; lat++) {
-            double phi = Math.PI * lat / (LATITUDES + 1.0);
-            float unitY = (float) Math.cos(phi);
-            float unitR = (float) Math.sin(phi);
-            for (int i = 0; i <= RING_STEPS; i++) {
-                Vector3f unit = new Vector3f((float) (RING_COS[i] * unitR), unitY, (float) (RING_SIN[i] * unitR));
-                LAT_UNITS[lat - 1][i] = unit;
-                Vector3f tangent = new Vector3f((float) -RING_SIN[i], 0f, (float) RING_COS[i]);
-                Vector3f r = tangent.cross(unit);
-                LAT_NORMALS[lat - 1][i] = r.lengthSquared() < 1.0E-8f ? null : r.normalize();
-            }
-        }
+    private static final int LON_SEGMENTS = 48;
+    private static final int LAT_SEGMENTS = 28;
+
+    private static float alpha;
+    private static float openWave = 1.0F;
+    private static Vec3 lastCenter;
+    private static float lastRadius = 4.5F;
+    private static boolean wasActive;
+
+    public static void clear() {
+        alpha = 0.0F;
+        openWave = 1.0F;
+        lastCenter = null;
+        wasActive = false;
     }
-
-    private static final float INSIDE_BOOST = 1.45f;
 
     public static boolean wantsRender() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || Minecraft.getInstance().level == null) return false;
+        boolean active = isEffectivelyActive(player);
+        return active || alpha > 0.008F;
+    }
+
+    private static boolean isEffectivelyActive(LocalPlayer player) {
         if (!ClientAbilityCache.isSpatialWarpActive()) return false;
         Vec3 center = ClientAbilityCache.getWarpCenter();
         if (center == null) return false;
@@ -79,122 +56,95 @@ public class SpatialWarpOutlineRenderer {
         return dim != null && dim.equals(player.level().dimension().location().toString());
     }
 
-    public static void render(Vec3 camPos, Matrix4f identity, float time) {
+    public static void render(Vec3 camPos, Matrix4f identity, float time, float dt) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) return;
-        Vec3 center = ClientAbilityCache.getWarpCenter();
-        if (center == null) return;
 
-        double range = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
-        if (range <= 0.5) return;
-        float radius = (float) range;
-        boolean inside = player.position().distanceTo(center) <= range;
-        float boost = inside ? INSIDE_BOOST : 1.0f;
-
-        Vector3f origin = new Vector3f(
-                (float) (center.x - camPos.x),
-                (float) (center.y - camPos.y),
-                (float) (center.z - camPos.z));
-
-        int alpha = clamp(150 * boost);
-        int alphaDim = clamp(95 * boost);
-
-        WorldFx.Params params = WorldFx.params();
-        params.time = time;
-        params.pulseSpeed = 0.42f;
-        params.pulseCount = 1.0f;
-        params.pulseSharp = 0.045f;
-        params.edgeSoft = 1.25f;
-        params.coreBoost = 1.25f;
-        params.flicker = 0.55f;
-
-        BufferBuilder buffer = WorldFx.begin(params);
-        drawWireMesh(buffer, identity, origin, radius, alpha, alphaDim);
-        drawNodes(buffer, identity, origin, radius, boost, time);
-        drawGyroRings(buffer, identity, origin, radius, boost, time);
-        WorldFx.flush(buffer);
-    }
-
-    // =====================================================================
-    //  几何
-    // =====================================================================
-
-    private static void drawWireMesh(BufferBuilder b, Matrix4f pose, Vector3f origin, float radius,
-                                     int alpha, int alphaDim) {
-        float halfWidth = Math.max(0.018f, radius * 0.0078f);   // 加粗：细线在远处会断断续续
-
-        Vector3f[] points = new Vector3f[LAT_SEGMENTS + 1];
-        for (int i = 0; i < points.length; i++) points[i] = new Vector3f();
-        for (int lon = 0; lon < LONGITUDES; lon++) {
-            for (int i = 0; i <= LAT_SEGMENTS; i++) {
-                points[i].set(MERIDIANS[lon][i]).mul(radius).add(origin);
+        boolean active = isEffectivelyActive(player);
+        if (active) {
+            lastCenter = ClientAbilityCache.getWarpCenter();
+            lastRadius = (float) Math.max(1.0, player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) * 2.0);
+            if (!wasActive) {
+                openWave = 0.0F;
             }
-            WorldFx.polyline(b, pose, points, NORMALS[lon], halfWidth, 255, 198, 92,
-                    (lon % 2 == 0) ? alpha : alphaDim);
+            alpha = Math.min(1.0F, alpha + dt * 3.8F);
+            openWave = Math.min(1.0F, openWave + dt * 1.45F);
+        } else {
+            alpha = Math.max(0.0F, alpha - dt * 3.0F);
         }
+        wasActive = active;
 
-        Vector3f[] pts = new Vector3f[RING_STEPS + 1];
-        for (int i = 0; i <= RING_STEPS; i++) pts[i] = new Vector3f();
-        for (int lat = 1; lat <= LATITUDES; lat++) {
-            Vector3f[] units = LAT_UNITS[lat - 1];
-            for (int i = 0; i <= RING_STEPS; i++) {
-                pts[i].set(units[i]).mul(radius).add(origin);
+        if (alpha <= 0.008F || lastCenter == null || domeShader == null) return;
+
+        boolean inside = player.position().distanceTo(lastCenter) <= lastRadius;
+        float cx = (float) (lastCenter.x - camPos.x);
+        float cy = (float) (lastCenter.y - camPos.y);
+        float cz = (float) (lastCenter.z - camPos.z);
+
+        set3("SwCenter", cx, cy, cz);
+        set("SwTime", time);
+        set("SwAlpha", alpha);
+        set("SwOpen", openWave);
+        set("SwInside", inside ? 1.0F : 0.0F);
+
+        RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
+                DefaultVertexFormat.POSITION_TEX);
+
+        for (int lat = 0; lat < LAT_SEGMENTS; lat++) {
+            float v0 = (float) lat / LAT_SEGMENTS;
+            float v1 = (float) (lat + 1) / LAT_SEGMENTS;
+            double phi0 = Math.PI * v0;
+            double phi1 = Math.PI * v1;
+            float y0 = (float) Math.cos(phi0), r0 = (float) Math.sin(phi0);
+            float y1 = (float) Math.cos(phi1), r1 = (float) Math.sin(phi1);
+
+            for (int lon = 0; lon < LON_SEGMENTS; lon++) {
+                float u0 = (float) lon / LON_SEGMENTS;
+                float u1 = (float) (lon + 1) / LON_SEGMENTS;
+                double t0 = Math.PI * 2.0 * u0;
+                double t1 = Math.PI * 2.0 * u1;
+                float ct0 = (float) Math.cos(t0), st0 = (float) Math.sin(t0);
+                float ct1 = (float) Math.cos(t1), st1 = (float) Math.sin(t1);
+
+                emitTri(buf, identity, cx, cy, cz, lastRadius,
+                        ct0 * r0, y0, st0 * r0, u0, v0,
+                        ct1 * r0, y0, st1 * r0, u1, v0,
+                        ct0 * r1, y1, st0 * r1, u0, v1);
+                emitTri(buf, identity, cx, cy, cz, lastRadius,
+                        ct1 * r0, y0, st1 * r0, u1, v0,
+                        ct1 * r1, y1, st1 * r1, u1, v1,
+                        ct0 * r1, y1, st0 * r1, u0, v1);
             }
-            WorldFx.polyline(b, pose, pts, LAT_NORMALS[lat - 1], halfWidth * 0.92f, 255, 198, 92,
-                    (lat % 2 == 0) ? alpha : alphaDim);
+        }
+
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            RenderSystem.setShader(() -> domeShader);
+            BufferUploader.drawWithShader(mesh);
         }
     }
 
-    private static void drawNodes(BufferBuilder b, Matrix4f pose, Vector3f origin, float radius,
-                                  float boost, float time) {
-        int alpha = clamp(235 * boost);
-        Vector3f[] dirs = {
-                new Vector3f(0, 1, 0), new Vector3f(0, -1, 0),
-                new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0),
-                new Vector3f(0, 0, 1), new Vector3f(0, 0, -1),
-        };
-
-        for (int i = 0; i < dirs.length; i++) {
-            Vector3f n = new Vector3f(dirs[i]).normalize();
-            Vector3f base = new Vector3f(origin).add(new Vector3f(n).mul(radius));
-            Vector3f tangent = Math.abs(n.y) > 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
-            Vector3f t1 = new Vector3f(tangent).cross(n).normalize();
-            Vector3f t2 = new Vector3f(n).cross(t1).normalize();
-
-            float flicker = 0.7f + 0.3f * (float) Math.sin(time * 9.0 + i * 2.1);
-            float len = radius * 0.09f * flicker;
-
-            WorldFx.segment(b, pose, new Vector3f(base).sub(new Vector3f(t1).mul(len)),
-                    new Vector3f(base).add(new Vector3f(t1).mul(len)), 0.026f, 255, 230, 150, alpha);
-            WorldFx.segment(b, pose, new Vector3f(base).sub(new Vector3f(t2).mul(len)),
-                    new Vector3f(base).add(new Vector3f(t2).mul(len)), 0.026f, 255, 230, 150, alpha);
-            WorldFx.segment(b, pose, new Vector3f(base).add(new Vector3f(n).mul(-0.03f)),
-                    new Vector3f(base).add(new Vector3f(n).mul(0.03f)), 0.050f, 255, 240, 190, alpha);
-        }
+    private static void emitTri(BufferBuilder b, Matrix4f pose, float cx, float cy, float cz, float rad,
+                                float x0, float y0, float z0, float u0, float v0,
+                                float x1, float y1, float z1, float u1, float v1,
+                                float x2, float y2, float z2, float u2, float v2) {
+        b.addVertex(pose, cx + x0 * rad, cy + y0 * rad, cz + z0 * rad).setUv(u0, v0);
+        b.addVertex(pose, cx + x1 * rad, cy + y1 * rad, cz + z1 * rad).setUv(u1, v1);
+        b.addVertex(pose, cx + x2 * rad, cy + y2 * rad, cz + z2 * rad).setUv(u2, v2);
     }
 
-    private static void drawGyroRings(BufferBuilder b, Matrix4f pose, Vector3f origin, float radius,
-                                      float boost, float time) {
-        int alpha = clamp(130 * boost);
-        float r = radius * 1.008f;
-
-        for (int i = 0; i < 2; i++) {
-            float spin = time * (0.35f + i * 0.22f);
-            double tilt = i == 0 ? Math.toRadians(28) : Math.toRadians(-52);
-
-            Vector3f axisA = new Vector3f((float) Math.cos(spin), 0f, (float) Math.sin(spin));
-            Vector3f axisB = new Vector3f((float) -Math.sin(spin) * (float) Math.cos(tilt),
-                    (float) Math.sin(tilt),
-                    (float) Math.cos(spin) * (float) Math.cos(tilt));
-            axisA.normalize();
-            axisB.normalize();
-
-            WorldFx.ring(b, pose, origin, axisA, axisB, r, 0.016f, 255, 190, 90, alpha, 64);
-        }
+    private static void set(String name, float value) {
+        if (domeShader == null) return;
+        var u = domeShader.getUniform(name);
+        if (u != null) u.set(value);
     }
 
-    private static int clamp(float v) {
-        return Math.max(0, Math.min(255, Math.round(v)));
+    private static void set3(String name, float x, float y, float z) {
+        if (domeShader == null) return;
+        var u = domeShader.getUniform(name);
+        if (u != null) u.set(x, y, z);
     }
 }

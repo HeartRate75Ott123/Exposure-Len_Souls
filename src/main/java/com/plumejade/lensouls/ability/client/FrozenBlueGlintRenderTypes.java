@@ -6,68 +6,100 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 定格蓝色光效 RenderType 工厂。
+ * 时间定格蓝色（及蓝→红交接过渡）贴身能量包裹 RenderType 工厂。
  * <p>
- * per-纹理方案：{@link #bodyGlint(int)} 每实体层一个类型（绑定该层纹理做
- * Sampler1 alpha 剔除），层切换即 flush——多纹理实体每层用自己纹理，互不误滤。
+ * 与破定红态 {@link com.plumejade.lensouls.boss.StunGlintRenderTypes} 同构：
+ * <ul>
+ *   <li>非光影：使用双层反向流光着色器 {@code rendertype_status_glint_entity}，通过
+ *       {@code GlintTone}（0=红..1=蓝）和 {@code GlintStrength}（0..1）实现平滑淡出与蓝→红无缝混色；</li>
+ *   <li>Iris 光影：沿用原版 {@code armor_entity_glint}，蓝态绑 {@code enchanted_glint_entity.png}、
+ *       交接过半切红贴图 {@code stun_glint_entity.png}，并用 {@code setShaderGlintAlpha} 平滑过渡。</li>
+ * </ul>
  */
 public class FrozenBlueGlintRenderTypes {
 
     public static boolean enabled = false;
 
+    private static final int STEPS = 8;
+
     private static final ResourceLocation FROZEN_BLUE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("lensouls", "textures/misc/enchanted_glint_entity.png");
+    private static final ResourceLocation STUN_RED_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("lensouls", "textures/misc/stun_glint_entity.png");
 
-    // ========== 身体光效 RenderType（per-纹理） ==========
-
-    private static final Map<Integer, RenderType> BODY_GLINT_BY_TEXTURE = new HashMap<>();
+    private static final Map<Long, RenderType> CACHE = new HashMap<>();
 
     public static void clearCache() {
-        BODY_GLINT_BY_TEXTURE.clear();
+        CACHE.clear();
     }
 
-    /** 无纹理调试版（白像素兜底，不剔除任何面）。 */
+    /** 无纹理调试版（白像素兜底）。 */
     public static RenderType bodyGlint() {
-        return bodyGlint(CaptureState.whitePixelTextureId());
+        return bodyGlint(CaptureState.whitePixelTextureId(), 1.0F, 1.0F);
     }
 
+    /** 纯蓝满强度快捷入口。 */
     public static RenderType bodyGlint(int textureId) {
-        return BODY_GLINT_BY_TEXTURE.computeIfAbsent(textureId, FrozenBlueGlintRenderTypes::createBodyGlint);
+        return bodyGlint(textureId, 1.0F, 1.0F);
     }
 
-    private static RenderType createBodyGlint(int textureId) {
-        // 光影下用原版 armor entity glint shader（Iris 认识）；非光影用自定义双采样 shader。
-        // 对齐原版 entity glint：EQUAL 深度测试（主模型 alpha 测试透明像素不写深度，
-        // glint 只在深度相等处画 → 透明区域不发光）+ NO_CULL，无 layering（z 偏移会破坏 EQUAL）
-        var shaderState   = new RenderStateShard.ShaderStateShard(() -> com.plumejade.lensouls.integration.IrisCompat.isShadersActive() ? net.minecraft.client.renderer.GameRenderer.getRendertypeArmorEntityGlintShader() : CaptureState.glintEntityShader);
-        var textureState  = new RenderStateShard.TextureStateShard(FROZEN_BLUE_TEXTURE, true, false);
-        var blendState    = RenderStateShard.GLINT_TRANSPARENCY;
-        var depthState    = RenderStateShard.EQUAL_DEPTH_TEST;
-        var cullState     = RenderStateShard.NO_CULL;
+    /**
+     * 按 (实体纹理, 蓝红比例, 淡出强度) 返回缓存的 RenderType。
+     * 比例与强度量化为 8 档以控制批次种类，同时保持肉眼顺滑的渐变。
+     */
+    public static RenderType bodyGlint(int textureId, float blueTone, float strength) {
+        int toneStep = Mth.clamp(Math.round(blueTone * STEPS), 0, STEPS);
+        int strStep = Mth.clamp(Math.round(strength * STEPS), 1, STEPS);
+        long key = (((long) textureId) << 16) | ((long) toneStep << 8) | strStep;
+        return CACHE.computeIfAbsent(key, k -> createBodyGlint(textureId, toneStep, strStep));
+    }
+
+    private static RenderType createBodyGlint(int textureId, int toneStep, int strStep) {
+        final float tone = toneStep / (float) STEPS;
+        final float strength = strStep / (float) STEPS;
+        final boolean useBlueTex = tone >= 0.5F;
+        final float irisAlpha = (toneStep > 0 && toneStep < STEPS && strStep == STEPS)
+                ? Mth.clamp(0.28F + Math.abs(tone - 0.5F) * 1.44F, 0.28F, 1.0F)
+                : strength;
+
+        var shaderState = new RenderStateShard.ShaderStateShard(() ->
+                com.plumejade.lensouls.integration.IrisCompat.isShadersActive()
+                        ? net.minecraft.client.renderer.GameRenderer.getRendertypeArmorEntityGlintShader()
+                        : CaptureState.glintEntityShader);
+        var textureState = new RenderStateShard.TextureStateShard(
+                useBlueTex ? FROZEN_BLUE_TEXTURE : STUN_RED_TEXTURE, true, false);
+        var blendState = RenderStateShard.GLINT_TRANSPARENCY;
+        var depthState = RenderStateShard.EQUAL_DEPTH_TEST;
+        var cullState = RenderStateShard.NO_CULL;
         var lightmapState = RenderStateShard.NO_LIGHTMAP;
-        var overlayState  = RenderStateShard.NO_OVERLAY;
+        var overlayState = RenderStateShard.NO_OVERLAY;
         var outputState = RenderStateShard.MAIN_TARGET;
         var texturingState = RenderStateShard.ENTITY_GLINT_TEXTURING;
-        var writeState    = RenderStateShard.COLOR_WRITE;
+        var writeState = RenderStateShard.COLOR_WRITE;
         var colorLogicState = RenderStateShard.NO_COLOR_LOGIC;
-        var lineState     = RenderStateShard.DEFAULT_LINE;
+        var lineState = RenderStateShard.DEFAULT_LINE;
 
         return new RenderType(
-                "lensouls_frozen_blue_glint_" + textureId,
+                "lensouls_frozen_blue_glint_" + textureId + "_" + toneStep + "_" + strStep,
                 DefaultVertexFormat.POSITION_TEX,
                 VertexFormat.Mode.QUADS,
                 1536, false, false,
                 () -> {
                     textureState.setupRenderState();
-                    // 原版 glint fsh 乘 GlintAlpha（Iris glint 程序经 iris_GlintAlpha 转换）
-                    RenderSystem.setShaderGlintAlpha(1.0F);
+                    RenderSystem.setShaderGlintAlpha(irisAlpha);
                     shaderState.setupRenderState();
-                    // Sampler1 = 本层实体纹理（alpha==0 剔除透明面；反射失败白像素兜底）
+                    if (CaptureState.glintEntityShader != null) {
+                        var uTone = CaptureState.glintEntityShader.getUniform("GlintTone");
+                        if (uTone != null) uTone.set(tone);
+                        var uStr = CaptureState.glintEntityShader.getUniform("GlintStrength");
+                        if (uStr != null) uStr.set(strength);
+                    }
                     RenderSystem.setShaderTexture(1, textureId);
                     blendState.setupRenderState();
                     depthState.setupRenderState();
@@ -83,6 +115,7 @@ public class FrozenBlueGlintRenderTypes {
                 () -> {
                     textureState.clearRenderState();
                     shaderState.clearRenderState();
+                    RenderSystem.setShaderGlintAlpha(1.0F);
                     RenderSystem.setShaderTexture(1, 0);
                     blendState.clearRenderState();
                     depthState.clearRenderState();

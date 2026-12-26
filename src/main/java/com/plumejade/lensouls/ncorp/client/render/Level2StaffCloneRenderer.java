@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.ncorp.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.plumejade.lensouls.client.fx.Level2StaffFx;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.integration.IrisCompat;
@@ -39,6 +40,7 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
     private static final ResourceLocation ANIM =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "animations/entity/level2_staff_boss.animation.json");
 
+    private int samplingId;
     private boolean capturing;
     private float footY;
     private final List<Float> captured = new ArrayList<>(1024);
@@ -68,8 +70,10 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
             footY = (float) Mth.lerp(partialTick, entity.yOld, entity.getY());
         }
         try {
+            samplingId = IrisCompat.isRenderingShadowPass() ? 0 : entity.getId();
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         } finally {
+            samplingId = 0;
             if (capturing) {
                 capturing = false;
                 int count = captured.size() / NCorpAfterimageManager.STRIDE;
@@ -87,6 +91,9 @@ public class Level2StaffCloneRenderer extends GeoEntityRenderer<Level2StaffClone
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer,
                                   int packedLight, int packedOverlay, int colour) {
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+        if (samplingId != 0 && "chest".equals(bone.getName()) && !bone.isHidden()) {
+            Level2StaffFx.sampleCase(samplingId, poseStack.last().pose());
+        }
         if (!capturing || bone.isHidden()) return;
         Matrix4f poseMat = poseStack.last().pose();
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();

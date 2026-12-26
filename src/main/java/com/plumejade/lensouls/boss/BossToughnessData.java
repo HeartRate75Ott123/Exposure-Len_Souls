@@ -13,8 +13,8 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
 
     /** 需要的总削韧次数（由 BOSS 血量换算） */
     private int requiredHits;
-    /** 当前已被削韧次数 */
-    private int currentHits;
+    /** 当前已被削韧值（支持黄金窗口 1.5x~2.5x 小数倍率） */
+    private float currentHits;
     /** 是否已破防（韧性条被打空） */
     private boolean broken;
     /** 破防剩余的 tick（0 = 不在破防状态） */
@@ -47,11 +47,11 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
     /** 当前韧性进度 [0..1]，0=满韧性，1=破防 */
     public float getProgress() {
         if (requiredHits <= 0) return 0;
-        return Math.min(1.0f, (float) currentHits / requiredHits);
+        return Math.min(1.0f, currentHits / requiredHits);
     }
 
     public int getRequiredHits() { return requiredHits; }
-    public int getCurrentHits() { return currentHits; }
+    public float getCurrentHits() { return currentHits; }
     public boolean isBroken() { return broken; }
     public int getStunRemainingTicks() { return stunRemainingTicks; }
     public float getStunAccumulatedDamage() { return stunAccumulatedDamage; }
@@ -97,7 +97,7 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
         if (requiredHits <= 0) return false;
         if (this.invincibleTicks > 0) return false;
 
-        currentHits = Math.min(currentHits + (int) hitMultiplier, requiredHits);
+        currentHits = Math.min(currentHits + Math.max(0.0f, hitMultiplier), (float) requiredHits);
         this.invincibleTicks = Math.max(1, invincibleTicks);
 
         recoveryTicks = maxRecoveryTicks;
@@ -185,7 +185,7 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
     public CompoundTag serialize() {
         CompoundTag tag = new CompoundTag();
         tag.putInt(TAG_REQUIRED, requiredHits);
-        tag.putInt(TAG_CURRENT, currentHits);
+        tag.putFloat(TAG_CURRENT, currentHits);
         tag.putBoolean(TAG_BROKEN, broken);
         tag.putInt(TAG_STUN, stunRemainingTicks);
         tag.putFloat(TAG_STUN_ACCUMULATED, stunAccumulatedDamage);
@@ -198,7 +198,9 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
     /** 将 NBT 数据填充到本实例（Attachment 反序列化用） */
     public void readFromNBT(CompoundTag tag) {
         this.requiredHits = tag.getInt(TAG_REQUIRED);
-        this.currentHits = tag.getInt(TAG_CURRENT);
+        this.currentHits = tag.contains(TAG_CURRENT, net.minecraft.nbt.Tag.TAG_FLOAT)
+                ? tag.getFloat(TAG_CURRENT)
+                : (float) tag.getInt(TAG_CURRENT);
         this.broken = tag.getBoolean(TAG_BROKEN);
         this.stunRemainingTicks = tag.getInt(TAG_STUN);
         this.stunAccumulatedDamage = tag.getFloat(TAG_STUN_ACCUMULATED);

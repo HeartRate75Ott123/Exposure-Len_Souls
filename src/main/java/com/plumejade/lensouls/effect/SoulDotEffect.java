@@ -239,46 +239,21 @@ public class SoulDotEffect extends MobEffect {
 
     // ========== 效果 tick ==========
 
-    /** 原版环绕粒子（与元素灌注同款）：按元素输出 swirl 粒子 */
+    /** 隐藏原版药水环绕粒子（改由 3D 觉醒丝带与 Photon 2 微光接管） */
     @Override
     public net.minecraft.core.particles.ParticleOptions createParticleOptions(MobEffectInstance instance) {
-        return getElementParticleType();
-    }
-
-    /** 根据元素类型获取对应的环境粒子类型 */
-    private net.minecraft.core.particles.SimpleParticleType getElementParticleType() {
-        return switch (element) {
-            case FIRE -> ModParticleTypes.ELEMENT_PARTICLE_FIRE.get();
-            case WATER -> ModParticleTypes.ELEMENT_PARTICLE_WATER.get();
-            case EARTH -> ModParticleTypes.ELEMENT_PARTICLE_EARTH.get();
-            case ENDER -> ModParticleTypes.ELEMENT_PARTICLE_ENDER.get();
-            case PROJECTILE -> ModParticleTypes.ELEMENT_PARTICLE_FIRE.get();
-        };
+        return ModParticleTypes.FILTER_HIDDEN.get();
     }
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        // 每 8 ticks 漂浮粒子（客户端），60/40/20 到期提醒（服务端）
-        return duration % 8 == 0 || (duration <= 60 && duration % 20 == 0);
+        // 仅保留服务端 60/40/20 到期提醒
+        return duration <= 60 && duration % 20 == 0;
     }
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (entity.level().isClientSide) {
-            // 客户端：环绕玩家缓慢漂浮的元素粒子（效果实例 visible=false，原版发射器不跑，只能自己补）。
-            // 初速按 ElementParticle 的原版口径给：**横向传 0**（provider 会把横向初速再收 10 倍＝温和漂移），
-            // 纵向给 0.1~0.25 是因为 ElementParticle 内部会 ×0.2，算回去正好是旧的 0.02~0.05。
-            if (entity.level().random.nextInt(3) == 0) {
-                double x = entity.getX() + (entity.level().random.nextDouble() - 0.5) * 2.0;
-                double z = entity.getZ() + (entity.level().random.nextDouble() - 0.5) * 2.0;
-                double y = entity.getY() + entity.getBbHeight() * 0.3
-                        + entity.level().random.nextDouble() * entity.getBbHeight() * 0.6;
-                entity.level().addParticle(getElementParticleType(),
-                        x, y, z,
-                        0.0,
-                        0.1 + entity.level().random.nextDouble() * 0.15,
-                        0.0);
-            }
             return true;
         }
 

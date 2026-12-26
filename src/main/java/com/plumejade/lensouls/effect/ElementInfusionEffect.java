@@ -56,20 +56,9 @@ public class ElementInfusionEffect extends MobEffect {
         };
     }
 
-    /** 根据元素类型获取对应的环境粒子类型 */
-    private net.minecraft.core.particles.SimpleParticleType getElementParticleType() {
-        return switch (element) {
-            case FIRE -> ModParticleTypes.ELEMENT_PARTICLE_FIRE.get();
-            case WATER -> ModParticleTypes.ELEMENT_PARTICLE_WATER.get();
-            case EARTH -> ModParticleTypes.ELEMENT_PARTICLE_EARTH.get();
-            case ENDER -> ModParticleTypes.ELEMENT_PARTICLE_ENDER.get();
-            case PROJECTILE -> ModParticleTypes.ELEMENT_PARTICLE_FIRE.get();
-        };
-    }
-
     @Override
     public net.minecraft.core.particles.ParticleOptions createParticleOptions(MobEffectInstance instance) {
-        return getElementParticleType();
+        return ModParticleTypes.FILTER_HIDDEN.get();
     }
 
     // 注意：这里**不要**再自己 addParticle。

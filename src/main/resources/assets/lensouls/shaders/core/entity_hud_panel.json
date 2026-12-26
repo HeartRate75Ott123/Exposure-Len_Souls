@@ -6,9 +6,9 @@
     "uniforms": [
         { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
         { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
-        { "name": "HudTime", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "HudPanelSize", "type": "float", "count": 2, "values": [ 180.0, 40.0 ] },
         { "name": "HudChamfer", "type": "float", "count": 1, "values": [ 5.0 ] },
+        { "name": "HudFocus", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "HudAlpha", "type": "float", "count": 1, "values": [ 1.0 ] }
     ]
 }

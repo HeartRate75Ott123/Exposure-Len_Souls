@@ -2,7 +2,6 @@ package com.plumejade.lensouls.client.fx;
 
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 /**
@@ -16,7 +15,7 @@ public final class ScreenProjector {
 
     private static final Matrix4f projection = new Matrix4f();
     private static final Matrix4f modelView = new Matrix4f();
-    private static final Vector3f cameraPos = new Vector3f();
+    private static Vec3 cameraPos = Vec3.ZERO;
     private static boolean valid;
 
     private ScreenProjector() {
@@ -25,7 +24,7 @@ public final class ScreenProjector {
     public static void update(Matrix4f projectionMatrix, Matrix4f modelViewMatrix, Vec3 camera) {
         projection.set(projectionMatrix);
         modelView.set(modelViewMatrix);
-        cameraPos.set((float) camera.x, (float) camera.y, (float) camera.z);
+        cameraPos = camera;
         valid = true;
     }
 

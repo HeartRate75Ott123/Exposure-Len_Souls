@@ -4,12 +4,17 @@
     "samplers": [
         {
             "name": "DiffuseSampler"
+        },
+        {
+            "name": "RecallSampler"
         }
     ],
     "attributes": [
         "Position"
     ],
     "uniforms": [
+        { "name": "FxHistory", "type": "float", "count": 1, "values": [0.0] },
+        { "name": "FxShutter", "type": "float", "count": 4, "values": [0.0, 0.0, 0.0, 0.0] },
         {
             "name": "FxScreenSize",
             "type": "float",

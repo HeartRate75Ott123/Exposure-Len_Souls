@@ -54,7 +54,8 @@ public class TemporalRecallFxPacket implements CustomPacketPayload {
                 } else {
                     fx.getMethod("arrive").invoke(null);
                 }
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException ex) {
+                com.plumejade.lensouls.LenSouls.LOGGER.error("[ScreenFx] recall phase {}", packet.phase, ex);
             }
         });
     }

@@ -8,6 +8,7 @@ import com.plumejade.lensouls.ability.handler.CameraInputHandler;
 import com.plumejade.lensouls.client.ClientBarrageState;
 import com.plumejade.lensouls.client.ClientTamedPhotoSubject;
 import com.plumejade.lensouls.component.ModDataComponents;
+import com.plumejade.lensouls.gui.ModMenus;
 import com.plumejade.lensouls.gui.SoulSelectOverlay;
 import com.plumejade.lensouls.item.ConverterItem;
 import com.plumejade.lensouls.network.BarrageTogglePacket;
@@ -135,17 +136,10 @@ public class KeyBindings {
 
     // ========== 触发模式 ==========
 
-    /** 找玩家身上的转换器（主手 → 副手 → 背包），与 G 键触发时服务端的查找口径一致 */
+    /** 找玩家身上的转换器（主手 → 副手 → 背包 → 饰品栏），与 G 键触发时服务端的查找口径一致 */
     public static ItemStack findConverter(Minecraft mc) {
         if (mc.player == null) return ItemStack.EMPTY;
-        ItemStack main = mc.player.getMainHandItem();
-        if (main.getItem() instanceof ConverterItem) return main;
-        ItemStack off = mc.player.getOffhandItem();
-        if (off.getItem() instanceof ConverterItem) return off;
-        for (ItemStack stack : mc.player.getInventory().items) {
-            if (stack.getItem() instanceof ConverterItem) return stack;
-        }
-        return ItemStack.EMPTY;
+        return ModMenus.findConverter(mc.player);
     }
 
     /**

@@ -123,8 +123,13 @@ public class BossToughnessManager {
         return hitEx(entity, player).data();
     }
 
-    /** 同 {@link #hit(LivingEntity, net.minecraft.server.level.ServerPlayer)}，但额外告诉你这一下有没有真削到 */
     public HitResult hitEx(LivingEntity entity, @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer player) {
+        return hitEx(entity, player, false);
+    }
+
+    /** 同 {@link #hitEx(LivingEntity, net.minecraft.server.level.ServerPlayer)}，并区分普通拍摄与要害打击。 */
+    public HitResult hitEx(LivingEntity entity, @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer player,
+                           boolean vitalStrike) {
         if (entity == null || entity.level() == null) return new HitResult(null, false);
         BossToughnessData data = dataMap.get(entity.getUUID());
         if (data == null) return new HitResult(null, false);
@@ -134,7 +139,23 @@ public class BossToughnessManager {
         Long lastTick = lastHitTick.put(entity.getUUID(), now);
         if (lastTick != null && lastTick == now) return new HitResult(data, false);
 
-        if (data.isBroken()) return new HitResult(data, false);
+        int shooterId = player != null ? player.getId() : -1;
+        if (data.isBroken()) {
+            if (!entity.level().isClientSide) {
+                PacketDistributor.sendToPlayersTrackingEntity(entity,
+                        new ToughnessFeedbackPacket(entity.getId(), shooterId,
+                                ToughnessFeedbackPacket.KIND_STUNNED_HIT, 0.35f));
+                PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), true));
+            }
+            return new HitResult(data, false);
+        }
+        // 时停定身期间不可造成韧性伤害（触发同一拍放行，之后期间静默拦截仅播受阻提示音）
+        if (com.plumejade.lensouls.ability.util.TimeFreezeManager.getInstance().isBlockingToughness(entity)) {
+            if (!entity.level().isClientSide) {
+                PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), true));
+            }
+            return new HitResult(data, false);
+        }
         if (entity instanceof com.plumejade.lensouls.wenjing.entity.WenJingEntity wj && wj.isTransitioning()) {
             return new HitResult(data, false);
         }
@@ -148,38 +169,48 @@ public class BossToughnessManager {
         if (player != null) {
             invTicks = com.plumejade.lensouls.integration.TrophyModifierHandler.applyInvincibleModifier(player, invTicks);
         }
-        float hitMultiplier = 1.0f;
+        float goldFactor = BossCounterWindowDetector.getWindowFactor(entity);
+        float windowMult = goldFactor > 0.05f ? (1.5f + 1.0f * goldFactor) : 1.0f;
+        float hitMultiplier = windowMult;
         if (player != null) {
-            hitMultiplier = com.plumejade.lensouls.integration.TrophyModifierHandler.applyHitsModifier(player, 1.0f)
+            hitMultiplier = com.plumejade.lensouls.integration.TrophyModifierHandler.applyHitsModifier(player, windowMult)
                     + com.plumejade.lensouls.handler.FeatherHardmanHandler.toughnessDamageDelta(player);
             // ① e2 反转的「韧性伤害 -2」是点数加算（§2③）：夹到 ≥0，避免削韧进度倒退
             hitMultiplier = Math.max(0f, hitMultiplier);
         }
-        int hitsBefore = data.getCurrentHits();
+        float hitsBefore = data.getCurrentHits();
         boolean wasBroken = data.isBroken();
         boolean actuallyHit = data.hit(invTicks, hitMultiplier);
         boolean isBroken = data.isBroken();
-        // "真的削到了"：hit() 放行还不够——倍率被夹成 0 时 hit() 也返回 true 却不推进任何进度，
-        // 那种情况不能算造成韧性伤害（否则要害打击的红色特效会在白霸体里空炸）
         boolean dealt = actuallyHit
-                && (data.getCurrentHits() > hitsBefore || (!wasBroken && isBroken));
+                && (data.getCurrentHits() > hitsBefore + 1e-4f || (!wasBroken && isBroken));
 
         if (!entity.level().isClientSide) {
             if (actuallyHit) {
-                if (!isBroken) {
-                    PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessParticlePacket(entity.getId(), false));
-                }
                 PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), false));
-                // 屏幕反馈（抖动 + 镜面炸碎）只给「造成这次韧性伤害的人」——旁观者不该跟着抖屏。
-                // 没有归属者（内部/无主调用）时退回广播，至少"削到了"这件事还看得见。
-                ToughnessFeedbackPacket feedback = new ToughnessFeedbackPacket(entity.getId(), isBroken);
-                if (player != null) {
-                    PacketDistributor.sendToPlayer(player, feedback);
+                byte kind;
+                float power;
+                if (isBroken) {
+                    kind = ToughnessFeedbackPacket.KIND_BREAK;
+                    power = 1.45f;
+                } else if (vitalStrike) {
+                    kind = ToughnessFeedbackPacket.KIND_VITAL;
+                    power = 1.0f + 0.45f * goldFactor;
+                } else if (goldFactor > 0.05f) {
+                    kind = ToughnessFeedbackPacket.KIND_GOLD;
+                    power = 0.9f + 0.6f * goldFactor;
                 } else {
-                    PacketDistributor.sendToPlayersTrackingEntity(entity, feedback);
+                    kind = ToughnessFeedbackPacket.KIND_GRAY;
+                    power = 0.8f;
                 }
+                float visualGold = (kind == ToughnessFeedbackPacket.KIND_GOLD && goldFactor > 0.05F) ? goldFactor : 0F;
+                PacketDistributor.sendToPlayersTrackingEntity(entity,
+                        new ToughnessFeedbackPacket(entity.getId(), shooterId, kind, power, visualGold));
             } else if (wasInvincible) {
                 PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), true));
+                PacketDistributor.sendToPlayersTrackingEntity(entity,
+                        new ToughnessFeedbackPacket(entity.getId(), shooterId,
+                                ToughnessFeedbackPacket.KIND_IMMUNE, 0.35f));
             }
         }
 
@@ -197,11 +228,6 @@ public class BossToughnessManager {
     }
 
     private void onToughnessBroken(LivingEntity entity, BossToughnessData data, @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer player) {
-        // 发射破韧粒子（十字 + 冲击波环）
-        if (!entity.level().isClientSide) {
-            PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessParticlePacket(entity.getId(), true));
-        }
-
         int stunTicks = BossToughnessAttributes.getStunDurationTicks(entity);
         if (player != null) {
             stunTicks = com.plumejade.lensouls.integration.TrophyModifierHandler.applyStunModifier(player, stunTicks);
@@ -389,6 +415,19 @@ public class BossToughnessManager {
 
     // ========== S2C 广播 ==========
 
+    @SubscribeEvent
+    public void onStartTracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (!(event.getEntity() instanceof ServerPlayer viewer)
+                || !(event.getTarget() instanceof LivingEntity le)
+                || le instanceof net.minecraft.world.entity.player.Player || !le.isAlive()) return;
+        BossToughnessData data = get(le);
+        if (data == null && ToughnessDamageHandler.isBoss(le)) data = register(le);
+        if (data == null) return;
+        PacketDistributor.sendToPlayer(viewer, new ToughnessSyncPacket(List.of(
+                new ToughnessEntry(le.getId(), data.getProgress(), data.isBroken(), data.isInvincible(),
+                        data.getRequiredHits(), BossCounterWindowDetector.getWindowFactor(le))), true));
+    }
+
     /** 广播单实体韧性数据到追踪者 */
     public void broadcastToughness(LivingEntity entity) {
         BossToughnessData data = dataMap.get(entity.getUUID());
@@ -396,8 +435,9 @@ public class BossToughnessManager {
         if (entity.level().isClientSide) return;
 
         List<ToughnessEntry> single = List.of(
-                new ToughnessEntry(entity.getId(), data.getProgress(), data.isBroken(), data.isInvincible(), data.getRequiredHits()));
-        PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessSyncPacket(single));
+                new ToughnessEntry(entity.getId(), data.getProgress(), data.isBroken(), data.isInvincible(),
+                        data.getRequiredHits(), BossCounterWindowDetector.getWindowFactor(entity)));
+        PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessSyncPacket(single, true));
     }
 
     /** 广播所有韧性数据到所有玩家 */
@@ -417,13 +457,17 @@ public class BossToughnessManager {
             for (ServerLevel sl : server.getAllLevels()) {
                 Entity entity = sl.getEntity(entry.getKey());
                 if (!(entity instanceof LivingEntity le) || !le.isAlive()) continue;
+                BossCounterWindowDetector.tickEntity(le, data);
                 ToughnessEntry old = count < previous.size() ? previous.get(count) : null;
                 float progress = data.getProgress();
+                float goldWindow = BossCounterWindowDetector.getWindowFactor(le);
                 if (old == null || old.entityId() != le.getId() || Float.compare(old.progress(), progress) != 0
                         || old.broken() != data.isBroken() || old.invincible() != data.isInvincible()
-                        || old.requiredHits() != data.getRequiredHits()) {
+                        || old.requiredHits() != data.getRequiredHits()
+                        || Math.abs(old.goldWindow() - goldWindow) > 0.02f) {
                     if (changed == null) changed = new ArrayList<>(previous.subList(0, count));
-                    changed.add(new ToughnessEntry(le.getId(), progress, data.isBroken(), data.isInvincible(), data.getRequiredHits()));
+                    changed.add(new ToughnessEntry(le.getId(), progress, data.isBroken(), data.isInvincible(),
+                            data.getRequiredHits(), goldWindow));
                 } else if (changed != null) {
                     changed.add(old);
                 }

@@ -47,7 +47,12 @@ public class GravityGunItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) return InteractionResultHolder.consume(stack);
+        if (level.isClientSide) {
+            Vec3 look = player.getLookAngle();
+            com.plumejade.lensouls.client.fx.CameraPhotonBridge.playGravityShotMotes(
+                    level, player.getEyePosition().subtract(0, 0.12, 0).add(look.scale(0.65)), look, 0x8CE8FF);
+            return InteractionResultHolder.consume(stack);
+        }
 
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 
@@ -78,20 +83,7 @@ public class GravityGunItem extends Item {
         bullet.setDeltaMovement(velocity);
         level.addFreshEntity(bullet);
 
-        // 白色尾迹（一次性生成）
-        if (level instanceof ServerLevel sl) {
-            Vec3 origin = player.getEyePosition().subtract(0, 0.1, 0);
-            Vec3 dir = velocity.normalize();
-            for (int i = 0; i < 4; i++) {
-                double t = 1.0 + player.getRandom().nextDouble() * 6.0;
-                Vec3 pos = origin.add(dir.scale(t))
-                        .add((player.getRandom().nextDouble() - 0.5) * 0.4,
-                                (player.getRandom().nextDouble() - 0.5) * 0.4,
-                                (player.getRandom().nextDouble() - 0.5) * 0.4);
-                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
-                        pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
-            }
-        }
+        // 已移除原版 CRIT 粒子，改由客户端开火时触发 Photon 2 青白流光微粒
 
         // 音效（音量和音调浮动）
         float vol = 0.8f + player.getRandom().nextFloat() * 0.4f;

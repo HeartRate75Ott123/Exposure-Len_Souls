@@ -1,11 +1,6 @@
 package com.plumejade.lensouls;
 
-import com.plumejade.lensouls.ability.client.FrozenOutlineManager;
-import com.plumejade.lensouls.ability.client.GravityTetherRenderer;
-import com.plumejade.lensouls.ability.client.SpatialWarpOutlineRenderer;
-
 import com.plumejade.lensouls.client.screen.ScreenShakeApplier;
-import com.plumejade.lensouls.boss.ToughnessBarRenderer;
 import com.plumejade.lensouls.client.render.BossPhantomRenderer;
 import com.plumejade.lensouls.client.tabs.PhotoTabRegistry;
 import com.plumejade.lensouls.entity.ModEntities;
@@ -32,7 +27,6 @@ import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
-import com.plumejade.lensouls.client.itemoutline.ItemOutlineShaders;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
@@ -70,9 +64,7 @@ public class LenSoulsClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
                     com.plumejade.lensouls.ability.client.CaptureState.clearCaches();
-                    com.plumejade.lensouls.ability.client.MaskRenderTypes.clearCache();
                     com.plumejade.lensouls.ability.client.FrozenBlueGlintRenderTypes.clearCache();
-                    com.plumejade.lensouls.boss.InvincibleGlintRenderTypes.clearCache();
                     com.plumejade.lensouls.boss.StunGlintRenderTypes.clearCache();
                     com.plumejade.lensouls.jicanggui.client.arena.ArenaActorStencilFade.reset();
                     com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.onResourceReload();
@@ -81,11 +73,7 @@ public class LenSoulsClient {
                 }));
 
         // 客户端游戏事件（RenderLevelStageEvent）
-        NeoForge.EVENT_BUS.register(FrozenOutlineManager.class);
-        NeoForge.EVENT_BUS.register(ToughnessBarRenderer.class);
         NeoForge.EVENT_BUS.register(ScreenShakeApplier.class);
-        // 时间定格 · 冻结天穹（纯客户端天空替换：AFTER_LEVEL 深度掩码全屏 pass，Iris 兼容）
-        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.client.sky.TimeFreezeSky.class);
         // 屏幕后处理特效（时空回溯 / 夺魂索命）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.fx.ScreenFxManager.class);
         // 世界空间特效统一入口（AFTER_LEVEL：Iris 光影下自定义着色器也能正常显示）
@@ -96,6 +84,17 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> {
             com.plumejade.lensouls.client.fx.ScreenFxManager.clear();
             com.plumejade.lensouls.client.fx.WorldFxBursts.clear();
+            com.plumejade.lensouls.client.fx.SoulSeverRenderer.clear();
+            com.plumejade.lensouls.client.fx.WeaknessFocusRenderer.clear();
+            com.plumejade.lensouls.client.fx.ToughnessCoreRenderer.clear();
+            com.plumejade.lensouls.client.fx.ElementAuraRenderer.clear();
+            com.plumejade.lensouls.client.fx.ElementGpuParticles.clear();
+            com.plumejade.lensouls.client.fx.SoulBladeTrailRenderer.clear();
+            com.plumejade.lensouls.client.fx.ClientSoulDotCache.clear();
+            com.plumejade.lensouls.client.fx.SoulDotTargetRenderer.clear();
+            com.plumejade.lensouls.client.fx.TimeStopEntityRenderer.clear();
+            com.plumejade.lensouls.client.fx.FrozenPoseManager.clear();
+            com.plumejade.lensouls.client.hud.TimeStopCooldownOverlay.reset();
             com.plumejade.lensouls.client.fx.Level2StaffFx.clear();
             com.plumejade.lensouls.ncorp.client.NCorpAudioChain.clear();
             com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay.clear();
@@ -105,20 +104,16 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.TemporalRecallScreenFx.reset();
             com.plumejade.lensouls.client.fx.AbilityViewfinderFx.reset();
             com.plumejade.lensouls.ability.client.ClientTetherCache.clear();
+            com.plumejade.lensouls.ability.client.GravityTetherRenderer.clear();
+            com.plumejade.lensouls.ability.client.SpatialWarpOutlineRenderer.clear();
             com.plumejade.lensouls.jicanggui.client.JicangguiClientEvents.reset();
             com.plumejade.lensouls.wenjing.client.WenJingClientEvents.reset();
             com.plumejade.lensouls.ability.client.ClientFreezeCache.clear();
             com.plumejade.lensouls.client.phantom.SwarmPhantomClient.clear();
-            com.plumejade.lensouls.ability.client.FrozenOutlineManager.clear();
-            com.plumejade.lensouls.client.itemoutline.ItemOutlinePostProcessor.clear();
             com.plumejade.lensouls.client.feather.GlassRuntime.destroyFramebuffers();
             com.plumejade.lensouls.client.feather.GlassPanel.destroyBuffers();
-            com.plumejade.lensouls.boss.ToughnessBarRenderer.clear();
             com.plumejade.lensouls.ability.gui.AbilityGuiHolder.clearSessions();
             com.plumejade.lensouls.ability.client.CaptureState.clearCaches();
-            com.plumejade.lensouls.ability.client.MaskRenderTypes.clearCache();
-            com.plumejade.lensouls.ability.client.FrozenBlueGlintRenderTypes.clearCache();
-            com.plumejade.lensouls.boss.InvincibleGlintRenderTypes.clearCache();
             com.plumejade.lensouls.boss.StunGlintRenderTypes.clearCache();
             com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
             com.plumejade.lensouls.client.VirtualHandCache.clear();
@@ -262,97 +257,15 @@ public class LenSoulsClient {
                 com.plumejade.lensouls.client.model.BossPhantomModel::createLayer);
     }
 
-    /** 冻结描边不再使用 RenderLayer（改用 EntityRenderDispatcherMixin + FrozenOutlineManager） */
+    /** 已移除第三人称镜魂描边层，改由挥刀拖尾 + DoT 持续态承担。 */
     private static void registerLayers(EntityRenderersEvent.AddLayers event) {
-        // 玩家身体金色光效调试层（自包含 RenderType，不依赖 mixin）
-        for (var skin : net.minecraft.client.resources.PlayerSkin.Model.values()) {
-            var renderer = event.getSkin(skin);
-            if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
-                // 镜魂实体发光层（第三人称，Iris/PA/BC 兼容）
-                pr.addLayer(new com.plumejade.lensouls.ability.client.SoulGlowLayer<>(pr));
-            }
-        }
     }
 
-    /** 注册核心着色器（镜魂描边 + mask） */
+    /** 注册核心着色器 */
     private static void registerShaders(RegisterShadersEvent event) {
         ResourceProvider provider = event.getResourceProvider();
 
-        // 次元强化界面背景改用预渲染贴图（assets/lensouls/textures/gui/reinforce_background.png），不再需要着色器
-
-        // 冻结描边 — 蒙版纯白着色器（NEW_ENTITY）
-        try {
-            event.registerShader(
-                    new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "rendertype_mask_entity"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY),
-                    instance -> {
-                        FrozenOutlineManager.maskShader = instance;
-                    }
-            );
-        } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[Outline] 蒙版着色器加载失败", e);
-        }
-
-        // 冻结描边 — 金边复合着色器（POSITION_TEX 全屏 quad）
-        try {
-            event.registerShader(
-                    new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "rendertype_gold_outline"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
-                    instance -> {
-                        FrozenOutlineManager.goldOutlineShader = instance;
-                    }
-            );
-        } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[Outline] 金边复合着色器加载失败", e);
-        }
-
-        // BOSS 镜魂描边 composite（第一人称手部 mask 描边，distance field 无噪点）——管线已随镜魂 DoT 重构移除
-
-        // 第一人称手持物单色描边 composite（独立 mask 目标，仿 yuyu，仅第一人称手持物）
-        try {
-            event.registerShader(
-                    new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "item_outline_composite"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
-                    instance -> {
-                        ItemOutlineShaders.itemCompositeShader = instance;
-                    }
-            );
-        } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[ItemOutline] 第一人称描边 composite 着色器加载失败", e);
-        }
-
-        // FBO item mask 着色器 — alpha test + 纯白（手持物品用，避免透明区域方框）
-        try {
-            event.registerShader(
-                    new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "rendertype_soul_glow_mask_item"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY),
-                    instance -> {
-                        com.plumejade.lensouls.ability.client.FrozenOutlineManager.itemMaskShader = instance;
-                    }
-            );
-        } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[SoulGlow] FBO item mask 着色器加载失败", e);
-        }
-
-        // 状态光效 glint（物品版）— 采样物品图集做 alpha 测试，剔除透明像素
-        try {
-            event.registerShader(
-                    new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "rendertype_status_glint_item"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
-                    instance -> {
-                        com.plumejade.lensouls.ability.client.StatusGlintItemRenderTypes.itemGlintShader = instance;
-                    }
-            );
-        } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[Glint] 物品状态光效着色器加载失败", e);
-        }
-
-        // 状态光效 glint（实体版）— Sampler1 采样实体纹理做 alpha 测试，剔除透明面
+        // 状态光效 glint（实体版）— 仅破定红色呼吸能量包裹（Sampler1 alpha 剔除透明面）
         try {
             event.registerShader(
                     new ShaderInstance(provider,
@@ -366,19 +279,94 @@ public class LenSoulsClient {
             LenSouls.LOGGER.error("[Glint] 实体状态光效着色器加载失败", e);
         }
 
-        // 时间定格 · 冻结天穹（全屏四边形，POSITION；z=远平面 + LEQUAL 深度掩码只覆盖天空）
+        // 胸口双层菱形韧性核心着色器
         try {
             event.registerShader(
                     new ShaderInstance(provider,
-                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "timefreeze_sky"),
-                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION),
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "toughness_core"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
                     instance -> {
-                        com.plumejade.lensouls.ability.client.sky.TimeFreezeSky.shader = instance;
-                        LenSouls.LOGGER.info("[TimeFreezeSky] 冻结天穹着色器已加载");
+                        com.plumejade.lensouls.client.fx.ToughnessCoreRenderer.shader = instance;
+                        LenSouls.LOGGER.info("[ToughnessCore] 韧性核心着色器已加载");
                     }
             );
         } catch (java.io.IOException e) {
-            LenSouls.LOGGER.error("[TimeFreezeSky] 冻结天穹着色器加载失败", e);
+            LenSouls.LOGGER.error("[ToughnessCore] 韧性核心着色器加载失败", e);
+        }
+
+        // 夺魂索命专属流体着色器（冥玉摄魂印 / 离体命魂 / 流体烟丝桥）
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "soul_sever_soul"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.SoulSeverRenderer.shader = instance;
+                        LenSouls.LOGGER.info("[SoulSever] 夺魂索命流体着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[SoulSever] 夺魂索命流体着色器加载失败", e);
+        }
+
+        // 弱点透镜·超自然光学自动对焦 SDF 着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "weakness_focus"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.WeaknessFocusRenderer.shader = instance;
+                        LenSouls.LOGGER.info("[WeaknessFocus] 弱点透镜光学对焦着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[WeaknessFocus] 弱点透镜光学对焦着色器加载失败", e);
+        }
+
+        // 时间定格·银冰精密钟表盘与脚底冰晶环着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "timestop_dial"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.TimeStopEntityRenderer.dialShader = instance;
+                        LenSouls.LOGGER.info("[TimeStopDial] 银冰钟表盘着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[TimeStopDial] 银冰钟表盘着色器加载失败", e);
+        }
+
+        // 空间扭曲黄金 3D 折射穹顶着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "spatial_warp_dome"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    instance -> {
+                        com.plumejade.lensouls.ability.client.SpatialWarpOutlineRenderer.domeShader = instance;
+                        LenSouls.LOGGER.info("[SpatialWarp] 黄金穹顶着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[SpatialWarp] 黄金穹顶着色器加载失败", e);
+        }
+
+        // 时间定格取景框冷却叠加层（方案 A）
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "timestop_cooldown"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION),
+                    instance -> {
+                        com.plumejade.lensouls.client.hud.TimeStopCooldownOverlay.shader = instance;
+                        LenSouls.LOGGER.info("[TimeStopCD] 取景框冷却着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[TimeStopCD] 取景框冷却着色器加载失败", e);
         }
 
         // 世界空间发光带（金色电流 / 磁力线 / 魂丝共用一张 fsh，per-draw 设 uniform）
@@ -394,6 +382,51 @@ public class LenSoulsClient {
             );
         } catch (java.io.IOException e) {
             LenSouls.LOGGER.error("[WorldFx] fx_ribbon 着色器加载失败", e);
+        }
+
+        // 3A 元素活性魂炎 / DoT / 命中斩击着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "element_aura"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.ElementVfxShaders.auraShader = instance;
+                        LenSouls.LOGGER.info("[ElementVfx] element_aura 着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[ElementVfx] element_aura 着色器加载失败", e);
+        }
+
+        // 3A 元素命中冲击/虚空裂隙 & 秘仪抑制封锁阵着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "element_sigil"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.ElementVfxShaders.sigilShader = instance;
+                        LenSouls.LOGGER.info("[ElementVfx] element_sigil 着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[ElementVfx] element_sigil 着色器加载失败", e);
+        }
+
+        // 3A 元素 GPU 程序化微粒着色器
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "element_spark"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR),
+                    instance -> {
+                        com.plumejade.lensouls.client.fx.ElementVfxShaders.sparkShader = instance;
+                        LenSouls.LOGGER.info("[ElementVfx] element_spark 着色器已加载");
+                    }
+            );
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.error("[ElementVfx] element_spark 着色器加载失败", e);
         }
 
         // 屏幕后处理（时空回溯拉伸 / 夺魂索命绿雾 / 破防白闪共用一张）

@@ -69,10 +69,6 @@ public class ModSounds {
             SOUNDS.register("level2_staff.hit3", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.hit3")));
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_SPIKE_HIT =
-            SOUNDS.register("level2_staff.spike_hit", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.spike_hit")));
-
     public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_CAMERA_SHOOT =
             SOUNDS.register("level2_staff.camera_shoot", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.camera_shoot")));
@@ -105,13 +101,21 @@ public class ModSounds {
             SOUNDS.register("level2_staff.steel_slam_2", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.steel_slam_2")));
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_FOCUS_1 =
-            SOUNDS.register("level2_staff.focus_1", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.focus_1")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_NAIL_THROW_A =
+            SOUNDS.register("level2_staff.nail_throw_a", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.nail_throw_a")));
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_FOCUS_3 =
-            SOUNDS.register("level2_staff.focus_3", () -> SoundEvent.createVariableRangeEvent(
-                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.focus_3")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_SWING_MISS =
+            SOUNDS.register("level2_staff.swing_miss", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.swing_miss")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_QUICK_SNAP_1 =
+            SOUNDS.register("level2_staff.quick_snap_1", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.quick_snap_1")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_QUICK_SNAP_2 =
+            SOUNDS.register("level2_staff.quick_snap_2", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.quick_snap_2")));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> LEVEL2_STAFF_PASSIVE =
             SOUNDS.register("level2_staff.passive", () -> SoundEvent.createVariableRangeEvent(

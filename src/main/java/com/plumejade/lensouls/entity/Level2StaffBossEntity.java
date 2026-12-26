@@ -88,6 +88,12 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
     private int vulnerableTicks = 0; // 击杀假身后真身获得 3s 易伤
     private int splitInvulnTicks = 0; // 转阶段 / 开战演出短无敌保护
 
+    // 防连重音效索引（真假身共享：hit1~3、steel_slam_1~2、投掷 a/b、快拍 1/2）
+    private int lastHitSoundIdx = -1;
+    private int lastSteelSlamIdx = -1;
+    private int lastNailThrowIdx = -1;
+    private int lastQuickSnapIdx = -1;
+
     public Level2StaffBossEntity(EntityType<? extends Level2StaffBossEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
@@ -382,17 +388,25 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
                 if (actionTicks == 7 && !hit1) {
                     hit1 = true;
                     pushVel(fwd.scale(0.72D));
-                    playSoundAt(ModSounds.LEVEL2_STAFF_STEEL_SLAM_1.get(), 1.4F, 1.0F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.38D, getZ(), fwd.x, 0, fwd.z, 2.75F, (getId() << 2) | 0));
-                    if (inArc(target, 3.70D)) meleeStrike(target, 9.5F, 1, false);
+                    if (inArc(target, 3.70D)) {
+                        playSoundAt(nextHitSound(), 1.35F, 0.98F + random.nextFloat() * 0.06F);
+                        meleeStrike(target, 9.5F, 1, false);
+                    } else {
+                        playSoundAt(ModSounds.LEVEL2_STAFF_SWING_MISS.get(), 1.25F, 0.96F + random.nextFloat() * 0.06F);
+                    }
                 } else if (actionTicks == 16 && !hit2) {
                     hit2 = true;
                     pushVel(fwd.scale(0.68D));
-                    playSoundAt(ModSounds.LEVEL2_STAFF_STEEL_SLAM_2.get(), 1.4F, 1.0F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.38D, getZ(), fwd.x, 0, fwd.z, 2.85F, (getId() << 2) | 1));
-                    if (inArc(target, 3.90D)) meleeStrike(target, 11.0F, 2, false);
+                    if (inArc(target, 3.90D)) {
+                        playSoundAt(nextHitSound(), 1.40F, 0.98F + random.nextFloat() * 0.06F);
+                        meleeStrike(target, 11.0F, 2, false);
+                    } else {
+                        playSoundAt(ModSounds.LEVEL2_STAFF_SWING_MISS.get(), 1.25F, 1.04F + random.nextFloat() * 0.06F);
+                    }
                 }
                 if (actionTicks >= actionLen) {
                     coopDirector.releaseToken(1);
@@ -403,27 +417,37 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
                 if (actionTicks == 9 && !hit1) {
                     hit1 = true;
                     pushVel(fwd.scale(0.78D));
-                    playSoundAt(ModSounds.LEVEL2_STAFF_FOCUS_1.get(), 1.45F, 0.96F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.45D, getZ(), fwd.x, 0, fwd.z, 2.95F, (getId() << 2) | 0));
-                    if (inArc(target, 3.90D)) meleeStrike(target, 11.5F, 2, false);
+                    if (inArc(target, 3.90D)) {
+                        playSoundAt(nextSteelSlamSound(), 1.45F, 0.98F + random.nextFloat() * 0.05F);
+                        meleeStrike(target, 11.5F, 2, false);
+                    } else {
+                        playSoundAt(ModSounds.LEVEL2_STAFF_SWING_MISS.get(), 1.30F, 0.92F + random.nextFloat() * 0.05F);
+                    }
                 } else if (actionTicks == 19 && !hit2) {
                     hit2 = true;
                     pushVel(fwd.scale(0.60D));
-                    playSoundAt(ModSounds.LEVEL2_STAFF_FOCUS_1.get(), 1.4F, 1.08F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.45D, getZ(), fwd.x, 0, fwd.z, 2.95F, (getId() << 2) | 1));
-                    if (inArc(target, 4.00D)) meleeStrike(target, 10.5F, 2, false);
+                    if (inArc(target, 4.00D)) {
+                        playSoundAt(nextSteelSlamSound(), 1.45F, 1.02F + random.nextFloat() * 0.05F);
+                        meleeStrike(target, 10.5F, 2, false);
+                    } else {
+                        playSoundAt(ModSounds.LEVEL2_STAFF_SWING_MISS.get(), 1.30F, 1.00F + random.nextFloat() * 0.05F);
+                    }
                 } else if (actionTicks == 29 && !hit3) {
                     hit3 = true;
                     pushVel(fwd.scale(0.88D));
-                    playSoundAt(ModSounds.LEVEL2_STAFF_FOCUS_3.get(), 1.6F, 1.0F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.38D, getZ(), fwd.x, 0, fwd.z, 3.85F, (getId() << 2) | 2));
                     if (inArc(target, 4.55D)) {
+                        playSoundAt(nextSteelSlamSound(), 1.60F, 0.88F + random.nextFloat() * 0.04F);
                         meleeStrike(target, 15.0F, 1, true);
                         broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
                                 target.getX(), target.getY() + 1.1D, target.getZ(), 0, 0, 0, 1.55F, 1));
+                    } else {
+                        playSoundAt(ModSounds.LEVEL2_STAFF_SWING_MISS.get(), 1.35F, 0.84F + random.nextFloat() * 0.05F);
                     }
                 }
                 if (actionTicks >= actionLen) {
@@ -503,7 +527,7 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
                     Vec3 liveFwd = horizontalDirTo(target);
                     pushVel(liveFwd.scale(-0.55D));
                     broadcastAfterimage(sl, 0.32F);
-                    playSoundAt(ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(), 1.15F, 1.18F);
+                    playSoundAt(nextQuickSnapSound(), 1.30F, 0.98F + random.nextFloat() * 0.06F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
                             target.getX(), target.getY() + 1.1D, target.getZ(), 0, 0, 0, 1.30F, 0));
                     if (dist <= 14.0D && hasLineOfSight(target)) {
@@ -538,7 +562,7 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
         Vec3 dir = distToTarget < 1.0E-4 ? strikeDir() : delta.normalize();
         float fxRange = (float) Mth.clamp(distToTarget + 1.8D, 5.0D, maxRange);
 
-        playSoundAt(ModSounds.LEVEL2_STAFF_SPIKE_HIT.get(), 1.35F, pitch);
+        playSoundAt(nextNailThrowSound(), 1.35F, pitch);
         Level2StaffSpikeFxPacket pkt = new Level2StaffSpikeFxPacket(
                 origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, fxRange);
         for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(64.0D))) {
@@ -551,6 +575,8 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
             if (proj > 0.0D && proj <= maxRange) {
                 double perpSq = actualToPlayer.subtract(dir.scale(proj)).lengthSqr();
                 if (perpSq <= 1.30D * 1.30D) {
+                    sl.playSound(null, target.getX(), target.getEyeY(), target.getZ(),
+                            nextHitSound(), SoundSource.HOSTILE, 1.25F, 0.98F + random.nextFloat() * 0.08F);
                     target.hurt(this.damageSources().indirectMagic(this, this), damage);
                     if (nailStacks > 0) NCorpPinningNailState.add(target, nailStacks);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
@@ -893,6 +919,38 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
     private Vec3 horizontalDirTo(LivingEntity target) {
         Vec3 v = new Vec3(target.getX() - this.getX(), 0, target.getZ() - this.getZ());
         return v.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : v.normalize();
+    }
+
+    public SoundEvent nextHitSound() {
+        lastHitSoundIdx = lastHitSoundIdx < 0
+                ? random.nextInt(3)
+                : (lastHitSoundIdx + 1 + random.nextInt(2)) % 3;
+        return switch (lastHitSoundIdx) {
+            case 0 -> ModSounds.LEVEL2_STAFF_HIT1.get();
+            case 1 -> ModSounds.LEVEL2_STAFF_HIT2.get();
+            default -> ModSounds.LEVEL2_STAFF_HIT3.get();
+        };
+    }
+
+    public SoundEvent nextSteelSlamSound() {
+        lastSteelSlamIdx = lastSteelSlamIdx < 0 ? random.nextInt(2) : (1 - lastSteelSlamIdx);
+        return lastSteelSlamIdx == 0
+                ? ModSounds.LEVEL2_STAFF_STEEL_SLAM_1.get()
+                : ModSounds.LEVEL2_STAFF_STEEL_SLAM_2.get();
+    }
+
+    public SoundEvent nextNailThrowSound() {
+        lastNailThrowIdx = lastNailThrowIdx < 0 ? random.nextInt(2) : (1 - lastNailThrowIdx);
+        return lastNailThrowIdx == 0
+                ? ModSounds.LEVEL2_STAFF_NAIL_THROW_A.get()
+                : ModSounds.LEVEL2_STAFF_SWING_MISS.get();
+    }
+
+    public SoundEvent nextQuickSnapSound() {
+        lastQuickSnapIdx = lastQuickSnapIdx < 0 ? random.nextInt(2) : (1 - lastQuickSnapIdx);
+        return lastQuickSnapIdx == 0
+                ? ModSounds.LEVEL2_STAFF_QUICK_SNAP_1.get()
+                : ModSounds.LEVEL2_STAFF_QUICK_SNAP_2.get();
     }
 
     private void playSoundAt(SoundEvent sound, float vol, float pitch) {

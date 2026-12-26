@@ -123,14 +123,6 @@
       }
     ]
   },
-  "level2_staff.spike_hit": {
-    "sounds": [
-      {
-        "name": "lensouls:level2_staff/spike_hit",
-        "stream": false
-      }
-    ]
-  },
   "level2_staff.camera_shoot": {
     "sounds": [
       {
@@ -1048,23 +1040,31 @@
       }
     ]
   },
-  "level2_staff.focus_1": {
+  "level2_staff.nail_throw_a": {
     "sounds": [
       {
         "name": "lensouls:level2_staff/focus_recompose_1_a",
         "stream": false
-      },
+      }
+    ]
+  },
+  "level2_staff.swing_miss": {
+    "sounds": [
       {
         "name": "lensouls:level2_staff/focus_recompose_1_b",
         "stream": false
-      },
+      }
+    ]
+  },
+  "level2_staff.quick_snap_1": {
+    "sounds": [
       {
         "name": "lensouls:level2_staff/focus_recompose_1_c",
         "stream": false
       }
     ]
   },
-  "level2_staff.focus_3": {
+  "level2_staff.quick_snap_2": {
     "sounds": [
       {
         "name": "lensouls:level2_staff/focus_recompose_3",

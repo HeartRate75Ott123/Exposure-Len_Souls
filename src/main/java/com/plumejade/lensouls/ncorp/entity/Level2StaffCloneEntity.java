@@ -214,17 +214,29 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                 if (actionTicks == 7 && !hit1Done) {
                     hit1Done = true;
                     pushVel(strikeDir().scale(0.62D));
-                    sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_STEEL_SLAM_1.get(), SoundSource.HOSTILE, 1.25F, 1.05F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.7F, (getId() << 2) | 0));
-                    if (inArc(player, 3.65D)) hitWithNail(player, 7.5F, 1);
+                    if (inArc(player, 3.65D)) {
+                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextHitSound(), SoundSource.HOSTILE,
+                                1.15F, 1.04F + random.nextFloat() * 0.06F);
+                        hitWithNail(player, 7.5F, 1);
+                    } else {
+                        sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SWING_MISS.get(),
+                                SoundSource.HOSTILE, 1.10F, 1.02F + random.nextFloat() * 0.06F);
+                    }
                 } else if (actionTicks == 16 && !hit2Done) {
                     hit2Done = true;
                     pushVel(strikeDir().scale(0.58D));
-                    sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_STEEL_SLAM_2.get(), SoundSource.HOSTILE, 1.25F, 1.02F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_SLASH_ARC,
                             getX(), getY() + 1.65D, getZ(), strikeDir().x, 0, strikeDir().z, 2.8F, (getId() << 2) | 1));
-                    if (inArc(player, 3.80D)) hitWithNail(player, 8.5F, 2);
+                    if (inArc(player, 3.80D)) {
+                        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextHitSound(), SoundSource.HOSTILE,
+                                1.20F, 1.04F + random.nextFloat() * 0.06F);
+                        hitWithNail(player, 8.5F, 2);
+                    } else {
+                        sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SWING_MISS.get(),
+                                SoundSource.HOSTILE, 1.10F, 1.08F + random.nextFloat() * 0.06F);
+                    }
                 }
                 if (actionTicks >= actionLen) {
                     owner.getCoopDirector().releaseToken(2);
@@ -240,7 +252,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     hit1Done = true;
                     spikeCooldown = 44;
                     snapBodyToTarget(player);
-                    fireCloneSpike(sl, player, rightNow);
+                    fireCloneSpike(sl, owner, player, rightNow);
                 }
                 if (actionTicks >= actionLen) {
                     owner.getCoopDirector().releaseToken(2);
@@ -252,6 +264,8 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                     hit1Done = true;
                     snapBodyToTarget(player);
                     pushVel(horizontalDirTo(player).scale(-0.50D));
+                    sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextQuickSnapSound(), SoundSource.HOSTILE,
+                            1.15F, 1.04F + random.nextFloat() * 0.06F);
                     broadcast(sl, new NCorpVfxPacket(NCorpVfxPacket.KIND_VIEWFINDER_3D,
                             player.getX(), player.getY() + 1.1D, player.getZ(), 0, 0, 0, 1.20F, 0));
                     if (dist <= 12.5D && hasLineOfSight(player)) {
@@ -312,7 +326,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
                 flash ? Level2StaffBossAnimations.TICKS_FLASH : Level2StaffBossAnimations.TICKS_SLIDE);
     }
 
-    private void fireCloneSpike(ServerLevel sl, ServerPlayer player, Vec3 rightVec) {
+    private void fireCloneSpike(ServerLevel sl, Level2StaffBossEntity owner, ServerPlayer player, Vec3 rightVec) {
         Vec3 origin = this.getEyePosition().add(rightVec.scale(0.36D)).subtract(0.0D, 0.22D, 0.0D);
         Vec3 targetCenter = player.getEyePosition().subtract(0.0D, 0.30D, 0.0D);
         Vec3 delta = targetCenter.subtract(origin);
@@ -320,7 +334,7 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
         Vec3 dir = d < 1.0E-4 ? strikeDir() : delta.normalize();
         float fxRange = (float) Mth.clamp(d + 1.6D, 4.8D, 13.0D);
 
-        sl.playSound(null, getX(), getEyeY(), getZ(), ModSounds.LEVEL2_STAFF_SPIKE_HIT.get(), SoundSource.HOSTILE, 1.15F, 1.06F);
+        sl.playSound(null, getX(), getEyeY(), getZ(), owner.nextNailThrowSound(), SoundSource.HOSTILE, 1.15F, 1.06F);
         Level2StaffSpikeFxPacket pkt = new Level2StaffSpikeFxPacket(
                 origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, fxRange);
         for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(64.0D))) {
@@ -331,6 +345,8 @@ public class Level2StaffCloneEntity extends Monster implements GeoEntity {
             Vec3 actual = player.getEyePosition().subtract(0.0D, 0.30D, 0.0D).subtract(origin);
             double proj = actual.dot(dir);
             if (proj > 0.0D && proj <= 13.0D && actual.subtract(dir.scale(proj)).lengthSqr() <= 1.25D * 1.25D) {
+                sl.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+                        owner.nextHitSound(), SoundSource.HOSTILE, 1.10F, 1.04F + random.nextFloat() * 0.06F);
                 hitWithNail(player, 6.5F, 2);
             }
         }

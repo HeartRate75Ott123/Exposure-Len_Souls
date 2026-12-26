@@ -73,6 +73,7 @@ uniform vec2  FxMaskCenter;
 uniform float FxNauseaWarp;  // 0..1 自定义低频流体波纹扭曲 + 暗红呼吸边缘（不挂原版反胃）
 uniform float FxGlitch;      // 0..1 水平条带 UV 错位 + RGB 红青色偏撕裂 + 扫描线雪花
 uniform float FxFadeBlur;    // 0..1 全向多 tap 模糊（入维过渡）
+uniform vec2 FxPlasma;       // 覆盖进度、跨维连续时间
 
 float saturate(float x) { return clamp(x, 0.0, 1.0); }
 
@@ -298,6 +299,45 @@ vec3 warpedSample(vec2 uv, float warp, vec2 center) {
         wsum += w;
     }
     return acc / max(wsum, 1.0e-3);
+}
+
+float lsClotField(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+    return mix(mix(hash22(cell).x, hash22(cell + vec2(1,0)).x, f.x),
+               mix(hash22(cell + vec2(0,1)).x, hash22(cell + 1.0).x, f.x), f.y);
+}
+
+// 沿用 ncorp_plasma 的暗核、动脉红和液膜高光。前沿按画幅合拢，液泡保持等比。
+vec3 lsExitPlasma(vec3 scene, vec2 uv, vec2 ratio) {
+    float k = FxPlasma.x;
+    float t = FxPlasma.y;
+    vec2 p = (uv - 0.5) * ratio;
+    vec2 q = p * 4.6 + vec2(0.0, t * 0.75);
+    vec2 flow = vec2(lsClotField(q + t * 0.46), lsClotField(q - t * 0.31 + 7.9));
+    q += 1.25 * (flow - 0.5);
+    float pulp = 0.56 * lsClotField(q) + 0.29 * lsClotField(q * 2.07 + 13.7)
+               + 0.15 * lsClotField(q * 4.28 + 4.1);
+    vec2 edge = abs(uv * 2.0 - 1.0);
+    float radius = mix(max(edge.x, edge.y), length(edge), 0.70);
+    float front = radius - 1.29 + k * 1.45;
+    float film = front + (pulp - 0.5) * 0.65 + (flow.x - 0.5) * 0.16;
+    // 从液膜前沿甩出的大小液滴
+    vec2 grid = p * 16.0 + vec2(0.0, t * 2.6);
+    vec2 seed = hash22(floor(grid));
+    float drop = length(fract(grid) - 0.5 + (seed - 0.5) * 0.55);
+    float bead = 0.21 * seed.x * seed.x - drop - 0.25 * (1.0 - smoothstep(-0.32, -0.04, front));
+    film = max(film, bead * 0.32);
+    float seal = smoothstep(0.84, 0.99, k);
+    float mask = mix(smoothstep(-0.012, 0.012, film), 1.0, seal) * smoothstep(0.0, 0.16, k);
+    float ridge = exp(-abs(film) * 20.0) * (1.0 - seal);
+    float gloss = exp(-abs(film - 0.014) * 145.0) * smoothstep(0.23, 0.76, flow.y) * (1.0 - seal);
+    vec3 ink = mix(vec3(0.12, 0.004, 0.016), vec3(0.88, 0.032, 0.105),
+                   saturate(0.70 * ridge + 0.62 * smoothstep(0.34, 0.86, pulp)));
+    ink *= 1.0 - 0.48 * seal;
+    ink += vec3(1.00, 0.58, 0.64) * gloss;
+    if (k >= 0.99) return ink;
+    return mix(scene, ink, mask);
 }
 
 void main() {
@@ -639,6 +679,7 @@ void main() {
         col = mix(col, FxFlashColor, saturate(FxFlash));
     }
 
+    if (FxPlasma.x > 0.001) col = lsExitPlasma(col, vUV, aspect);
     float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     fragColor = vec4(max(col + dither, 0.0), 1.0);
 }

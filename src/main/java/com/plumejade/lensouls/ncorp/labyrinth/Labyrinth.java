@@ -70,6 +70,7 @@ public final class Labyrinth {
     // 演出时长
     public static final double ARRIVE_SECONDS = 3.25D;
     public static final double TWITCH_SECONDS = 1.45D;
+    public static final double LEAVE_SECONDS = 0.75D;
 
     private static final DeferredRegister<EntityType<?>> TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, LenSouls.MODID);

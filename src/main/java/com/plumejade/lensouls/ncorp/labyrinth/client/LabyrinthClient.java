@@ -147,6 +147,8 @@ public final class LabyrinthClient {
                 mc.player.yRotO = 0.0F;
                 mc.player.setXRot(0.0F);
                 mc.player.xRotO = 0.0F;
+            } else if (s.stage() == LEAVE) {
+                ScreenFxManager.push(new LabyrinthExitScreenFx());
             } else if (s.stage() == TALK) {
                 mc.setScreen(new LabyrinthDialogueScreen());
             } else if (s.stage() == TWITCH) {

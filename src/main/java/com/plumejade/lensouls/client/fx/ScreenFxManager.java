@@ -64,7 +64,7 @@ public final class ScreenFxManager {
     private static com.mojang.blaze3d.shaders.Uniform uScreenSize, uTime, uWarp, uWarpCenter, uChroma, uStreak,
             uShard, uShardPhase, uShardRestore, uPrism, uRgb, uBlurH, uViewfinder, uViewfinderOpen,
             uFlash, uFlashColor, uTint, uRipple, uRippleColor, uMask, uMaskEdge, uMaskSoft,
-            uMaskAlpha, uMaskRadius, uMaskCenter, uNauseaWarp, uGlitch, uFadeBlur;
+            uMaskAlpha, uMaskRadius, uMaskCenter, uNauseaWarp, uGlitch, uFadeBlur, uPlasma;
 
     public static void clear() {
         EFFECTS.clear();
@@ -252,6 +252,7 @@ public final class ScreenFxManager {
         if (uNauseaWarp != null) uNauseaWarp.set(state.nauseaWarp);
         if (uGlitch != null) uGlitch.set(state.glitch);
         if (uFadeBlur != null) uFadeBlur.set(state.fadeBlur);
+        if (uPlasma != null) uPlasma.set(state.plasmaCover, state.plasmaTime);
 
         BufferBuilder buffer = Tesselator.getInstance()
                 .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -321,6 +322,7 @@ public final class ScreenFxManager {
         uNauseaWarp = shader.getUniform("FxNauseaWarp");
         uGlitch = shader.getUniform("FxGlitch");
         uFadeBlur = shader.getUniform("FxFadeBlur");
+        uPlasma = shader.getUniform("FxPlasma");
     }
 
     // =====================================================================
@@ -362,6 +364,7 @@ public final class ScreenFxManager {
         public float nauseaWarp;
         public float glitch;
         public float fadeBlur;
+        public float plasmaCover, plasmaTime;
 
         void reset() {
             recall = null;
@@ -396,13 +399,15 @@ public final class ScreenFxManager {
             nauseaWarp = 0.0F;
             glitch = 0.0F;
             fadeBlur = 0.0F;
+            plasmaCover = plasmaTime = 0.0F;
         }
 
         public boolean isEmpty() {
             return shutterPower <= 0.001F && warp <= 0.001F && chroma <= 0.001F && streak <= 0.001F && shard <= 0.001F
                     && flash <= 0.001F && tintA <= 0.001F && rippleStrength <= 0.001F
                     && blurH <= 0.001F && viewfinder <= 0.001F && rgb <= 0.001F
-                    && nauseaWarp <= 0.001F && glitch <= 0.001F && fadeBlur <= 0.001F;
+                    && nauseaWarp <= 0.001F && glitch <= 0.001F && fadeBlur <= 0.001F
+                    && plasmaCover <= 0.001F;
         }
 
         /** 多个特效同时写染色时取较大者，避免互相覆盖。 */

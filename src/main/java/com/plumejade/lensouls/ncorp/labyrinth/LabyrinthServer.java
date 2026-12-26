@@ -647,7 +647,7 @@ public final class LabyrinthServer {
                     change(LEAVE);
                 }
             } else if (stage == LEAVE) {
-                if (seconds >= 0.75D) {
+                if (seconds >= LEAVE_SECONDS) {
                     clean(true);
                     returnHome();
                 }

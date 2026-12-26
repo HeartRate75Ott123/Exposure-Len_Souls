@@ -110,16 +110,13 @@ public final class LabyrinthDialogueScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate((width - w) / 2, height - 22 - h + 10 * (1 - enter) + 14 * exit, 0);
         panel(g, w, h, a, smooth(age / 0.55));
-        enamel(g, a);
+        g.pose().pushPose();
+        g.pose().translate(11.5F, 10, 0);
+        g.pose().scale(0.5F, 1, 1);
+        g.fillGradient(0, 0, 7, 8, tint(a, 255, 0xBD5752), tint(a, 255, 0x9F4140));
+        g.pose().popPose();
         g.drawString(font, speakerText, 21, 10, tint(a, 245, 0xF08478), false);
-        String label = "REC // N-CORP 02";
-        int rec = w - 12 - font.width(label);
-        if (rec > 38 + font.width(speakerText)) {
-            g.fill(rec - 11, 11, rec - 4, 18, tint(a, 22 + 30 * pulse, 0xF83832));
-            g.fill(rec - 9, 13, rec - 6, 16, tint(a, 145 + 110 * pulse, 0xFF5142));
-            g.fill(rec - 9, 13, rec - 8, 14, tint(a, 210, 0xFFC2A3));
-            g.drawString(font, label, rec, 10, tint(a, 190, 0xC69D95), false);
-        }
+        drawRecording(g, w, a, age, dismissAt < 0 ? 0 : now - dismissAt);
         if (shown > 0) {
             float size = Math.min(1.18F, (w - 40F) / Math.max(1, font.width(fullText)));
             g.pose().pushPose();
@@ -178,16 +175,31 @@ public final class LabyrinthDialogueScreen extends Screen {
         }
     }
 
-    private static void enamel(GuiGraphics g, float a) {
-        // Recessed steel backing, chipped lacquer and exposed bevel.
-        g.fill(9, 7, 16, 21, tint(a, 195, 0x090708));
-        g.fillGradient(10, 8, 15, 20, tint(a, 255, 0xBBACA0), tint(a, 255, 0x635959));
-        g.fillGradient(11, 8, 15, 19, tint(a, 255, 0xF06450), tint(a, 255, 0x8F2223));
-        g.fill(14, 10, 15, 19, tint(a, 146, 0x4F131A));
-        g.fill(10, 11, 11, 18, tint(a, 229, 0xB8302C));
-        g.fill(13, 8, 15, 9, tint(a, 255, 0x817773));
-        g.fill(12, 13, 14, 14, tint(a, 198, 0xCCB6A5));
-        g.fill(11, 14, 12, 15, tint(a, 220, 0x452225));
-        g.fill(10, 18, 12, 20, tint(a, 216, 0x30272B));
+    private void drawRecording(GuiGraphics g, int w, float alpha, double age, double out) {
+        float a = alpha * smooth((age - 0.30) / 0.25);
+        if (a < 0.025F) return;
+        float pulse = 0.5F + 0.5F * (float) Math.sin(age * Math.PI / 1.2);
+        float flash = smooth(out / 0.045);
+        float scale = 0.75F;
+        String id = "// N-CORP 02";
+        int idX = 16 + font.width("REC");
+        float x = w - 12 - (idX + font.width(id)) * scale;
+        if (x < 38 + font.width(speakerText)) return;
+
+        // Keep all three squares on the GUI grid, independent of the label scale.
+        g.pose().pushPose();
+        g.pose().translate(Math.round(x + 2), 14, 0);
+        g.fill(-4, -4, 4, 4, tint(a, 22 + 30 * pulse + 65 * flash, 0xF83832));
+        g.fill(-2, -2, 2, 2, tint(a, 145 + 110 * pulse, 0xFF5142));
+        g.fill(-1, -1, 1, 1, tint(a, 96 * pulse + 155 * flash, 0xFFC2A3));
+        g.pose().popPose();
+
+        g.pose().pushPose();
+        g.pose().translate(x, 11, 0);
+        g.pose().scale(scale, scale, 1);
+        int labelColor = tint(a, 190, 0xC69D95);
+        g.drawString(font, "REC", 10, 0, labelColor, false);
+        g.drawString(font, id, idX, 0, labelColor, false);
+        g.pose().popPose();
     }
 }

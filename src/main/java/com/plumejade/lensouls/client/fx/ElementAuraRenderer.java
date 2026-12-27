@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.client.fx;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.plumejade.lensouls.LenSoulsClient;
 import com.plumejade.lensouls.damage.ElementDamage;
 import com.plumejade.lensouls.network.ElementStatePacket;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -30,7 +31,7 @@ import java.util.Random;
  *       {@link #NON_PLAYER_WINDOW_SEC 5.0s} 显示窗口，进视野不自动重亮；
  *       窗口内前 ~0.25s 平滑淡入、末 ~0.45s 平滑淡出；药水提前消失立刻淡出；
  *       淡出途中再次刷新从当前透明度无缝拉回并重算 5.0s；粒子同步受透明度阈值门控；</li>
- *   <li>魂炎走专属 {@code element_aura} 着色器，元素抑制走 {@code element_sigil} Mode 6 碎裂玄银刻度封锁环。</li>
+ *   <li>活性默认使用 element_wisp，可切回 element_aura，元素抑制走 {@code element_sigil} Mode 6 碎裂玄银刻度封锁环。</li>
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
@@ -52,6 +53,7 @@ public final class ElementAuraRenderer {
         final float[] elTimer = new float[4];
         final float[] supAlpha = new float[4];
         final float[] supTimer = new float[4];
+        final ElementWisp.Timing wispTiming = new ElementWisp.Timing();
         float moteTimer;
         float suppressMoteTimer;
         Vec3 previous;
@@ -220,8 +222,9 @@ public final class ElementAuraRenderer {
         boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
         int selfId = mc.player.getId();
 
-        // Pass 1: 四元素活性魂炎（专属 element_aura 着色器，合批单次绘制）
-        BufferBuilder auraBuf = ElementVfxShaders.beginAura(time, 0.0F, 1.0F);
+        var style = LenSoulsClient.AURA_STYLE.get();
+        boolean wisp = style == LenSoulsClient.AuraStyle.WISP && ElementVfxShaders.wispShader != null;
+        BufferBuilder auraBuf = wisp ? ElementVfxShaders.beginWisp() : ElementVfxShaders.beginAura(time, 0.0F, 1.0F);
         boolean wroteAura = false;
         boolean anySuppress = false;
 
@@ -267,6 +270,13 @@ public final class ElementAuraRenderer {
                 }
             }
 
+            if (style == LenSoulsClient.AuraStyle.OFF) continue;
+            if (wisp) {
+                ElementWisp.draw(auraBuf, pose, sample.subtract(camera), st.drift, le.getBbWidth(),
+                        le.getBbHeight(), scale, entityId, st.elAlpha, time, st.wispTiming);
+                continue;
+            }
+
             int idx = 0;
             for (int elId = 0; elId < 4; elId++) {
                 float a = st.elAlpha[elId];
@@ -301,7 +311,9 @@ public final class ElementAuraRenderer {
             }
         }
 
-        if (wroteAura) {
+        if (wisp) {
+            ElementVfxShaders.flushWisp(auraBuf);
+        } else if (wroteAura) {
             ElementVfxShaders.flushAura(auraBuf);
         } else {
             ElementVfxShaders.discard(auraBuf);

@@ -905,5 +905,7 @@
   "entity.lensouls.labyrinth_guide": "N Corp. Class 2 Staff",
   "labyrinth.lensouls.mystery_title": "???",
   "labyrinth.lensouls.dialogue_line": "....This is not my experience....",
-  "command.lensouls.labyrinth.reset": "Your Mirror Labyrinth state has been reset."
+  "command.lensouls.labyrinth.reset": "Your Mirror Labyrinth state has been reset.",
+  "lensouls.configuration.elementAuraStyle": "Element aura",
+  "lensouls.configuration.elementAuraStyle.tooltip": "Shows player elements and potion activity on mobs. Choose WISP, CLASSIC or OFF. Damage over time effects are unaffected."
 }

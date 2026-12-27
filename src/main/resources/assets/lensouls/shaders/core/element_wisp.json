@@ -1,0 +1,10 @@
+{
+    "vertex": "lensouls:element_wisp",
+    "fragment": "lensouls:element_wisp",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 ] }
+    ]
+}

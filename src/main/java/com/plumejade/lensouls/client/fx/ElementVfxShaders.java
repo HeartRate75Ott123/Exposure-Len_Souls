@@ -22,6 +22,7 @@ import org.joml.Vector3f;
 public final class ElementVfxShaders {
 
     public static ShaderInstance auraShader;
+    public static ShaderInstance wispShader;
     public static ShaderInstance sigilShader;
     public static ShaderInstance sparkShader;
 
@@ -61,6 +62,14 @@ public final class ElementVfxShaders {
 
     public static void flushAura(BufferBuilder buf) {
         flushWith(buf, auraShader);
+    }
+
+    static BufferBuilder beginWisp() {
+        return Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+    }
+
+    static void flushWisp(BufferBuilder buf) {
+        flushWith(buf, wispShader);
     }
 
     public static BufferBuilder beginSigil(float time, float progress, int mode, float intensity) {

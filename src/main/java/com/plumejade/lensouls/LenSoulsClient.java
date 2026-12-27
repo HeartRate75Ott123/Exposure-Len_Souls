@@ -20,6 +20,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -39,8 +41,19 @@ import java.util.function.Consumer;
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = LenSouls.MODID, dist = Dist.CLIENT)
 public class LenSoulsClient {
+    public enum AuraStyle { WISP, CLASSIC, OFF }
+    public static final ModConfigSpec.EnumValue<AuraStyle> AURA_STYLE;
+    private static final ModConfigSpec CLIENT_SPEC;
+
+    static {
+        var builder = new ModConfigSpec.Builder();
+        AURA_STYLE = builder.comment("元素活性提示 / Element activity: WISP 灵焰, CLASSIC 经典, OFF 关闭")
+                .defineEnum("elementAuraStyle", AuraStyle.WISP);
+        CLIENT_SPEC = builder.build();
+    }
 
     public LenSoulsClient(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         // 注册到 Mod 事件总线
@@ -415,6 +428,18 @@ public class LenSoulsClient {
             );
         } catch (java.io.IOException e) {
             LenSouls.LOGGER.error("[ElementVfx] element_aura 着色器加载失败", e);
+        }
+
+        // 独立加载活性灵焰。重载失败时不可继续使用上一次的着色器实例。
+        com.plumejade.lensouls.client.fx.ElementVfxShaders.wispShader = null;
+        try {
+            event.registerShader(
+                    new ShaderInstance(provider,
+                            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "element_wisp"),
+                            com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR),
+                    instance -> com.plumejade.lensouls.client.fx.ElementVfxShaders.wispShader = instance);
+        } catch (java.io.IOException e) {
+            LenSouls.LOGGER.warn("[ElementVfx] element_wisp 加载失败，回退到经典魂炎", e);
         }
 
         // 3A 元素命中冲击/虚空裂隙 & 秘仪抑制封锁阵着色器

@@ -905,5 +905,7 @@
   "entity.lensouls.labyrinth_guide": "N公司2级员工",
   "labyrinth.lensouls.mystery_title": "？？？",
   "labyrinth.lensouls.dialogue_line": "....这不是我的经验....",
-  "command.lensouls.labyrinth.reset": "你的镜像迷宫状态已重置，若身处维度内将返回原世界。"
+  "command.lensouls.labyrinth.reset": "你的镜像迷宫状态已重置，若身处维度内将返回原世界。",
+  "lensouls.configuration.elementAuraStyle": "燃魂特效",
+  "lensouls.configuration.elementAuraStyle.tooltip": "玩家实时元素与非玩家生物药水活性提示。WISP 灵焰，CLASSIC 经典，OFF 关闭。不会影响持续伤害特效。"
 }

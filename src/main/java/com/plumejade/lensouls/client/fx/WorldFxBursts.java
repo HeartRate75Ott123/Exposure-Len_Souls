@@ -411,24 +411,26 @@ public final class WorldFxBursts {
             }
             float remaining = 1 - clamp01((t - 0.14F) / 0.68F);
             float outer = size * (1.10F - 0.86F * remaining * remaining * remaining);
-            float turn = (float) Math.toRadians(8) * smoothstep(0.23F, 0.45F, t)
-                    * (1 - smoothstep(0.45F, 0.77F, t));
-            float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
+            // 两框同轴、同步起扩。内框到峰值后轻收，电弧边界随内框一起缩回。
+            float innerRadius = outer * 0.70F;
+            if (t > 0.625F) {
+                float atPeak = 1 - (0.625F - 0.14F) / 0.68F;
+                float peak = size * (1.10F - 0.86F * atPeak * atPeak * atPeak) * 0.70F;
+                innerRadius = peak * (1 - 0.095F * smoothstep(0.625F, 0.735F, t));
+            }
             if (t >= 0.14F && t < 0.82F) {
                 float fade = 1.0F - smoothstep(0.52F, 1.0F, 1 - remaining);
+                GOLD_AXES[0].set(up);
+                GOLD_AXES[1].set(right);
+                GOLD_AXES[2].set(up).negate();
+                GOLD_AXES[3].set(right).negate();
+                GOLD_AXES[4].set(up);
                 for (int layer = 0; layer < 2; layer++) {
                     boolean inner = layer == 1;
-                    float strength = inner ? 0.80F * smoothstep(0.23F, 0.32F, t) : 1.0F;
-                    int a = Math.round(240 * fade * strength);
+                    float strength = inner ? 0.80F * (1 - smoothstep(0.66F, 0.82F, t)) : fade;
+                    int a = Math.round(240 * strength);
                     if (a == 0) continue;
-                    float radius = inner ? outer * 0.70F : outer;
-                    // 内框轻转 8° 后归位，给远处最大 2.4 倍线宽留间距。
-                    float c = inner ? cos : 1, s = inner ? sin : 0;
-                    GOLD_AXES[0].set(up).mul(c).fma(s, right);
-                    GOLD_AXES[1].set(right).mul(c).fma(-s, up);
-                    GOLD_AXES[2].set(GOLD_AXES[0]).negate();
-                    GOLD_AXES[3].set(GOLD_AXES[1]).negate();
-                    GOLD_AXES[4].set(GOLD_AXES[0]);
+                    float radius = inner ? innerRadius : outer;
                     for (int i = 0; i < 5; i++) GOLD_CORNERS[i].set(center).fma(radius, GOLD_AXES[i]);
                     float width = outer * (inner ? 0.030F : 0.044F) * (0.55F + 0.45F * fade);
                     WorldFx.polyline(buf, pose, GOLD_CORNERS, GOLD_AXES, width, 255, 165 + 45 * layer, 14, a, null);
@@ -447,18 +449,17 @@ public final class WorldFxBursts {
                     float dx = (float) Math.cos(angles[i]), dy = (float) Math.sin(angles[i]);
                     dir.set(right).mul(dx).fma(dy, up);
                     perp.set(right).mul(-dy).fma(dx, up);
-                    // 按放电方向与旋转后内框的交点限长，避免电弧末端搭到内框上。
-                    float localX = dx * cos - dy * sin, localY = dx * sin + dy * cos;
-                    float reach = Math.abs(localX) + Math.abs(localY);
-                    float len = Math.min(arcLen * lengths[i], outer * 0.58F / reach);
+                    float reach = Math.abs(dx) + Math.abs(dy);
+                    float limit = innerRadius - outer * 0.12F;
+                    float len = Math.min(arcLen * lengths[i], limit / reach);
                     int segs = GOLD_POINTS.length;
                     for (int s = 0; s < segs; s++) {
                         float q = (float) s / (segs - 1);
                         float jag = (float) Math.sin(q * 11.0 + i * 2.5 + time * 19.0) * 0.11F * scale * (float) Math.sin(Math.PI * q);
                         float side = jag + bends[i] * scale * q * q;
                         float along = len * q;
-                        float extent = Math.abs(along * localX - side * localY) + Math.abs(along * localY + side * localX);
-                        float shrink = extent > outer * 0.58F ? outer * 0.58F / extent : 1;
+                        float extent = Math.abs(along * dx - side * dy) + Math.abs(along * dy + side * dx);
+                        float shrink = extent > limit ? limit / extent : 1;
                         GOLD_POINTS[s].set(center).fma(along * shrink, dir).fma(side * shrink, perp);
                     }
                     for (int s = 0; s < segs; s++) {

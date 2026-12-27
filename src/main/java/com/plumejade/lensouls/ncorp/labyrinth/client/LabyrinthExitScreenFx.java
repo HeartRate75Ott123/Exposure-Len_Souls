@@ -3,6 +3,8 @@ package com.plumejade.lensouls.ncorp.labyrinth.client;
 import com.plumejade.lensouls.client.fx.ScreenFxEffect;
 import com.plumejade.lensouls.client.fx.ScreenFxManager;
 import com.plumejade.lensouls.ncorp.labyrinth.Labyrinth;
+import com.plumejade.lensouls.sound.ModSounds;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 
 /** 跨维后迷宫会话被清理，退场计时由屏幕特效自己持有。 */
 final class LabyrinthExitScreenFx implements ScreenFxEffect {
@@ -10,6 +12,7 @@ final class LabyrinthExitScreenFx implements ScreenFxEffect {
     private float opening;
     private float coverage;
     private boolean returned;
+    private boolean exitSounded;
 
     @Override
     public boolean update(float dt) {
@@ -18,6 +21,12 @@ final class LabyrinthExitScreenFx implements ScreenFxEffect {
         elapsed += dt;
         if (!Labyrinth.in(mc.level)) returned = true;
         if (returned) {
+            if (!exitSounded) {
+                exitSounded = true;
+                // 回到原维度后再响一声血浆爆裂（事件内含 3 个变体，游戏随机取一个）
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(
+                        ModSounds.LEVEL2_STAFF_BLOOD_BOOM.get(), 1.0F, 0.90F + (float) Math.random() * 0.12F));
+            }
             opening += dt;
             coverage = 1 - smooth((opening - 0.10F) / 0.85F);
             return opening < 0.95F;

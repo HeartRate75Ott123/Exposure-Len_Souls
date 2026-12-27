@@ -9,12 +9,14 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 /**
  * 屏幕抖动（纯客户端）：直接抖相机角度。
  * <p>
- * 黄金窗口/要害打击中震、破定延迟重震；白态、紫态与定身中受拍不抖；
+ * 黄金窗口延迟中震、要害打击即时中震、破定延迟重震；白态、紫态与定身中受拍不抖；
  * {@link #trigger(boolean)} 的 {@code false} 分支保留给非韧性演出的轻量通用震动。
  */
 @OnlyIn(Dist.CLIENT)
 public final class CameraShake {
 
+    private static final long HIT_GROUP_NANOS = 50_000_000L;
+    private static boolean toughnessHit;
     private static boolean active;
     private static long startNanos;
     private static float durationSeconds;
@@ -28,51 +30,37 @@ public final class CameraShake {
     }
 
     public static void trigger(boolean stun) {
-        if (stun) {
-            trigger(ToughnessFeedbackPacket.KIND_BREAK, 1.45F);
-            return;
-        }
-        active = true;
-        startNanos = System.nanoTime();
-        delaySeconds = 0.0F;
-        durationSeconds = 0.26F;
-        ampPitch = 1.0F;
-        ampYaw = 0.7F;
-        ampRoll = 0.45F;
+        if (stun) heavy(false);
+        else start(false, 0.0F, 0.26F, 1.0F, 0.7F, 0.45F);
     }
 
     public static void trigger(byte hitKind, float power) {
-        if (hitKind == ToughnessFeedbackPacket.KIND_GRAY
-                || hitKind == ToughnessFeedbackPacket.KIND_IMMUNE
-                || hitKind == ToughnessFeedbackPacket.KIND_STUNNED_HIT) {
-            return;
-        }
         float p = Math.max(0.5F, Math.min(1.8F, power));
-        active = true;
-        startNanos = System.nanoTime();
-        delaySeconds = 0.0F;
         switch (hitKind) {
-            case ToughnessFeedbackPacket.KIND_BREAK -> {
-                delaySeconds = 0.085F;
-                durationSeconds = 0.46F;
-                ampPitch = 3.15F;
-                ampYaw = 2.25F;
-                ampRoll = 1.48F;
-            }
-            case ToughnessFeedbackPacket.KIND_GOLD -> {
-                durationSeconds = 0.34F;
-                ampPitch = 1.38F * p;
-                ampYaw = 0.98F * p;
-                ampRoll = 0.60F * p;
-            }
-            case ToughnessFeedbackPacket.KIND_VITAL -> {
-                durationSeconds = 0.34F;
-                ampPitch = 1.55F * p;
-                ampYaw = 1.15F * p;
-                ampRoll = 0.72F * p;
-            }
-            default -> active = false;
+            case ToughnessFeedbackPacket.KIND_BREAK -> heavy(true);
+            case ToughnessFeedbackPacket.KIND_GOLD ->
+                    start(true, 0.09F, 0.38F, 1.38F * p, 0.98F * p, 0.60F * p);
+            case ToughnessFeedbackPacket.KIND_VITAL ->
+                    start(true, 0.0F, 0.34F, 1.55F * p, 1.15F * p, 0.72F * p);
         }
+    }
+
+    private static void heavy(boolean hit) {
+        start(hit, 0.085F, 0.46F, 3.15F, 2.25F, 1.48F);
+    }
+
+    private static void start(boolean hit, float delay, float duration, float pitch, float yaw, float roll) {
+        // 反馈包没有拍摄序号。一个游戏刻内按俯仰振幅择强，等强命中不重置起震延迟。
+        long now = System.nanoTime();
+        if (hit && active && toughnessHit && now - startNanos < HIT_GROUP_NANOS && pitch <= ampPitch) return;
+        toughnessHit = hit;
+        active = true;
+        startNanos = now;
+        ampPitch = pitch;
+        ampYaw = yaw;
+        ampRoll = roll;
+        delaySeconds = delay;
+        durationSeconds = duration;
     }
 
     public static void reset() {

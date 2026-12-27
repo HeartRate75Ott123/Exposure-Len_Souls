@@ -149,6 +149,9 @@ public final class LabyrinthClient {
                 mc.player.xRotO = 0.0F;
             } else if (s.stage() == LEAVE) {
                 ScreenFxManager.push(new LabyrinthExitScreenFx());
+                // 战后踏入出口光幕：血浆爆裂声（事件内含 3 个变体，游戏随机取一个）
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(
+                        ModSounds.LEVEL2_STAFF_BLOOD_BOOM.get(), 1.0F, 0.90F + RNG.nextFloat() * 0.12F));
             } else if (s.stage() == TALK) {
                 mc.setScreen(new LabyrinthDialogueScreen());
             } else if (s.stage() == TWITCH) {

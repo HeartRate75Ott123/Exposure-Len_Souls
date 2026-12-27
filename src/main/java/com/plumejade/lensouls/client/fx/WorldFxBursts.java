@@ -1099,7 +1099,7 @@ public final class WorldFxBursts {
 
         @Override
         protected float duration() {
-            return 0.68F;
+            return ElementGpuParticles.SUPPRESS_DURATION_SEC;
         }
 
         @Override

@@ -102,7 +102,7 @@ public class ModEntities {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.65D)
                 .build());
         event.put(LEVEL2_STAFF_CLONE.get(), Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 145.0D)
+                .add(Attributes.MAX_HEALTH, 220.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.36D)
                 .add(Attributes.ATTACK_DAMAGE, 8.0D)
                 .add(Attributes.FOLLOW_RANGE, 80.0D)

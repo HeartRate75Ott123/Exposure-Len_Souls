@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -710,32 +712,41 @@ public final class Level2StaffFx {
 
             Vector3f o = rel(smoothOrigin, camera);
             Vector3f d = new Vector3f((float) smoothDir.x, (float) smoothDir.y, (float) smoothDir.z).normalize();
-            Vector3f right = new Vector3f(), up = new Vector3f();
-            frame(d, right, up);
+            // 框心沿镜头光轴移动，框面跟随观察相机，避免侧视时变成细线。
             Vector3f lensFace = new Vector3f(o).add(new Vector3f(d).mul(0.10F));
+            if (!focusVisible(mc.level, camera, lensFace, e)) return;
+            var rotation = mc.gameRenderer.getMainCamera().rotation();
+            Vector3f right = new Vector3f(1, 0, 0).rotate(rotation);
+            Vector3f up = new Vector3f(0, 1, 0).rotate(rotation);
 
-            // 1) 主镜头口纯净冷白取景盘 + 镜前深度引导副框（独立 SDF 预乘 Alpha 着色器）
-            if (focusShader != null) {
-                RenderSystem.blendFuncSeparate(
-                        GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA,
-                        GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                drawFocusQuad(pose, lensFace, right, up, 0.54F, k, time, 1.0F, phase, 0.0F);
+            RenderSystem.disableDepthTest();
+            try {
+                if (focusShader != null) {
+                    RenderSystem.blendFuncSeparate(
+                            GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                            GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                    drawFocusQuad(pose, lensFace, right, up, 0.54F, k, time, 1.0F, phase, 0.0F);
 
-                float frontDist = 1.02F * (1.0F - easeK) + 0.24F;
-                if (targetDist < 0.0D || frontDist < targetDist - 0.65D) {
-                    Vector3f frontPos = new Vector3f(lensFace).add(new Vector3f(d).mul(frontDist));
-                    drawFocusQuad(pose, frontPos, right, up, 0.26F, k, time, 0.85F, phase, 1.0F);
+                    float frontDist = 1.02F * (1.0F - easeK) + 0.24F;
+                    if (targetDist < 0.0D || frontDist < targetDist - 0.65D) {
+                        Vector3f frontPos = new Vector3f(lensFace).add(new Vector3f(d).mul(frontDist));
+                        if (focusVisible(mc.level, camera, frontPos, e)) {
+                            drawFocusQuad(pose, frontPos, right, up, 0.26F, k, time, 0.85F, phase, 1.0F);
+                        }
+                    }
+                } else {
+                    WorldFx.Params fp = WorldFx.params();
+                    fp.time = time;
+                    fp.edgeSoft = 1.35F;
+                    fp.coreBoost = 1.6F;
+                    fp.alpha = clamp(k * 2.5F, 0.15F, 1.0F);
+                    BufferBuilder fb = WorldFx.begin(fp);
+                    WorldFx.ring(fb, pose, lensFace, right, up, 0.42F * (1.0F - 0.50F * easeK) + 0.12F, 0.018F, 232, 244, 255, 220, 32);
+                    WorldFx.flush(fb);
                 }
+            } finally {
+                RenderSystem.enableDepthTest();
                 RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
-            } else {
-                WorldFx.Params fp = WorldFx.params();
-                fp.time = time;
-                fp.edgeSoft = 1.35F;
-                fp.coreBoost = 1.6F;
-                fp.alpha = clamp(k * 2.5F, 0.15F, 1.0F);
-                BufferBuilder fb = WorldFx.begin(fp);
-                WorldFx.ring(fb, pose, lensFace, right, up, 0.42F * (1.0F - 0.50F * easeK) + 0.12F, 0.018F, 232, 244, 255, 220, 32);
-                WorldFx.flush(fb);
             }
 
             // 2) 极细冷银白单丝测距线（近脸自动截断防翻面与挡视野）
@@ -759,6 +770,12 @@ public final class Level2StaffFx {
                 WorldFx.flush(lbuf);
             }
         }
+    }
+
+    private static boolean focusVisible(ClientLevel level, Vec3 camera, Vector3f offset, Entity owner) {
+        Vec3 center = camera.add(offset.x, offset.y, offset.z);
+        return level.clip(new ClipContext(camera, center, ClipContext.Block.VISUAL,
+                ClipContext.Fluid.NONE, owner)).getType() == HitResult.Type.MISS;
     }
 
     private static void drawFocusQuad(Matrix4f pose, Vector3f center, Vector3f right, Vector3f up,

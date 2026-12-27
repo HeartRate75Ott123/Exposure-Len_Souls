@@ -35,7 +35,7 @@ public class Level2StaffBossRenderer extends GeoEntityRenderer<Level2StaffBossEn
     private static final float MODEL_SCALE = 1.2F;
 
     public Level2StaffBossRenderer(EntityRendererProvider.Context context) {
-        super(context, new Level2StaffBossModel());
+        super(context, new Level2StaffBossModel<>());
         this.shadowRadius = 0.66F;
     }
 

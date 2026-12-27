@@ -48,9 +48,8 @@ public final class TimeStopEntityRenderer {
 
     private static final float HUMANOID_SPAN = 1.90F;
     private static final float FADE_IN_SEC = 0.16F;
-    private static final float HOLD_END_SEC = 1.90F;
-    private static final float TOTAL_GLINT_SEC = 2.45F;
-    private static final float RELEASE_SEC = 0.56F;
+    private static final float RELEASE_SEC = 0.20F;
+    private static final float DIAL_RELEASE_SEC = 0.15F;
 
     private static final double NEAR_DIST_SQR = 20.0 * 20.0;
     private static final double MAX_DIST_SQR = 64.0 * 64.0;
@@ -129,15 +128,8 @@ public final class TimeStopEntityRenderer {
                 v.lastWidth = Math.max(0.40F, le.getBbWidth());
                 v.lastHeight = Math.max(0.60F, le.getBbHeight());
 
-                // 体表流光与胸口核心蓝态权重（0..2.45s 平滑收束交接）
-                if (v.age < TOTAL_GLINT_SEC) {
-                    float fadeIn = smooth(0.0F, FADE_IN_SEC, v.age);
-                    float fadeOut = 1.0F - smooth(HOLD_END_SEC, TOTAL_GLINT_SEC, v.age);
-                    v.weight = fadeIn * fadeOut;
-                } else {
-                    v.weight = 0.0F;
-                }
-                // 身后银冰时计盘与脚底冰晶环：冻结期间全程安静停摆
+                // 冻结期间保持蓝态，收到解冻后才交给仍在生效的破定。
+                v.weight = smooth(0.0F, FADE_IN_SEC, v.age);
                 v.dialAlpha = smooth(0.0F, 0.22F, v.age);
 
                 if (!v.entryTriggered) {
@@ -181,7 +173,7 @@ public final class TimeStopEntityRenderer {
             float u = Mth.clamp(v.releaseAge / RELEASE_SEC, 0.0F, 1.0F);
             float fade = 1.0F - u * u * (3.0F - 2.0F * u);
             v.weight = v.releaseStartWeight * fade;
-            v.dialAlpha = v.releaseStartDialAlpha * fade;
+            v.dialAlpha = v.releaseStartDialAlpha * (1.0F - smooth(0.0F, DIAL_RELEASE_SEC, v.releaseAge));
             if (u >= 1.0F || (v.weight <= 0.008F && v.dialAlpha <= 0.008F)) {
                 it.remove();
             }
@@ -207,8 +199,8 @@ public final class TimeStopEntityRenderer {
             float distScale = Mth.clamp(dist / 14.0F, 1.0F, 1.70F);
 
             float enter = v.releasing ? 1.0F : smooth(0.02F, 0.38F, v.age);
-            float rel = v.releasing ? smooth(0.0F, RELEASE_SEC, v.releaseAge) : 0.0F;
-            float relRestart = v.releasing ? smooth(0.0F, 0.22F, v.releaseAge) : 0.0F;
+            float rel = v.releasing ? smooth(0.0F, DIAL_RELEASE_SEC, v.releaseAge) : 0.0F;
+            float relRestart = v.releasing ? smooth(0.0F, 0.06F, v.releaseAge) : 0.0F;
 
             // 双机械指针：0..0.36s 快扫减速 -> 0.36..0.46s 咔哒微回弹急停 -> 冻结期完全静止 -> 解冻恢复转动
             float sweepPhase = v.releasing ? 1.0F : Mth.clamp((v.age - 0.04F) / 0.32F, 0.0F, 1.0F);

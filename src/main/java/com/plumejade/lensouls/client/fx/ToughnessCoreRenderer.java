@@ -139,13 +139,10 @@ public final class ToughnessCoreRenderer {
 
             float k = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-10.0F * dt);
             float kAlpha = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-8.5F * dt);
-            // 蓝态入场明快、褪去/交接缓慢顺滑，让蓝<->红/银/紫过渡动画肉眼清晰舒适
-            float blueRate = targetBlue > anim.blueVal ? 10.5F : 5.2F;
-            float kBlue = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-blueRate * dt);
             anim.alpha += (1.0F - anim.alpha) * kAlpha;
             anim.progress += (entry.progress() - anim.progress) * k;
             anim.stateVal += (targetState(entry) - anim.stateVal) * k;
-            anim.blueVal += (targetBlue - anim.blueVal) * kBlue;
+            anim.blueVal = targetBlue; // 与体表共用淡入淡出曲线，避免二次平滑拖尾。
 
             float targetGold = (entry.broken() || entry.invincible() || targetBlue > 0.05F) ? 0.0F : entry.goldWindow();
             if (anim.gold <= 0.02F && targetGold > 0.05F) {

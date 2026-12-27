@@ -25,7 +25,7 @@ import java.util.Iterator;
 import java.util.Random;
 
 /**
- * 3A 元素活性常驻魂炎 + 元素抑制持续封锁环渲染器。
+ * 3A 元素活性常驻魂炎渲染器。
  * <p>
  * <ul>
  *   <li><b>玩家实体</b>：保持常驻绘制（第一人称隐藏本地玩家自身）；</li>
@@ -33,7 +33,7 @@ import java.util.Random;
  *       {@link #NON_PLAYER_WINDOW_SEC 5.0s} 显示窗口，进视野不自动重亮；
  *       窗口内前 ~0.25s 平滑淡入、末 ~0.45s 平滑淡出；药水提前消失立刻淡出；
  *       淡出途中再次刷新从当前透明度无缝拉回并重算 5.0s；粒子同步受透明度阈值门控；</li>
- *   <li>活性默认使用 element_wisp，可切回 element_aura，元素抑制走 {@code element_sigil} Mode 6 碎裂玄银刻度封锁环。</li>
+ *   <li>活性默认使用 element_wisp，可切回 element_aura。抑制仅在触发时由 WorldFxBursts 绘制。</li>
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
@@ -53,11 +53,8 @@ public final class ElementAuraRenderer {
     private static final class AuraState {
         final float[] elAlpha = new float[4];
         final float[] elTimer = new float[4];
-        final float[] supAlpha = new float[4];
-        final float[] supTimer = new float[4];
         final ElementWisp.Timing wispTiming = new ElementWisp.Timing();
         float moteTimer;
-        float suppressMoteTimer;
         Vec3 previous;
         Vec3 drift = Vec3.ZERO;
         boolean seen;
@@ -75,6 +72,9 @@ public final class ElementAuraRenderer {
     }
 
     public static void sync(int id, int mask, int refreshMask) {
+        // 常驻绘制仅消费低四位元素活性。
+        mask &= 0x0F;
+        refreshMask &= 0x0F;
         if (mask == 0) SYNCED.remove(id);
         else SYNCED.put(id, mask);
         if (refreshMask != 0) {
@@ -110,7 +110,7 @@ public final class ElementAuraRenderer {
             boolean isPlayer = le instanceof Player;
             int mask = SYNCED.get(id);
             if (isPlayer && mask == 0 && !le.getActiveEffects().isEmpty()) {
-                mask = ElementStatePacket.capture(le);
+                mask = ElementStatePacket.capture(le) & 0x0F;
             }
             int refreshed = PENDING_REFRESH.remove(id);
             AuraState existing = STATES.get(id);
@@ -124,13 +124,10 @@ public final class ElementAuraRenderer {
 
             for (int i = 0; i < 4; i++) {
                 int elBit = 1 << i;
-                int supBit = 1 << (i + 4);
                 boolean hasEl = (mask & elBit) != 0;
-                boolean hasSup = (mask & supBit) != 0;
 
                 if (isPlayer) {
                     st.elAlpha[i] = stepPermanentAlpha(st.elAlpha[i], hasEl, kIn, kOut, dt);
-                    st.supAlpha[i] = stepPermanentAlpha(st.supAlpha[i], hasSup, kIn, kOut, dt);
                 } else {
                     if ((refreshed & elBit) != 0 && hasEl) {
                         st.elTimer[i] = NON_PLAYER_WINDOW_SEC;
@@ -141,16 +138,6 @@ public final class ElementAuraRenderer {
                         st.elTimer[i] = Math.max(0.0F, st.elTimer[i] - dt);
                     }
                     st.elAlpha[i] = stepTimedAlpha(st.elAlpha[i], hasEl, st.elTimer[i], kIn, kOut, dt);
-
-                    if ((refreshed & supBit) != 0 && hasSup) {
-                        st.supTimer[i] = NON_PLAYER_WINDOW_SEC;
-                    }
-                    if (!hasSup) {
-                        st.supTimer[i] = 0.0F;
-                    } else if (st.supTimer[i] > 0.0F) {
-                        st.supTimer[i] = Math.max(0.0F, st.supTimer[i] - dt);
-                    }
-                    st.supAlpha[i] = stepTimedAlpha(st.supAlpha[i], hasSup, st.supTimer[i], kIn, kOut, dt);
                 }
             }
         }
@@ -168,9 +155,7 @@ public final class ElementAuraRenderer {
             if (!st.seen) {
                 for (int i = 0; i < 4; i++) {
                     st.elTimer[i] = 0.0F;
-                    st.supTimer[i] = 0.0F;
                     st.elAlpha[i] = fadeOutOnly(st.elAlpha[i], kOut, dt);
-                    st.supAlpha[i] = fadeOutOnly(st.supAlpha[i], kOut, dt);
                 }
             }
             if (!hasAnyActive(st)) {
@@ -213,7 +198,7 @@ public final class ElementAuraRenderer {
 
     private static boolean hasAnyActive(AuraState st) {
         for (int i = 0; i < 4; i++) {
-            if (st.elAlpha[i] > 0.012F || st.supAlpha[i] > 0.012F) return true;
+            if (st.elAlpha[i] > 0.012F) return true;
         }
         return false;
     }
@@ -225,10 +210,10 @@ public final class ElementAuraRenderer {
         int selfId = mc.player.getId();
 
         var style = LenSoulsClient.AURA_STYLE.get();
+        if (style == LenSoulsClient.AuraStyle.OFF) return;
         boolean wisp = style == LenSoulsClient.AuraStyle.WISP && ElementVfxShaders.wispShader != null;
         BufferBuilder auraBuf = wisp ? ElementVfxShaders.beginWisp() : ElementVfxShaders.beginAura(time, 0.0F, 1.0F);
         boolean wroteAura = false;
-        boolean anySuppress = false;
 
         for (var entry : STATES.int2ObjectEntrySet()) {
             int entityId = entry.getIntKey();
@@ -251,28 +236,6 @@ public final class ElementAuraRenderer {
             float span = (float) Math.sqrt(le.getBbWidth() * le.getBbWidth() + le.getBbHeight() * le.getBbHeight());
             float scale = Math.max(0.55F, Math.min(3.40F, span / HUMANOID_SPAN));
 
-            int visibleSupCount = 0;
-            int visibleElCount = 0;
-            for (int i = 0; i < 4; i++) {
-                if (st.supAlpha[i] > 0.015F) {
-                    anySuppress = true;
-                    if (st.supAlpha[i] >= MOTE_VISIBLE_THRESHOLD) visibleSupCount++;
-                }
-                if (st.elAlpha[i] > 0.015F) visibleElCount++;
-            }
-
-            if (visibleSupCount > 0) {
-                st.suppressMoteTimer -= dt;
-                if (st.suppressMoteTimer <= 0.0F) {
-                    st.suppressMoteTimer = 0.44F + RNG.nextFloat() * 0.28F;
-                    int pickedSup = pickVisibleSlot(st.supAlpha);
-                    if (pickedSup >= 0) {
-                        ElementGpuParticles.spawnSuppressAmbient(le, elementRgb(FOUR_ELEMENTS[pickedSup]), scale);
-                    }
-                }
-            }
-
-            if (style == LenSoulsClient.AuraStyle.OFF) continue;
             if (wisp) {
                 st.wispTiming.advance(time, entityId, st.elAlpha);
                 // 裁剪只跳过提交。用插值后的中心，给离体碎焰及移动拖尾留出余量。
@@ -283,6 +246,11 @@ public final class ElementAuraRenderer {
                 ElementWisp.draw(auraBuf, pose, sample.subtract(camera), st.drift, le.getBbWidth(),
                         le.getBbHeight(), scale, entityId, st.elAlpha, time, st.wispTiming);
                 continue;
+            }
+
+            int visibleElCount = 0;
+            for (int i = 0; i < 4; i++) {
+                if (st.elAlpha[i] > 0.015F) visibleElCount++;
             }
 
             int idx = 0;
@@ -325,63 +293,6 @@ public final class ElementAuraRenderer {
             ElementVfxShaders.flushAura(auraBuf);
         } else {
             ElementVfxShaders.discard(auraBuf);
-        }
-
-        // Pass 2: 元素抑制 · 碎裂玄银刻度封锁环（element_sigil Mode 6，逐元素独立淡入淡出）
-        if (!anySuppress) return;
-        BufferBuilder supBuf = ElementVfxShaders.beginSigil(time, 0.0F, ElementVfxShaders.SIGIL_SUPPRESS_ONGOING, 1.0F);
-        boolean wroteSup = false;
-
-        for (var entry : STATES.int2ObjectEntrySet()) {
-            int entityId = entry.getIntKey();
-            AuraState st = entry.getValue();
-            if (firstPerson && entityId == selfId) continue;
-            Entity e = level.getEntity(entityId);
-            if (!(e instanceof LivingEntity le) || !le.isAlive()) continue;
-
-            Vec3 root = WorldFx.position(le);
-            float span = (float) Math.sqrt(le.getBbWidth() * le.getBbWidth() + le.getBbHeight() * le.getBbHeight());
-            float scale = Math.max(0.55F, Math.min(3.40F, span / HUMANOID_SPAN));
-            float radius = Math.max(0.58F, le.getBbWidth() * 0.96F) + 0.16F * scale;
-
-            int band = 0;
-            for (int elId = 0; elId < 4; elId++) {
-                float sa = st.supAlpha[elId];
-                if (sa <= 0.015F) continue;
-
-                int rgb = elementRgb(FOUR_ELEMENTS[elId]);
-                int r = (rgb >> 16) & 0xFF;
-                int g = (rgb >> 8) & 0xFF;
-                int b = rgb & 0xFF;
-                int a = Math.round(230.0F * sa);
-                if (a <= 2) continue;
-
-                float yFrac = 0.40F + band * 0.14F;
-                Vector3f center = new Vector3f(
-                        (float) (root.x - camera.x),
-                        (float) (root.y - camera.y) + le.getBbHeight() * Math.min(0.84F, yFrac),
-                        (float) (root.z - camera.z));
-
-                float tiltSign = (band % 2 == 0) ? 1.0F : -1.0F;
-                float tiltX = tiltSign * (0.20F + 0.05F * (float) Math.sin(time * 0.9F + band * 1.7F));
-                float tiltZ = -tiltSign * (0.14F + 0.05F * (float) Math.cos(time * 0.75F + band * 2.1F));
-                Vector3f axisU = new Vector3f(1.0F, tiltX, 0.0F).normalize();
-                Vector3f axisV = new Vector3f(0.0F, tiltZ, 1.0F);
-                axisV.fma(-axisV.dot(axisU), axisU).normalize();
-
-                // 淡入/淡出时轻微缩放收束，过渡更自然不硬切
-                float scaleEnv = 0.92F + 0.08F * sa;
-                float ringSize = radius * (1.0F + band * 0.07F) * scaleEnv;
-                ElementVfxShaders.emitSigilQuad(supBuf, pose, center, axisU, axisV, ringSize, ringSize, r, g, b, a);
-                band++;
-                wroteSup = true;
-            }
-        }
-
-        if (wroteSup) {
-            ElementVfxShaders.flushSigil(supBuf);
-        } else {
-            ElementVfxShaders.discard(supBuf);
         }
     }
 

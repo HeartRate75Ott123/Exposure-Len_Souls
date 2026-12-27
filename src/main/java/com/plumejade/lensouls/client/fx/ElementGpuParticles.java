@@ -322,6 +322,8 @@ public final class ElementGpuParticles {
         }
     }
 
+    static final float SUPPRESS_DURATION_SEC = 0.90F;
+
     /** 元素抑制触发瞬间：元素鲜艳余烬向内抽干褪成死灰 + 冷玄银锁扣崩星。 */
     public static void spawnSuppressDrain(Entity target, int rgb, float scale) {
         if (target == null) return;
@@ -329,6 +331,8 @@ public final class ElementGpuParticles {
         Vec3 center = WorldFx.position(target).add(0, target.getBbHeight() * 0.50, 0);
         LivingEntity le = (target instanceof LivingEntity living) ? living : null;
 
+        // 按时长缩放初速、阻尼和加速度，保持原来的收缩轨迹。
+        float rate = 0.68F / SUPPRESS_DURATION_SEC;
         // 14 颗向内塌缩抽干的褪色灰烬（由鲜艳元素色急速褪成冷死灰）
         for (int i = 0; i < 14; i++) {
             Slot sl = alloc(le, 0.85F, false);
@@ -342,16 +346,16 @@ public final class ElementGpuParticles {
 
             // 切向微旋 + 向心收缩
             float spd = 1.6F + RNG.nextFloat() * 1.2F;
-            sl.vx = -ox * spd - oz * 0.85F;
-            sl.vy = -oy * spd - 0.35F;
-            sl.vz = -oz * spd + ox * 0.85F;
-            sl.inwardPull = 5.2F;
+            sl.vx = (-ox * spd - oz * 0.85F) * rate;
+            sl.vy = (-oy * spd - 0.35F) * rate;
+            sl.vz = (-oz * spd + ox * 0.85F) * rate;
+            sl.inwardPull = 5.2F * rate * rate;
             sl.anchorX = center.x;
             sl.anchorY = center.y;
             sl.anchorZ = center.z;
-            sl.drag = 2.4F;
-            sl.gravity = 0.45F;
-            sl.life = 0.42F + RNG.nextFloat() * 0.24F;
+            sl.drag = 2.4F * rate;
+            sl.gravity = 0.45F * rate * rate;
+            sl.life = (0.42F + RNG.nextFloat() * 0.24F) / rate;
             sl.kind = KIND_EMBER;
             sl.stretch = 0.0F;
             sl.sizeStart = 0.048F * s;
@@ -607,33 +611,6 @@ public final class ElementGpuParticles {
         }
     }
 
-    /** 元素抑制持续态：稀疏下沉的冷灰余烬与被锁死的暗淡残屑。 */
-    public static void spawnSuppressAmbient(LivingEntity le, int rgb, float scale) {
-        if (le == null) return;
-        float s = clamp(scale, 0.55F, 3.2F);
-        Vec3 base = WorldFx.position(le);
-        float w = Math.max(0.40F, le.getBbWidth() * 0.72F);
-        float ang = RNG.nextFloat() * 6.283185F;
-        Slot sl = alloc(le, 0.75F, true);
-        setPos(sl,
-                base.x + Math.cos(ang) * w,
-                base.y + le.getBbHeight() * (0.36F + RNG.nextFloat() * 0.34F),
-                base.z + Math.sin(ang) * w);
-        sl.vx = (RNG.nextFloat() - 0.5F) * 0.22F;
-        sl.vy = -0.45F - RNG.nextFloat() * 0.35F;
-        sl.vz = (RNG.nextFloat() - 0.5F) * 0.22F;
-        sl.drag = 1.6F;
-        sl.gravity = 0.85F;
-        sl.life = 0.55F + RNG.nextFloat() * 0.30F;
-        sl.kind = KIND_EMBER;
-        sl.stretch = 0.0F;
-        sl.sizeStart = 0.024F * s;
-        sl.sizePeak = 0.048F * s;
-        sl.sizeEnd = 0.008F;
-        setColor(sl, lerpRgb(rgb, 0x7A8494, 0.45F), 0x2E323A);
-        sl.peakAlpha = 0.82F;
-    }
-
     // =====================================================================
     //  更新 + 单批次合批渲染
     // =====================================================================
@@ -845,14 +822,6 @@ public final class ElementGpuParticles {
         float sn = (float) Math.sin(rot);
         outX.set(right).mul(c).fma(sn, up);
         outY.set(right).mul(-sn).fma(c, up);
-    }
-
-    private static int lerpRgb(int c0, int c1, float t) {
-        float k = clamp(t, 0.0F, 1.0F);
-        int r = Math.round(((c0 >> 16) & 0xFF) * (1.0F - k) + ((c1 >> 16) & 0xFF) * k);
-        int g = Math.round(((c0 >> 8) & 0xFF) * (1.0F - k) + ((c1 >> 8) & 0xFF) * k);
-        int b = Math.round((c0 & 0xFF) * (1.0F - k) + (c1 & 0xFF) * k);
-        return (r << 16) | (g << 8) | b;
     }
 
     private static float lerp(float a, float b, float t) {

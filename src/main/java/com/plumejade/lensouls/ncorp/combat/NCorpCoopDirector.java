@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.ncorp.combat;
 
+import com.plumejade.lensouls.boss.StunPauseHelper;
 import com.plumejade.lensouls.entity.Level2StaffBossEntity;
 import com.plumejade.lensouls.ncorp.entity.Level2StaffCloneEntity;
 import com.plumejade.lensouls.ncorp.network.NCorpVfxPacket;
@@ -64,7 +65,8 @@ public final class NCorpCoopDirector {
         if (clone == null || !clone.isAlive()) return;
 
         // ── 连携 3：经验错位（真身 2.5s 内掉血 >= 11% 最大生命 → 瞬时互换位置 + Glitch） ──
-        if (swapCooldown <= 0 && recentDamageTaken >= boss.getMaxHealth() * 0.11F && !boss.isSplitting()) {
+        boolean clonePaused = StunPauseHelper.isStunPaused(clone);
+        if (!clonePaused && swapCooldown <= 0 && recentDamageTaken >= boss.getMaxHealth() * 0.11F && !boss.isSplitting()) {
             swapCooldown = 260;
             recentDamageTaken = 0.0F;
             Vec3 bPos = boss.position();
@@ -100,7 +102,7 @@ public final class NCorpCoopDirector {
         }
 
         // ── 连携 1：交叉快门（真身开始蓄焦时，假身立刻冲步贴身逼走位） ──
-        if (boss.isEnframing() && clone.isReadyForCoop()) {
+        if (!clonePaused && boss.isEnframing() && clone.isReadyForCoop()) {
             clone.triggerCrossShutterRush(target);
         }
     }

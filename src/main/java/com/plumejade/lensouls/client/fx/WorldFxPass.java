@@ -90,7 +90,7 @@ public final class WorldFxPass {
                 if (warp) SpatialWarpOutlineRenderer.render(camera, identity, time, dt);
                 if (tether) GravityTetherRenderer.render(mc, camera, identity, time, dt, partialTick);
                 RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt);
+                if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt, event.getFrustum());
                 if (dots) SoulDotTargetRenderer.render(mc, camera, identity, time, dt);
                 if (blades) SoulBladeTrailRenderer.render(mc, camera, identity, time, dt);
                 if (bursts) WorldFxBursts.render(mc, camera, identity, time, dt);

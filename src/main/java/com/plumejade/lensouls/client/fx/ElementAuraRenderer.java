@@ -10,6 +10,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -216,7 +218,7 @@ public final class ElementAuraRenderer {
         return false;
     }
 
-    public static void render(Minecraft mc, Vec3 camera, Matrix4f pose, float time, float dt) {
+    static void render(Minecraft mc, Vec3 camera, Matrix4f pose, float time, float dt, Frustum frustum) {
         ClientLevel level = mc.level;
         if (level == null || mc.player == null || STATES.isEmpty()) return;
         boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
@@ -272,6 +274,12 @@ public final class ElementAuraRenderer {
 
             if (style == LenSoulsClient.AuraStyle.OFF) continue;
             if (wisp) {
+                st.wispTiming.advance(time, entityId, st.elAlpha);
+                // 裁剪只跳过提交。用插值后的中心，给离体碎焰及移动拖尾留出余量。
+                double margin = Math.max(scale, le.getBbWidth()) * 1.25 + 0.95;
+                if (frustum != null && !frustum.isVisible(new AABB(sample.x - margin, sample.y - margin,
+                        sample.z - margin, sample.x + margin, sample.y + le.getBbHeight() + margin,
+                        sample.z + margin))) continue;
                 ElementWisp.draw(auraBuf, pose, sample.subtract(camera), st.drift, le.getBbWidth(),
                         le.getBbHeight(), scale, entityId, st.elAlpha, time, st.wispTiming);
                 continue;

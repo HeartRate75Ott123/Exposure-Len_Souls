@@ -5,10 +5,10 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** 仅用于元素活性。每个元素占一个固定相位，增减状态时其它焰不会换位。 */
+/** 仅用于元素活性，按当前可见的元素轮流点火。 */
 final class ElementWisp {
     private static final int[] TINTS = {0xFF481F, 0x12DAFF, 0xFFB62A, 0xB456FF};
-    private static final int SEGMENTS = 36;
+    private static final int GRID = 72; // 36、24、12 段共用一张采样表
 
     // 从下摆、髋侧和腰后起笔。正负弧度分别控制左右回勾，升程以实体高度为单位。
     private record Sweep(float azimuth, float arc, float base, float rise, float bow) {}
@@ -21,9 +21,33 @@ final class ElementWisp {
             new Sweep( 4.46F, -4.08F, 0.09F, 0.71F, -0.015F)
     };
 
+    private record Sample(float x, float y, float z, float dx, float dy, float dz) {}
+    private static final Sample[][] CURVES = new Sample[SWEEPS.length][GRID + 1];
+    static {
+        for (int k = 0; k < SWEEPS.length; k++) {
+            Sweep path = SWEEPS[k];
+            for (int i = 0; i <= GRID; i++) {
+                float u = (float) i / GRID;
+                double turn = 4 * Math.PI * u;
+                double angle = path.arc * (u + 0.023 * Math.sin(turn));
+                float cs = (float) Math.cos(angle), sn = (float) Math.sin(angle);
+                float bend = (float) Math.sin(Math.PI * u);
+                float radial = 0.92F + 0.16F * bend - 0.17F * u * u;
+                float climb = u - 0.018F * bend * (1 - u);
+                float db = (float) (Math.PI * Math.cos(Math.PI * u));
+                float dr = 0.16F * db - 0.34F * u;
+                float da = path.arc * (float) (1 + 0.023 * 4 * Math.PI * Math.cos(turn));
+                CURVES[k][i] = new Sample(radial * cs, path.base + path.rise * climb + path.bow * bend,
+                        radial * sn, dr * cs - radial * da * sn,
+                        path.rise * (1 - 0.018F * (db * (1 - u) - bend)) + path.bow * db,
+                        dr * sn + radial * da * cs);
+            }
+        }
+    }
+
     private ElementWisp() {}
 
-    // 记录每道焰的起始时间。进出四色时仅改变下一次点火间隔，飞行中的焰不跳帧。
+    // 只调整后续发射间隔，已飞出的焰继续走自己的时间线。轮到空位直接跳过。
     static final class Timing {
         private final float[] started = new float[4];
         private final int[] beats = new int[4];
@@ -31,37 +55,55 @@ final class ElementWisp {
         private int slot;
 
         void advance(float time, int id, float[] alpha) {
-            boolean four = true;
-            for (float a : alpha) four &= a >= 0.015F;
-            float interval = four ? 0.25F : 0.125F;
-            if (Double.isNaN(next) || time - next > 1 || next - time > 0.25F) {
+            int mask = 0;
+            for (int i = 0; i < 4; i++) if (alpha[i] >= 0.015F) mask |= 1 << i;
+            if (mask == 0) return;
+            int count = Integer.bitCount(mask);
+            double interval = switch (count) {
+                case 1 -> 0.5;
+                case 2 -> 0.4;
+                case 3 -> 1.0 / 2.7;
+                default -> 1.0 / 3;
+            };
+            if (Double.isNaN(next) || time - next > 1 || next - time > 0.5) {
+                java.util.Arrays.fill(started, Float.NEGATIVE_INFINITY);
                 double phase = time / interval + (id & 255) * 0.692;
-                slot = (int) Math.floor(phase) - 3;
-                next = time - (phase - slot) * interval;
+                int first = (int) Math.floor(phase) - 1;
+                slot = Math.floorDiv(first, count) * 4;
+                for (int n = Math.floorMod(first, count); n > 0; slot++) {
+                    if ((mask & (1 << (-slot & 3))) != 0) n--;
+                }
+                next = time - (phase - first) * interval;
             }
             while (next <= time) {
-                int el = Math.floorMod(-slot, 4);
-                started[el] = (float) next;
-                beats[el] = (slot + el) / 4;
+                int el = -slot & 3;
                 slot++;
+                if ((mask & (1 << el)) == 0) continue;
+                started[el] = (float) next;
+                beats[el] = (slot - 1 + el) / 4;
                 next += interval;
             }
         }
     }
 
+    // 单线程渲染，quad 在返回前已把坐标写入顶点缓冲。
+    private static final Vector3f lo = new Vector3f(), hi = new Vector3f(), mid = new Vector3f();
+    private static final Vector3f nextLo = new Vector3f(), nextHi = new Vector3f(), nextMid = new Vector3f();
+    private static final Vector3f across = new Vector3f();
+
     static void draw(BufferBuilder buf, Matrix4f pose, Vec3 root, Vec3 drift, float width, float height,
                      float scale, int id, float[] alpha, float time, Timing timing) {
         float radius = Math.max(0.63F * scale, width * 0.79F);
-        timing.advance(time, id, alpha);
-        Vector3f lo = new Vector3f(), hi = new Vector3f(), nextLo = new Vector3f(), nextHi = new Vector3f();
-        Vector3f across = new Vector3f();
-        Vector3f mid = new Vector3f(), nextMid = new Vector3f();
+        float distance = (float) root.length() / Math.max(1F, scale);
+        int segments = distance < 16 ? 36 : distance < 32 ? 24 : 12;
+        float morph = segments == 36 ? ease((distance - 12) / 4) : ease((distance - 26) / 6);
         for (int el = 0; el < 4; el++) {
             if (alpha[el] < 0.015F) continue;
             int beat = timing.beats[el];
             float age = 2 * (time - timing.started[el]);
             if (age >= 1) continue;
-            Sweep path = SWEEPS[Math.floorMod(beat, SWEEPS.length)];
+            int pathIndex = Math.floorMod(beat, SWEEPS.length);
+            Sweep path = SWEEPS[pathIndex];
             double start = path.azimuth + (el - 1) * (Math.PI * 0.5) + id * 0.61;
             float lift = (el - 1.5F) * 0.025F;
             int color = TINTS[el];
@@ -71,40 +113,45 @@ final class ElementWisp {
                 float band = scale * 0.168F;
                 float sweep = ease(age / 0.36F) - 0.58F;
                 float variant = 4 * Math.floorMod(beat, 3);
-                for (int i = 0; i <= SEGMENTS; i++) {
-                    float u = (float) i / SEGMENTS;
+                double rotation = start + path.arc * 0.085 * sweep;
+                float c = radius * (float) Math.cos(rotation), s = radius * (float) Math.sin(rotation);
+                // 与 element_wisp.fsh 的 tip/tail 同步，保留插值段及柔光余量。
+                float first = 0.62F * ease((age - 0.23F) / 0.255F) - 0.015F;
+                float last = 0.12F + 0.88F * ease(age / 0.235F) + 0.015F;
+                float prevU = -1;
+                for (int i = Math.max(0, (int) (first * segments) - 1); i <= segments; i++) {
+                    // 每 1/12 圈内的多余节点逐渐并到下一节点，换档不跳位。
+                    float shift = segments == 36 ? (i % 3) * morph : segments == 24 ? (i % 2) * 3 * morph : 0;
+                    float grid = i * (GRID / segments) + shift;
+                    int idx = (int) grid;
+                    float u = grid / GRID;
+                    Sample a = CURVES[pathIndex][idx], b = CURVES[pathIndex][Math.min(idx + 1, GRID)];
+                    float f = grid - idx;
+                    float px = a.x + f * (b.x - a.x), pz = a.z + f * (b.z - a.z);
+                    float tx = a.dx + f * (b.dx - a.dx), tz = a.dz + f * (b.dz - a.dz);
                     float tail = 1 - u;
-                    double turn = 4 * Math.PI * u;
-                    double angle = start + path.arc * (u + 0.023 * Math.sin(turn) + 0.085F * sweep);
-                    float cs = (float) Math.cos(angle), sn = (float) Math.sin(angle);
-                    float bend = (float) Math.sin(Math.PI * u);
-                    float radial = radius * (0.92F + 0.16F * bend - 0.17F * u * u);
-                    float climb = u - 0.018F * bend * tail;
                     float lag = tail * tail * 0.56F;
-                    float x = (float) (root.x + cs * radial - drift.x * lag);
-                    float y = (float) (root.y + height * (path.base + lift + path.rise * climb
-                            + path.bow * bend + 0.048F * sweep) - drift.y * lag);
-                    float z = (float) (root.z + sn * radial - drift.z * lag);
+                    float x = (float) (root.x + c * px - s * pz - drift.x * lag);
+                    float y = (float) (root.y + height * (a.y + f * (b.y - a.y) + lift + 0.048F * sweep) - drift.y * lag);
+                    float z = (float) (root.z + s * px + c * pz - drift.z * lag);
                     // 用曲线切向和视线的叉积定宽。回勾处自然收窄，避免固定竖向偏移产生折面。
-                    float db = (float) (Math.PI * Math.cos(Math.PI * u));
-                    float dr = radius * (0.16F * db - 0.34F * u);
-                    float da = path.arc * (float) (1 + 0.023 * 4 * Math.PI * Math.cos(turn));
-                    float dx = dr * cs - radial * da * sn + (float) drift.x * tail * 1.12F;
-                    float dy = height * (path.rise * (1 - 0.018F * (db * tail - bend)) + path.bow * db)
-                            + (float) drift.y * tail * 1.12F;
-                    float dz = dr * sn + radial * da * cs + (float) drift.z * tail * 1.12F;
+                    float dx = c * tx - s * tz + (float) drift.x * tail * 1.12F;
+                    float dy = height * (a.dy + f * (b.dy - a.dy)) + (float) drift.y * tail * 1.12F;
+                    float dz = s * tx + c * tz + (float) drift.z * tail * 1.12F;
                     across.set(dx, dy, dz).cross(x, y, z);
                     float denom = (dx * dx + dy * dy + dz * dz) * (x * x + y * y + z * z);
                     across.mul(band * 1.19F / (float) Math.sqrt(across.lengthSquared() + 0.42F * denom + 1.0E-7F));
                     nextLo.set(x, y, z).sub(across);
                     nextHi.set(x, y, z).add(across);
                     nextMid.set(x, y, z);
-                    if (i > 0) {
+                    if (prevU >= 0) {
                         // 回勾内外侧弧长相差大，沿中心线分成两片，避免插值跨过弯心形成锯齿。
-                        float prev = variant + (float) (i - 1) / SEGMENTS;
+                        float prev = variant + prevU;
                         quad(buf, pose, lo, mid, nextLo, nextMid, prev, variant + u, color, opacity, -1 - age, age);
                         quad(buf, pose, mid, hi, nextMid, nextHi, prev, variant + u, color, opacity, age, 1 + age);
                     }
+                    if (u >= last) break;
+                    prevU = u;
                     lo.set(nextLo);
                     hi.set(nextHi);
                     mid.set(nextMid);

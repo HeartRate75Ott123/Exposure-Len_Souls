@@ -381,6 +381,19 @@ public final class WorldFxBursts {
             }
         }
 
+        // 仅金色命中使用，WorldFx.polyline 同步写入缓冲，绘制下一道前可复用。
+        private static final Vector3f[] GOLD_POINTS = goldVectors(6);
+        private static final Vector3f[] GOLD_FRAMES = goldVectors(6);
+        private static final Vector3f[] GOLD_CORNERS = goldVectors(5);
+        private static final Vector3f[] GOLD_AXES = goldVectors(5);
+        private static final float[] GOLD_FALLOFF = {1F, .864F, .728F, .592F, .456F, .32F};
+
+        private static Vector3f[] goldVectors(int count) {
+            Vector3f[] result = new Vector3f[count];
+            for (int i = 0; i < count; i++) result[i] = new Vector3f();
+            return result;
+        }
+
         private void renderGold(BufferBuilder buf, Matrix4f pose, Vector3f center, Vector3f right, Vector3f up, float scale, float time) {
             float size = scale * (0.90F + Math.max(0.25F, gold) * 0.40F);
             if (t < 0.11F) {
@@ -396,56 +409,68 @@ public final class WorldFxBursts {
                 WorldFx.polyline(buf, pose, line, null, 0.092F * size, 255, 168, 12, Math.round(248 * shoot * fade), new float[]{0F, 1F, 0F});
                 WorldFx.polyline(buf, pose, line, null, 0.032F * size, 255, 242, 185, Math.round(215 * shoot * fade), new float[]{0F, 1F, 0F});
             }
-            for (int layer = 0; layer < 2; layer++) {
-                float start = 0.14F + layer * 0.07F;
-                float dur = 0.68F - layer * 0.08F;
-                if (t < start || t > start + dur) continue;
-                float u = clamp01((t - start) / dur);
-                float ease = 1.0F - (1.0F - u) * (1.0F - u) * (1.0F - u);
-                float fade = 1.0F - smoothstep(0.52F, 1.0F, u);
-                float radius = size * (0.24F + ease * (1.12F - layer * 0.24F));
-                Vector3f[] corners = {
-                        new Vector3f(center).fma(radius, up), new Vector3f(center).fma(radius, right),
-                        new Vector3f(center).fma(-radius, up), new Vector3f(center).fma(-radius, right)
-                };
-                int a = Math.round(240 * fade * (layer == 0 ? 1.0F : 0.80F));
-                for (int i = 0; i < 4; i++) {
-                    WorldFx.segment(buf, pose, corners[i], corners[(i + 1) & 3],
-                            size * (0.062F - 0.020F * layer) * (0.55F + 0.45F * fade),
-                            255, 165 + 45 * layer, 14, a);
+            float remaining = 1 - clamp01((t - 0.14F) / 0.68F);
+            float outer = size * (1.10F - 0.86F * remaining * remaining * remaining);
+            float turn = (float) Math.toRadians(8) * smoothstep(0.23F, 0.45F, t)
+                    * (1 - smoothstep(0.45F, 0.77F, t));
+            float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
+            if (t >= 0.14F && t < 0.82F) {
+                float fade = 1.0F - smoothstep(0.52F, 1.0F, 1 - remaining);
+                for (int layer = 0; layer < 2; layer++) {
+                    boolean inner = layer == 1;
+                    float strength = inner ? 0.80F * smoothstep(0.23F, 0.32F, t) : 1.0F;
+                    int a = Math.round(240 * fade * strength);
+                    if (a == 0) continue;
+                    float radius = inner ? outer * 0.70F : outer;
+                    // 内框轻转 8° 后归位，给远处最大 2.4 倍线宽留间距。
+                    float c = inner ? cos : 1, s = inner ? sin : 0;
+                    GOLD_AXES[0].set(up).mul(c).fma(s, right);
+                    GOLD_AXES[1].set(right).mul(c).fma(-s, up);
+                    GOLD_AXES[2].set(GOLD_AXES[0]).negate();
+                    GOLD_AXES[3].set(GOLD_AXES[1]).negate();
+                    GOLD_AXES[4].set(GOLD_AXES[0]);
+                    for (int i = 0; i < 5; i++) GOLD_CORNERS[i].set(center).fma(radius, GOLD_AXES[i]);
+                    float width = outer * (inner ? 0.030F : 0.044F) * (0.55F + 0.45F * fade);
+                    WorldFx.polyline(buf, pose, GOLD_CORNERS, GOLD_AXES, width, 255, 165 + 45 * layer, 14, a, null);
                 }
             }
             if (t >= 0.20F && t < 0.85F) {
                 float u = clamp01((t - 0.20F) / 0.65F);
                 float ease = 1.0F - (1.0F - u) * (1.0F - u);
                 float env = smoothstep(0.0F, 0.12F, u) * (1.0F - smoothstep(0.42F, 1.0F, u));
-                WorldFx.ring(buf, pose, center, right, up, (0.28F + ease * 0.92F) * size,
-                        size * (0.052F - 0.032F * u), 255, 184, 24, Math.round(215 * env), 44);
-                for (int sector = 0; sector < 4; sector++) {
-                    float sweep = 1.18F * (1.0F - smoothstep(0.35F, 0.96F, u));
-                    if (sweep > 0.03F) {
-                        WorldFx.arc(buf, pose, center, right, up, size * (0.34F + 0.88F * ease),
-                                sector * 1.570796F + 0.58F * ease, sweep, 0.044F * size, 0xFFB818, Math.round(220 * env), 12);
-                    }
-                }
+                int a = Math.round(215 * env);
+                if (a == 0) return;
                 float arcLen = 0.88F * scale * ease;
                 float lw = 0.056F * (0.72F + 0.35F * scale);
+                Vector3f dir = new Vector3f(), perp = new Vector3f();
                 for (int i = 0; i < angles.length; i++) {
                     float dx = (float) Math.cos(angles[i]), dy = (float) Math.sin(angles[i]);
-                    Vector3f dir = new Vector3f(right).mul(dx).add(new Vector3f(up).mul(dy));
-                    Vector3f perp = new Vector3f(right).mul(-dy).add(new Vector3f(up).mul(dx));
-                    int segs = 6;
-                    Vector3f[] pts = new Vector3f[segs];
-                    float[] al = new float[segs];
+                    dir.set(right).mul(dx).fma(dy, up);
+                    perp.set(right).mul(-dy).fma(dx, up);
+                    // 按放电方向与旋转后内框的交点限长，避免电弧末端搭到内框上。
+                    float localX = dx * cos - dy * sin, localY = dx * sin + dy * cos;
+                    float reach = Math.abs(localX) + Math.abs(localY);
+                    float len = Math.min(arcLen * lengths[i], outer * 0.58F / reach);
+                    int segs = GOLD_POINTS.length;
                     for (int s = 0; s < segs; s++) {
                         float q = (float) s / (segs - 1);
                         float jag = (float) Math.sin(q * 11.0 + i * 2.5 + time * 19.0) * 0.11F * scale * (float) Math.sin(Math.PI * q);
-                        pts[s] = new Vector3f(center).fma(arcLen * lengths[i] * q, dir).fma(jag + bends[i] * scale * q * q, perp);
-                        al[s] = (1.0F - q * 0.68F);
+                        float side = jag + bends[i] * scale * q * q;
+                        float along = len * q;
+                        float extent = Math.abs(along * localX - side * localY) + Math.abs(along * localY + side * localX);
+                        float shrink = extent > outer * 0.58F ? outer * 0.58F / extent : 1;
+                        GOLD_POINTS[s].set(center).fma(along * shrink, dir).fma(side * shrink, perp);
                     }
-                    int a = Math.round(215 * env);
-                    WorldFx.polyline(buf, pose, pts, null, lw, 255, 174, 16, a, al);
-                    WorldFx.polyline(buf, pose, pts, null, lw * 0.28F, 255, 240, 140, Math.round(a * 0.65F), al);
+                    for (int s = 0; s < segs; s++) {
+                        Vector3f tangent = GOLD_FRAMES[s].set(GOLD_POINTS[Math.min(s + 1, segs - 1)])
+                                .sub(GOLD_POINTS[Math.max(0, s - 1)]);
+                        tangent.cross(GOLD_POINTS[s]).negate();
+                        if (tangent.lengthSquared() < 1.0E-10F) tangent.set(perp);
+                        else tangent.normalize();
+                        if (s > 0 && tangent.dot(GOLD_FRAMES[s - 1]) < 0) tangent.negate();
+                    }
+                    WorldFx.polyline(buf, pose, GOLD_POINTS, GOLD_FRAMES, lw, 255, 174, 16, a, GOLD_FALLOFF);
+                    WorldFx.polyline(buf, pose, GOLD_POINTS, GOLD_FRAMES, lw * 0.28F, 255, 240, 140, Math.round(a * 0.65F), GOLD_FALLOFF);
                 }
             }
         }

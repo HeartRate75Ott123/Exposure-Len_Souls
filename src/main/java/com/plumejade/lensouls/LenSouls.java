@@ -63,6 +63,8 @@ public class LenSouls {
         com.plumejade.lensouls.feather.FeatherAttachments.register(modEventBus);
         // 照片图鉴（解锁表 / 收藏 / 点击规则，玩家附件，copyOnDeath）
         com.plumejade.lensouls.photogallery.PhotoGalleryAttachments.register(modEventBus);
+        // 一切唯心玩家附件（默认休眠，关闭时不主动写入存档）
+        com.plumejade.lensouls.mindworld.MindWorldAttachments.register(modEventBus);
         ModEntities.register(modEventBus);
         // ---- 季沧癸·海洋族冒险家·扭曲：实体、音效与终焉五指悬庭结构 ----
         com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
@@ -208,6 +210,12 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.wenjing.entity.WenJingEntity.class);
         // 特化实体信息 HUD：服务端按需目标同步
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.TargetHudServerTracker.class);
+        // 汇流来世（Confluence）可选精简兼容层：仅在检测到 confluence 时注册，无编译期依赖
+        if (net.neoforged.fml.ModList.get().isLoaded("confluence")) {
+            NeoForge.EVENT_BUS.register(com.plumejade.lensouls.compat.confluence.ConfluenceServerCompat.class);
+        }
+        // 装备套装原生空模块（S1-S3，正式规则为空，零副作用）
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.equipset.EquipmentSetManager.class);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -245,6 +253,10 @@ public class LenSouls {
         com.plumejade.lensouls.effect.SoulDotEffect.clearAll();
         com.plumejade.lensouls.handler.TargetHudServerTracker.clearAll();
         com.plumejade.lensouls.ncorp.combat.NCorpPinningNailState.clearAll();
+        com.plumejade.lensouls.equipset.EquipmentSetManager.clearAll();
+        com.plumejade.lensouls.mindworld.MindWorldManager.clearAll();
+        com.plumejade.lensouls.handler.CopySoulSealHandler.clearAll();
+        com.plumejade.lensouls.reinforce.BeyondDimensionsCompat.clearReentryGuards();
     }
 
     /**
@@ -264,6 +276,10 @@ public class LenSouls {
         event.addListener(new com.plumejade.lensouls.reinforce.ReinforceDataLoader());
         // 羽毛槽「可放入物品」列表（数据驱动，方便后续追加羽毛）
         event.addListener(new com.plumejade.lensouls.feather.FeatherSlotLoader());
+        // 装备套装规则加载器（正式规则目录为空，空表零开销）
+        event.addListener(new com.plumejade.lensouls.equipset.EquipmentSetLoader());
+        // 一切唯心结构分类加载器（默认关闭，正式规则目录为空）
+        event.addListener(new com.plumejade.lensouls.mindworld.MindWorldStructureLoader());
     }
 
     /**

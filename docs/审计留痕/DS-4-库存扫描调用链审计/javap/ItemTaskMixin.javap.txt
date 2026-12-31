@@ -1,0 +1,235 @@
+Compiled from "ItemTaskMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.ItemTaskMixin {
+  public com.plumejade.plumesftbcompat.mixin.ItemTaskMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void plumesftbcompat$submitOnce(dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_0
+       1: checkcast     #7                  // class dev/ftb/mods/ftbquests/quest/task/ItemTask
+       4: astore        5
+       6: aload         5
+       8: invokevirtual #9                  // Method dev/ftb/mods/ftbquests/quest/task/ItemTask.consumesResources:()Z
+      11: ifeq          21
+      14: aload_3
+      15: invokevirtual #13                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      18: ifne          22
+      21: return
+      22: aload         5
+      24: invokevirtual #18                 // Method dev/ftb/mods/ftbquests/quest/task/ItemTask.isTaskScreenOnly:()Z
+      27: ifne          79
+      30: aload         5
+      32: aload_1
+      33: invokestatic  #21                 // Method checkTaskSequence:(Ldev/ftb/mods/ftbquests/quest/task/Task;Ldev/ftb/mods/ftbquests/quest/TeamData;)Z
+      36: ifeq          79
+      39: aload_1
+      40: aload         5
+      42: invokevirtual #27                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      45: ifne          79
+      48: aload_1
+      49: invokevirtual #33                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isLocked:()Z
+      52: ifne          79
+      55: aload         5
+      57: invokevirtual #36                 // Method dev/ftb/mods/ftbquests/quest/task/ItemTask.getItemStack:()Lnet/minecraft/world/item/ItemStack;
+      60: invokevirtual #40                 // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+      63: instanceof    #44                 // class dev/ftb/mods/ftbquests/item/MissingItem
+      66: ifne          79
+      69: aload_3
+      70: invokevirtual #40                 // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+      73: instanceof    #44                 // class dev/ftb/mods/ftbquests/item/MissingItem
+      76: ifeq          85
+      79: aload         4
+      81: invokevirtual #46                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+      84: return
+      85: aload         5
+      87: invokevirtual #51                 // Method dev/ftb/mods/ftbquests/quest/task/ItemTask.getMaxProgress:()J
+      90: aload_1
+      91: aload         5
+      93: invokevirtual #55                 // Method dev/ftb/mods/ftbquests/quest/TeamData.getProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;)J
+      96: lsub
+      97: lstore        6
+      99: lload         6
+     101: lconst_0
+     102: lcmp
+     103: ifgt          112
+     106: aload         4
+     108: invokevirtual #46                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+     111: return
+     112: aload_2
+     113: aload         5
+     115: lload         6
+     117: invokestatic  #59                 // Method consumeFromInventory:(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Predicate;J)J
+     120: lstore        8
+     122: lload         8
+     124: lload         6
+     126: lcmp
+     127: ifge          144
+     130: aload_2
+     131: aload         5
+     133: lload         6
+     135: lload         8
+     137: lsub
+     138: invokestatic  #63                 // Method com/plumejade/plumesftbcompat/storage/StorageBridges.extractMatching:(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Predicate;J)J
+     141: goto          145
+     144: lconst_0
+     145: lstore        10
+     147: lload         8
+     149: lload         10
+     151: ladd
+     152: lstore        12
+     154: lload         12
+     156: lconst_0
+     157: lcmp
+     158: ifle          236
+     161: aload_1
+     162: aload         5
+     164: lload         12
+     166: invokevirtual #68                 // Method dev/ftb/mods/ftbquests/quest/TeamData.addProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;J)V
+     169: aload_2
+     170: invokevirtual #72                 // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+     173: invokevirtual #78                 // Method net/minecraft/world/entity/player/Inventory.setChanged:()V
+     176: aload_2
+     177: getfield      #83                 // Field net/minecraft/server/level/ServerPlayer.containerMenu:Lnet/minecraft/world/inventory/AbstractContainerMenu;
+     180: invokevirtual #87                 // Method net/minecraft/world/inventory/AbstractContainerMenu.broadcastChanges:()V
+     183: lload         10
+     185: lconst_0
+     186: lcmp
+     187: ifle          236
+     190: getstatic     #92                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     193: ldc           #98                 // String [{}] item task {} submitted {} from inventory, {} from remote storage
+     195: iconst_4
+     196: anewarray     #2                  // class java/lang/Object
+     199: dup
+     200: iconst_0
+     201: ldc           #100                // String plumes_ftb_compat
+     203: aastore
+     204: dup
+     205: iconst_1
+     206: aload         5
+     208: getfield      #102                // Field dev/ftb/mods/ftbquests/quest/task/ItemTask.id:J
+     211: invokestatic  #106                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     214: aastore
+     215: dup
+     216: iconst_2
+     217: lload         8
+     219: invokestatic  #106                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     222: aastore
+     223: dup
+     224: iconst_3
+     225: lload         10
+     227: invokestatic  #106                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     230: aastore
+     231: invokeinterface #112,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;[Ljava/lang/Object;)V
+     236: aload         4
+     238: invokevirtual #46                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+     241: return
+
+  private static boolean checkTaskSequence(dev.ftb.mods.ftbquests.quest.task.Task, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_0
+       1: invokevirtual #118                // Method dev/ftb/mods/ftbquests/quest/task/Task.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: invokevirtual #124                // Method dev/ftb/mods/ftbquests/quest/Quest.getRequireSequentialTasks:()Z
+       7: ifne          12
+      10: iconst_1
+      11: ireturn
+      12: aload_0
+      13: invokevirtual #118                // Method dev/ftb/mods/ftbquests/quest/task/Task.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      16: invokevirtual #129                // Method dev/ftb/mods/ftbquests/quest/Quest.getTasksAsList:()Ljava/util/List;
+      19: astore_2
+      20: aload_2
+      21: aload_0
+      22: invokeinterface #133,  2          // InterfaceMethod java/util/List.indexOf:(Ljava/lang/Object;)I
+      27: istore_3
+      28: iload_3
+      29: iflt          59
+      32: iload_3
+      33: ifeq          55
+      36: aload_1
+      37: aload_2
+      38: iload_3
+      39: iconst_1
+      40: isub
+      41: invokeinterface #139,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      46: checkcast     #143                // class dev/ftb/mods/ftbquests/quest/QuestObject
+      49: invokevirtual #27                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      52: ifeq          59
+      55: iconst_1
+      56: goto          60
+      59: iconst_0
+      60: ireturn
+
+  private static long consumeFromInventory(net.minecraft.server.level.ServerPlayer, java.util.function.Predicate<net.minecraft.world.item.ItemStack>, long);
+    Code:
+       0: lconst_0
+       1: lstore        4
+       3: aload_0
+       4: invokevirtual #72                 // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+       7: getfield      #145                // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+      10: astore        6
+      12: iconst_0
+      13: istore        7
+      15: iload         7
+      17: aload         6
+      19: invokeinterface #149,  1          // InterfaceMethod java/util/List.size:()I
+      24: if_icmpge     154
+      27: lload         4
+      29: lload_2
+      30: lcmp
+      31: ifge          154
+      34: aload         6
+      36: iload         7
+      38: invokeinterface #139,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      43: checkcast     #14                 // class net/minecraft/world/item/ItemStack
+      46: astore        8
+      48: aload         8
+      50: invokevirtual #13                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      53: ifne          148
+      56: aload_1
+      57: aload         8
+      59: invokeinterface #153,  2          // InterfaceMethod java/util/function/Predicate.test:(Ljava/lang/Object;)Z
+      64: ifne          70
+      67: goto          148
+      70: aload         8
+      72: invokevirtual #159                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      75: i2l
+      76: lload_2
+      77: lload         4
+      79: lsub
+      80: invokestatic  #162                // Method java/lang/Math.min:(JJ)J
+      83: l2i
+      84: istore        9
+      86: iload         9
+      88: ifgt          94
+      91: goto          148
+      94: aload         8
+      96: invokevirtual #168                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+      99: astore        10
+     101: aload         10
+     103: aload         8
+     105: invokevirtual #159                // Method net/minecraft/world/item/ItemStack.getCount:()I
+     108: iload         9
+     110: isub
+     111: invokevirtual #171                // Method net/minecraft/world/item/ItemStack.setCount:(I)V
+     114: aload         6
+     116: iload         7
+     118: aload         10
+     120: invokevirtual #13                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     123: ifeq          132
+     126: getstatic     #175                // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+     129: goto          134
+     132: aload         10
+     134: invokeinterface #179,  3          // InterfaceMethod java/util/List.set:(ILjava/lang/Object;)Ljava/lang/Object;
+     139: pop
+     140: lload         4
+     142: iload         9
+     144: i2l
+     145: ladd
+     146: lstore        4
+     148: iinc          7, 1
+     151: goto          15
+     154: lload         4
+     156: lreturn
+}

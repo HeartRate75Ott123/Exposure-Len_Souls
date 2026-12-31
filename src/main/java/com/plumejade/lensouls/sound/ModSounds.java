@@ -32,6 +32,14 @@ public class ModSounds {
             SOUNDS.register("boss.toughness_change", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "boss.toughness_change")));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOUGHNESS_GOLD =
+            SOUNDS.register("boss.toughness_gold", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "boss.toughness_gold")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> TOUGHNESS_BREAK =
+            SOUNDS.register("boss.toughness_break", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "boss.toughness_break")));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> TOUGHNESS_FAIL =
             SOUNDS.register("boss.toughness_fail", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "boss.toughness_fail")));

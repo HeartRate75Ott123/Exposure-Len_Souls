@@ -1,0 +1,67 @@
+Compiled from "AutoClaimContext.java"
+public final class com.plumejade.plumesftbcompat.util.AutoClaimContext {
+  private static final java.lang.ThreadLocal<java.lang.Integer> DEPTH;
+
+  private com.plumejade.plumesftbcompat.util.AutoClaimContext();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void enter();
+    Code:
+       0: getstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+       3: getstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+       6: invokevirtual #13                 // Method java/lang/ThreadLocal.get:()Ljava/lang/Object;
+       9: checkcast     #19                 // class java/lang/Integer
+      12: invokevirtual #21                 // Method java/lang/Integer.intValue:()I
+      15: iconst_1
+      16: iadd
+      17: invokestatic  #25                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      20: invokevirtual #29                 // Method java/lang/ThreadLocal.set:(Ljava/lang/Object;)V
+      23: return
+
+  public static void exit();
+    Code:
+       0: getstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+       3: invokevirtual #13                 // Method java/lang/ThreadLocal.get:()Ljava/lang/Object;
+       6: checkcast     #19                 // class java/lang/Integer
+       9: invokevirtual #21                 // Method java/lang/Integer.intValue:()I
+      12: istore_0
+      13: getstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+      16: iload_0
+      17: ifle          26
+      20: iload_0
+      21: iconst_1
+      22: isub
+      23: goto          27
+      26: iconst_0
+      27: invokestatic  #25                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      30: invokevirtual #29                 // Method java/lang/ThreadLocal.set:(Ljava/lang/Object;)V
+      33: return
+
+  public static boolean isCompleting();
+    Code:
+       0: getstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+       3: invokevirtual #13                 // Method java/lang/ThreadLocal.get:()Ljava/lang/Object;
+       6: checkcast     #19                 // class java/lang/Integer
+       9: invokevirtual #21                 // Method java/lang/Integer.intValue:()I
+      12: ifle          19
+      15: iconst_1
+      16: goto          20
+      19: iconst_0
+      20: ireturn
+
+  private static java.lang.Integer lambda$static$0();
+    Code:
+       0: iconst_0
+       1: invokestatic  #25                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+       4: areturn
+
+  static {};
+    Code:
+       0: invokedynamic #33,  0             // InvokeDynamic #0:get:()Ljava/util/function/Supplier;
+       5: invokestatic  #36                 // Method java/lang/ThreadLocal.withInitial:(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;
+       8: putstatic     #7                  // Field DEPTH:Ljava/lang/ThreadLocal;
+      11: return
+}

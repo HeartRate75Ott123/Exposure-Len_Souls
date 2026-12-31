@@ -1,0 +1,96 @@
+Compiled from "TeamDataMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.TeamDataMixin {
+  public com.plumejade.plumesftbcompat.mixin.TeamDataMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void plumesftbcompat$autoClaimForTriggerOnly(dev.ftb.mods.ftbquests.quest.Quest, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_0
+       1: checkcast     #7                  // class dev/ftb/mods/ftbquests/quest/TeamData
+       4: astore_3
+       5: aload_2
+       6: invokevirtual #9                  // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+       9: invokestatic  #14                 // Method com/plumejade/plumesftbcompat/util/AutoClaimContext.isCompleting:()Z
+      12: ifne          16
+      15: return
+      16: aload_1
+      17: invokevirtual #20                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+      20: invokeinterface #26,  1           // InterfaceMethod java/util/Collection.isEmpty:()Z
+      25: ifne          36
+      28: aload_3
+      29: aload_1
+      30: invokevirtual #31                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      33: ifne          37
+      36: return
+      37: getstatic     #35                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      40: ifnonnull     44
+      43: return
+      44: getstatic     #35                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      47: invokevirtual #41                 // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getCurrentPlayer:()Lnet/minecraft/server/level/ServerPlayer;
+      50: astore        4
+      52: aload         4
+      54: ifnonnull     58
+      57: return
+      58: aload_1
+      59: invokevirtual #20                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+      62: invokeinterface #45,  1           // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      67: astore        5
+      69: aload         5
+      71: invokeinterface #49,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      76: ifeq          190
+      79: aload         5
+      81: invokeinterface #54,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      86: checkcast     #58                 // class dev/ftb/mods/ftbquests/quest/reward/Reward
+      89: astore        6
+      91: aload         6
+      93: invokevirtual #60                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getAutoClaimType:()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+      96: astore        7
+      98: aload         7
+     100: getstatic     #64                 // Field dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.DISABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+     103: if_acmpne     109
+     106: goto          69
+     109: aload         7
+     111: getstatic     #70                 // Field dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.ENABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+     114: if_acmpne     121
+     117: iconst_1
+     118: goto          122
+     121: iconst_0
+     122: istore        8
+     124: aload_3
+     125: aload         4
+     127: aload         6
+     129: iload         8
+     131: invokevirtual #73                 // Method dev/ftb/mods/ftbquests/quest/TeamData.claimReward:(Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/quest/reward/Reward;Z)V
+     134: getstatic     #77                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     137: ldc           #83                 // String [{}] auto-claimed reward {} of quest {} for trigger player {}
+     139: iconst_4
+     140: anewarray     #2                  // class java/lang/Object
+     143: dup
+     144: iconst_0
+     145: ldc           #85                 // String plumes_ftb_compat
+     147: aastore
+     148: dup
+     149: iconst_1
+     150: aload         6
+     152: getfield      #87                 // Field dev/ftb/mods/ftbquests/quest/reward/Reward.id:J
+     155: invokestatic  #91                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     158: aastore
+     159: dup
+     160: iconst_2
+     161: aload_1
+     162: getfield      #97                 // Field dev/ftb/mods/ftbquests/quest/Quest.id:J
+     165: invokestatic  #91                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     168: aastore
+     169: dup
+     170: iconst_3
+     171: aload         4
+     173: invokevirtual #98                 // Method net/minecraft/server/level/ServerPlayer.getName:()Lnet/minecraft/network/chat/Component;
+     176: invokeinterface #104,  1          // InterfaceMethod net/minecraft/network/chat/Component.getString:()Ljava/lang/String;
+     181: aastore
+     182: invokeinterface #110,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;[Ljava/lang/Object;)V
+     187: goto          69
+     190: return
+}

@@ -1,0 +1,177 @@
+Compiled from "NetTerminalItem.java"
+public class com.wintercogs.beyonddimensions.common.item.NetTerminalItem extends com.wintercogs.beyonddimensions.common.item.NetedItem implements net.minecraft.world.MenuProvider {
+  public static final java.util.Map<net.minecraft.world.entity.player.Player, com.wintercogs.beyonddimensions.common.item.NetTerminalItem$MenuTriggerContext> contextMap;
+
+  public com.wintercogs.beyonddimensions.common.item.NetTerminalItem(net.minecraft.world.item.Item$Properties);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_1
+       3: invokevirtual #1                  // Method net/minecraft/world/item/Item$Properties.stacksTo:(I)Lnet/minecraft/world/item/Item$Properties;
+       6: invokespecial #7                  // Method com/wintercogs/beyonddimensions/common/item/NetedItem."<init>":(Lnet/minecraft/world/item/Item$Properties;)V
+       9: return
+
+  public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: invokespecial #13                 // Method com/wintercogs/beyonddimensions/common/item/NetedItem.use:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;
+       7: pop
+       8: aload_2
+       9: aload_3
+      10: invokevirtual #17                 // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+      13: astore        4
+      15: aload_3
+      16: getstatic     #23                 // Field net/minecraft/world/InteractionHand.MAIN_HAND:Lnet/minecraft/world/InteractionHand;
+      19: if_acmpne     29
+      22: aload_2
+      23: invokevirtual #29                 // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+      26: ifeq          35
+      29: aload         4
+      31: invokestatic  #33                 // Method net/minecraft/world/InteractionResultHolder.fail:(Ljava/lang/Object;)Lnet/minecraft/world/InteractionResultHolder;
+      34: areturn
+      35: aload_1
+      36: invokevirtual #39                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      39: ifne          164
+      42: aload         4
+      44: getstatic     #44                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.CRAFT_SLOTS:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      47: invokevirtual #50                 // Method net/minecraft/world/item/ItemStack.get:(Ljava/util/function/Supplier;)Ljava/lang/Object;
+      50: ifnonnull     77
+      53: aload         4
+      55: getstatic     #44                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.CRAFT_SLOTS:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      58: new           #56                 // class com/wintercogs/beyonddimensions/common/component/ItemStackContents
+      61: dup
+      62: bipush        9
+      64: getstatic     #58                 // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+      67: invokestatic  #62                 // Method net/minecraft/core/NonNullList.withSize:(ILjava/lang/Object;)Lnet/minecraft/core/NonNullList;
+      70: invokespecial #68                 // Method com/wintercogs/beyonddimensions/common/component/ItemStackContents."<init>":(Lnet/minecraft/core/NonNullList;)V
+      73: invokevirtual #71                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      76: pop
+      77: aload         4
+      79: getstatic     #75                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      82: iconst_m1
+      83: invokestatic  #78                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      86: invokevirtual #84                 // Method net/minecraft/world/item/ItemStack.getOrDefault:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      89: checkcast     #79                 // class java/lang/Integer
+      92: invokevirtual #87                 // Method java/lang/Integer.intValue:()I
+      95: iflt          155
+      98: aload         4
+     100: getstatic     #75                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+     103: iconst_m1
+     104: invokestatic  #78                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     107: invokevirtual #84                 // Method net/minecraft/world/item/ItemStack.getOrDefault:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+     110: checkcast     #79                 // class java/lang/Integer
+     113: invokevirtual #87                 // Method java/lang/Integer.intValue:()I
+     116: invokestatic  #91                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromId:(I)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+     119: astore        5
+     121: aload         5
+     123: ifnull        152
+     126: getstatic     #97                 // Field contextMap:Ljava/util/Map;
+     129: aload_2
+     130: new           #103                // class com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext
+     133: dup
+     134: aload_3
+     135: aload         4
+     137: invokespecial #105                // Method com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext."<init>":(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V
+     140: invokeinterface #108,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     145: pop
+     146: aload_2
+     147: aload_0
+     148: invokevirtual #114                // Method net/minecraft/world/entity/player/Player.openMenu:(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;
+     151: pop
+     152: goto          164
+     155: aload_2
+     156: ldc           #118                // String msg.beyonddimensions.item_need_bound
+     158: invokestatic  #120                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+     161: invokevirtual #126                // Method net/minecraft/world/entity/player/Player.sendSystemMessage:(Lnet/minecraft/network/chat/Component;)V
+     164: aload         4
+     166: aload_1
+     167: invokevirtual #39                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+     170: invokestatic  #130                // Method net/minecraft/world/InteractionResultHolder.sidedSuccess:(Ljava/lang/Object;Z)Lnet/minecraft/world/InteractionResultHolder;
+     173: areturn
+
+  public net.minecraft.network.chat.Component getDisplayName();
+    Code:
+       0: ldc           #134                // String menu.title.beyonddimensions.dimensionnetmenu
+       2: invokestatic  #120                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+       5: areturn
+
+  public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.entity.player.Player);
+    Code:
+       0: getstatic     #97                 // Field contextMap:Ljava/util/Map;
+       3: aload_3
+       4: invokeinterface #136,  2          // InterfaceMethod java/util/Map.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+       9: checkcast     #103                // class com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext
+      12: astore        4
+      14: aload         4
+      16: ifnonnull     40
+      19: new           #103                // class com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext
+      22: dup
+      23: aload_3
+      24: invokevirtual #140                // Method net/minecraft/world/entity/player/Player.getUsedItemHand:()Lnet/minecraft/world/InteractionHand;
+      27: aload_3
+      28: aload_3
+      29: invokevirtual #140                // Method net/minecraft/world/entity/player/Player.getUsedItemHand:()Lnet/minecraft/world/InteractionHand;
+      32: invokevirtual #17                 // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+      35: invokespecial #105                // Method com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext."<init>":(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V
+      38: astore        4
+      40: aload         4
+      42: getfield      #144                // Field com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext.stack:Lnet/minecraft/world/item/ItemStack;
+      45: invokevirtual #147                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+      48: aload_0
+      49: if_acmpne     66
+      52: aload         4
+      54: getfield      #144                // Field com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext.stack:Lnet/minecraft/world/item/ItemStack;
+      57: getstatic     #75                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      60: invokevirtual #151                // Method net/minecraft/world/item/ItemStack.has:(Ljava/util/function/Supplier;)Z
+      63: ifne          68
+      66: aconst_null
+      67: areturn
+      68: aload         4
+      70: getfield      #144                // Field com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext.stack:Lnet/minecraft/world/item/ItemStack;
+      73: getstatic     #75                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      76: iconst_m1
+      77: invokestatic  #78                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      80: invokevirtual #84                 // Method net/minecraft/world/item/ItemStack.getOrDefault:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      83: checkcast     #79                 // class java/lang/Integer
+      86: invokevirtual #87                 // Method java/lang/Integer.intValue:()I
+      89: invokestatic  #91                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromId:(I)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+      92: astore        5
+      94: aload         5
+      96: ifnonnull     101
+      99: aconst_null
+     100: areturn
+     101: new           #155                // class com/wintercogs/beyonddimensions/common/menu/DimensionsCraftMenuTerminal
+     104: dup
+     105: iload_1
+     106: aload_2
+     107: aload         5
+     109: invokevirtual #157                // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getUnifiedStorage:()Lcom/wintercogs/beyonddimensions/api/dimensionnet/UnifiedStorage;
+     112: aload         4
+     114: getfield      #144                // Field com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext.stack:Lnet/minecraft/world/item/ItemStack;
+     117: getstatic     #44                 // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.CRAFT_SLOTS:Lnet/neoforged/neoforge/registries/DeferredHolder;
+     120: invokevirtual #50                 // Method net/minecraft/world/item/ItemStack.get:(Ljava/util/function/Supplier;)Ljava/lang/Object;
+     123: checkcast     #56                 // class com/wintercogs/beyonddimensions/common/component/ItemStackContents
+     126: invokevirtual #161                // Method com/wintercogs/beyonddimensions/common/component/ItemStackContents.contents:()Lnet/minecraft/core/NonNullList;
+     129: aload         4
+     131: getfield      #144                // Field com/wintercogs/beyonddimensions/common/item/NetTerminalItem$MenuTriggerContext.stack:Lnet/minecraft/world/item/ItemStack;
+     134: aconst_null
+     135: invokespecial #165                // Method com/wintercogs/beyonddimensions/common/menu/DimensionsCraftMenuTerminal."<init>":(ILnet/minecraft/world/entity/player/Inventory;Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;)V
+     138: areturn
+
+  public boolean shouldTriggerClientSideContainerClosingOnOpen();
+    Code:
+       0: aload_0
+       1: invokespecial #168                // InterfaceMethod net/minecraft/world/MenuProvider.shouldTriggerClientSideContainerClosingOnOpen:()Z
+       4: ireturn
+
+  static {};
+    Code:
+       0: new           #173                // class java/util/WeakHashMap
+       3: dup
+       4: invokespecial #175                // Method java/util/WeakHashMap."<init>":()V
+       7: putstatic     #97                 // Field contextMap:Ljava/util/Map;
+      10: return
+}

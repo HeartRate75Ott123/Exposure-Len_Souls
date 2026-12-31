@@ -35,6 +35,12 @@
       }
     ]
   },
+  "boss.toughness_gold": {
+    "sounds": ["lensouls:boss/toughness_gold"]
+  },
+  "boss.toughness_break": {
+    "sounds": ["lensouls:boss/toughness_break"]
+  },
   "boss.toughness_change": {
     "sounds": [
       {

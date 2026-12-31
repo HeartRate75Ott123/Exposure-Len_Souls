@@ -1,0 +1,154 @@
+Compiled from "FTBQuestsInventoryListener.java"
+public class dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener implements net.minecraft.world.inventory.ContainerListener {
+  public final net.minecraft.server.level.ServerPlayer player;
+
+  public dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener(net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: aload_0
+       1: invokespecial #25                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #27                 // Field player:Lnet/minecraft/server/level/ServerPlayer;
+       9: return
+
+  public static void detect(net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack, long);
+    Code:
+       0: getstatic     #39                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: astore        4
+       5: aload         4
+       7: ifnull        17
+      10: aload_0
+      11: invokestatic  #45                 // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+      14: ifeq          18
+      17: return
+      18: aload_1
+      19: invokevirtual #51                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      22: ifeq          33
+      25: aload         4
+      27: invokevirtual #55                 // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getSubmitTasks:()Ljava/util/List;
+      30: goto          38
+      33: aload         4
+      35: invokevirtual #58                 // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getCraftingTasks:()Ljava/util/List;
+      38: astore        5
+      40: aload         5
+      42: invokeinterface #61,  1           // InterfaceMethod java/util/List.isEmpty:()Z
+      47: ifne          79
+      50: invokestatic  #65                 // Method dev/ftb/mods/ftbteams/api/FTBTeamsAPI.api:()Ldev/ftb/mods/ftbteams/api/FTBTeamsAPI$API;
+      53: invokeinterface #69,  1           // InterfaceMethod dev/ftb/mods/ftbteams/api/FTBTeamsAPI$API.getManager:()Ldev/ftb/mods/ftbteams/api/TeamManager;
+      58: aload_0
+      59: invokeinterface #75,  2           // InterfaceMethod dev/ftb/mods/ftbteams/api/TeamManager.getTeamForPlayer:(Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/Optional;
+      64: aload         4
+      66: aload_0
+      67: aload         5
+      69: lload_2
+      70: aload_1
+      71: invokedynamic #95,  0             // InvokeDynamic #0:accept:(Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/List;JLnet/minecraft/world/item/ItemStack;)Ljava/util/function/Consumer;
+      76: invokevirtual #101                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      79: return
+
+  public void dataChanged(net.minecraft.world.inventory.AbstractContainerMenu, int, int);
+    Code:
+       0: return
+
+  public void slotChanged(net.minecraft.world.inventory.AbstractContainerMenu, int, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_3
+       1: invokevirtual #51                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       4: ifne          101
+       7: aload_1
+       8: iload_2
+       9: invokevirtual #125                // Method net/minecraft/world/inventory/AbstractContainerMenu.getSlot:(I)Lnet/minecraft/world/inventory/Slot;
+      12: getfield      #131                // Field net/minecraft/world/inventory/Slot.container:Lnet/minecraft/world/Container;
+      15: aload_0
+      16: getfield      #27                 // Field player:Lnet/minecraft/server/level/ServerPlayer;
+      19: invokevirtual #137                // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      22: if_acmpne     101
+      25: aload_1
+      26: iload_2
+      27: invokevirtual #125                // Method net/minecraft/world/inventory/AbstractContainerMenu.getSlot:(I)Lnet/minecraft/world/inventory/Slot;
+      30: invokevirtual #141                // Method net/minecraft/world/inventory/Slot.getContainerSlot:()I
+      33: istore        4
+      35: iload         4
+      37: iflt          101
+      40: iload         4
+      42: aload_0
+      43: getfield      #27                 // Field player:Lnet/minecraft/server/level/ServerPlayer;
+      46: invokevirtual #137                // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      49: getfield      #147                // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+      52: invokevirtual #152                // Method net/minecraft/core/NonNullList.size:()I
+      55: if_icmpge     101
+      58: getstatic     #39                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      61: invokevirtual #155                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getDetectionDelay:()I
+      64: iconst_0
+      65: sipush        200
+      68: invokestatic  #161                // Method net/minecraft/util/Mth.clamp:(III)I
+      71: istore        5
+      73: iload         5
+      75: ifne          92
+      78: aload_0
+      79: getfield      #27                 // Field player:Lnet/minecraft/server/level/ServerPlayer;
+      82: getstatic     #164                // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+      85: lconst_0
+      86: invokestatic  #166                // Method detect:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;J)V
+      89: goto          101
+      92: aload_0
+      93: getfield      #27                 // Field player:Lnet/minecraft/server/level/ServerPlayer;
+      96: iload         5
+      98: invokestatic  #172                // Method dev/ftb/mods/ftbquests/util/DeferredInventoryDetection.scheduleInventoryCheck:(Lnet/minecraft/server/level/ServerPlayer;I)V
+     101: return
+
+  private static void lambda$detect$1(dev.ftb.mods.ftbquests.quest.ServerQuestFile, net.minecraft.server.level.ServerPlayer, java.util.List, long, net.minecraft.world.item.ItemStack, dev.ftb.mods.ftbteams.api.Team);
+    Code:
+       0: aload_0
+       1: aload         6
+       3: invokeinterface #181,  1          // InterfaceMethod dev/ftb/mods/ftbteams/api/Team.getId:()Ljava/util/UUID;
+       8: invokevirtual #185                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getNullableTeamData:(Ljava/util/UUID;)Ldev/ftb/mods/ftbquests/quest/TeamData;
+      11: astore        7
+      13: aload         7
+      15: ifnull        43
+      18: aload         7
+      20: invokevirtual #190                // Method dev/ftb/mods/ftbquests/quest/TeamData.isLocked:()Z
+      23: ifne          43
+      26: aload_0
+      27: aload_1
+      28: aload_1
+      29: aload_2
+      30: lload_3
+      31: aload         7
+      33: aload         5
+      35: invokedynamic #200,  0            // InvokeDynamic #1:run:(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/List;JLdev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/world/item/ItemStack;)Ljava/lang/Runnable;
+      40: invokevirtual #204                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.withPlayerContext:(Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V
+      43: return
+
+  private static void lambda$detect$0(net.minecraft.server.level.ServerPlayer, java.util.List, long, dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_0
+       1: invokestatic  #212                // Method dev/ftb/mods/ftbquests/util/PlayerInventorySummary.build:(Lnet/minecraft/server/level/ServerPlayer;)V
+       4: aload_1
+       5: invokeinterface #216,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      10: astore        6
+      12: aload         6
+      14: invokeinterface #221,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      19: ifeq          70
+      22: aload         6
+      24: invokeinterface #225,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      29: checkcast     #227                // class dev/ftb/mods/ftbquests/quest/task/Task
+      32: astore        7
+      34: aload         7
+      36: getfield      #230                // Field dev/ftb/mods/ftbquests/quest/task/Task.id:J
+      39: lload_2
+      40: lcmp
+      41: ifeq          67
+      44: aload         4
+      46: aload         7
+      48: invokevirtual #234                // Method dev/ftb/mods/ftbquests/quest/task/Task.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      51: invokevirtual #238                // Method dev/ftb/mods/ftbquests/quest/TeamData.canStartTasks:(Ldev/ftb/mods/ftbquests/quest/Quest;)Z
+      54: ifeq          67
+      57: aload         7
+      59: aload         4
+      61: aload_0
+      62: aload         5
+      64: invokevirtual #242                // Method dev/ftb/mods/ftbquests/quest/task/Task.submitTask:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;)V
+      67: goto          12
+      70: return
+}

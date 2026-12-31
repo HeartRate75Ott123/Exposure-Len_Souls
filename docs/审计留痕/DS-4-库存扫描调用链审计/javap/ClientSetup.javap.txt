@@ -1,0 +1,92 @@
+Compiled from "ClientSetup.java"
+public final class com.plumejade.plumesftbcompat.client.ClientSetup {
+  private static final net.minecraft.resources.ResourceLocation QUESTS_BUTTON_ID;
+
+  private static final long THROTTLE_MILLIS = 500l;
+
+  private com.plumejade.plumesftbcompat.client.ClientSetup();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void onSidebarButtonCreated(dev.ftb.mods.ftblibrary.api.sidebar.SidebarButtonCreatedEvent);
+    Code:
+       0: getstatic     #7                  // Field QUESTS_BUTTON_ID:Lnet/minecraft/resources/ResourceLocation;
+       3: aload_0
+       4: invokevirtual #13                 // Method dev/ftb/mods/ftblibrary/api/sidebar/SidebarButtonCreatedEvent.getButton:()Ldev/ftb/mods/ftblibrary/sidebar/RegisteredSidebarButton;
+       7: invokevirtual #19                 // Method dev/ftb/mods/ftblibrary/sidebar/RegisteredSidebarButton.getId:()Lnet/minecraft/resources/ResourceLocation;
+      10: invokevirtual #25                 // Method net/minecraft/resources/ResourceLocation.equals:(Ljava/lang/Object;)Z
+      13: ifne          17
+      16: return
+      17: aload_0
+      18: invokevirtual #13                 // Method dev/ftb/mods/ftblibrary/api/sidebar/SidebarButtonCreatedEvent.getButton:()Ldev/ftb/mods/ftblibrary/sidebar/RegisteredSidebarButton;
+      21: astore_2
+      22: aload_2
+      23: instanceof    #20                 // class dev/ftb/mods/ftblibrary/sidebar/RegisteredSidebarButton
+      26: ifeq          69
+      29: aload_2
+      30: astore_1
+      31: aload_1
+      32: checkcast     #31                 // class com/plumejade/plumesftbcompat/mixin/RegisteredSidebarButtonAccessor
+      35: invokeinterface #33,  1           // InterfaceMethod com/plumejade/plumesftbcompat/mixin/RegisteredSidebarButtonAccessor.plumesftbcompat$getExtraRenderers:()Ljava/util/List;
+      40: astore_2
+      41: aload_2
+      42: invokeinterface #37,  1           // InterfaceMethod java/util/List.clear:()V
+      47: aload_2
+      48: new           #42                 // class com/plumejade/plumesftbcompat/client/CachedTextOverlay
+      51: dup
+      52: invokedynamic #44,  0             // InvokeDynamic #0:get:()Ljava/util/function/Supplier;
+      57: ldc2_w        #48                 // long 500l
+      60: invokespecial #50                 // Method com/plumejade/plumesftbcompat/client/CachedTextOverlay."<init>":(Ljava/util/function/Supplier;J)V
+      63: invokeinterface #53,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      68: pop
+      69: return
+
+  private static java.lang.String computeOverlayText();
+    Code:
+       0: invokestatic  #56                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+       3: ifne          9
+       6: ldc           #62                 // String
+       8: areturn
+       9: getstatic     #64                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+      12: astore_0
+      13: aload_0
+      14: invokevirtual #68                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.isDisableGui:()Z
+      17: ifeq          30
+      20: aload_0
+      21: invokevirtual #71                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.canEdit:()Z
+      24: ifne          30
+      27: ldc           #74                 // String [X]
+      29: areturn
+      30: aload_0
+      31: getfield      #76                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.selfTeamData:Ldev/ftb/mods/ftbquests/quest/TeamData;
+      34: invokevirtual #80                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isLocked:()Z
+      37: ifeq          43
+      40: ldc           #74                 // String [X]
+      42: areturn
+      43: invokestatic  #85                 // Method net/minecraft/client/Minecraft.getInstance:()Lnet/minecraft/client/Minecraft;
+      46: getfield      #91                 // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+      49: astore_1
+      50: aload_1
+      51: ifnull        72
+      54: aload_0
+      55: getfield      #76                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.selfTeamData:Ldev/ftb/mods/ftbquests/quest/TeamData;
+      58: aload_1
+      59: invokevirtual #95                 // Method net/minecraft/client/player/LocalPlayer.getUUID:()Ljava/util/UUID;
+      62: aload_0
+      63: invokevirtual #101                // Method dev/ftb/mods/ftbquests/quest/TeamData.hasUnclaimedRewards:(Ljava/util/UUID;Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      66: ifeq          72
+      69: ldc           #105                // String [!]
+      71: areturn
+      72: ldc           #62                 // String
+      74: areturn
+
+  static {};
+    Code:
+       0: ldc           #107                // String ftbquests
+       2: ldc           #109                // String quests
+       4: invokestatic  #111                // Method net/minecraft/resources/ResourceLocation.fromNamespaceAndPath:(Ljava/lang/String;Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;
+       7: putstatic     #7                  // Field QUESTS_BUTTON_ID:Lnet/minecraft/resources/ResourceLocation;
+      10: return
+}

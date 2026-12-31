@@ -82,6 +82,30 @@ public class LensoulsCommand {
         dispatcher.register(Commands.literal("lensouls")
                 // 玩家功能：无门槛
                 .then(Commands.literal("photos").executes(ctx -> openPhotoGallery(ctx)))
+                // 装备套装原生空模块只读调试（OP）
+                .then(Commands.literal("equipset").requires(OP)
+                        .then(Commands.literal("debug").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            String msg = com.plumejade.lensouls.equipset.EquipmentSetManager.formatDebugSummary(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+                            return 1;
+                        })))
+                // 一切唯心静默框架只读状态与模拟（OP，不写档、不改世界）
+                .then(Commands.literal("mindworld").requires(OP)
+                        .then(Commands.literal("status").executes(ctx -> {
+                            String msg = com.plumejade.lensouls.mindworld.MindWorldManager.formatStatusSummary();
+                            ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("simulate")
+                                .then(Commands.argument("structure_id", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            String structureId = StringArgumentType.getString(ctx, "structure_id").trim();
+                                            String msg = com.plumejade.lensouls.mindworld.MindWorldManager.simulateCheck(player, structureId);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+                                            return 1;
+                                        }))))
 
                 .then(Commands.literal("mirage").requires(OP)
                         .then(Commands.literal("reset").executes(ctx -> {

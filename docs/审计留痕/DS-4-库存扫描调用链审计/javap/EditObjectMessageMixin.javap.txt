@@ -1,0 +1,39 @@
+Compiled from "EditObjectMessageMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.EditObjectMessageMixin {
+  public com.plumejade.plumesftbcompat.mixin.EditObjectMessageMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private static void plumesftbcompat$applyEditLocally(java.util.Collection<? extends dev.ftb.mods.ftbquests.quest.QuestObjectBase>, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<dev.ftb.mods.ftbquests.net.EditObjectMessage>);
+    Code:
+       0: invokestatic  #7                  // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+       3: ifne          7
+       6: return
+       7: aload_0
+       8: invokeinterface #13,  1           // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      13: astore_2
+      14: aload_2
+      15: invokeinterface #19,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      20: ifeq          60
+      23: aload_2
+      24: invokeinterface #24,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      29: checkcast     #28                 // class dev/ftb/mods/ftbquests/quest/QuestObjectBase
+      32: astore_3
+      33: aload_3
+      34: invokestatic  #30                 // Method dev/ftb/mods/ftbquests/quest/history/EditRecord.ofQuestObject:(Ldev/ftb/mods/ftbquests/quest/QuestObjectBase;)Ldev/ftb/mods/ftbquests/quest/history/EditRecord;
+      37: astore        4
+      39: aload         4
+      41: invokevirtual #36                 // Method dev/ftb/mods/ftbquests/quest/history/EditRecord.id:()J
+      44: aload         4
+      46: invokevirtual #40                 // Method dev/ftb/mods/ftbquests/quest/history/EditRecord.nbt:()Lnet/minecraft/nbt/CompoundTag;
+      49: invokestatic  #44                 // Method dev/ftb/mods/ftbquests/client/FTBQuestsNetClient.editObject:(JLnet/minecraft/nbt/CompoundTag;)V
+      52: goto          57
+      55: astore        4
+      57: goto          14
+      60: return
+    Exception table:
+       from    to  target type
+          33    52    55   Class java/lang/Exception
+}

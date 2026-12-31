@@ -31,8 +31,7 @@ import java.util.WeakHashMap;
  * </ol>
  * <p>
  * 视觉刷新通知：通过 {@link #onEffectAdded} 捕获燃魂 / 活性 / 抑制的真实新增、变级或有效续时
- * （剩余时长较自然衰减值净增 ≥15 tick，防外部每 tick 光环刷成常驻），
- * 仅在此时在 {@link ElementStatePacket} 中置入 {@code refreshMask}，供客户端批准非玩家生物的 5 秒展示窗口。
+ * （剩余时长较自然衰减值净增 ≥15 tick）。客户端按当前活性显示燃魂。
  */
 public class SuppressHandler {
 
@@ -91,7 +90,7 @@ public class SuppressHandler {
     }
 
     /**
-     * 捕获元素活性 / 镜魂 / 抑制药水的新增与有效刷新，向追踪客户端下发刷新位以批准非玩家 5 秒展示。
+     * 捕获元素活性 / 镜魂 / 抑制药水的新增与有效刷新，向追踪客户端同步状态。
      */
     @SubscribeEvent
     public static void onEffectAdded(MobEffectEvent.Added event) {
@@ -142,8 +141,7 @@ public class SuppressHandler {
     }
 
     /**
-     * 进视野 / 区块重载同步当前状态掩码，但 {@code refreshMask = 0}：
-     * 玩家保持常驻可见，非玩家生物身上原有的老药水不自动重亮，只在真正刷新时亮 5 秒。
+     * 进视野或区块重载时同步当前状态，已有活性也会淡入。
      */
     @SubscribeEvent
     public static void onTracking(PlayerEvent.StartTracking event) {

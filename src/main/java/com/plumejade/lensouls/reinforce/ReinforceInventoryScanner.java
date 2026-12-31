@@ -34,16 +34,11 @@ public final class ReinforceInventoryScanner {
     }
 
     /**
-     * 汇总三容器内「关心的物品」数量：物品 → 总数。
+     * 汇总三容器内「关心的物品」精确总量：物品 → 总数。
      * <p>
-     * {@code wanted} 是待统计的材料集合（界面只显示这些）。传入后：
-     * 不关心的物品<b>完全不进 map</b>（省掉哈希扩容与 Long 装箱），
-     * 且一旦每个材料都已在某一容器里出现过就<b>提前结束扫描</b>——
-     * 超越维度网络存储动辄上万条，这条提前退出把单次统计钉在常数级。
-     * <p>
-     * 实测（本机 JVM，2kHz 热身后取 5 次最小值）：
-     * 网络存储 1 万条 0.151 ms → 0.072 ms；5 万条 0.980 ms → 0.071 ms
-     * （旧实现会为每条条目建 map 条目：5 万条 → 6995 个 map 条目，每秒一次）。
+     * 统计口径与 {@link #consume} 保持一致：玩家物品栏 41 格 + 饰品栏中容器类物品的内容物（不含已穿戴饰品本体）
+     * + 超越维度（网络存储 + 随身物质压缩球）。不做提前退出，保证界面显示完整数量；
+     * 若仅需判断「是否至少有 1 个」，请改用 {@link #hasAny(Player, Item)}（命中即早退）。
      */
     public static Map<Item, Long> tally(Player player, Set<Item> wanted) {
         Map<Item, Long> counts = new HashMap<>();
@@ -53,19 +48,44 @@ public final class ReinforceInventoryScanner {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             add(counts, inventory.getItem(i), wanted);
         }
-        if (counts.size() >= wanted.size()) return counts;
 
         List<ItemStack> curios = equippedCurios(player);
         for (ItemStack curio : curios) {
-            add(counts, curio, wanted);
             addHandler(counts, curio.getCapability(Capabilities.ItemHandler.ITEM), wanted);
-            if (counts.size() >= wanted.size()) return counts;
         }
 
         if (BeyondDimensionsCompat.isLoaded()) {
             BeyondDimensionsCompat.tally(player, counts, carried(player, inventory, curios), wanted);
         }
         return counts;
+    }
+
+    /**
+     * 快速判定三容器内是否存在至少 1 个指定物品；命中任意 1 个立即早退（不分配 Map）。
+     * 口径与 {@link #tally} / {@link #consume} 一致（不含已穿戴饰品本体）。
+     */
+    public static boolean hasAny(Player player, Item item) {
+        if (item == null || item == Items.AIR) return false;
+
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && stack.is(item)) return true;
+        }
+
+        List<ItemStack> curios = equippedCurios(player);
+        for (ItemStack curio : curios) {
+            IItemHandler handler = curio.getCapability(Capabilities.ItemHandler.ITEM);
+            if (handler != null) {
+                for (int i = 0; i < handler.getSlots(); i++) {
+                    ItemStack stack = handler.getStackInSlot(i);
+                    if (!stack.isEmpty() && stack.is(item)) return true;
+                }
+            }
+        }
+
+        return BeyondDimensionsCompat.isLoaded()
+                && BeyondDimensionsCompat.hasAny(player, item, carried(player, inventory, curios));
     }
 
     /**

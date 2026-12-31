@@ -183,7 +183,6 @@ public class BossToughnessManager {
 
         if (!entity.level().isClientSide) {
             if (actuallyHit) {
-                PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), false));
                 byte kind;
                 float power;
                 if (isBroken) {
@@ -198,6 +197,10 @@ public class BossToughnessManager {
                 } else {
                     kind = ToughnessFeedbackPacket.KIND_GRAY;
                     power = 0.8f;
+                }
+                // 黄削韧和破定随反馈包播放专属音效，避免再叠一层通用削韧声。
+                if (kind != ToughnessFeedbackPacket.KIND_GOLD && kind != ToughnessFeedbackPacket.KIND_BREAK) {
+                    PacketDistributor.sendToPlayersTrackingEntity(entity, new ToughnessHitSoundPacket(entity.getId(), false));
                 }
                 float visualGold = (kind == ToughnessFeedbackPacket.KIND_GOLD && goldFactor > 0.05F) ? goldFactor : 0F;
                 PacketDistributor.sendToPlayersTrackingEntity(entity,

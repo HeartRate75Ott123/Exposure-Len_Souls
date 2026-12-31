@@ -66,9 +66,8 @@ public final class CopySoulSealHandler {
     private static final Map<UUID, Boolean> SEAL_FLAG = new ConcurrentHashMap<>();
     /** 曾经在「容器里」封过东西的玩家：摘羽毛后需要再扫一次把封印摘掉 */
     private static final Set<UUID> SEALED_IN_CONTAINERS = ConcurrentHashMap.newKeySet();
-    /** 扫描可重入保护：写物品组件 / 写容器内容物 / 写网络都会触发同步与回调 */
-    private static final java.util.concurrent.atomic.AtomicBoolean SWEEPING =
-            new java.util.concurrent.atomic.AtomicBoolean();
+    /** 按玩家粒度的扫描可重入保护：写物品组件 / 写容器内容物 / 写网络都会触发同步与回调（不同玩家互不阻塞） */
+    private static final Set<UUID> SWEEPING_PLAYERS = ConcurrentHashMap.newKeySet();
 
     // ========== 对外 API ==========
 
@@ -164,6 +163,14 @@ public final class CopySoulSealHandler {
     public static void clear(UUID uuid) {
         SEAL_FLAG.remove(uuid);
         SEALED_IN_CONTAINERS.remove(uuid);
+        SWEEPING_PLAYERS.remove(uuid);
+    }
+
+    /** 关服时清空全部内存状态 */
+    public static void clearAll() {
+        SEAL_FLAG.clear();
+        SEALED_IN_CONTAINERS.clear();
+        SWEEPING_PLAYERS.clear();
     }
 
     // ========== 内部实现 ==========
@@ -230,7 +237,8 @@ public final class CopySoulSealHandler {
         // 可重入保护：本次扫描会写物品组件、容器内容物与超越维度网络，
         // 每一处都可能触发同步/回调（BD 的 onContentChanged、容器 setStackInSlot 等），
         // 若不设闸就会「扫描 → 写 → 回调 → 再扫描」地无限递归连发。
-        if (!SWEEPING.compareAndSet(false, true)) return;
+        UUID uuid = player.getUUID();
+        if (!SWEEPING_PLAYERS.add(uuid)) return;
 
         boolean touchedContainers = false;
         try {
@@ -263,11 +271,11 @@ public final class CopySoulSealHandler {
             // 标志维护必须在 finally 里：中途抛错时若漏掉，「摘掉羽毛后每 20 tick 继续扫」
             // 会成为永久状态（实测：摘除折翼后终端里的复制之魂仍被反复迁移）。
             if (seal && touchedContainers) {
-                SEALED_IN_CONTAINERS.add(player.getUUID());
+                SEALED_IN_CONTAINERS.add(uuid);
             } else if (!seal) {
-                SEALED_IN_CONTAINERS.remove(player.getUUID());
+                SEALED_IN_CONTAINERS.remove(uuid);
             }
-            SWEEPING.set(false);
+            SWEEPING_PLAYERS.remove(uuid);
         }
     }
 

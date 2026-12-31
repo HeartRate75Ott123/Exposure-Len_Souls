@@ -1,0 +1,229 @@
+Compiled from "NetedItem.java"
+public class com.wintercogs.beyonddimensions.common.item.NetedItem extends net.minecraft.world.item.Item {
+  public static final org.slf4j.Logger LOGGER;
+
+  public com.wintercogs.beyonddimensions.common.item.NetedItem(net.minecraft.world.item.Item$Properties);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: getstatic     #1                  // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+       5: iconst_m1
+       6: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+       9: invokevirtual #13                 // Method net/minecraft/world/item/Item$Properties.component:(Ljava/util/function/Supplier;Ljava/lang/Object;)Lnet/minecraft/world/item/Item$Properties;
+      12: invokespecial #19                 // Method net/minecraft/world/item/Item."<init>":(Lnet/minecraft/world/item/Item$Properties;)V
+      15: return
+
+  public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+    Code:
+       0: aload_2
+       1: aload_3
+       2: invokevirtual #25                 // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+       5: astore        4
+       7: aload_3
+       8: getstatic     #31                 // Field net/minecraft/world/InteractionHand.MAIN_HAND:Lnet/minecraft/world/InteractionHand;
+      11: if_acmpne     21
+      14: aload_2
+      15: invokevirtual #37                 // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+      18: ifne          27
+      21: aload         4
+      23: invokestatic  #41                 // Method net/minecraft/world/InteractionResultHolder.fail:(Ljava/lang/Object;)Lnet/minecraft/world/InteractionResultHolder;
+      26: areturn
+      27: aload_1
+      28: invokevirtual #47                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      31: ifne          59
+      34: aload         4
+      36: aload_2
+      37: invokestatic  #52                 // Method setNet:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z
+      40: ifeq          53
+      43: aload         4
+      45: aload_1
+      46: invokevirtual #47                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      49: invokestatic  #58                 // Method net/minecraft/world/InteractionResultHolder.sidedSuccess:(Ljava/lang/Object;Z)Lnet/minecraft/world/InteractionResultHolder;
+      52: areturn
+      53: aload         4
+      55: invokestatic  #41                 // Method net/minecraft/world/InteractionResultHolder.fail:(Ljava/lang/Object;)Lnet/minecraft/world/InteractionResultHolder;
+      58: areturn
+      59: aload         4
+      61: aload_1
+      62: invokevirtual #47                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      65: invokestatic  #58                 // Method net/minecraft/world/InteractionResultHolder.sidedSuccess:(Ljava/lang/Object;Z)Lnet/minecraft/world/InteractionResultHolder;
+      68: areturn
+
+  public void onCraftedBy(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: invokespecial #62                 // Method net/minecraft/world/item/Item.onCraftedBy:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V
+       7: aload_2
+       8: invokevirtual #47                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      11: ifeq          15
+      14: return
+      15: aload_3
+      16: invokestatic  #66                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromPlayer:(Lnet/minecraft/world/entity/player/Player;)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+      19: astore        4
+      21: aload         4
+      23: ifnull        32
+      26: aload_1
+      27: aload_3
+      28: invokestatic  #52                 // Method setNet:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z
+      31: pop
+      32: return
+
+  public static com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet getNet(net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_0
+       1: getstatic     #1                  // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+       4: iconst_m1
+       5: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+       8: invokevirtual #72                 // Method net/minecraft/world/item/ItemStack.getOrDefault:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      11: checkcast     #8                  // class java/lang/Integer
+      14: invokevirtual #78                 // Method java/lang/Integer.intValue:()I
+      17: istore_1
+      18: iload_1
+      19: iflt          27
+      22: iload_1
+      23: invokestatic  #82                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromId:(I)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+      26: areturn
+      27: aconst_null
+      28: areturn
+
+  public static boolean setNet(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_0
+       1: invokevirtual #86                 // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+       4: astore_3
+       5: aload_3
+       6: instanceof    #53                 // class com/wintercogs/beyonddimensions/common/item/NetedItem
+       9: ifeq          240
+      12: aload_3
+      13: checkcast     #53                 // class com/wintercogs/beyonddimensions/common/item/NetedItem
+      16: astore_2
+      17: aload_1
+      18: invokevirtual #90                 // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      21: astore_3
+      22: aload_0
+      23: getstatic     #1                  // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      26: iconst_m1
+      27: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      30: invokevirtual #72                 // Method net/minecraft/world/item/ItemStack.getOrDefault:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      33: checkcast     #8                  // class java/lang/Integer
+      36: invokevirtual #78                 // Method java/lang/Integer.intValue:()I
+      39: istore        4
+      41: iload         4
+      43: iflt          140
+      46: iload         4
+      48: invokestatic  #82                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromId:(I)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+      51: astore        5
+      53: aload         5
+      55: ifnull        79
+      58: aload_2
+      59: aload         5
+      61: aload_1
+      62: invokevirtual #94                 // Method validToReWrite:(Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;Lnet/minecraft/world/entity/player/Player;)Z
+      65: ifne          79
+      68: aload_1
+      69: ldc           #98                 // String msg.beyonddimensions.no_right_to_bound_item
+      71: invokestatic  #100                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      74: invokevirtual #106                // Method net/minecraft/world/entity/player/Player.sendSystemMessage:(Lnet/minecraft/network/chat/Component;)V
+      77: iconst_0
+      78: ireturn
+      79: aload_0
+      80: getstatic     #1                  // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+      83: iconst_m1
+      84: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      87: invokevirtual #110                // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      90: pop
+      91: aload_3
+      92: aconst_null
+      93: aload_1
+      94: invokevirtual #113                // Method net/minecraft/world/entity/player/Player.getX:()D
+      97: aload_1
+      98: invokevirtual #117                // Method net/minecraft/world/entity/player/Player.getY:()D
+     101: aload_1
+     102: invokevirtual #120                // Method net/minecraft/world/entity/player/Player.getZ:()D
+     105: getstatic     #123                // Field net/minecraft/sounds/SoundEvents.ENCHANTMENT_TABLE_USE:Lnet/minecraft/sounds/SoundEvent;
+     108: getstatic     #129                // Field net/minecraft/sounds/SoundSource.PLAYERS:Lnet/minecraft/sounds/SoundSource;
+     111: ldc           #135                // float 0.8f
+     113: fconst_1
+     114: invokevirtual #136                // Method net/minecraft/world/level/Level.playSound:(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V
+     117: aload_1
+     118: ldc           #140                // String msg.beyonddimensions.item_net_unbound
+     120: iconst_1
+     121: anewarray     #142                // class java/lang/Object
+     124: dup
+     125: iconst_0
+     126: iload         4
+     128: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     131: aastore
+     132: invokestatic  #144                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
+     135: invokevirtual #106                // Method net/minecraft/world/entity/player/Player.sendSystemMessage:(Lnet/minecraft/network/chat/Component;)V
+     138: iconst_1
+     139: ireturn
+     140: aload_1
+     141: invokestatic  #66                 // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getNetFromPlayer:(Lnet/minecraft/world/entity/player/Player;)Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;
+     144: astore        5
+     146: aload         5
+     148: ifnull        229
+     151: aload_2
+     152: aload         5
+     154: aload_1
+     155: invokevirtual #94                 // Method validToReWrite:(Lcom/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet;Lnet/minecraft/world/entity/player/Player;)Z
+     158: ifeq          229
+     161: aload_0
+     162: getstatic     #1                  // Field com/wintercogs/beyonddimensions/common/init/BDDataComponents.NET_ID_DATA:Lnet/neoforged/neoforge/registries/DeferredHolder;
+     165: aload         5
+     167: invokevirtual #147                // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getId:()I
+     170: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     173: invokevirtual #110                // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+     176: pop
+     177: aload_3
+     178: aconst_null
+     179: aload_1
+     180: invokevirtual #113                // Method net/minecraft/world/entity/player/Player.getX:()D
+     183: aload_1
+     184: invokevirtual #117                // Method net/minecraft/world/entity/player/Player.getY:()D
+     187: aload_1
+     188: invokevirtual #120                // Method net/minecraft/world/entity/player/Player.getZ:()D
+     191: getstatic     #123                // Field net/minecraft/sounds/SoundEvents.ENCHANTMENT_TABLE_USE:Lnet/minecraft/sounds/SoundEvent;
+     194: getstatic     #129                // Field net/minecraft/sounds/SoundSource.PLAYERS:Lnet/minecraft/sounds/SoundSource;
+     197: ldc           #135                // float 0.8f
+     199: fconst_1
+     200: invokevirtual #136                // Method net/minecraft/world/level/Level.playSound:(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V
+     203: aload_1
+     204: ldc           #150                // String msg.beyonddimensions.item_net_bound
+     206: iconst_1
+     207: anewarray     #142                // class java/lang/Object
+     210: dup
+     211: iconst_0
+     212: aload         5
+     214: invokevirtual #147                // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.getId:()I
+     217: invokestatic  #7                  // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     220: aastore
+     221: invokestatic  #144                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
+     224: invokevirtual #106                // Method net/minecraft/world/entity/player/Player.sendSystemMessage:(Lnet/minecraft/network/chat/Component;)V
+     227: iconst_1
+     228: ireturn
+     229: aload_1
+     230: ldc           #98                 // String msg.beyonddimensions.no_right_to_bound_item
+     232: invokestatic  #100                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+     235: invokevirtual #106                // Method net/minecraft/world/entity/player/Player.sendSystemMessage:(Lnet/minecraft/network/chat/Component;)V
+     238: iconst_0
+     239: ireturn
+     240: iconst_0
+     241: ireturn
+
+  protected boolean validToReWrite(com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet, net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_1
+       1: aload_2
+       2: invokevirtual #152                // Method com/wintercogs/beyonddimensions/api/dimensionnet/DimensionsNet.isManager:(Lnet/minecraft/world/entity/player/Player;)Z
+       5: ireturn
+
+  static {};
+    Code:
+       0: invokestatic  #156                // Method com/mojang/logging/LogUtils.getLogger:()Lorg/slf4j/Logger;
+       3: putstatic     #162                // Field LOGGER:Lorg/slf4j/Logger;
+       6: return
+}

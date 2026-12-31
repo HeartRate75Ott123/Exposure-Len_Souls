@@ -1,0 +1,135 @@
+Compiled from "SubmitTaskMessage.java"
+public final class dev.ftb.mods.ftbquests.net.SubmitTaskMessage extends java.lang.Record implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+  private final long taskId;
+
+  public static final net.minecraft.network.protocol.common.custom.CustomPacketPayload$Type<dev.ftb.mods.ftbquests.net.SubmitTaskMessage> TYPE;
+
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, dev.ftb.mods.ftbquests.net.SubmitTaskMessage> STREAM_CODEC;
+
+  public dev.ftb.mods.ftbquests.net.SubmitTaskMessage(long);
+    Code:
+       0: aload_0
+       1: invokespecial #33                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: lload_1
+       6: putfield      #35                 // Field taskId:J
+       9: return
+
+  public net.minecraft.network.protocol.common.custom.CustomPacketPayload$Type<dev.ftb.mods.ftbquests.net.SubmitTaskMessage> type();
+    Code:
+       0: getstatic     #42                 // Field TYPE:Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;
+       3: areturn
+
+  public static void handle(dev.ftb.mods.ftbquests.net.SubmitTaskMessage, dev.architectury.networking.NetworkManager$PacketContext);
+    Code:
+       0: aload_1
+       1: invokeinterface #50,  1           // InterfaceMethod dev/architectury/networking/NetworkManager$PacketContext.getPlayer:()Lnet/minecraft/world/entity/player/Player;
+       6: astore_3
+       7: aload_3
+       8: instanceof    #52                 // class net/minecraft/server/level/ServerPlayer
+      11: ifeq          32
+      14: aload_3
+      15: checkcast     #52                 // class net/minecraft/server/level/ServerPlayer
+      18: astore_2
+      19: aload_1
+      20: aload_2
+      21: aload_0
+      22: invokedynamic #69,  0             // InvokeDynamic #0:run:(Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/net/SubmitTaskMessage;)Ljava/lang/Runnable;
+      27: invokeinterface #73,  2           // InterfaceMethod dev/architectury/networking/NetworkManager$PacketContext.queue:(Ljava/lang/Runnable;)V
+      32: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #92,  0             // InvokeDynamic #1:toString:(Ldev/ftb/mods/ftbquests/net/SubmitTaskMessage;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #97,  0             // InvokeDynamic #1:hashCode:(Ldev/ftb/mods/ftbquests/net/SubmitTaskMessage;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #103,  0            // InvokeDynamic #1:equals:(Ldev/ftb/mods/ftbquests/net/SubmitTaskMessage;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public long taskId();
+    Code:
+       0: aload_0
+       1: getfield      #35                 // Field taskId:J
+       4: lreturn
+
+  private static void lambda$handle$2(net.minecraft.server.level.ServerPlayer, dev.ftb.mods.ftbquests.net.SubmitTaskMessage);
+    Code:
+       0: getstatic     #111                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: aload_0
+       4: invokevirtual #115                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getTeamData:(Lnet/minecraft/world/entity/player/Player;)Ljava/util/Optional;
+       7: aload_1
+       8: aload_0
+       9: invokedynamic #128,  0            // InvokeDynamic #2:accept:(Ldev/ftb/mods/ftbquests/net/SubmitTaskMessage;Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/function/Consumer;
+      14: invokevirtual #134                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      17: return
+
+  private static void lambda$handle$1(dev.ftb.mods.ftbquests.net.SubmitTaskMessage, net.minecraft.server.level.ServerPlayer, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_2
+       1: invokevirtual #141                // Method dev/ftb/mods/ftbquests/quest/TeamData.isLocked:()Z
+       4: ifne          69
+       7: aload_2
+       8: invokevirtual #145                // Method dev/ftb/mods/ftbquests/quest/TeamData.getFile:()Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      11: aload_0
+      12: getfield      #35                 // Field taskId:J
+      15: invokevirtual #151                // Method dev/ftb/mods/ftbquests/quest/BaseQuestFile.getTask:(J)Ldev/ftb/mods/ftbquests/quest/task/Task;
+      18: astore_3
+      19: aload_3
+      20: ifnull        69
+      23: aload_2
+      24: invokevirtual #145                // Method dev/ftb/mods/ftbquests/quest/TeamData.getFile:()Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      27: astore        5
+      29: aload         5
+      31: instanceof    #107                // class dev/ftb/mods/ftbquests/quest/ServerQuestFile
+      34: ifeq          69
+      37: aload         5
+      39: checkcast     #107                // class dev/ftb/mods/ftbquests/quest/ServerQuestFile
+      42: astore        4
+      44: aload_2
+      45: aload_3
+      46: invokevirtual #157                // Method dev/ftb/mods/ftbquests/quest/task/Task.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      49: invokevirtual #161                // Method dev/ftb/mods/ftbquests/quest/TeamData.canStartTasks:(Ldev/ftb/mods/ftbquests/quest/Quest;)Z
+      52: ifeq          69
+      55: aload         4
+      57: aload_1
+      58: aload_3
+      59: aload_2
+      60: aload_1
+      61: invokedynamic #169,  0            // InvokeDynamic #3:run:(Ldev/ftb/mods/ftbquests/quest/task/Task;Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)Ljava/lang/Runnable;
+      66: invokevirtual #173                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.withPlayerContext:(Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V
+      69: return
+
+  private static void lambda$handle$0(dev.ftb.mods.ftbquests.quest.task.Task, dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokevirtual #183                // Method dev/ftb/mods/ftbquests/quest/task/Task.submitTask:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)V
+       6: return
+
+  static {};
+    Code:
+       0: new           #9                  // class net/minecraft/network/protocol/common/custom/CustomPacketPayload$Type
+       3: dup
+       4: ldc           #186                // String submit_task_message
+       6: invokestatic  #192                // Method dev/ftb/mods/ftbquests/api/FTBQuestsAPI.rl:(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;
+       9: invokespecial #195                // Method net/minecraft/network/protocol/common/custom/CustomPacketPayload$Type."<init>":(Lnet/minecraft/resources/ResourceLocation;)V
+      12: putstatic     #42                 // Field TYPE:Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;
+      15: getstatic     #200                // Field net/minecraft/network/codec/ByteBufCodecs.VAR_LONG:Lnet/minecraft/network/codec/StreamCodec;
+      18: invokedynamic #211,  0            // InvokeDynamic #4:apply:()Ljava/util/function/Function;
+      23: invokedynamic #217,  0            // InvokeDynamic #5:apply:()Ljava/util/function/Function;
+      28: invokestatic  #223                // InterfaceMethod net/minecraft/network/codec/StreamCodec.composite:(Lnet/minecraft/network/codec/StreamCodec;Ljava/util/function/Function;Ljava/util/function/Function;)Lnet/minecraft/network/codec/StreamCodec;
+      31: putstatic     #225                // Field STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec;
+      34: return
+}

@@ -1,0 +1,49 @@
+Compiled from "IStackHandler.java"
+public interface com.wintercogs.beyonddimensions.api.storage.handler.IStackHandler {
+  public abstract java.util.List<com.wintercogs.beyonddimensions.api.storage.key.KeyAmount> getStorage();
+
+  public abstract void onChange();
+
+  public default int getSlots();
+    Code:
+       0: aload_0
+       1: invokeinterface #1,  1            // InterfaceMethod getStorage:()Ljava/util/List;
+       6: invokeinterface #7,  1            // InterfaceMethod java/util/List.size:()I
+      11: ireturn
+
+  public abstract void clearStorage();
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount getStackBySlot(int);
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount getStackByKey(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>);
+
+  public abstract boolean hasStack(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>);
+
+  public abstract void setStackDirectly(int, com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long);
+
+  public abstract void addStackDirectly(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long);
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount insert(int, com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long, boolean);
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount insert(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long, boolean);
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount extract(int, long, boolean);
+
+  public abstract com.wintercogs.beyonddimensions.api.storage.key.KeyAmount extract(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long, boolean, boolean);
+
+  public default com.wintercogs.beyonddimensions.api.storage.key.KeyAmount extract(com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>, long, boolean);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: lload_2
+       3: iload         4
+       5: iconst_0
+       6: invokeinterface #13,  6           // InterfaceMethod extract:(Lcom/wintercogs/beyonddimensions/api/storage/key/IStackKey;JZZ)Lcom/wintercogs/beyonddimensions/api/storage/key/KeyAmount;
+      11: areturn
+
+  public abstract long getSlotCapacity(int);
+
+  public abstract boolean isStackValid(int, com.wintercogs.beyonddimensions.api.storage.key.IStackKey<?>);
+
+  public abstract boolean isEmpty();
+}

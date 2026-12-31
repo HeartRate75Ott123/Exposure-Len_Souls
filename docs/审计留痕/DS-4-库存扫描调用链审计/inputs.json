@@ -1,0 +1,225 @@
+{
+  "task_id": "DS-4",
+  "script_version": "1.0.0",
+  "scanned_at": "2026-12-31T22:30:58+08:00",
+  "instance_root": "E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer",
+  "repo_root": "E:/volans/Documents/GitHub/lensouls/lensouls-template-1.21.1",
+  "files": [
+    {
+      "rel_path": "mods/[精妙存储] sophisticatedstorage-1.21.1-1.5.83.2017.jar",
+      "size_bytes": 1828640,
+      "sha256": "bab1af711e9e9152569e2c8a6bd5e777198d989ea126f6daecced2ea13183b04",
+      "mtime_iso": "2026-09-28T02:16:33+08:00"
+    },
+    {
+      "rel_path": "mods/[精妙背包] sophisticatedbackpacks-1.21.1-3.25.73.2020.jar",
+      "size_bytes": 1144238,
+      "sha256": "e2608ff671b38937ae4f92195be1393bd421a262dc6ca2bfacc735fe5ec2928b",
+      "mtime_iso": "2026-09-28T02:16:39+08:00"
+    },
+    {
+      "rel_path": "mods/[超越维度] beyonddimensions-1.21.1-neoforge-0.7.24.jar",
+      "size_bytes": 3520947,
+      "sha256": "eb58c522f3ed76cbdf71ad8d1f8c6831ed21b28aeaf8d180877b7e1431c1143d",
+      "mtime_iso": "2026-08-09T19:33:15+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改][FTB 任务] ftb-quests-neoforge-2101.1.36.jar",
+      "size_bytes": 1609984,
+      "sha256": "6a39982c4b3afc00b1e788041a4f0d394e1659e3b3a6e5d078cd790bc36d0018",
+      "mtime_iso": "2026-09-28T01:10:49+08:00"
+    },
+    {
+      "rel_path": "mods/plumes_ftb_compat-1.0.3.jar",
+      "size_bytes": 43951,
+      "sha256": "06fb3327f4072289a74f88e4674c6c21760a204e9c5a97d46067389773fe3e4e",
+      "mtime_iso": "2026-10-31T15:18:00+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/LenSouls.java",
+      "size_bytes": 21438,
+      "sha256": "e7ffcbf72a4a1aa1fdd52beb1bba0d6bcb4d3853688dc322b8cc5a6e7feff543",
+      "mtime_iso": "2026-12-31T22:26:28+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/gui/ReinforceMenu.java",
+      "size_bytes": 10703,
+      "sha256": "c47f8b68468007e306f0d779d6efcc07789ddd1913ef254368373eeb06f2181a",
+      "mtime_iso": "2026-12-20T11:00:56+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "size_bytes": 17953,
+      "sha256": "c61b55a7b270fea34d76a651fdc33b76db5733d7e9315cb9da5175017da6127e",
+      "mtime_iso": "2026-12-25T13:22:58+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "size_bytes": 84702,
+      "sha256": "4cf3b9b9a045fea7638d77f8795c96536fc50b10f6c81e3d4cab66b43e3cf79a",
+      "mtime_iso": "2026-12-25T13:54:17+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "size_bytes": 2784,
+      "sha256": "039eea7a48cd30cddc80a07c6ef8ef046074b2a05861b5606f266505fb717b5c",
+      "mtime_iso": "2026-09-27T04:56:40+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "size_bytes": 26427,
+      "sha256": "df07b17828d03cfcc1a521c8856956380cac1fb72d41ce162b609e2b36c300fa",
+      "mtime_iso": "2026-12-25T14:12:07+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceClientData.java",
+      "size_bytes": 2079,
+      "sha256": "e9211338c63d3ffe8cd58a8a33466902dbe6891d9525fd3b920fc91812175fde",
+      "mtime_iso": "2026-09-19T01:00:40+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceClientPrefs.java",
+      "size_bytes": 6127,
+      "sha256": "7ebef3c85426505740e7ae07e6a64d120c6f0207a881c110733820a255ab8217",
+      "mtime_iso": "2026-09-19T00:59:42+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceDataLoader.java",
+      "size_bytes": 13382,
+      "sha256": "963eea9731e1092581c3a2910bdb2fd62a09ecd57a4ae93f5079f23d721d79e1",
+      "mtime_iso": "2026-12-20T11:09:16+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceHelper.java",
+      "size_bytes": 5141,
+      "sha256": "ea953ff1ac950637f863a34e18151663fb577e68dd1517f05379442ae8a49def",
+      "mtime_iso": "2026-09-19T00:52:02+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java",
+      "size_bytes": 6709,
+      "sha256": "608c9470b464dd51924eac91b9cc5af9f2c3e5f13968619ef14813fff63df341",
+      "mtime_iso": "2026-12-25T13:22:58+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceMaterial.java",
+      "size_bytes": 2257,
+      "sha256": "fe3649210c2fc7383798fcb25764dfe6e9ac56c6343b251e962e715507670e54",
+      "mtime_iso": "2026-09-19T00:51:19+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceModifier.java",
+      "size_bytes": 6578,
+      "sha256": "21a862ec5a8a7ff5bd53e9acc3cbe4b190419bbaaf00cf40b814dec4428689f4",
+      "mtime_iso": "2026-09-19T00:53:28+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceSearchContext.java",
+      "size_bytes": 4830,
+      "sha256": "06f41c4f3ff5408658ab2be56652b01d0c23fe300c6b51f8e05a35d1641e7855",
+      "mtime_iso": "2026-09-19T01:06:16+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/ReinforceTooltipHandler.java",
+      "size_bytes": 2445,
+      "sha256": "6806a35c028dbe97dad3bea93fe9e5a82766f661918e5b056f553127cfbceb58",
+      "mtime_iso": "2026-09-30T20:24:30+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/DictLoader.java",
+      "size_bytes": 1426,
+      "sha256": "0b50078b506396bfd8bfdf595b5c4e251723c2efbf75c881bb09fbbcb6712e97",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/Keyboard.java",
+      "size_bytes": 10287,
+      "sha256": "82cc571f56230a3b426cdd88dd7c760988f1adf224553e163ece8261ad30b355",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/PinIn.java",
+      "size_bytes": 9710,
+      "sha256": "b767192b7878ba841eaf71cc3ae7bdf980f48c9ced98e3384a3f9d6f22f37259",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/elements/Char.java",
+      "size_bytes": 1275,
+      "sha256": "25d12181fe2b30aceb5172339c4745ee3af6aa65679547652e5e89980d7bfb1b",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/elements/Element.java",
+      "size_bytes": 592,
+      "sha256": "cdbbf8b83c8575a4b27b38c32a04f4fdb6db6d618efb6f6359d628eef29117be",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/elements/Phoneme.java",
+      "size_bytes": 3115,
+      "sha256": "d3b780a25b6828a0e18d2cf96f96fae90248c70e3f4fd65641543437d7d379b7",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/elements/Pinyin.java",
+      "size_bytes": 2689,
+      "sha256": "333c29255d0d5371ce39dbee8bac71272a786e3bbff5347fd21a4b246ee2fb58",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/searchers/CachedSearcher.java",
+      "size_bytes": 4592,
+      "sha256": "f1e13d2f1f18440f2945fe92ee24c9f94326ca4237572c9c8fbd628dc687a3d2",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/searchers/Searcher.java",
+      "size_bytes": 2369,
+      "sha256": "425b8edf1cffd2681c23154bfcdc503306da4234e9fb3e7eeb90c491ebfaf072",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/searchers/SimpleSearcher.java",
+      "size_bytes": 1861,
+      "sha256": "dc2e854e9575efdee726935236943d48006264fec8a043dbfb975be0ec616dd9",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/searchers/TreeSearcher.java",
+      "size_bytes": 10400,
+      "sha256": "dc3909ce6a7f5f9d4930642e6ff81a07c67c4ee753a00790cae6acb0c7cef20f",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/utils/Accelerator.java",
+      "size_bytes": 3980,
+      "sha256": "cee36c94a8d653d05d55048b10d1f56abf8d7e823fbc9ef341b349110a92a470",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/utils/Cache.java",
+      "size_bytes": 1069,
+      "sha256": "18277f6823089284552712ff0f4fbde4046ca6d80bc46c24821d9e6f8e72e398",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/utils/Compressor.java",
+      "size_bytes": 1176,
+      "sha256": "1026dfd45b92fc255243e150f3548bb83ce5130d083eaa8de53a3483824f8eb4",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/utils/IndexSet.java",
+      "size_bytes": 3654,
+      "sha256": "ad78c4888ba7a3b1982e2ab0b229722f3976c2ba2852216a984abbcaded72664",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    },
+    {
+      "rel_path": "src/main/java/com/plumejade/lensouls/reinforce/pinyin/utils/PinyinFormat.java",
+      "size_bytes": 6710,
+      "sha256": "1ee681dc0a55f9256e7b4b0d8674a318b3c767acb9ad69e6dbb0f16855ad3525",
+      "mtime_iso": "2026-09-19T00:56:25+08:00"
+    }
+  ]
+}

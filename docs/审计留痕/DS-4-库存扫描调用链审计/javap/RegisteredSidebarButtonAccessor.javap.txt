@@ -1,0 +1,4 @@
+Compiled from "RegisteredSidebarButtonAccessor.java"
+public interface com.plumejade.plumesftbcompat.mixin.RegisteredSidebarButtonAccessor {
+  public abstract java.util.List<dev.ftb.mods.ftblibrary.api.sidebar.ButtonOverlayRender> plumesftbcompat$getExtraRenderers();
+}

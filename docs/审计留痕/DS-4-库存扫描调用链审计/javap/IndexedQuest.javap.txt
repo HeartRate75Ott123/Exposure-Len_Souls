@@ -1,0 +1,181 @@
+Compiled from "IndexedQuest.java"
+public class com.plumejade.plumesftbcompat.IndexedQuest extends dev.ftb.mods.ftbxmodcompat.ftbquests.recipemod_common.WrappedQuest {
+  public com.plumejade.plumesftbcompat.IndexedQuest(dev.ftb.mods.ftbquests.quest.Quest, java.util.List<dev.ftb.mods.ftbquests.quest.reward.Reward>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokespecial #1                  // Method dev/ftb/mods/ftbxmodcompat/ftbquests/recipemod_common/WrappedQuest."<init>":(Ldev/ftb/mods/ftbquests/quest/Quest;Ljava/util/List;)V
+       6: aload_0
+       7: getfield      #7                  // Field output:Ljava/util/List;
+      10: invokeinterface #13,  1           // InterfaceMethod java/util/List.clear:()V
+      15: aload_0
+      16: aload_2
+      17: invokevirtual #19                 // Method buildOutput:(Ljava/util/List;)V
+      20: return
+
+  private void buildOutput(java.util.List<dev.ftb.mods.ftbquests.quest.reward.Reward>);
+    Code:
+       0: aload_1
+       1: invokeinterface #23,  1           // InterfaceMethod java/util/List.size:()I
+       6: iconst_1
+       7: if_icmpne     62
+      10: aload_0
+      11: getfield      #7                  // Field output:Ljava/util/List;
+      14: invokestatic  #27                 // Method java/util/Collections.emptyList:()Ljava/util/List;
+      17: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      22: pop
+      23: aload_0
+      24: getfield      #7                  // Field output:Ljava/util/List;
+      27: invokestatic  #27                 // Method java/util/Collections.emptyList:()Ljava/util/List;
+      30: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      35: pop
+      36: aload_0
+      37: getfield      #7                  // Field output:Ljava/util/List;
+      40: invokestatic  #27                 // Method java/util/Collections.emptyList:()Ljava/util/List;
+      43: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      48: pop
+      49: aload_0
+      50: getfield      #7                  // Field output:Ljava/util/List;
+      53: invokestatic  #27                 // Method java/util/Collections.emptyList:()Ljava/util/List;
+      56: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      61: pop
+      62: aload_1
+      63: invokeinterface #37,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      68: astore_2
+      69: aload_2
+      70: invokeinterface #41,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      75: ifeq          407
+      78: aload_2
+      79: invokeinterface #47,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      84: checkcast     #51                 // class dev/ftb/mods/ftbquests/quest/reward/Reward
+      87: astore_3
+      88: aload_3
+      89: instanceof    #53                 // class dev/ftb/mods/ftbquests/quest/reward/RandomReward
+      92: ifeq          240
+      95: aload_3
+      96: checkcast     #53                 // class dev/ftb/mods/ftbquests/quest/reward/RandomReward
+      99: astore        4
+     101: aload         4
+     103: invokevirtual #55                 // Method dev/ftb/mods/ftbquests/quest/reward/RandomReward.getTable:()Ldev/ftb/mods/ftbquests/quest/loot/RewardTable;
+     106: ifnull        240
+     109: aload         4
+     111: invokevirtual #55                 // Method dev/ftb/mods/ftbquests/quest/reward/RandomReward.getTable:()Ldev/ftb/mods/ftbquests/quest/loot/RewardTable;
+     114: astore        5
+     116: new           #59                 // class java/util/LinkedHashSet
+     119: dup
+     120: invokespecial #61                 // Method java/util/LinkedHashSet."<init>":()V
+     123: astore        6
+     125: aload         5
+     127: invokevirtual #63                 // Method dev/ftb/mods/ftbquests/quest/loot/RewardTable.getWeightedRewards:()Ljava/util/List;
+     130: invokeinterface #37,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     135: astore        7
+     137: aload         7
+     139: invokeinterface #41,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     144: ifeq          208
+     147: aload         7
+     149: invokeinterface #47,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     154: checkcast     #68                 // class dev/ftb/mods/ftbquests/quest/loot/WeightedReward
+     157: astore        8
+     159: aload         8
+     161: invokevirtual #70                 // Method dev/ftb/mods/ftbquests/quest/loot/WeightedReward.getReward:()Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+     164: invokevirtual #74                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+     167: invokevirtual #78                 // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+     170: astore        10
+     172: aload         10
+     174: instanceof    #83                 // class net/minecraft/world/item/ItemStack
+     177: ifeq          205
+     180: aload         10
+     182: checkcast     #83                 // class net/minecraft/world/item/ItemStack
+     185: astore        9
+     187: aload         9
+     189: invokevirtual #85                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     192: ifne          205
+     195: aload         6
+     197: aload         9
+     199: invokeinterface #88,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     204: pop
+     205: goto          137
+     208: aload         6
+     210: invokeinterface #91,  1           // InterfaceMethod java/util/Set.isEmpty:()Z
+     215: ifne          240
+     218: aload_0
+     219: getfield      #7                  // Field output:Ljava/util/List;
+     222: new           #92                 // class java/util/ArrayList
+     225: dup
+     226: aload         6
+     228: invokespecial #94                 // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+     231: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     236: pop
+     237: goto          69
+     240: aload_3
+     241: invokevirtual #74                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+     244: invokevirtual #78                 // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+     247: astore        4
+     249: getstatic     #97                 // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+     252: astore        5
+     254: aload         4
+     256: instanceof    #83                 // class net/minecraft/world/item/ItemStack
+     259: ifeq          273
+     262: aload         4
+     264: checkcast     #83                 // class net/minecraft/world/item/ItemStack
+     267: astore        6
+     269: aload         6
+     271: astore        5
+     273: aload         5
+     275: invokevirtual #85                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     278: ifne          302
+     281: aload_0
+     282: getfield      #7                  // Field output:Ljava/util/List;
+     285: aload         5
+     287: invokevirtual #101                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+     290: invokestatic  #105                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+     293: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     298: pop
+     299: goto          404
+     302: aload_3
+     303: invokevirtual #74                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+     306: astore        7
+     308: aload         7
+     310: instanceof    #109                // class dev/ftb/mods/ftblibrary/icon/ItemIcon
+     313: ifeq          364
+     316: aload         7
+     318: checkcast     #109                // class dev/ftb/mods/ftblibrary/icon/ItemIcon
+     321: astore        6
+     323: aload         6
+     325: invokevirtual #111                // Method dev/ftb/mods/ftblibrary/icon/ItemIcon.getStack:()Lnet/minecraft/world/item/ItemStack;
+     328: invokevirtual #101                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+     331: astore        5
+     333: aload         5
+     335: getstatic     #114                // Field net/minecraft/core/component/DataComponents.CUSTOM_NAME:Lnet/minecraft/core/component/DataComponentType;
+     338: aload_3
+     339: invokevirtual #120                // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getTitle:()Lnet/minecraft/network/chat/Component;
+     342: invokevirtual #124                // Method net/minecraft/world/item/ItemStack.set:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;
+     345: pop
+     346: aload_0
+     347: getfield      #7                  // Field output:Ljava/util/List;
+     350: aload         5
+     352: invokestatic  #105                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+     355: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     360: pop
+     361: goto          404
+     364: new           #83                 // class net/minecraft/world/item/ItemStack
+     367: dup
+     368: getstatic     #128                // Field net/minecraft/world/item/Items.PAINTING:Lnet/minecraft/world/item/Item;
+     371: invokespecial #134                // Method net/minecraft/world/item/ItemStack."<init>":(Lnet/minecraft/world/level/ItemLike;)V
+     374: astore        5
+     376: aload         5
+     378: getstatic     #114                // Field net/minecraft/core/component/DataComponents.CUSTOM_NAME:Lnet/minecraft/core/component/DataComponentType;
+     381: aload_3
+     382: invokevirtual #120                // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getTitle:()Lnet/minecraft/network/chat/Component;
+     385: invokevirtual #124                // Method net/minecraft/world/item/ItemStack.set:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;
+     388: pop
+     389: aload_0
+     390: getfield      #7                  // Field output:Ljava/util/List;
+     393: aload         5
+     395: invokestatic  #105                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+     398: invokeinterface #33,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     403: pop
+     404: goto          69
+     407: return
+}

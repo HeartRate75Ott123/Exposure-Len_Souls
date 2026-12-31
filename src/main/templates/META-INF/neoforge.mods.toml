@@ -60,6 +60,10 @@ config="${mod_id}.mixins.json"
 [[mixins]]
 config="${mod_id}.compat.mixins.json"
 
+# 汇流来世（Confluence 1.2.15）可选精简兼容 Mixin
+[[mixins]]
+config="${mod_id}.confluence.mixins.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 #[[accessTransformers]]
@@ -157,5 +161,12 @@ config="${mod_id}.compat.mixins.json"
 [[dependencies.${mod_id}]]
     modId="photon"
     type="required"
+    ordering="AFTER"
+    side="BOTH"
+
+# ---- 可选兼容：汇流来世（Confluence: Otherworld）深度精简兼容层 ----
+[[dependencies.${mod_id}]]
+    modId="confluence"
+    type="optional"
     ordering="AFTER"
     side="BOTH"

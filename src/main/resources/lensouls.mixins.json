@@ -62,6 +62,16 @@
     "client.ArenaCutsceneCameraMixin",
     "client.ArenaCutscenePoseMixin",
     "client.RenderTargetCopyDepthMixin",
+    "client.WandererScreenBackgroundMixin",
+    "client.WandererAbstractButtonMixin",
+    "client.WandererSelectionListMixin",
+    "client.WandererArchiveRowWidthMixin",
+    "client.WandererSelectWorldMixin",
+    "client.WandererMultiplayerMixin",
+    "client.WandererDimensionTrackerMixin",
+    "client.WandererLevelLoadingMixin",
+    "client.WandererReceivingLevelMixin",
+    "client.WandererLoadingOverlayMixin",
     "compat.TFSkyRendererMixin"
   ],
   "injectors": {

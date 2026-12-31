@@ -1,0 +1,21 @@
+﻿actual_weapon_id,conflict_type,source_a,source_b,detail,evidence_source
+,embedded_default_vs_dir,mods/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar!assets/tacz/custom/tacz_default_gun/,tacz/tacz_default_gun,"内嵌默认包与展开目录索引对比: 相同 70, 不同/缺失 0；tacz-pre.toml DefaultPackDebug=false 启动时内嵌覆盖默认包，运行时以哪个为准待实机核",sha256 对比
+,identical_mirror,tacz/Cyber Armorer-1.1.5_for114-universal.zip,tacz-converted/Cyber Armorer-1.1.5_for114-universal.zip,与 tacz 原包 SHA-256 相同，镜像副本，不重复计行,sha256=4509e90c80f171c9695d1754284c9d9e29dbf86e4682ac2a415307fac2d91108
+,identical_mirror,tacz/T.R.O.L-The Roar Of Loong V4-universal.zip,tacz-converted/T.R.O.L-The Roar Of Loong V4-universal.zip,与 tacz 原包 SHA-256 相同，镜像副本，不重复计行,sha256=14bdce8ef6527128d9549af18cd003bc09ff04faa1907a2e64b23228d3c58f5f
+,identical_mirror,tacz/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.zip,tacz-converted/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.zip,与 tacz 原包 SHA-256 相同，镜像副本，不重复计行,sha256=986b818b46345fa17c0e329cd141934851d2c784c5208ca58655fca9f92a4e7d
+,identical_mirror,tacz/[NPGP3.2]Release-universal.zip,tacz-converted/[NPGP3.2]Release-universal.zip,与 tacz 原包 SHA-256 相同，镜像副本，不重复计行,sha256=8f4936ccc33a79a5bda67a0ac7f41fbd76b568bdcb577400743e243d9a404591
+,identical_mirror,tacz/cataclysm_guns_1.0-universal.zip,tacz-converted/cataclysm_guns_1.0-universal.zip,与 tacz 原包 SHA-256 相同，镜像副本，不重复计行,sha256=1ff80130a16748061003d3ed3d426d5fc9451e089a1e5006badd3e2fe2ffeb53
+,report_not_counted,tacz-converted/Cyber Armorer-1.1.5_for114-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/Cyber Armorer-1.1.5_for114-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/Cyber Armorer-1.1.5_for114-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/Cyber Armorer-1.1.5_for114-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/T.R.O.L-The Roar Of Loong V4-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/T.R.O.L-The Roar Of Loong V4-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/T.R.O.L-The Roar Of Loong V4-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/T.R.O.L-The Roar Of Loong V4-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/Tacz1.2.0-EMXRE-Refactor-Gunspack-v1.0.0-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/[NPGP3.2]Release-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/[NPGP3.2]Release-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/[NPGP3.2]Release-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/[NPGP3.2]Release-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/[独特武装]Exception Armorer_v1.0.23-hotfix_for_tacz1.2.0-neoforge-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/[独特武装]Exception Armorer_v1.0.23-hotfix_for_tacz1.2.0-neoforge-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/[独特武装]Exception Armorer_v1.0.23-hotfix_for_tacz1.2.0-neoforge-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/[独特武装]Exception Armorer_v1.0.23-hotfix_for_tacz1.2.0-neoforge-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/cataclysm_guns_1.0-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/cataclysm_guns_1.0-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/cataclysm_guns_1.0-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/cataclysm_guns_1.0-universal.report.json 文件名含 .report
+,report_not_counted,tacz-converted/tacz_default_gun-universal.report-1.json,,转换报告不是枪包，不计入武器行,tacz-converted/tacz_default_gun-universal.report-1.json 文件名含 .report
+,report_not_counted,tacz-converted/tacz_default_gun-universal.report.json,,转换报告不是枪包，不计入武器行,tacz-converted/tacz_default_gun-universal.report.json 文件名含 .report

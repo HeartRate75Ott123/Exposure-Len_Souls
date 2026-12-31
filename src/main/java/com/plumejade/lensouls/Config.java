@@ -267,5 +267,22 @@ public class Config {
 
     static { BUILDER.pop(); }
 
+    // ==================== 一切唯心（默认休眠） ====================
+    static { BUILDER.push("mindWorld"); }
+
+    public static final ModConfigSpec.BooleanValue MINDWORLD_ENABLED = BUILDER
+            .comment("Enable MindWorld structure permission and remote search framework (default false, dormant).")
+            .define("enabled", false);
+
+    public static final ModConfigSpec.BooleanValue MINDWORLD_DEBUG_OBSERVE = BUILDER
+            .comment("Log read-only observation messages while MindWorld is dormant (default false).")
+            .define("debugObserve", false);
+
+    public static final ModConfigSpec.ConfigValue<String> MINDWORLD_MULTI_MEMBER_GROUP_POLICY = BUILDER
+            .comment("Multi-member structure_set policy: \"target_only\" or \"unlocked_same_group\".")
+            .define("multiMemberGroupPolicy", "target_only");
+
+    static { BUILDER.pop(); }
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -1,0 +1,1043 @@
+Compiled from "BackpackItem.java"
+public class net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem extends net.p3pp3rf1y.sophisticatedcore.util.ItemBase implements net.p3pp3rf1y.sophisticatedcore.api.IStashStorageItem {
+  public static final int DEFAULT_MAIN_COLOR = -3382982;
+
+  public static final int DEFAULT_ACCENT_COLOR = -10342886;
+
+  private final java.util.function.IntSupplier numberOfSlots;
+
+  private final java.util.function.IntSupplier numberOfUpgradeSlots;
+
+  private final java.util.function.Supplier<net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock> blockSupplier;
+
+  public net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem(java.util.function.IntSupplier, java.util.function.IntSupplier, java.util.function.Supplier<net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: invokedynamic #3,  0              // InvokeDynamic #0:apply:()Ljava/util/function/UnaryOperator;
+       9: invokespecial #7                  // Method "<init>":(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/Supplier;Ljava/util/function/UnaryOperator;)V
+      12: return
+
+  public net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem(java.util.function.IntSupplier, java.util.function.IntSupplier, java.util.function.Supplier<net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock>, java.util.function.UnaryOperator<net.minecraft.world.item.Item$Properties>);
+    Code:
+       0: aload_0
+       1: aload         4
+       3: new           #13                 // class net/minecraft/world/item/Item$Properties
+       6: dup
+       7: invokespecial #15                 // Method net/minecraft/world/item/Item$Properties."<init>":()V
+      10: iconst_1
+      11: invokevirtual #18                 // Method net/minecraft/world/item/Item$Properties.stacksTo:(I)Lnet/minecraft/world/item/Item$Properties;
+      14: invokeinterface #22,  2           // InterfaceMethod java/util/function/UnaryOperator.apply:(Ljava/lang/Object;)Ljava/lang/Object;
+      19: checkcast     #13                 // class net/minecraft/world/item/Item$Properties
+      22: invokespecial #27                 // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase."<init>":(Lnet/minecraft/world/item/Item$Properties;)V
+      25: aload_0
+      26: aload_1
+      27: putfield      #32                 // Field numberOfSlots:Ljava/util/function/IntSupplier;
+      30: aload_0
+      31: aload_2
+      32: putfield      #36                 // Field numberOfUpgradeSlots:Ljava/util/function/IntSupplier;
+      35: aload_0
+      36: aload_3
+      37: putfield      #39                 // Field blockSupplier:Ljava/util/function/Supplier;
+      40: return
+
+  public static void setColors(net.minecraft.world.item.ItemStack, int, int);
+    Code:
+       0: aload_0
+       1: getstatic     #43                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.MAIN_COLOR:Ljava/util/function/Supplier;
+       4: iload_1
+       5: invokestatic  #48                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.withOpaqueAlpha:(I)I
+       8: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      11: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      14: pop
+      15: aload_0
+      16: getstatic     #66                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.ACCENT_COLOR:Ljava/util/function/Supplier;
+      19: iload_2
+      20: invokestatic  #48                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.withOpaqueAlpha:(I)I
+      23: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      26: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      29: pop
+      30: return
+
+  public static int getMainColor(net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_0
+       1: getstatic     #43                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.MAIN_COLOR:Ljava/util/function/Supplier;
+       4: invokevirtual #69                 // Method net/minecraft/world/item/ItemStack.get:(Ljava/util/function/Supplier;)Ljava/lang/Object;
+       7: checkcast     #55                 // class java/lang/Integer
+      10: astore_1
+      11: aload_1
+      12: ifnull        45
+      15: aload_1
+      16: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      19: invokestatic  #48                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.withOpaqueAlpha:(I)I
+      22: istore_2
+      23: iload_2
+      24: aload_1
+      25: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      28: if_icmpeq     43
+      31: aload_0
+      32: getstatic     #43                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.MAIN_COLOR:Ljava/util/function/Supplier;
+      35: iload_2
+      36: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      39: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      42: pop
+      43: iload_2
+      44: ireturn
+      45: aload_0
+      46: invokestatic  #77                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.getMainColor:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+      49: aload_0
+      50: invokedynamic #81,  0             // InvokeDynamic #1:apply:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Function;
+      55: invokevirtual #84                 // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+      58: ldc           #90                 // int -3382982
+      60: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      63: invokevirtual #91                 // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+      66: checkcast     #55                 // class java/lang/Integer
+      69: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      72: ireturn
+
+  public static int getAccentColor(net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_0
+       1: getstatic     #66                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.ACCENT_COLOR:Ljava/util/function/Supplier;
+       4: invokevirtual #69                 // Method net/minecraft/world/item/ItemStack.get:(Ljava/util/function/Supplier;)Ljava/lang/Object;
+       7: checkcast     #55                 // class java/lang/Integer
+      10: astore_1
+      11: aload_1
+      12: ifnull        45
+      15: aload_1
+      16: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      19: invokestatic  #48                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.withOpaqueAlpha:(I)I
+      22: istore_2
+      23: iload_2
+      24: aload_1
+      25: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      28: if_icmpeq     43
+      31: aload_0
+      32: getstatic     #66                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.ACCENT_COLOR:Ljava/util/function/Supplier;
+      35: iload_2
+      36: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      39: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+      42: pop
+      43: iload_2
+      44: ireturn
+      45: aload_0
+      46: invokestatic  #94                 // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/LegacyBackpackDataMigration.getAccentColor:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+      49: aload_0
+      50: invokedynamic #97,  0             // InvokeDynamic #2:apply:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Function;
+      55: invokevirtual #84                 // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+      58: ldc           #98                 // int -10342886
+      60: invokestatic  #54                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      63: invokevirtual #91                 // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+      66: checkcast     #55                 // class java/lang/Integer
+      69: invokevirtual #73                 // Method java/lang/Integer.intValue:()I
+      72: ireturn
+
+  public void addCreativeTabItems(java.util.function.Consumer<net.minecraft.world.item.ItemStack>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #99                 // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.addCreativeTabItems:(Ljava/util/function/Consumer;)V
+       5: aload_0
+       6: getstatic     #103                // Field net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.BACKPACK:Lnet/neoforged/neoforge/registries/DeferredHolder;
+       9: invokevirtual #109                // Method net/neoforged/neoforge/registries/DeferredHolder.get:()Ljava/lang/Object;
+      12: if_acmpne     28
+      15: getstatic     #114                // Field net/p3pp3rf1y/sophisticatedcore/Config.COMMON:Lnet/p3pp3rf1y/sophisticatedcore/Config$Common;
+      18: getfield      #120                // Field net/p3pp3rf1y/sophisticatedcore/Config$Common.enabledItems:Lnet/p3pp3rf1y/sophisticatedcore/Config$Common$EnabledItems;
+      21: aload_0
+      22: invokevirtual #126                // Method net/p3pp3rf1y/sophisticatedcore/Config$Common$EnabledItems.isItemEnabled:(Lnet/minecraft/world/item/Item;)Z
+      25: ifne          29
+      28: return
+      29: invokestatic  #132                // Method net/minecraft/world/item/DyeColor.values:()[Lnet/minecraft/world/item/DyeColor;
+      32: astore_2
+      33: aload_2
+      34: arraylength
+      35: istore_3
+      36: iconst_0
+      37: istore        4
+      39: iload         4
+      41: iload_3
+      42: if_icmpge     90
+      45: aload_2
+      46: iload         4
+      48: aaload
+      49: astore        5
+      51: new           #61                 // class net/minecraft/world/item/ItemStack
+      54: dup
+      55: aload_0
+      56: invokespecial #138                // Method net/minecraft/world/item/ItemStack."<init>":(Lnet/minecraft/world/level/ItemLike;)V
+      59: astore        6
+      61: aload         6
+      63: aload         5
+      65: invokevirtual #141                // Method net/minecraft/world/item/DyeColor.getTextureDiffuseColor:()I
+      68: aload         5
+      70: invokevirtual #141                // Method net/minecraft/world/item/DyeColor.getTextureDiffuseColor:()I
+      73: invokestatic  #144                // Method setColors:(Lnet/minecraft/world/item/ItemStack;II)V
+      76: aload_1
+      77: aload         6
+      79: invokeinterface #148,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+      84: iinc          4, 1
+      87: goto          39
+      90: ldc           #90                 // int -3382982
+      92: ldc           #90                 // int -3382982
+      94: getstatic     #154                // Field net/minecraft/world/item/DyeColor.YELLOW:Lnet/minecraft/world/item/DyeColor;
+      97: getstatic     #158                // Field net/minecraft/world/item/DyeColor.LIME:Lnet/minecraft/world/item/DyeColor;
+     100: invokestatic  #161                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;
+     103: invokestatic  #167                // Method net/p3pp3rf1y/sophisticatedcore/util/ColorHelper.calculateColor:(IILjava/util/List;)I
+     106: istore_2
+     107: ldc           #98                 // int -10342886
+     109: ldc           #98                 // int -10342886
+     111: getstatic     #173                // Field net/minecraft/world/item/DyeColor.BLUE:Lnet/minecraft/world/item/DyeColor;
+     114: getstatic     #176                // Field net/minecraft/world/item/DyeColor.BLACK:Lnet/minecraft/world/item/DyeColor;
+     117: invokestatic  #161                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;
+     120: invokestatic  #167                // Method net/p3pp3rf1y/sophisticatedcore/util/ColorHelper.calculateColor:(IILjava/util/List;)I
+     123: istore_3
+     124: new           #61                 // class net/minecraft/world/item/ItemStack
+     127: dup
+     128: aload_0
+     129: invokespecial #138                // Method net/minecraft/world/item/ItemStack."<init>":(Lnet/minecraft/world/level/ItemLike;)V
+     132: astore        4
+     134: aload         4
+     136: iload_2
+     137: iload_3
+     138: invokestatic  #144                // Method setColors:(Lnet/minecraft/world/item/ItemStack;II)V
+     141: aload_1
+     142: aload         4
+     144: invokeinterface #148,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+     149: return
+
+  public void appendHoverText(net.minecraft.world.item.ItemStack, net.minecraft.world.item.Item$TooltipContext, java.util.List<net.minecraft.network.chat.Component>, net.minecraft.world.item.TooltipFlag);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: invokespecial #179                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.appendHoverText:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V
+       9: aload         4
+      11: invokeinterface #183,  1          // InterfaceMethod net/minecraft/world/item/TooltipFlag.isAdvanced:()Z
+      16: ifeq          37
+      19: aload_1
+      20: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+      23: invokeinterface #193,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getContentsUuid:()Ljava/util/Optional;
+      28: aload_3
+      29: invokedynamic #199,  0            // InvokeDynamic #3:accept:(Ljava/util/List;)Ljava/util/function/Consumer;
+      34: invokevirtual #202                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      37: invokestatic  #205                // Method net/minecraft/client/gui/screens/Screen.hasShiftDown:()Z
+      40: ifne          101
+      43: aload_3
+      44: getstatic     #210                // Field net/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper.INSTANCE:Lnet/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper;
+      47: ldc           #216                // String storage
+      49: invokevirtual #218                // Method net/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper.translItemTooltip:(Ljava/lang/String;)Ljava/lang/String;
+      52: invokedynamic #222,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      57: iconst_1
+      58: anewarray     #225                // class java/lang/Object
+      61: dup
+      62: iconst_0
+      63: getstatic     #210                // Field net/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper.INSTANCE:Lnet/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper;
+      66: ldc           #216                // String storage
+      68: invokevirtual #218                // Method net/p3pp3rf1y/sophisticatedcore/client/gui/utils/TranslationHelper.translItemTooltip:(Ljava/lang/String;)Ljava/lang/String;
+      71: invokedynamic #227,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      76: invokestatic  #228                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      79: getstatic     #234                // Field net/minecraft/ChatFormatting.AQUA:Lnet/minecraft/ChatFormatting;
+      82: invokevirtual #240                // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+      85: aastore
+      86: invokestatic  #246                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
+      89: getstatic     #249                // Field net/minecraft/ChatFormatting.GRAY:Lnet/minecraft/ChatFormatting;
+      92: invokevirtual #240                // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+      95: invokeinterface #252,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     100: pop
+     101: return
+
+  public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage(net.minecraft.world.item.ItemStack);
+    Code:
+       0: getstatic     #256                // Field net/neoforged/fml/loading/FMLEnvironment.dist:Lnet/neoforged/api/distmarker/Dist;
+       3: invokevirtual #262                // Method net/neoforged/api/distmarker/Dist.isClient:()Z
+       6: ifeq          17
+       9: aload_1
+      10: invokestatic  #267                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItemClient.getTooltipImage:(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/inventory/tooltip/TooltipComponent;
+      13: invokestatic  #273                // Method java/util/Optional.ofNullable:(Ljava/lang/Object;)Ljava/util/Optional;
+      16: areturn
+      17: invokestatic  #277                // Method java/util/Optional.empty:()Ljava/util/Optional;
+      20: areturn
+
+  public boolean hasCustomEntity(net.minecraft.world.item.ItemStack);
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  private boolean hasEverlastingUpgrade(net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_1
+       1: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+       4: invokeinterface #280,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getUpgradeHandler:()Lnet/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler;
+       9: getstatic     #284                // Field net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingUpgradeItem.TYPE:Lnet/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeType;
+      12: invokevirtual #290                // Method net/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler.getTypeWrappers:(Lnet/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeType;)Ljava/util/List;
+      15: invokeinterface #296,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+      20: ifne          27
+      23: iconst_1
+      24: goto          28
+      27: iconst_0
+      28: ireturn
+
+  public net.minecraft.world.entity.Entity createEntity(net.minecraft.world.level.Level, net.minecraft.world.entity.Entity, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_2
+       1: instanceof    #299                // class net/minecraft/world/entity/item/ItemEntity
+       4: ifeq          16
+       7: aload_2
+       8: checkcast     #299                // class net/minecraft/world/entity/item/ItemEntity
+      11: astore        4
+      13: goto          18
+      16: aconst_null
+      17: areturn
+      18: aload         4
+      20: invokestatic  #301                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/UUIDDeduplicator.dedupeBackpackItemEntityInArea:(Lnet/minecraft/world/entity/item/ItemEntity;)V
+      23: aload_0
+      24: aload_3
+      25: invokevirtual #307                // Method hasEverlastingUpgrade:(Lnet/minecraft/world/item/ItemStack;)Z
+      28: ifeq          44
+      31: aload_0
+      32: aload_1
+      33: aload_2
+      34: checkcast     #299                // class net/minecraft/world/entity/item/ItemEntity
+      37: aload_3
+      38: invokevirtual #311                // Method createEverlastingBackpack:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity;
+      41: goto          45
+      44: aconst_null
+      45: areturn
+
+  private net.p3pp3rf1y.sophisticatedbackpacks.upgrades.everlasting.EverlastingBackpackItemEntity createEverlastingBackpack(net.minecraft.world.level.Level, net.minecraft.world.entity.item.ItemEntity, net.minecraft.world.item.ItemStack);
+    Code:
+       0: getstatic     #315                // Field net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.EVERLASTING_BACKPACK_ITEM_ENTITY:Ljava/util/function/Supplier;
+       3: invokeinterface #318,  1          // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
+       8: checkcast     #321                // class net/minecraft/world/entity/EntityType
+      11: aload_1
+      12: invokevirtual #323                // Method net/minecraft/world/entity/EntityType.create:(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;
+      15: checkcast     #327                // class net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity
+      18: astore        4
+      20: aload         4
+      22: ifnull        82
+      25: aload         4
+      27: aload_2
+      28: invokevirtual #329                // Method net/minecraft/world/entity/item/ItemEntity.getX:()D
+      31: aload_2
+      32: invokevirtual #333                // Method net/minecraft/world/entity/item/ItemEntity.getY:()D
+      35: aload_2
+      36: invokevirtual #336                // Method net/minecraft/world/entity/item/ItemEntity.getZ:()D
+      39: invokevirtual #339                // Method net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.setPos:(DDD)V
+      42: aload         4
+      44: aload_3
+      45: invokevirtual #343                // Method net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.setItem:(Lnet/minecraft/world/item/ItemStack;)V
+      48: aload         4
+      50: aload_2
+      51: getfield      #347                // Field net/minecraft/world/entity/item/ItemEntity.pickupDelay:I
+      54: invokevirtual #351                // Method net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.setPickUpDelay:(I)V
+      57: aload_2
+      58: invokevirtual #355                // Method net/minecraft/world/entity/item/ItemEntity.getOwner:()Lnet/minecraft/world/entity/Entity;
+      61: ifnull        73
+      64: aload         4
+      66: aload_2
+      67: invokevirtual #355                // Method net/minecraft/world/entity/item/ItemEntity.getOwner:()Lnet/minecraft/world/entity/Entity;
+      70: invokevirtual #359                // Method net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.setThrower:(Lnet/minecraft/world/entity/Entity;)V
+      73: aload         4
+      75: aload_2
+      76: invokevirtual #363                // Method net/minecraft/world/entity/item/ItemEntity.getDeltaMovement:()Lnet/minecraft/world/phys/Vec3;
+      79: invokevirtual #367                // Method net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.setDeltaMovement:(Lnet/minecraft/world/phys/Vec3;)V
+      82: aload         4
+      84: areturn
+
+  public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext);
+    Code:
+       0: aload_1
+       1: invokevirtual #371                // Method net/minecraft/world/item/context/UseOnContext.getPlayer:()Lnet/minecraft/world/entity/player/Player;
+       4: astore_2
+       5: aload_2
+       6: ifnull        16
+       9: aload_2
+      10: invokevirtual #377                // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+      13: ifne          20
+      16: getstatic     #382                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult;
+      19: areturn
+      20: aload_1
+      21: invokestatic  #388                // Method net/p3pp3rf1y/sophisticatedbackpacks/util/InventoryInteractionHelper.tryInventoryInteraction:(Lnet/minecraft/world/item/context/UseOnContext;)Z
+      24: ifeq          31
+      27: getstatic     #394                // Field net/minecraft/world/InteractionResult.SUCCESS:Lnet/minecraft/world/InteractionResult;
+      30: areturn
+      31: aload_2
+      32: invokevirtual #397                // Method net/minecraft/world/entity/player/Player.getDirection:()Lnet/minecraft/core/Direction;
+      35: invokevirtual #401                // Method net/minecraft/core/Direction.getOpposite:()Lnet/minecraft/core/Direction;
+      38: astore_3
+      39: new           #406                // class net/minecraft/world/item/context/BlockPlaceContext
+      42: dup
+      43: aload_1
+      44: invokespecial #408                // Method net/minecraft/world/item/context/BlockPlaceContext."<init>":(Lnet/minecraft/world/item/context/UseOnContext;)V
+      47: astore        4
+      49: aload_0
+      50: aload_2
+      51: aload_3
+      52: aload         4
+      54: invokevirtual #411                // Method tryPlace:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/Direction;Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;
+      57: astore        5
+      59: aload         5
+      61: getstatic     #382                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult;
+      64: if_acmpne     75
+      67: aload_0
+      68: aload_1
+      69: invokespecial #415                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.useOn:(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+      72: goto          77
+      75: aload         5
+      77: areturn
+
+  public net.minecraft.world.InteractionResult tryPlace(net.minecraft.world.entity.player.Player, net.minecraft.core.Direction, net.minecraft.world.item.context.BlockPlaceContext);
+    Code:
+       0: aload_3
+       1: invokevirtual #419                // Method net/minecraft/world/item/context/BlockPlaceContext.canPlace:()Z
+       4: ifne          11
+       7: getstatic     #422                // Field net/minecraft/world/InteractionResult.FAIL:Lnet/minecraft/world/InteractionResult;
+      10: areturn
+      11: aload_3
+      12: invokevirtual #425                // Method net/minecraft/world/item/context/BlockPlaceContext.getLevel:()Lnet/minecraft/world/level/Level;
+      15: astore        4
+      17: aload_3
+      18: invokevirtual #429                // Method net/minecraft/world/item/context/BlockPlaceContext.getClickedPos:()Lnet/minecraft/core/BlockPos;
+      21: astore        5
+      23: aload_3
+      24: invokevirtual #425                // Method net/minecraft/world/item/context/BlockPlaceContext.getLevel:()Lnet/minecraft/world/level/Level;
+      27: aload         5
+      29: invokevirtual #433                // Method net/minecraft/world/level/Level.getFluidState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;
+      32: astore        6
+      34: aload_0
+      35: getfield      #39                 // Field blockSupplier:Ljava/util/function/Supplier;
+      38: invokeinterface #318,  1          // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
+      43: checkcast     #439                // class net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock
+      46: invokevirtual #441                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock.defaultBlockState:()Lnet/minecraft/world/level/block/state/BlockState;
+      49: getstatic     #445                // Field net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock.FACING:Lnet/minecraft/world/level/block/state/properties/DirectionProperty;
+      52: aload_2
+      53: invokevirtual #449                // Method net/minecraft/world/level/block/state/BlockState.setValue:(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;
+      56: checkcast     #450                // class net/minecraft/world/level/block/state/BlockState
+      59: getstatic     #455                // Field net/minecraft/world/level/block/state/properties/BlockStateProperties.WATERLOGGED:Lnet/minecraft/world/level/block/state/properties/BooleanProperty;
+      62: aload         6
+      64: invokevirtual #461                // Method net/minecraft/world/level/material/FluidState.getType:()Lnet/minecraft/world/level/material/Fluid;
+      67: getstatic     #467                // Field net/minecraft/world/level/material/Fluids.WATER:Lnet/minecraft/world/level/material/FlowingFluid;
+      70: if_acmpne     77
+      73: iconst_1
+      74: goto          78
+      77: iconst_0
+      78: invokestatic  #473                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      81: invokevirtual #449                // Method net/minecraft/world/level/block/state/BlockState.setValue:(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;
+      84: checkcast     #450                // class net/minecraft/world/level/block/state/BlockState
+      87: astore        7
+      89: aload_0
+      90: aload_3
+      91: aload         7
+      93: invokevirtual #478                // Method canPlace:(Lnet/minecraft/world/item/context/BlockPlaceContext;Lnet/minecraft/world/level/block/state/BlockState;)Z
+      96: ifne          103
+      99: getstatic     #422                // Field net/minecraft/world/InteractionResult.FAIL:Lnet/minecraft/world/InteractionResult;
+     102: areturn
+     103: aload         4
+     105: aload         5
+     107: aload         7
+     109: invokevirtual #481                // Method net/minecraft/world/level/Level.setBlockAndUpdate:(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
+     112: ifeq          227
+     115: aload_3
+     116: invokevirtual #485                // Method net/minecraft/world/item/context/BlockPlaceContext.getItemInHand:()Lnet/minecraft/world/item/ItemStack;
+     119: astore        8
+     121: aload         4
+     123: aload         5
+     125: ldc_w         #489                // class net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity
+     128: invokestatic  #491                // Method net/p3pp3rf1y/sophisticatedcore/util/WorldHelper.getBlockEntity:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Ljava/lang/Class;)Ljava/util/Optional;
+     131: aload_0
+     132: aload_1
+     133: aload         8
+     135: invokedynamic #497,  0            // InvokeDynamic #6:accept:(Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Consumer;
+     140: invokevirtual #202                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+     143: aload         4
+     145: getfield      #500                // Field net/minecraft/world/level/Level.isClientSide:Z
+     148: ifne          160
+     151: aload         8
+     153: aload         4
+     155: aload         5
+     157: invokestatic  #504                // Method stopBackpackSounds:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
+     160: aload         7
+     162: aload         4
+     164: aload         5
+     166: aload_1
+     167: invokevirtual #508                // Method net/minecraft/world/level/block/state/BlockState.getSoundType:(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/level/block/SoundType;
+     170: astore        9
+     172: aload         4
+     174: aload_1
+     175: aload         5
+     177: aload         9
+     179: invokevirtual #512                // Method net/minecraft/world/level/block/SoundType.getPlaceSound:()Lnet/minecraft/sounds/SoundEvent;
+     182: getstatic     #518                // Field net/minecraft/sounds/SoundSource.BLOCKS:Lnet/minecraft/sounds/SoundSource;
+     185: aload         9
+     187: invokevirtual #524                // Method net/minecraft/world/level/block/SoundType.getVolume:()F
+     190: fconst_1
+     191: fadd
+     192: fconst_2
+     193: fdiv
+     194: aload         9
+     196: invokevirtual #528                // Method net/minecraft/world/level/block/SoundType.getPitch:()F
+     199: ldc_w         #531                // float 0.8f
+     202: fmul
+     203: invokevirtual #532                // Method net/minecraft/world/level/Level.playSound:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V
+     206: aload_1
+     207: ifnull        217
+     210: aload_1
+     211: invokevirtual #536                // Method net/minecraft/world/entity/player/Player.isCreative:()Z
+     214: ifne          223
+     217: aload         8
+     219: iconst_1
+     220: invokevirtual #539                // Method net/minecraft/world/item/ItemStack.shrink:(I)V
+     223: getstatic     #394                // Field net/minecraft/world/InteractionResult.SUCCESS:Lnet/minecraft/world/InteractionResult;
+     226: areturn
+     227: getstatic     #382                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult;
+     230: areturn
+
+  private static void stopBackpackSounds(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+    Code:
+       0: aload_0
+       1: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+       4: invokeinterface #193,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getContentsUuid:()Ljava/util/Optional;
+       9: aload_1
+      10: aload_2
+      11: invokedynamic #542,  0            // InvokeDynamic #7:accept:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Ljava/util/function/Consumer;
+      16: invokevirtual #202                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      19: return
+
+  private net.minecraft.world.item.ItemStack getBackpackCopy(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_1
+       1: ifnull        11
+       4: aload_1
+       5: invokevirtual #536                // Method net/minecraft/world/entity/player/Player.isCreative:()Z
+       8: ifne          16
+      11: aload_2
+      12: invokevirtual #545                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+      15: areturn
+      16: aload_2
+      17: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+      20: invokeinterface #548,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.cloneBackpack:()Lnet/minecraft/world/item/ItemStack;
+      25: areturn
+
+  protected boolean canPlace(net.minecraft.world.item.context.BlockPlaceContext, net.minecraft.world.level.block.state.BlockState);
+    Code:
+       0: aload_1
+       1: invokevirtual #551                // Method net/minecraft/world/item/context/BlockPlaceContext.getPlayer:()Lnet/minecraft/world/entity/player/Player;
+       4: astore_3
+       5: aload_3
+       6: ifnonnull     15
+       9: invokestatic  #552                // InterfaceMethod net/minecraft/world/phys/shapes/CollisionContext.empty:()Lnet/minecraft/world/phys/shapes/CollisionContext;
+      12: goto          19
+      15: aload_3
+      16: invokestatic  #557                // InterfaceMethod net/minecraft/world/phys/shapes/CollisionContext.of:(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/shapes/CollisionContext;
+      19: astore        4
+      21: aload_2
+      22: aload_1
+      23: invokevirtual #425                // Method net/minecraft/world/item/context/BlockPlaceContext.getLevel:()Lnet/minecraft/world/level/Level;
+      26: aload_1
+      27: invokevirtual #429                // Method net/minecraft/world/item/context/BlockPlaceContext.getClickedPos:()Lnet/minecraft/core/BlockPos;
+      30: invokevirtual #560                // Method net/minecraft/world/level/block/state/BlockState.canSurvive:(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+      33: ifeq          57
+      36: aload_1
+      37: invokevirtual #425                // Method net/minecraft/world/item/context/BlockPlaceContext.getLevel:()Lnet/minecraft/world/level/Level;
+      40: aload_2
+      41: aload_1
+      42: invokevirtual #429                // Method net/minecraft/world/item/context/BlockPlaceContext.getClickedPos:()Lnet/minecraft/core/BlockPos;
+      45: aload         4
+      47: invokevirtual #564                // Method net/minecraft/world/level/Level.isUnobstructed:(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Z
+      50: ifeq          57
+      53: iconst_1
+      54: goto          58
+      57: iconst_0
+      58: ireturn
+
+  public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+    Code:
+       0: aload_2
+       1: aload_3
+       2: invokevirtual #568                // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+       5: astore        4
+       7: aload_1
+       8: getfield      #500                // Field net/minecraft/world/level/Level.isClientSide:Z
+      11: ifne          101
+      14: aload_3
+      15: getstatic     #571                // Field net/minecraft/world/InteractionHand.MAIN_HAND:Lnet/minecraft/world/InteractionHand;
+      18: if_acmpne     27
+      21: ldc_w         #579                // String main
+      24: goto          30
+      27: ldc_w         #581                // String offhand
+      30: astore        5
+      32: aload_3
+      33: getstatic     #571                // Field net/minecraft/world/InteractionHand.MAIN_HAND:Lnet/minecraft/world/InteractionHand;
+      36: if_acmpne     49
+      39: aload_2
+      40: invokevirtual #583                // Method net/minecraft/world/entity/player/Player.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      43: getfield      #587                // Field net/minecraft/world/entity/player/Inventory.selected:I
+      46: goto          50
+      49: iconst_0
+      50: istore        6
+      52: new           #592                // class net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContext$Item
+      55: dup
+      56: aload         5
+      58: iload         6
+      60: invokespecial #594                // Method net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContext$Item."<init>":(Ljava/lang/String;I)V
+      63: astore        7
+      65: aload_2
+      66: new           #597                // class net/minecraft/world/SimpleMenuProvider
+      69: dup
+      70: aload         7
+      72: invokedynamic #599,  0            // InvokeDynamic #8:createMenu:(Lnet/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContext$Item;)Lnet/minecraft/world/inventory/MenuConstructor;
+      77: aload         4
+      79: invokevirtual #603                // Method net/minecraft/world/item/ItemStack.getHoverName:()Lnet/minecraft/network/chat/Component;
+      82: invokespecial #607                // Method net/minecraft/world/SimpleMenuProvider."<init>":(Lnet/minecraft/world/inventory/MenuConstructor;Lnet/minecraft/network/chat/Component;)V
+      85: aload         7
+      87: dup
+      88: invokestatic  #610                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      91: pop
+      92: invokedynamic #615,  0            // InvokeDynamic #9:accept:(Lnet/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContext$Item;)Ljava/util/function/Consumer;
+      97: invokevirtual #618                // Method net/minecraft/world/entity/player/Player.openMenu:(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;
+     100: pop
+     101: aload         4
+     103: invokestatic  #622                // Method net/minecraft/world/InteractionResultHolder.success:(Ljava/lang/Object;)Lnet/minecraft/world/InteractionResultHolder;
+     106: areturn
+
+  public void inventoryTick(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.Entity, int, boolean);
+    Code:
+       0: aload_3
+       1: instanceof    #378                // class net/minecraft/world/entity/player/Player
+       4: ifeq          56
+       7: aload_3
+       8: checkcast     #378                // class net/minecraft/world/entity/player/Player
+      11: astore        6
+      13: aload         6
+      15: invokevirtual #628                // Method net/minecraft/world/entity/player/Player.isSpectator:()Z
+      18: ifne          56
+      21: aload         6
+      23: invokevirtual #631                // Method net/minecraft/world/entity/player/Player.isDeadOrDying:()Z
+      26: ifne          56
+      29: getstatic     #634                // Field net/p3pp3rf1y/sophisticatedbackpacks/Config.SERVER:Lnet/p3pp3rf1y/sophisticatedbackpacks/Config$Server;
+      32: getfield      #640                // Field net/p3pp3rf1y/sophisticatedbackpacks/Config$Server.nerfsConfig:Lnet/p3pp3rf1y/sophisticatedbackpacks/Config$Server$NerfsConfig;
+      35: getfield      #646                // Field net/p3pp3rf1y/sophisticatedbackpacks/Config$Server$NerfsConfig.onlyWornBackpackTriggersUpgrades:Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;
+      38: invokevirtual #652                // Method net/neoforged/neoforge/common/ModConfigSpec$BooleanValue.get:()Ljava/lang/Object;
+      41: checkcast     #474                // class java/lang/Boolean
+      44: invokevirtual #655                // Method java/lang/Boolean.booleanValue:()Z
+      47: ifeq          57
+      50: iload         4
+      52: iconst_m1
+      53: if_icmple     57
+      56: return
+      57: aload_1
+      58: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+      61: astore        7
+      63: aload         7
+      65: invokeinterface #280,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getUpgradeHandler:()Lnet/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler;
+      70: ldc_w         #658                // class net/p3pp3rf1y/sophisticatedcore/upgrades/ITickableUpgrade
+      73: invokevirtual #660                // Method net/p3pp3rf1y/sophisticatedcore/upgrades/UpgradeHandler.getWrappersThatImplement:(Ljava/lang/Class;)Ljava/util/List;
+      76: aload_2
+      77: aload         6
+      79: invokedynamic #664,  0            // InvokeDynamic #10:accept:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)Ljava/util/function/Consumer;
+      84: invokeinterface #667,  2          // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+      89: aload_0
+      90: aload_1
+      91: aload_2
+      92: aload_3
+      93: iload         4
+      95: iload         5
+      97: invokespecial #670                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.inventoryTick:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V
+     100: return
+
+  public int getNumberOfSlots();
+    Code:
+       0: aload_0
+       1: getfield      #32                 // Field numberOfSlots:Ljava/util/function/IntSupplier;
+       4: invokeinterface #674,  1          // InterfaceMethod java/util/function/IntSupplier.getAsInt:()I
+       9: ireturn
+
+  public int getNumberOfUpgradeSlots();
+    Code:
+       0: aload_0
+       1: getfield      #36                 // Field numberOfUpgradeSlots:Ljava/util/function/IntSupplier;
+       4: invokeinterface #674,  1          // InterfaceMethod java/util/function/IntSupplier.getAsInt:()I
+       9: ireturn
+
+  public boolean onDroppedByPlayer(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_2
+       1: getfield      #679                // Field net/minecraft/world/entity/player/Player.containerMenu:Lnet/minecraft/world/inventory/AbstractContainerMenu;
+       4: astore        4
+       6: aload         4
+       8: instanceof    #683                // class net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContainer
+      11: ifeq          53
+      14: aload         4
+      16: checkcast     #683                // class net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContainer
+      19: astore_3
+      20: aload_3
+      21: invokevirtual #685                // Method net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContainer.getVisibleStorageItem:()Ljava/util/Optional;
+      24: aload_1
+      25: invokedynamic #688,  0            // InvokeDynamic #11:apply:(Lnet/minecraft/world/item/ItemStack;)Ljava/util/function/Function;
+      30: invokevirtual #84                 // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+      33: iconst_0
+      34: invokestatic  #473                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      37: invokevirtual #91                 // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+      40: checkcast     #474                // class java/lang/Boolean
+      43: invokevirtual #655                // Method java/lang/Boolean.booleanValue:()Z
+      46: ifeq          53
+      49: iconst_1
+      50: goto          54
+      53: iconst_0
+      54: ifne          61
+      57: iconst_1
+      58: goto          62
+      61: iconst_0
+      62: ireturn
+
+  public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(net.minecraft.world.item.ItemStack);
+    Code:
+       0: getstatic     #689                // Field net/minecraft/world/entity/EquipmentSlot.CHEST:Lnet/minecraft/world/entity/EquipmentSlot;
+       3: areturn
+
+  public boolean shouldCauseReequipAnimation(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, boolean);
+    Code:
+       0: iload_3
+       1: ireturn
+
+  public boolean makesPiglinsNeutral(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+    Code:
+       0: aload_1
+       1: invokevirtual #695                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+       4: getstatic     #699                // Field net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.GOLD_BACKPACK:Lnet/neoforged/neoforge/registries/DeferredHolder;
+       7: invokevirtual #109                // Method net/neoforged/neoforge/registries/DeferredHolder.get:()Ljava/lang/Object;
+      10: if_acmpne     17
+      13: iconst_1
+      14: goto          18
+      17: iconst_0
+      18: ireturn
+
+  public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getInventoryTooltip(net.minecraft.world.item.ItemStack);
+    Code:
+       0: new           #702                // class net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem$BackpackContentsTooltip
+       3: dup
+       4: aload_1
+       5: invokespecial #704                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem$BackpackContentsTooltip."<init>":(Lnet/minecraft/world/item/ItemStack;)V
+       8: invokestatic  #706                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+      11: areturn
+
+  public net.minecraft.world.item.ItemStack stash(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, boolean);
+    Code:
+       0: aload_1
+       1: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+       4: invokeinterface #708,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getInventoryForUpgradeProcessing:()Lnet/p3pp3rf1y/sophisticatedcore/inventory/ITrackedContentsItemHandler;
+       9: aload_2
+      10: iload_3
+      11: invokeinterface #712,  3          // InterfaceMethod net/p3pp3rf1y/sophisticatedcore/inventory/ITrackedContentsItemHandler.insertItem:(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;
+      16: areturn
+
+  public net.p3pp3rf1y.sophisticatedcore.api.IStashStorageItem$StashResult getItemStashable(net.minecraft.core.HolderLookup$Provider, net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_2
+       1: invokestatic  #189                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackWrapper.fromStack:(Lnet/minecraft/world/item/ItemStack;)Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper;
+       4: astore        4
+       6: aload         4
+       8: invokeinterface #193,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getContentsUuid:()Ljava/util/Optional;
+      13: invokevirtual #718                // Method java/util/Optional.isEmpty:()Z
+      16: ifeq          23
+      19: getstatic     #719                // Field net/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult.SPACE:Lnet/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult;
+      22: areturn
+      23: aload         4
+      25: invokeinterface #708,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getInventoryForUpgradeProcessing:()Lnet/p3pp3rf1y/sophisticatedcore/inventory/ITrackedContentsItemHandler;
+      30: aload_3
+      31: iconst_1
+      32: invokeinterface #712,  3          // InterfaceMethod net/p3pp3rf1y/sophisticatedcore/inventory/ITrackedContentsItemHandler.insertItem:(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;
+      37: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      40: aload_3
+      41: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      44: if_icmpne     51
+      47: getstatic     #728                // Field net/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult.NO_SPACE:Lnet/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult;
+      50: areturn
+      51: aload         4
+      53: invokeinterface #731,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getInventoryHandler:()Lnet/p3pp3rf1y/sophisticatedcore/inventory/InventoryHandler;
+      58: invokevirtual #735                // Method net/p3pp3rf1y/sophisticatedcore/inventory/InventoryHandler.getSlotTracker:()Lnet/p3pp3rf1y/sophisticatedcore/inventory/ISlotTracker;
+      61: invokeinterface #741,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedcore/inventory/ISlotTracker.getItems:()Ljava/util/Set;
+      66: aload_3
+      67: invokevirtual #695                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+      70: invokeinterface #747,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+      75: ifne          101
+      78: aload         4
+      80: invokeinterface #752,  1          // InterfaceMethod net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/IBackpackWrapper.getSettingsHandler:()Lnet/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackSettingsHandler;
+      85: ldc_w         #756                // class net/p3pp3rf1y/sophisticatedcore/settings/memory/MemorySettingsCategory
+      88: invokevirtual #758                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/wrapper/BackpackSettingsHandler.getTypeCategory:(Ljava/lang/Class;)Lnet/p3pp3rf1y/sophisticatedcore/settings/ISettingsCategory;
+      91: checkcast     #756                // class net/p3pp3rf1y/sophisticatedcore/settings/memory/MemorySettingsCategory
+      94: aload_3
+      95: invokevirtual #764                // Method net/p3pp3rf1y/sophisticatedcore/settings/memory/MemorySettingsCategory.matchesFilter:(Lnet/minecraft/world/item/ItemStack;)Z
+      98: ifeq          105
+     101: getstatic     #767                // Field net/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult.MATCH_AND_SPACE:Lnet/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult;
+     104: areturn
+     105: getstatic     #719                // Field net/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult.SPACE:Lnet/p3pp3rf1y/sophisticatedcore/api/IStashStorageItem$StashResult;
+     108: areturn
+
+  public boolean overrideStackedOnOther(net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot, net.minecraft.world.inventory.ClickAction, net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_0
+       1: aload         4
+       3: invokevirtual #770                // Method hasCreativeScreenContainerOpen:(Lnet/minecraft/world/entity/player/Player;)Z
+       6: ifne          33
+       9: aload_1
+      10: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      13: iconst_1
+      14: if_icmpgt     33
+      17: aload_2
+      18: aload         4
+      20: invokevirtual #774                // Method net/minecraft/world/inventory/Slot.mayPickup:(Lnet/minecraft/world/entity/player/Player;)Z
+      23: ifeq          33
+      26: aload_3
+      27: getstatic     #779                // Field net/minecraft/world/inventory/ClickAction.SECONDARY:Lnet/minecraft/world/inventory/ClickAction;
+      30: if_acmpeq     43
+      33: aload_0
+      34: aload_1
+      35: aload_2
+      36: aload_3
+      37: aload         4
+      39: invokespecial #785                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.overrideStackedOnOther:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ClickAction;Lnet/minecraft/world/entity/player/Player;)Z
+      42: ireturn
+      43: aload_2
+      44: invokevirtual #789                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+      47: astore        5
+      49: aload_0
+      50: aload_1
+      51: aload         5
+      53: iconst_1
+      54: invokevirtual #791                // Method stash:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;
+      57: astore        6
+      59: aload         6
+      61: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      64: aload         5
+      66: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      69: if_icmpge     137
+      72: aload         5
+      74: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      77: aload         6
+      79: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      82: isub
+      83: istore        7
+      85: iload         7
+      87: ifle          135
+      90: aload_2
+      91: iload         7
+      93: iload         7
+      95: aload         4
+      97: invokevirtual #795                // Method net/minecraft/world/inventory/Slot.safeTake:(IILnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;
+     100: astore        8
+     102: aload         8
+     104: invokevirtual #799                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     107: ifeq          113
+     110: goto          135
+     113: aload_0
+     114: aload_1
+     115: aload         8
+     117: iconst_0
+     118: invokevirtual #791                // Method stash:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;
+     121: pop
+     122: iload         7
+     124: aload         8
+     126: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+     129: isub
+     130: istore        7
+     132: goto          85
+     135: iconst_1
+     136: ireturn
+     137: aload_0
+     138: aload_1
+     139: aload_2
+     140: aload_3
+     141: aload         4
+     143: invokespecial #785                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.overrideStackedOnOther:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ClickAction;Lnet/minecraft/world/entity/player/Player;)Z
+     146: ireturn
+
+  public boolean overrideOtherStackedOnMe(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot, net.minecraft.world.inventory.ClickAction, net.minecraft.world.entity.player.Player, net.minecraft.world.entity.SlotAccess);
+    Code:
+       0: aload_0
+       1: aload         5
+       3: invokevirtual #770                // Method hasCreativeScreenContainerOpen:(Lnet/minecraft/world/entity/player/Player;)Z
+       6: ifne          33
+       9: aload_1
+      10: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      13: iconst_1
+      14: if_icmpgt     33
+      17: aload_3
+      18: aload_1
+      19: invokevirtual #800                // Method net/minecraft/world/inventory/Slot.mayPlace:(Lnet/minecraft/world/item/ItemStack;)Z
+      22: ifeq          33
+      25: aload         4
+      27: getstatic     #779                // Field net/minecraft/world/inventory/ClickAction.SECONDARY:Lnet/minecraft/world/inventory/ClickAction;
+      30: if_acmpeq     47
+      33: aload_0
+      34: aload_1
+      35: aload_2
+      36: aload_3
+      37: aload         4
+      39: aload         5
+      41: aload         6
+      43: invokespecial #803                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.overrideOtherStackedOnMe:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ClickAction;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/SlotAccess;)Z
+      46: ireturn
+      47: aload_0
+      48: aload_1
+      49: aload_2
+      50: iconst_0
+      51: invokevirtual #791                // Method stash:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;
+      54: astore        7
+      56: aload         7
+      58: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      61: aload_2
+      62: invokevirtual #725                // Method net/minecraft/world/item/ItemStack.getCount:()I
+      65: if_icmpeq     85
+      68: aload         6
+      70: aload         7
+      72: invokeinterface #807,  2          // InterfaceMethod net/minecraft/world/entity/SlotAccess.set:(Lnet/minecraft/world/item/ItemStack;)Z
+      77: pop
+      78: aload_3
+      79: aload_1
+      80: invokevirtual #811                // Method net/minecraft/world/inventory/Slot.set:(Lnet/minecraft/world/item/ItemStack;)V
+      83: iconst_1
+      84: ireturn
+      85: aload_0
+      86: aload_1
+      87: aload_2
+      88: aload_3
+      89: aload         4
+      91: aload         5
+      93: aload         6
+      95: invokespecial #803                // Method net/p3pp3rf1y/sophisticatedcore/util/ItemBase.overrideOtherStackedOnMe:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/inventory/ClickAction;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/SlotAccess;)Z
+      98: ireturn
+
+  private boolean hasCreativeScreenContainerOpen(net.minecraft.world.entity.player.Player);
+    Code:
+       0: aload_1
+       1: invokevirtual #813                // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+       4: invokevirtual #816                // Method net/minecraft/world/level/Level.isClientSide:()Z
+       7: ifeq          24
+      10: aload_1
+      11: getfield      #679                // Field net/minecraft/world/entity/player/Player.containerMenu:Lnet/minecraft/world/inventory/AbstractContainerMenu;
+      14: instanceof    #818                // class net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu
+      17: ifeq          24
+      20: iconst_1
+      21: goto          25
+      24: iconst_0
+      25: ireturn
+
+  public boolean canFitInsideContainerItems();
+    Code:
+       0: getstatic     #634                // Field net/p3pp3rf1y/sophisticatedbackpacks/Config.SERVER:Lnet/p3pp3rf1y/sophisticatedbackpacks/Config$Server;
+       3: getfield      #820                // Field net/p3pp3rf1y/sophisticatedbackpacks/Config$Server.canBePlacedInContainerItems:Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;
+       6: invokevirtual #652                // Method net/neoforged/neoforge/common/ModConfigSpec$BooleanValue.get:()Ljava/lang/Object;
+       9: checkcast     #474                // class java/lang/Boolean
+      12: invokevirtual #655                // Method java/lang/Boolean.booleanValue:()Z
+      15: ireturn
+
+  private static java.lang.Boolean lambda$onDroppedByPlayer$8(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: if_acmpne     9
+       5: iconst_1
+       6: goto          10
+       9: iconst_0
+      10: invokestatic  #473                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      13: areturn
+
+  private static void lambda$inventoryTick$7(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade);
+    Code:
+       0: aload_0
+       1: getfield      #500                // Field net/minecraft/world/level/Level.isClientSide:Z
+       4: ifeq          25
+       7: aload_2
+       8: aload_1
+       9: aload_1
+      10: invokevirtual #813                // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      13: aload_1
+      14: invokevirtual #823                // Method net/minecraft/world/entity/player/Player.blockPosition:()Lnet/minecraft/core/BlockPos;
+      17: invokeinterface #826,  4          // InterfaceMethod net/p3pp3rf1y/sophisticatedcore/upgrades/ITickableUpgrade.clientTick:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
+      22: goto          40
+      25: aload_2
+      26: aload_1
+      27: aload_1
+      28: invokevirtual #813                // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      31: aload_1
+      32: invokevirtual #823                // Method net/minecraft/world/entity/player/Player.blockPosition:()Lnet/minecraft/core/BlockPos;
+      35: invokeinterface #830,  4          // InterfaceMethod net/p3pp3rf1y/sophisticatedcore/upgrades/ITickableUpgrade.tick:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
+      40: return
+
+  private static net.minecraft.world.inventory.AbstractContainerMenu lambda$use$6(net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContext$Item, int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.entity.player.Player);
+    Code:
+       0: new           #683                // class net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContainer
+       3: dup
+       4: iload_1
+       5: aload_3
+       6: aload_0
+       7: invokespecial #833                // Method net/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContainer."<init>":(ILnet/minecraft/world/entity/player/Player;Lnet/p3pp3rf1y/sophisticatedbackpacks/common/gui/BackpackContext;)V
+      10: areturn
+
+  private static void lambda$stopBackpackSounds$5(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, java.util.UUID);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #836                // Method net/minecraft/world/phys/Vec3.atCenterOf:(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;
+       5: aload_2
+       6: invokestatic  #842                // Method net/p3pp3rf1y/sophisticatedcore/upgrades/jukebox/ServerStorageSoundHandler.stopPlayingDisc:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Ljava/util/UUID;)V
+       9: return
+
+  private void lambda$tryPlace$4(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack, net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity);
+    Code:
+       0: aload_3
+       1: aload_0
+       2: aload_1
+       3: aload_2
+       4: invokevirtual #848                // Method getBackpackCopy:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;
+       7: invokevirtual #852                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity.setBackpack:(Lnet/minecraft/world/item/ItemStack;)V
+      10: aload_3
+      11: invokevirtual #855                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity.refreshRenderState:()V
+      14: aload_3
+      15: invokevirtual #858                // Method net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity.tryToAddToController:()V
+      18: return
+
+  private static void lambda$appendHoverText$3(java.util.List, java.util.UUID);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #861                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+       5: invokedynamic #866,  0            // InvokeDynamic #12:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      10: invokestatic  #867                // InterfaceMethod net/minecraft/network/chat/Component.literal:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      13: getstatic     #870                // Field net/minecraft/ChatFormatting.DARK_GRAY:Lnet/minecraft/ChatFormatting;
+      16: invokevirtual #240                // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+      19: invokeinterface #252,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      24: pop
+      25: return
+
+  private static java.lang.Integer lambda$getAccentColor$2(net.minecraft.world.item.ItemStack, java.lang.Integer);
+    Code:
+       0: aload_0
+       1: getstatic     #66                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.ACCENT_COLOR:Ljava/util/function/Supplier;
+       4: aload_1
+       5: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+       8: pop
+       9: aload_1
+      10: areturn
+
+  private static java.lang.Integer lambda$getMainColor$1(net.minecraft.world.item.ItemStack, java.lang.Integer);
+    Code:
+       0: aload_0
+       1: getstatic     #43                 // Field net/p3pp3rf1y/sophisticatedcore/init/ModCoreDataComponents.MAIN_COLOR:Ljava/util/function/Supplier;
+       4: aload_1
+       5: invokevirtual #60                 // Method net/minecraft/world/item/ItemStack.set:(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;
+       8: pop
+       9: aload_1
+      10: areturn
+
+  private static net.minecraft.world.item.Item$Properties lambda$new$0(net.minecraft.world.item.Item$Properties);
+    Code:
+       0: aload_0
+       1: areturn
+}

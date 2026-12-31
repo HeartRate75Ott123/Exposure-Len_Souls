@@ -1,0 +1,16 @@
+{
+  "task_id": "DS-4",
+  "script_version": "1.0.0",
+  "jar_inputs": 5,
+  "source_inputs": 31,
+  "plumes_classes": 20,
+  "javap_methods": 74,
+  "javap_instructions": 2115,
+  "mixin_inject_annotations": 12,
+  "source_files_scanned": 786,
+  "source_refs": 219,
+  "risks_total": 20,
+  "anchors_total": 61,
+  "anchors_ok": 61,
+  "anchors_failed": 0
+}

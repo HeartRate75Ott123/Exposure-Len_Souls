@@ -1,0 +1,88 @@
+Compiled from "DeferredInventoryDetection.java"
+public class dev.ftb.mods.ftbquests.util.DeferredInventoryDetection {
+  private static final long MILLIS_IN_TICK = 50l;
+
+  private static final it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<java.util.UUID> playerMap;
+
+  public dev.ftb.mods.ftbquests.util.DeferredInventoryDetection();
+    Code:
+       0: aload_0
+       1: invokespecial #21                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void tick(net.minecraft.server.MinecraftServer);
+    Code:
+       0: getstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+       3: invokevirtual #34                 // Method it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap.isEmpty:()Z
+       6: ifne          125
+       9: new           #36                 // class java/util/HashSet
+      12: dup
+      13: invokespecial #37                 // Method java/util/HashSet."<init>":()V
+      16: astore_1
+      17: invokestatic  #43                 // Method java/lang/System.currentTimeMillis:()J
+      20: lstore_2
+      21: getstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+      24: invokevirtual #47                 // Method it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap.keySet:()Lit/unimi/dsi/fastutil/objects/ObjectSet;
+      27: invokeinterface #53,  1           // InterfaceMethod it/unimi/dsi/fastutil/objects/ObjectSet.iterator:()Lit/unimi/dsi/fastutil/objects/ObjectIterator;
+      32: astore        4
+      34: aload         4
+      36: invokeinterface #60,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      41: ifeq          106
+      44: aload         4
+      46: invokeinterface #64,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      51: checkcast     #66                 // class java/util/UUID
+      54: astore        5
+      56: lload_2
+      57: getstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+      60: aload         5
+      62: invokevirtual #70                 // Method it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap.getLong:(Ljava/lang/Object;)J
+      65: lcmp
+      66: iflt          103
+      69: aload_0
+      70: invokevirtual #76                 // Method net/minecraft/server/MinecraftServer.getPlayerList:()Lnet/minecraft/server/players/PlayerList;
+      73: aload         5
+      75: invokevirtual #82                 // Method net/minecraft/server/players/PlayerList.getPlayer:(Ljava/util/UUID;)Lnet/minecraft/server/level/ServerPlayer;
+      78: astore        6
+      80: aload         6
+      82: ifnull        94
+      85: aload         6
+      87: getstatic     #88                 // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+      90: lconst_0
+      91: invokestatic  #94                 // Method dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener.detect:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;J)V
+      94: aload_1
+      95: aload         5
+      97: invokeinterface #102,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     102: pop
+     103: goto          34
+     106: aload_1
+     107: getstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+     110: dup
+     111: invokestatic  #108                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+     114: pop
+     115: invokedynamic #127,  0            // InvokeDynamic #0:accept:(Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;)Ljava/util/function/Consumer;
+     120: invokeinterface #131,  2          // InterfaceMethod java/util/Set.forEach:(Ljava/util/function/Consumer;)V
+     125: return
+
+  static void scheduleInventoryCheck(net.minecraft.server.level.ServerPlayer, int);
+    Code:
+       0: getstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+       3: aload_0
+       4: invokevirtual #147                // Method net/minecraft/server/level/ServerPlayer.getUUID:()Ljava/util/UUID;
+       7: invokestatic  #43                 // Method java/lang/System.currentTimeMillis:()J
+      10: iload_1
+      11: i2l
+      12: ldc2_w        #13                 // long 50l
+      15: lmul
+      16: ladd
+      17: invokevirtual #151                // Method it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap.putIfAbsent:(Ljava/lang/Object;J)J
+      20: pop2
+      21: return
+
+  static {};
+    Code:
+       0: new           #30                 // class it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap
+       3: dup
+       4: invokespecial #154                // Method it/unimi/dsi/fastutil/objects/Object2LongOpenHashMap."<init>":()V
+       7: putstatic     #28                 // Field playerMap:Lit/unimi/dsi/fastutil/objects/Object2LongOpenHashMap;
+      10: return
+}

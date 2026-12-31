@@ -1,8 +1,13 @@
 package com.plumejade.lensouls.client.fx;
 
 import com.plumejade.lensouls.boss.ToughnessFeedbackPacket;
+import com.plumejade.lensouls.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,6 +61,19 @@ public final class ToughnessImpactScreenFx {
         if (level != null) {
             Entity target = level.getEntity(entityId);
             if (target != null) {
+                if (hitKind == ToughnessFeedbackPacket.KIND_GOLD || hitKind == ToughnessFeedbackPacket.KIND_BREAK) {
+                    SoundEvent sound = hitKind == ToughnessFeedbackPacket.KIND_BREAK
+                            ? ModSounds.TOUGHNESS_BREAK.get() : ModSounds.TOUGHNESS_GOLD.get();
+                    // 拍摄者用相对声源，旁观者保留目标处的空间定位。两条路径互斥。
+                    if (mc.player != null && shooterEntityId == mc.player.getId()) {
+                        mc.getSoundManager().play(new SimpleSoundInstance(sound.getLocation(), SoundSource.PLAYERS,
+                                1.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0,
+                                SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
+                    } else {
+                        level.playLocalSound(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                                sound, SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                    }
+                }
                 // 若同一拍同时触发「韧性清空」与「时间定格」：优先挂载时停蓝色爆发，跳过本次红色爆裂避免红蓝叠糊；
                 // 核心仍记录破定态，待时停蓝态 2.4s 褪去后自动平滑过渡到红破定接管。
                 boolean freezeTakesPriority = hitKind == ToughnessFeedbackPacket.KIND_BREAK
@@ -79,9 +97,9 @@ public final class ToughnessImpactScreenFx {
                 long now = System.nanoTime();
                 if (lastShutter == 0L || now - lastShutter > 155_000_000L) {
                     lastShutter = now;
-                    mc.player.playSound(com.plumejade.lensouls.sound.ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(),
-                            0.24F, 0.82F);
-                    mc.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 0.34F, 1.18F);
+                    mc.player.playSound(ModSounds.LEVEL2_STAFF_CAMERA_SHOT.get(),
+                            0.16F, 0.82F);
+                    mc.player.playSound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 0.22F, 1.18F);
                 }
             }
         }

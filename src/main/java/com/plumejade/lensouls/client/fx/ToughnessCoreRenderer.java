@@ -293,6 +293,9 @@ public final class ToughnessCoreRenderer {
         }
 
         float base = anim.sizeScale;
+        if (anim.lastHitKind == ToughnessFeedbackPacket.KIND_GOLD && anim.hitAge < 0.30F) {
+            return base * GoldImpactMotion.core(anim.hitAge);
+        }
         if (anim.hitAge < 0.22F) {
             float t = anim.hitAge;
             if (anim.lastHitKind == ToughnessFeedbackPacket.KIND_IMMUNE) {
@@ -301,13 +304,6 @@ public final class ToughnessCoreRenderer {
             } else if (anim.lastHitKind == ToughnessFeedbackPacket.KIND_GRAY) {
                 float dip = t < 0.06F ? (t / 0.06F) : Math.max(0.0F, 1.0F - (t - 0.06F) / 0.12F);
                 return base * (1.0F - 0.075F * dip);
-            } else if (anim.lastHitKind == ToughnessFeedbackPacket.KIND_GOLD) {
-                if (t < 0.07F) {
-                    return base * (1.0F - 0.11F * (t / 0.07F));
-                } else {
-                    float u = (t - 0.07F) / 0.15F;
-                    return base * (1.0F + 0.08F * (float) Math.sin(Math.PI * u));
-                }
             }
         }
         return base;

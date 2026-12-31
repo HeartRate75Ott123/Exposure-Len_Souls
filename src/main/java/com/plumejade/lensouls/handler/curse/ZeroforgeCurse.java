@@ -394,17 +394,11 @@ public final class ZeroforgeCurse {
         if (until > 0L && now < (until & 0xFFFFFFFFL)) {
             return (until >>> 32) != 0L;
         }
-        boolean found = countCopySoul(player) > 0L;
+        boolean found = ReinforceInventoryScanner.hasAny(player, ModItems.COPY_SOUL.get());
         long stamp = ((found ? 1L : 0L) << 32) | ((now + SOUL_CACHE_INTERVAL) & 0xFFFFFFFFL);
         tag.putLong(KEY_HAS_SOUL, stamp);
         writeBack(player, tag);
         return found;
-    }
-
-    /** 三容器里复制之魂的总数（物品栏 → 容器类物品内容物 → 超越维度） */
-    private static long countCopySoul(ServerPlayer player) {
-        return ReinforceInventoryScanner.tally(player, Set.of(ModItems.COPY_SOUL.get()))
-                .getOrDefault(ModItems.COPY_SOUL.get(), 0L);
     }
 
     /** 吞噬 1 个复制之魂（三容器顺序取用；没得吃返回 false） */

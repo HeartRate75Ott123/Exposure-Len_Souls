@@ -1,0 +1,76 @@
+Compiled from "WrappedQuestCacheMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.WrappedQuestCacheMixin {
+  private java.util.List<dev.ftb.mods.ftbxmodcompat.ftbquests.recipemod_common.WrappedQuest> wrappedQuestsCache;
+
+  public com.plumejade.plumesftbcompat.mixin.WrappedQuestCacheMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void plumesftbcompat$rebuildIncludingLockedQuests(org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_1
+       1: invokevirtual #7                  // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+       4: aload_0
+       5: getfield      #12                 // Field wrappedQuestsCache:Ljava/util/List;
+       8: invokeinterface #18,  1           // InterfaceMethod java/util/List.clear:()V
+      13: invokestatic  #23                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+      16: ifeq          33
+      19: getstatic     #29                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+      22: astore_2
+      23: aload_2
+      24: aload_0
+      25: invokedynamic #33,  0             // InvokeDynamic #0:accept:(Lcom/plumejade/plumesftbcompat/mixin/WrappedQuestCacheMixin;)Ljava/util/function/Consumer;
+      30: invokevirtual #37                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.forAllQuests:(Ljava/util/function/Consumer;)V
+      33: return
+
+  private void lambda$plumesftbcompat$rebuildIncludingLockedQuests$1(dev.ftb.mods.ftbquests.quest.Quest);
+    Code:
+       0: aload_1
+       1: invokevirtual #41                 // Method dev/ftb/mods/ftbquests/quest/Quest.getQuestChapter:()Ldev/ftb/mods/ftbquests/quest/Chapter;
+       4: invokevirtual #47                 // Method dev/ftb/mods/ftbquests/quest/Chapter.isAlwaysInvisible:()Z
+       7: ifne          82
+      10: aload_1
+      11: invokevirtual #52                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+      14: invokeinterface #56,  1           // InterfaceMethod java/util/Collection.isEmpty:()Z
+      19: ifne          82
+      22: aload_1
+      23: invokevirtual #61                 // Method dev/ftb/mods/ftbquests/quest/Quest.showInRecipeMod:()Z
+      26: ifeq          82
+      29: aload_1
+      30: invokevirtual #52                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+      33: invokeinterface #64,  1           // InterfaceMethod java/util/Collection.stream:()Ljava/util/stream/Stream;
+      38: invokedynamic #68,  0             // InvokeDynamic #1:test:()Ljava/util/function/Predicate;
+      43: invokeinterface #72,  2           // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+      48: invokeinterface #78,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+      53: astore_2
+      54: aload_2
+      55: invokeinterface #82,  1           // InterfaceMethod java/util/List.isEmpty:()Z
+      60: ifne          82
+      63: aload_0
+      64: getfield      #12                 // Field wrappedQuestsCache:Ljava/util/List;
+      67: new           #83                 // class com/plumejade/plumesftbcompat/IndexedQuest
+      70: dup
+      71: aload_1
+      72: aload_2
+      73: invokespecial #85                 // Method com/plumejade/plumesftbcompat/IndexedQuest."<init>":(Ldev/ftb/mods/ftbquests/quest/Quest;Ljava/util/List;)V
+      76: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      81: pop
+      82: return
+
+  private static boolean lambda$plumesftbcompat$rebuildIncludingLockedQuests$0(dev.ftb.mods.ftbquests.quest.reward.Reward);
+    Code:
+       0: aload_0
+       1: invokevirtual #92                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getAutoClaimType:()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+       4: getstatic     #98                 // Field dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.INVISIBLE:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+       7: if_acmpeq     24
+      10: aload_0
+      11: invokevirtual #104                // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+      14: invokevirtual #108                // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+      17: ifnull        24
+      20: iconst_1
+      21: goto          25
+      24: iconst_0
+      25: ireturn
+}

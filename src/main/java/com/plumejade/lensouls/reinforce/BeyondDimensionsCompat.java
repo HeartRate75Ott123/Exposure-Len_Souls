@@ -65,9 +65,12 @@ public final class BeyondDimensionsCompat {
     private static volatile Item matterBallItem;
     private static volatile boolean matterBallResolved;
 
-    /** 网络封印迁移的可重入保护（BD 的 {@code onContentChanged} 回调可能绕回来再触发一次扫描）。 */
-    private static final java.util.concurrent.atomic.AtomicBoolean SEALING =
-            new java.util.concurrent.atomic.AtomicBoolean();
+    /** 按玩家粒度的封印迁移可重入保护（不同玩家互不阻塞）。 */
+    private static final Set<java.util.UUID> SEALING_PLAYERS =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** 按网络身份粒度的封印迁移可重入保护（BD 的 {@code onContentChanged} 回调可能绕回来再触发一次扫描）。 */
+    private static final Set<Object> SEALING_NETS =
+            java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     /** 迁移回滚告警降频时间戳（最多 30s 一条） */
     private static volatile long lastRollbackWarnAt;
@@ -76,6 +79,8 @@ public final class BeyondDimensionsCompat {
     private static Method getUnifiedStorage;
     private static Method getStorage;
     private static Method extractBySlot;
+    /** 按键扣除句柄（避免活视图换尾删除导致漏扣；旧版缺失时退回 extractBySlot） */
+    private static Method extractByKey;
     /** 可选（封印功能用）：以下任一取不到时封印降级为「只处理随身压缩球」，其余功能不受影响 */
     private static Method setAmountByKey;
     /** 按 key 读当前数量的活值（封印迁移的写前重读用；取不到则网络封印整体降级为不动，绝不覆盖写） */
@@ -105,8 +110,8 @@ public final class BeyondDimensionsCompat {
     /**
      * 汇总超越维度的物品数量到 counts（网络存储 + 随身物质压缩球）。
      * <p>
-     * 只统计 {@code wanted}（界面关心的那几种材料），并在全部材料都出现过之后立刻停止扫描——
-     * 网络存储上万条时这是最有效的省时手段（实测 5 万条：0.98 ms → 0.07 ms）。
+     * 只统计 {@code wanted}（界面关心的那几种材料），全量遍历以保证界面显示的持有量准确；
+     * 仅需判定「是否至少拥有 1 个」的调用方请使用 {@link #hasAny}（命中即早退）。
      */
     public static void tally(Player player, Map<Item, Long> counts, List<ItemStack> carried, Set<Item> wanted) {
         if (!ensureReady() || wanted == null || wanted.isEmpty()) return;
@@ -115,32 +120,74 @@ public final class BeyondDimensionsCompat {
             Object storage = invoke(getStorage, unified);
             if (storage instanceof List<?> list) {
                 for (Object entry : list) {
-                    if (addKeyAmount(entry, counts, wanted) && counts.size() >= wanted.size()) return;
+                    addKeyAmount(entry, counts, wanted);
                 }
             }
         }
         for (ItemStack stack : carried) {
             for (Object entry : componentEntriesView(stack)) {
-                if (addKeyAmount(entry, counts, wanted) && counts.size() >= wanted.size()) return;
+                addKeyAmount(entry, counts, wanted);
             }
         }
     }
 
-    /** 从超越维度消耗 1 个物品：先网络存储，再随身物质压缩球。 */
+    /**
+     * 快速判定超越维度（网络存储 + 随身物质压缩球）是否包含至少 1 个指定物品；命中即早退。
+     */
+    public static boolean hasAny(Player player, Item item, List<ItemStack> carried) {
+        if (!ensureReady() || item == null) return false;
+        Object unified = unifiedStorage(player);
+        if (unified != null) {
+            Object storage = invoke(getStorage, unified);
+            if (storage instanceof List<?> list) {
+                for (Object entry : list) {
+                    ItemStack stored = stackOf(entry);
+                    if (stored != null && stored.is(item) && amountOf(entry) > 0L) {
+                        return true;
+                    }
+                }
+            }
+        }
+        for (ItemStack stack : carried) {
+            for (Object entry : componentEntriesView(stack)) {
+                ItemStack stored = stackOf(entry);
+                if (stored != null && stored.is(item) && amountOf(entry) > 0L) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** 从超越维度消耗 1 个物品：先网络存储（优先按键扣除，防止活视图换尾删除漏扣），再随身物质压缩球。 */
     public static boolean consume(Player player, Item item, List<ItemStack> carried) {
         if (!ensureReady()) return false;
         Object unified = unifiedStorage(player);
         if (unified != null) {
             Object storage = invoke(getStorage, unified);
             if (storage instanceof List<?> list) {
-                int slot = 0;
-                for (Object entry : list) {
-                    ItemStack stored = stackOf(entry);
-                    if (stored != null && stored.is(item)) {
-                        Object extracted = invoke(extractBySlot, unified, slot, 1L, false);
-                        if (amountOf(extracted) > 0) return true;
+                List<Object> snapshot = new ArrayList<>(list);
+                if (extractByKey != null) {
+                    for (Object entry : snapshot) {
+                        ItemStack stored = stackOf(entry);
+                        if (stored != null && stored.is(item) && amountOf(entry) > 0L) {
+                            Object key = keyOf(entry);
+                            if (key != null) {
+                                Object extracted = invoke(extractByKey, unified, key, 1L, false);
+                                if (amountOf(extracted) > 0L) return true;
+                            }
+                        }
                     }
-                    slot++;
+                } else {
+                    int slot = 0;
+                    for (Object entry : snapshot) {
+                        ItemStack stored = stackOf(entry);
+                        if (stored != null && stored.is(item) && amountOf(entry) > 0L) {
+                            Object extracted = invoke(extractBySlot, unified, slot, 1L, false);
+                            if (amountOf(extracted) > 0L) return true;
+                        }
+                        slot++;
+                    }
                 }
             }
         }
@@ -172,27 +219,39 @@ public final class BeyondDimensionsCompat {
      * @return 是否真的改动了任何条目
      */
     public static boolean sealCopySouls(Player player, boolean seal, List<ItemStack> carried) {
-        if (!ensureReady()) return false;
-        // 可重入保护：BD 的 setAmountByKey → onContentChanged 回调可能绕回来再触发一次本扫描，
-        // 重入会让「先加新键、后扣旧键」的两步迁移互相踩踏 —— 实测表现就是封印魂无限增长。
-        if (!SEALING.compareAndSet(false, true)) {
-            LenSouls.LOGGER.debug("[CopySoulSeal] 上一轮网络迁移尚未结束，跳过本次（防重入）");
+        if (!ensureReady() || player == null) return false;
+        java.util.UUID uuid = player.getUUID();
+        // 按玩家粒度可重入保护：不同玩家互不阻塞，同玩家的回调重入仍严格拦截
+        if (!SEALING_PLAYERS.add(uuid)) {
+            LenSouls.LOGGER.debug("[CopySoulSeal] 该玩家上一轮网络迁移尚未结束，跳过本次（防重入）");
             return false;
         }
         try {
             return sealCopySouls0(player, seal, carried);
         } finally {
-            SEALING.set(false);
+            SEALING_PLAYERS.remove(uuid);
         }
     }
 
-    /** {@link #sealCopySouls} 的主体（调用方已持有 {@link #SEALING}）。 */
+    /** 关服时清空防重入集合 */
+    public static void clearReentryGuards() {
+        SEALING_PLAYERS.clear();
+        synchronized (SEALING_NETS) {
+            SEALING_NETS.clear();
+        }
+    }
+
+    /** {@link #sealCopySouls} 的主体（调用方已持有当前玩家的 {@link #SEALING_PLAYERS}）。 */
     private static boolean sealCopySouls0(Player player, boolean seal, List<ItemStack> carried) {
         boolean changed = false;
 
-        // 1) 网络存储（可能同时属于多个网络）
+        // 1) 网络存储（可能同时属于多个网络；按网络身份加防重入保护，不同网络互不阻塞）
         for (Object net : allNets(player)) {
             if (net == null) continue;
+            synchronized (SEALING_NETS) {
+                if (!SEALING_NETS.add(net)) continue;
+            }
+            try {
             if (!seal && netHasFeatherMember(player, net)) continue; // 共享网络：有人还戴着就不解封
             Object unified = invoke(getUnifiedStorage, net);
             if (unified == null) continue;
@@ -252,6 +311,11 @@ public final class BeyondDimensionsCompat {
             if (netChanged) {
                 invoke(onChange, unified);
                 changed = true;
+            }
+            } finally {
+                synchronized (SEALING_NETS) {
+                    SEALING_NETS.remove(net);
+                }
             }
         }
 
@@ -490,6 +554,11 @@ public final class BeyondDimensionsCompat {
                 getUnifiedStorage = netClass.getMethod("getUnifiedStorage");
                 getStorage = handlerClass.getMethod("getStorage");
                 extractBySlot = handlerClass.getMethod("extract", int.class, long.class, boolean.class);
+                try {
+                    extractByKey = handlerClass.getMethod("extract", stackKeyClass, long.class, boolean.class);
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    extractByKey = null;
+                }
                 keyAccessor = keyAmountClass.getMethod("key");
                 amountAccessor = keyAmountClass.getMethod("amount");
                 getReadOnlyStack = itemKeyClass.getMethod("getReadOnlyStack");

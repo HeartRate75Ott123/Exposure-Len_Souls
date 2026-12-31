@@ -1,0 +1,4469 @@
+{
+  "task_id": "DS-3",
+  "script_version": "1.1.0",
+  "scanned_at": "2026-12-31T22:32:56+08:00",
+  "instance_root": "E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer",
+  "repo_root": "E:/volans/Documents/GitHub/lensouls/lensouls-template-1.21.1",
+  "files": [
+    {
+      "rel_path": "EXTERNAL:E:/programs/PCL2/.minecraft/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-extra.jar",
+      "size_bytes": 12372293,
+      "sha256": "fd02f80f4eec9dfaa1714cb62595d013cbac03d52d19dd0623d1922b999c40b7",
+      "mtime_iso": "2026-12-27T17:43:04+08:00"
+    },
+    {
+      "rel_path": "EXTERNAL:E:/programs/PCL2/.minecraft/libraries/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar",
+      "size_bytes": 18725656,
+      "sha256": "a649bd3ce77f122d0f83ae1b37b4b303e662470f928b9bee5fbc76580805ffd4",
+      "mtime_iso": "2026-12-27T17:43:08+08:00"
+    },
+    {
+      "rel_path": "config/champions-client.toml",
+      "size_bytes": 632,
+      "sha256": "8cef746b29c50f879bb6721771b60bc2f4bb7d9a52fe72386a6d820904cb1ede",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "config/champions-common.toml",
+      "size_bytes": 2078,
+      "sha256": "029ec2c4d8b5aa860d6c828f3e7f6a7e91999fe92c9bd88883baf55f6dcc5e91",
+      "mtime_iso": "2026-11-13T21:12:37+08:00"
+    },
+    {
+      "rel_path": "config/champions-entities.toml",
+      "size_bytes": 40957,
+      "sha256": "5246e7755ba128db6711a45a2f87025a8796ab359cb80f9a2d5fff5ae1830a92",
+      "mtime_iso": "2026-12-11T20:04:25+08:00"
+    },
+    {
+      "rel_path": "config/champions-ranks.toml",
+      "size_bytes": 914,
+      "sha256": "99b5631526f2718ef0d32721a6d0a56684e7c173e960819ffe082e882547393e",
+      "mtime_iso": "2026-10-02T00:14:49+08:00"
+    },
+    {
+      "rel_path": "config/champions-server.toml",
+      "size_bytes": 5599,
+      "sha256": "f90a36c03b01dee23bcefb0434234fbb41cc57a9ed19a8de6289a053be030210",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/CLAUDE.md",
+      "size_bytes": 3847,
+      "sha256": "e7f3ef050340e91bc0ee9ebfc14d020dba8b726dd87e26ef52fb5719fe0ddc2e",
+      "mtime_iso": "2026-08-09T19:32:46+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapter_groups.snbt",
+      "size_bytes": 90,
+      "sha256": "ca64b69e57d760886128b8ff0f88df123423b68cabb537d4e31a6a2f5bdb2ee0",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/00b2554c6c48f4a8.snbt",
+      "size_bytes": 6231,
+      "sha256": "4d126bb66d9ebb63e89ccb067235a41c57cc370d7c794a3b5fb91b16aa0172b6",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/1375342873391cc6.snbt",
+      "size_bytes": 7082,
+      "sha256": "7d82bb1283eb96d8322ad13bc86c0d1ca8dd3018120356627f1febef2fe7eaed",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/239649a9e1fac2c5.snbt",
+      "size_bytes": 4527,
+      "sha256": "1ee414b3cdda5ecba44dab97926f764cb98e073e7460ca6a1f52c162f260b7a5",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/23cdc25b85c011e7.snbt",
+      "size_bytes": 1234,
+      "sha256": "a3ba986c2898ef168f83b74ba399ccb68274e7d966c694d2c900154e1345e421",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/2c40650cce0a8e58.snbt",
+      "size_bytes": 4271,
+      "sha256": "cbb59753d8264fa8710e03d5a095d80d768d68a54f7fad1cc4bf99a2e63be324",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt",
+      "size_bytes": 85407,
+      "sha256": "cdbcc32ca0b13642f465fa8c353da7e2c4ce85c9009ce0f1b19fbe345800ddb7",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/3a8e81bf227893ee.snbt",
+      "size_bytes": 71029,
+      "sha256": "2df1a2ec53fe0b8c3ad659a404ca3b47224e193f61ad66bf961b21eb32a476c9",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/3e980e58b78856e1.snbt",
+      "size_bytes": 48987,
+      "sha256": "ae747edfa3828c43af65bd904830f61f729d504d14b1e192c09326f3ebb1a44e",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt",
+      "size_bytes": 4973,
+      "sha256": "422178183efb2e23ae621c44c224c6e10e7466fb405077ee05c017ec20405373",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt",
+      "size_bytes": 13820,
+      "sha256": "340082e4956c6ee2fe9e581bafb88f8fce03a4811bf0124e3da6669a53ffd389",
+      "mtime_iso": "2026-12-31T19:58:12+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/5e4ce66b2c28acab.snbt",
+      "size_bytes": 15718,
+      "sha256": "1542ed7ff20833cbda0f0bc11d765f42599193ec5fa720505214b73482ef23bf",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/5e9f4b8be32e28c9.snbt",
+      "size_bytes": 10870,
+      "sha256": "89b3fc8e47578e8faad0bc6e4d8d2ab119af35b37ce43956e00397e0c9f07e29",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/5f9aad77729e55a4.snbt",
+      "size_bytes": 2804,
+      "sha256": "8535a936d96c074221fd8ea860216328fbc7e8f92cda415c6187e38d9d7f8c59",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/69f8cb4711ecc16f.snbt",
+      "size_bytes": 6584,
+      "sha256": "36a728b939562ec7eda3a721e254f926360e6d327be86cb55bbd2ade31d73f39",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/6ba43d21294a2e53.snbt",
+      "size_bytes": 999,
+      "sha256": "30ea78af3b8ca9401f71df29796fe271fd70e4da2bd656103c06c50ba978ccdc",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/6d176ba9b3d47ce2.snbt",
+      "size_bytes": 30488,
+      "sha256": "5b2b8e47a1f755b0af8e4272ba28b8b173c0a2ccf92acbaaac1dc9df053663b8",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/6e8a8a0f6daf81d5.snbt",
+      "size_bytes": 564,
+      "sha256": "f434a4accbb4f07bcff47adf233a4ac39c071067a685f5d9babbd00f23b491fd",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/7d7e3c1656cbba02.snbt",
+      "size_bytes": 98596,
+      "sha256": "b6dbd8f734a9858525512967f726fece804e4e4cef573ccbcb5908a83663c6af",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/chapters/7d9344deff03f3fc.snbt",
+      "size_bytes": 25080,
+      "sha256": "bb0b28994ac21bfc36ef73aeb94f78f50506321be6fe4b6ffcca189fd6f8fe70",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/data.snbt",
+      "size_bytes": 900,
+      "sha256": "07d660aeec76416ff14d1e2117c377af862965e7f8f7ceab900e15492c46db56",
+      "mtime_iso": "2026-12-31T19:58:12+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/lang/en_us.snbt",
+      "size_bytes": 5,
+      "sha256": "05e2ebd3e27853c7ae7c6b75a974b53a2e6c395a01eceb1b9a5c2233860fc0c7",
+      "mtime_iso": "2026-10-30T21:53:34+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/lang/zh_cn.snbt",
+      "size_bytes": 147956,
+      "sha256": "d8799c714951c288339210a8806068b86b66eb6610793540e7f9b41ef9ff2a98",
+      "mtime_iso": "2026-12-27T17:09:58+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/1e1840b1fac0a71b.snbt",
+      "size_bytes": 237,
+      "sha256": "0a961c3d37c6d57c7cc442f567f07de97b546335b6d5959282f2afda6c134c1c",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/21e23ecd4debe9c3.snbt",
+      "size_bytes": 545,
+      "sha256": "15865761ac19da36b288e63b9ec25d7b157cfbe1eb83d4beb4f49a1de88002d0",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/287a0d7702d31cfa.snbt",
+      "size_bytes": 745,
+      "sha256": "a19dbdf58ab67fd698eed6d61789e9bdddcbe9464b6234413bc949d1d5d834b3",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/3402e12182b11193.snbt",
+      "size_bytes": 444,
+      "sha256": "ca5f3a96d9f081741447a448a9fc2daad91f059f5e59905606b54c0b2bcd73c6",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/3e06d6d7b4813483.snbt",
+      "size_bytes": 5070,
+      "sha256": "b53a54a380c759ddfcb29f7179d6b1c50240bc6f281c262220de932691ee228f",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/40e44feb3760b5f5.snbt",
+      "size_bytes": 411,
+      "sha256": "ee13a3f2aa0dc9313d561e8cfe67a5520af2ece5bd52508a44d5f2bc272bb788",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/5a0cd255ed42173b.snbt",
+      "size_bytes": 503,
+      "sha256": "268d5e126e9381bfa8663c19a2c1051a4cd5901727eae7fecbb1a78a9e62f5cd",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "config/ftbquests/quests/reward_tables/6b9b8c5e591e6e16.snbt",
+      "size_bytes": 1917,
+      "sha256": "7af4645853d35377b4769035d75b1684571613fbe17d2e43bfe1a812534cf00a",
+      "mtime_iso": "2026-12-31T19:58:13+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/accessible-step.json",
+      "size_bytes": 171,
+      "sha256": "9129479e06d716c14c0aa9c0db5b039013c6d272a60368ff85b0fad35709f99b",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/biolith/general.json",
+      "size_bytes": 172,
+      "sha256": "7f1e58be2cf7db18181869804bb09823ee93a4ea863d560036e8a05954bcf806",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/certain_questing_additions/client-config.snbt",
+      "size_bytes": 180,
+      "sha256": "bf179c73f8a353cce83f54a59696643e4d678b0ccb07d84dfd457e6e8b9190b8",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/champions-entities.toml",
+      "size_bytes": 40957,
+      "sha256": "5246e7755ba128db6711a45a2f87025a8796ab359cb80f9a2d5fff5ae1830a92",
+      "mtime_iso": "2026-12-11T20:04:25+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/champions-ranks.toml",
+      "size_bytes": 914,
+      "sha256": "99b5631526f2718ef0d32721a6d0a56684e7c173e960819ffe082e882547393e",
+      "mtime_iso": "2026-10-02T00:14:49+08:00"
+    },
+    {
+      "rel_path": "defaultconfigs/sdmshop/sdmshop-common.snbt",
+      "size_bytes": 163,
+      "sha256": "7a9ef4f864ca8bef575831a96f7146f422084a9963e4b56c64a7032ec0842fcf",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/BetterCombat-Eternal stralight.zip",
+      "size_bytes": 2805,
+      "sha256": "f27783b3097fd69e59274193eb9cce895359cb8d38f49ebc2d9e31e5c8b280f7",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/BetterCombat-cataclysm.zip",
+      "size_bytes": 3225,
+      "sha256": "f439ddfceb9f265e018ac614c173e888a79400149d057a2715d83400cd5975d4",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/BetterCombat-legendary_monsters/data/legendary_monsters/weapon_attributes/chorus_blade.json",
+      "size_bytes": 41,
+      "sha256": "334651bbdb3246530834d401a69914a245d4fff564377c0eaf49f057c8b80b08",
+      "mtime_iso": "2026-09-27T06:19:33+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/BetterCombat-legendary_monsters/pack.mcmeta",
+      "size_bytes": 114,
+      "sha256": "575e82192cc0f49f682e31ca4f217ff331cd26f31b75dece85998f8464e3ae67",
+      "mtime_iso": "2026-09-27T06:17:22+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/NotHighEnough-1.21.zip",
+      "size_bytes": 1138,
+      "sha256": "8fa2dfda454e7ac6868b5b7e293c9c9b60c815ec258fe5eec2468a5d132a77a0",
+      "mtime_iso": "2026-11-07T16:50:51+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/birch_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/cherry_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/dark_oak_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/fern.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/jungle_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/large_fern.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/oak_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/short_grass.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/spruce_leaves.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/blocks/tall_grass.json",
+      "size_bytes": 49,
+      "sha256": "942ef3c78845dc62e851b25a3557db718ef3347b7ecaa439bf9e8af2f2e907b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/abandoned_mineshaft.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/buried_treasure.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/ruined_portal.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/simple_dungeon.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/spawn_bonus_chest.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/corridor.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/entrance.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/intersection.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/intersection_barrel.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/reward.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/reward_ominous.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/trial_chambers/supply.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/chests/village/village_savanna_house.json",
+      "size_bytes": 49,
+      "sha256": "0f1d27ac99ff079733519137d2a9ea892d82f561114444e3abb9c4a05d0edcb2",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/bat.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/elder_guardian.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/evoker.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/frog.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/guardian.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/parrot.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/piglin.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/skeleton.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/slime.json",
+      "size_bytes": 496,
+      "sha256": "baefb2afb69b6c848e2fe50e92cc02a6959924ea9ce39698683939251d05449a",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/warden.json",
+      "size_bytes": 50,
+      "sha256": "cdb985008d0fb6bc247ea3cce2a432a03eacf75955b26dd2302fbb58bb0598b5",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/loot_table/with/entities/zombie.json",
+      "size_bytes": 458,
+      "sha256": "6204a4ba232e645f747db2e1074bb73a0caab1eaa53b31a41dd3e2710d4b2f4d",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/beach_ocean_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/beach_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/dark_forest_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_air.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_badlands_ud.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_badlands_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_ud.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/desert_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/forest_like_ud.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/forest_like_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/forest_like_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/jungle_air.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/jungle_like_ud.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/jungle_like_vd.json",
+      "size_bytes": 372,
+      "sha256": "cdb951e76a6614e21ab73f3116e228a64daf620ad2ce0f1dca627d2eec427fe4",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/cluckshroom.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_beach.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_desert.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_forest.json",
+      "size_bytes": 454,
+      "sha256": "4f0093f8aadcb947c5780ce71406275ef412e03d1b154d64c386a85864a4e106",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_highlevel.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_icy.json",
+      "size_bytes": 293,
+      "sha256": "c07f8dd870ed8860ada757bb0793a585c1ecdb3bbd3812f66b2907a1be2bc369",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_jungle.json",
+      "size_bytes": 291,
+      "sha256": "3858acec10afd0a1f7dcde3b873be9eabfd9c82cd672a7fb7c8c7b211dffe155",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_ocean.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_overworld.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/common_swamp.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/flower_forest.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/night_glow_bugs.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/only_forest.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/mob_spawner/rain_goldfish.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/overworld_air.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/overworld_tlm.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/overworld_ud.json",
+      "size_bytes": 206,
+      "sha256": "078f1625884514160a707d5999c86dbc5f4bd0bf00c10af36ec38a70689bef01",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/overworld_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/overworld_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/savana_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/snowy_icy_ud.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/snowy_icy_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/snowy_icy_vd.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/neoforge/biome_modifier/swamp_uo.json",
+      "size_bytes": 29,
+      "sha256": "3367bf330abe76375c6367e37b144e1990154206688af56bdd8ca17005f5c9f7",
+      "mtime_iso": "2026-12-31T22:03:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/caves.json",
+      "size_bytes": 286,
+      "sha256": "2d1fd79257b788d82dfe27181dfc35c482081bda090f6c4fc79573c935a43f78",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/desert_underground_cabins.json",
+      "size_bytes": 290,
+      "sha256": "922a75f98f3bd3e50843b11b5dec57130c6a3df7bd5895b681249597504d87d6",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/enchanted_sword_shrine.json",
+      "size_bytes": 292,
+      "sha256": "6cf67090aa8942b24b82232076b4c2fc196f8a09672035553c2fd84389dc8ffc",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/glowing_mushroom_underground_cabins.json",
+      "size_bytes": 290,
+      "sha256": "2beb8864310973238fc9a3643f357b9cebf2564c926874fcfe5d4e6fb98454b3",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/heaven_islands.json",
+      "size_bytes": 282,
+      "sha256": "d0f0f779ea738ea6a3aea55b0c33cf0e48180d6196e92d9d0f3a6674ef263a94",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/ice_thorn.json",
+      "size_bytes": 286,
+      "sha256": "c6f916a4654eaf704d906b2b7a2ef6b5a82a996cf979513a4ca8fe667b04444f",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/ice_underground_cabins.json",
+      "size_bytes": 290,
+      "sha256": "f09d5d44bf9ed66b36eb7472833f00832ab3d519b1add9139891d99e7d54938a",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/jungle_shrine.json",
+      "size_bytes": 281,
+      "sha256": "700275af94055e5cd7090850b5a85d3991219bda1908d06bc589e259997003ba",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/jungle_underground_cabins.json",
+      "size_bytes": 290,
+      "sha256": "689559c362bbb247c537bbd594f0cfe8ad03f8a4905e735f8db3dba7d63bd0e0",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/living_mahogany_tree.json",
+      "size_bytes": 286,
+      "sha256": "9e8bc99ee2495838032a8b338704379e2bd6175cf042eb9dfd1d62c6e065a0fe",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/living_tree.json",
+      "size_bytes": 286,
+      "sha256": "3e7d8c95f168fa2942483e9ea378fa1441a868ebe332b644067628cb11d376a3",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/mine_tunnels.json",
+      "size_bytes": 291,
+      "sha256": "0d89890b56c52dc335c7b03a5c9e3c40adf720899245b548450e415265f4f0bf",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/nether_tower.json",
+      "size_bytes": 287,
+      "sha256": "78c1856377e118868b9f53f2d748e6466d5e8fa47d5a0b8b3f39f2c965e790de",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/oasis.json",
+      "size_bytes": 286,
+      "sha256": "ea2d5370f438e8db0c1546ee544cc408da96ebc820acc4069f2d0b8c7a0b6068",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/obsidian_castle.json",
+      "size_bytes": 291,
+      "sha256": "65ddb5e1848546f554b1a2088951f5874c2f7c163ec17336a55b3ffe4e82f337",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/obsidian_pillar.json",
+      "size_bytes": 186,
+      "sha256": "f00f676bcb5749eb0dbc1279ff76cc9ed3ef1a958eeb299c294bd67639513b66",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/shimmer_lake.json",
+      "size_bytes": 283,
+      "sha256": "4fce0a0bff74ddade6e566085b159a88044444ba72150b7d2215c9a8e3d75b91",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/sky_village.json",
+      "size_bytes": 283,
+      "sha256": "ece29e775a8efc19df38750bb490c51ee28547120e0a380a17eaebafd03cc395",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/small_living_mahogany_tree.json",
+      "size_bytes": 285,
+      "sha256": "36dedda70565b5ecbd2de9853b88b9e20bfed35f4c8bd1cbde62e3f85f889a90",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/spider_nest.json",
+      "size_bytes": 286,
+      "sha256": "d6d2a7560ae828e002e426c117a587cabeeb1fb57458235423eafdd0a722c4ba",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/data/confluence/worldgen/structure_set/underground_cabins.json",
+      "size_bytes": 290,
+      "sha256": "32eaebe95ed6cc4da18385d26af20aee6bf1790fd2de4c6dff4d8d3fa6ba2fa4",
+      "mtime_iso": "2026-12-31T22:02:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/confluence_slimming/pack.mcmeta",
+      "size_bytes": 142,
+      "sha256": "5bae9d1d9145684752cb9086da86ae82ba5c339cc1956f4eb1b89ac998e8959e",
+      "mtime_iso": "2026-12-31T22:02:07+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/beyonddimensions/recipe/net_restocker_item.json",
+      "size_bytes": 501,
+      "sha256": "b5e449d233c8bb565ed3fce8bb74c72eaff6bdbe2e233f92eb750f7bb298a14d",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/block_factorys_bosses/weapon_attributes/ice_gauntlet.json",
+      "size_bytes": 37,
+      "sha256": "7cd92c35aedf6a71ec9f4ca3b65bd443161a70e8753716c70298e4f6d6695818",
+      "mtime_iso": "2026-08-29T19:52:33+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/adaptable.json",
+      "size_bytes": 241,
+      "sha256": "9faec9d03343a374300a04f96d3dcecdae6f411f74a0f62c9b076eb0c39a3bc6",
+      "mtime_iso": "2026-08-21T22:33:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/dampening.json",
+      "size_bytes": 145,
+      "sha256": "5e99f3619d89283535e79d0bebf1015ea4d4e89add44ee2be305ee5512deb697",
+      "mtime_iso": "2026-08-03T05:21:43+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/desecrating.json",
+      "size_bytes": 147,
+      "sha256": "c6d3a81137d4961f48a0e598217718dc1e552afaccbc4e57a28d96e27d1a3985",
+      "mtime_iso": "2026-08-03T05:27:56+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/infested.json",
+      "size_bytes": 143,
+      "sha256": "1bc7853de436b8b41451fb6bf24fd0ea418fd8df9e237f1085d7c8eabb0afdf6",
+      "mtime_iso": "2026-08-12T22:43:31+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/magnetic.json",
+      "size_bytes": 139,
+      "sha256": "8d295dd6b95598c40a34a20cdde76e6bd5676606f37e9fe946c6b3ffe1afc091",
+      "mtime_iso": "2026-08-03T05:27:57+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/molten.json",
+      "size_bytes": 141,
+      "sha256": "7bc27273d5e98de84bd21aad8e605eec2604d5b061b06c3a5f67f57719b342f2",
+      "mtime_iso": "2026-08-05T02:18:14+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/plagued.json",
+      "size_bytes": 137,
+      "sha256": "028332771b4346a3aa7a036fd8a41820f39e706af483f432405365e3f5c02b5c",
+      "mtime_iso": "2026-08-12T22:40:26+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/reflective.json",
+      "size_bytes": 144,
+      "sha256": "0cb4953f138bc2f359b8cc35e41abbcc3378dd66861f28d6d46d977f4c1b1be7",
+      "mtime_iso": "2026-08-21T22:33:43+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/champions/affix_setting/shielding.json",
+      "size_bytes": 144,
+      "sha256": "d2b1e40a9ba61ff9913f96da6c5dfeb4259e27ce5a53892feb48270e801cea00",
+      "mtime_iso": "2026-08-12T22:41:09+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_black.json",
+      "size_bytes": 277,
+      "sha256": "edf76927badb2a07bf2bacbc0e52fa881bce0d30d36518a2c753054cce288c8e",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_blue.json",
+      "size_bytes": 275,
+      "sha256": "06e0394596e193d8f849b026428b3b887b65bbc8607b37b23ab3cd05b771efd3",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_brown.json",
+      "size_bytes": 277,
+      "sha256": "dc227caab112a1ad09896e031a218520237276476a9ebcb94f64b6f0df115278",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_cyan.json",
+      "size_bytes": 275,
+      "sha256": "5614f11dc179488e62c39c0ba25dbfcc1903223f43bd02b79c09bb457c3e25c9",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_gray.json",
+      "size_bytes": 275,
+      "sha256": "a9801b382e1abb7442a17e741581869621040b3cf5176a1f2b5a68f35d083f5a",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_green.json",
+      "size_bytes": 277,
+      "sha256": "40c5ea7a37691ea3766e1558d9435e83b61063a93aa3198d6262facd14e03f56",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_light_blue.json",
+      "size_bytes": 287,
+      "sha256": "a2ba569f133d8bd0325408e2ec113b04fa3852ad27bc6746b97ae682875ec272",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_light_gray.json",
+      "size_bytes": 287,
+      "sha256": "8e676023bc86d0010b4b30038580d01d706074919dd5ba13bf13fd8b77cf8ba2",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_lime.json",
+      "size_bytes": 275,
+      "sha256": "ad7d717352766115f2d30a3f6d2843740cc6ea0cff2d8b1f98ce7913e7f7c3d2",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_magenta.json",
+      "size_bytes": 281,
+      "sha256": "646c80eed822f0f8f5b1569993f4de7d050b402e3766dbe989dd9e33970c1f39",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_orange.json",
+      "size_bytes": 279,
+      "sha256": "cb75858c4ae23d88013eff645c3daba58ba75b3607c93cc85759985a8b26d2f1",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_pink.json",
+      "size_bytes": 275,
+      "sha256": "cdac32b2f7616137a89ef0ba5ad4e8a11b8d1e2f0ebf8475146c405aa586e384",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_purple.json",
+      "size_bytes": 279,
+      "sha256": "8b8007a60b3eacca58fd66fad8278a7c7172b92491fd8ed16f2b7f37db478c29",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_red.json",
+      "size_bytes": 273,
+      "sha256": "627b5ae7ba2f103cb03fe59daf3e145ea05add9d5d2c61299979633f67fcf646",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_white.json",
+      "size_bytes": 277,
+      "sha256": "d50087e680346a7c0a205f401da29a1a2c68c1538d305eaf442be4c71fd58f21",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_yellow.json",
+      "size_bytes": 279,
+      "sha256": "59dd983e7f0d9f943dcf21304dfeface7f00889a958e456adc9696f3dd3e658e",
+      "mtime_iso": "2026-08-09T20:15:21+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/custom_building/custom_building/blueprint/blueprint_template.txt",
+      "size_bytes": 2376,
+      "sha256": "b8f49f17d3c93be3d69f6a71e988ae3832b9d7d4c59d0a34a9f014523338062e",
+      "mtime_iso": "1980-02-01T00:00:00+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/custom_building/custom_building/blueprint/sakura_cottage.json",
+      "size_bytes": 295,
+      "sha256": "92ef80d74759a7dd49beff046aa1fea925203f1166b35411a08fcf375ca5863c",
+      "mtime_iso": "1980-02-01T00:00:00+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/custom_building/structure/sakura_cottage.nbt",
+      "size_bytes": 14989,
+      "sha256": "a6e543cf20f321ab969fda37a999b6b73f48ae04f636177b99aa63e32ae64194",
+      "mtime_iso": "1980-02-01T00:00:00+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/deeperdarker/recipe/bloom_chest_boat.json",
+      "size_bytes": 362,
+      "sha256": "636e5e7385fda6a9b238f783ae6ae7897b9a20e98e671cdf05ab3c5563a0c73e",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/deeperdarker/recipe/echo_chest_boat.json",
+      "size_bytes": 360,
+      "sha256": "206103930fc09effb3d6038f49d5f83bf1fa01d6f52a7a3a3bfb3d20bdbdb96b",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/enchantment_custom_table/recipe/enchantment_conversion_table.json",
+      "size_bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "mtime_iso": "2026-08-29T13:03:41+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/banyin_chest_boat.json",
+      "size_bytes": 374,
+      "sha256": "6a0626d8ef0f0bef4ffb3ea902094e5e9ee63552e487c1e6aaf621dafa9372b8",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/golem_steel_crate.json",
+      "size_bytes": 508,
+      "sha256": "18a88b76555cba61a8ff5630cd997de177fb713690203baa1a0d9b1700556b1f",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/jinglestem_chest_raft.json",
+      "size_bytes": 382,
+      "sha256": "4f1db2492f5925c2c5e8ffa6a64a8d9f977538106fa7450f581239b6186932bd",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/lunar_chest_boat.json",
+      "size_bytes": 372,
+      "sha256": "e98d2010d39dbd5ae7b01dab7f9e20f1369719097ea515f1b65cb6facb4e0a90",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/northland_chest_boat.json",
+      "size_bytes": 380,
+      "sha256": "13295bae041f3fb72be64732d86ccfae07102f1371fa2d9286b6d61d16d79555",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/scarlet_chest_boat.json",
+      "size_bytes": 376,
+      "sha256": "4ffbe8dbe2a0df6b16b2663fbab5fc9392d13d6034e380a121afa9e1046dff8f",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/torreya_chest_boat.json",
+      "size_bytes": 376,
+      "sha256": "cd02941a03fbdfc955db1a12b073b58acee674d071e563d50b2de850d1b3508a",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/gytrinket/gytrinket/item_definitions/photo_wanderer_migration.json",
+      "size_bytes": 168960,
+      "sha256": "3741a2b429759b944e6acf9ab535ec12756eb4ef3fe6ea572d0c8edc35e25e89",
+      "mtime_iso": "2026-10-10T23:39:27+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/harsh_encounters/advancement/harsh_encounters_advancement.json",
+      "size_bytes": 513,
+      "sha256": "d2c0ff57c572ac4e0968ca4b08af24e365e7281e6ce6e1fe4f0e7ffdb7225332",
+      "mtime_iso": "2026-08-13T06:14:44+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/kaleidoscope_cookery/recipe/fruit_basket.json",
+      "size_bytes": 458,
+      "sha256": "e553a7ec83b16851115b9e1c1df18deff13607ec947479abb779466b090a95f7",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/1stage.json",
+      "size_bytes": 683,
+      "sha256": "dbd939c288d76c3c7de75a28dbb2ce92e7555a6a32e49c0043e15e19463acbc4",
+      "mtime_iso": "2026-08-15T22:52:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/2stage.json",
+      "size_bytes": 376,
+      "sha256": "c6a4e92705a4b7572186f84166013615797d368a85db65eadf5e79d6f15c1eb7",
+      "mtime_iso": "2026-08-15T22:53:02+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/3stage.json",
+      "size_bytes": 540,
+      "sha256": "cf8e9565b7e76e27490c081a8be4cd7eeaa185375f82aabd565703df88581a7d",
+      "mtime_iso": "2026-08-15T22:52:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/4stage.json",
+      "size_bytes": 747,
+      "sha256": "9cf358e3f2075bcdc0d3fd7a446585f849291fb353e100416d388fbe8b2a59fe",
+      "mtime_iso": "2026-08-15T22:53:12+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/all_mobs.json",
+      "size_bytes": 14037,
+      "sha256": "47d6841b1ca810eb04d405ff5e200204bc596ae75cf7f8c5bf2837f2b2c9435a",
+      "mtime_iso": "2026-08-10T08:22:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/archaion.json",
+      "size_bytes": 524,
+      "sha256": "47ac9b3057aa5d8f2704020e63fb9d640411d76fdf745d9d617b759392b200be",
+      "mtime_iso": "2026-09-04T15:46:31+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/no_tier.json",
+      "size_bytes": 1182,
+      "sha256": "6bf165b3d33f7c1cf60da7dade1db56dc8d0d49f773f5df4268cd459e59cbef1",
+      "mtime_iso": "2026-08-05T08:26:47+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+      "size_bytes": 2656,
+      "sha256": "069042f4baaf8024a25a6cc0de6f43f14f227bf340803c80d7667d8ec2620147",
+      "mtime_iso": "2026-12-27T17:02:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_whitelist.json",
+      "size_bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2",
+      "mtime_iso": "2026-08-25T03:14:26+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_blacklist.json",
+      "size_bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "mtime_iso": "2026-08-25T03:14:26+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_whitelist.json",
+      "size_bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2",
+      "mtime_iso": "2026-08-30T22:34:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/damage_type_element/example.json",
+      "size_bytes": 169,
+      "sha256": "3e2bb727a6a465927fa1c5b65694081e04d95f69f7a535ddfd0c17e3b5d3dd48",
+      "mtime_iso": "2026-08-04T17:24:26+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/1tier.json",
+      "size_bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "mtime_iso": "2026-08-05T07:44:36+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/2tier.json",
+      "size_bytes": 68,
+      "sha256": "8b357bf2c25cbba20f0bc402bd06e2b8df27334f879c93b3abdd6f532941c914",
+      "mtime_iso": "2026-08-05T07:58:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/3tier.json",
+      "size_bytes": 506,
+      "sha256": "a67958740eda7167f73e2009c40729571df982de4d7fc2f83afc2b915ecfa3b3",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/4tier.json",
+      "size_bytes": 311,
+      "sha256": "a9ca6dcb294557d7304cbc049004ae83feccc0dd14dffedcb68637184f642819",
+      "mtime_iso": "2026-08-05T08:12:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/5tier.json",
+      "size_bytes": 268,
+      "sha256": "988fb7d830a212c1db4ce38c838a3c348daa90b073fe0c7507a23027df3c725b",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/6tier.json",
+      "size_bytes": 138,
+      "sha256": "bcdf7b0950b29856d3b9b50428a34fe456e2e5b554c3421c30cc064aa875a908",
+      "mtime_iso": "2026-08-11T18:48:07+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/7tier.json",
+      "size_bytes": 385,
+      "sha256": "b48e0daca1ecf1b3f78ad1ba77d3fe225c9b3fba2a2b1e1e02e7cf610963be7b",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/8tier.json",
+      "size_bytes": 524,
+      "sha256": "1066849c94331ca6552c41c0599f1c21666a18ade9287cc77026f1e0a7091975",
+      "mtime_iso": "2026-08-05T08:12:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/9tier.json",
+      "size_bytes": 567,
+      "sha256": "be12c262ccb60258d055dea2fc1cd859a610cf9545027abc7d06190fa9de6e11",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/all_mobs.json",
+      "size_bytes": 9977,
+      "sha256": "417ada7ce40dfabeced77ce5d0c7319511ea9a5a1e09a9dfbf697ba702ef2545",
+      "mtime_iso": "2026-08-10T08:22:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/archaion.json",
+      "size_bytes": 363,
+      "sha256": "797c3c41a92c577536b9b0a7278c2c16862e6248410f7eb64514668056490398",
+      "mtime_iso": "2026-09-04T15:46:38+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/no_tier.json",
+      "size_bytes": 875,
+      "sha256": "326e57b20245be89fd1441e263f5af829ae40a4eac1716bd2e8be415745fa529",
+      "mtime_iso": "2026-08-05T08:26:47+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/player.json",
+      "size_bytes": 253,
+      "sha256": "5039559a8e32b4d3f0454b6507903c50c1e288fbacfae53b1c7deaaf3e55e4a9",
+      "mtime_iso": "2026-08-26T19:13:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/1tier.json",
+      "size_bytes": 410,
+      "sha256": "d74ad15c1f6ed1ed0c89c75ac2b6e4ec334fc18923b66175a23f106879ed8299",
+      "mtime_iso": "2026-09-06T08:41:48+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/2tier.json",
+      "size_bytes": 1167,
+      "sha256": "41ba31e282afc0f9426e67fa116876b8d67fd7fb366efec7f8b4abcb54ff3651",
+      "mtime_iso": "2026-08-06T16:18:28+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/3tier.json",
+      "size_bytes": 1436,
+      "sha256": "43d8cc445dce78d5198a75439e3e892c6bee52a5e2fbb3695e6a06d5c6f54b05",
+      "mtime_iso": "2026-08-06T16:18:28+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/4tier.json",
+      "size_bytes": 1188,
+      "sha256": "6dfcbf6c1e696cdab756624b0aa7e030545c48d574f871d11fe974720e420fcd",
+      "mtime_iso": "2026-10-10T19:45:27+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/5tier.json",
+      "size_bytes": 1257,
+      "sha256": "7c81126e446f5c6c314d34538f23695975180bbe88629a2dba061f5ba74a3d9b",
+      "mtime_iso": "2026-10-17T13:54:50+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/6tier.json",
+      "size_bytes": 797,
+      "sha256": "db78edb8404a58217f14508f325732bc1bcb41458de949ada988e0f749fe8121",
+      "mtime_iso": "2026-08-06T16:18:28+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/7tier.json",
+      "size_bytes": 740,
+      "sha256": "510e9f28de6599d18c7a80a41467ed666782583dcccb95be6bf58b01da2e94b2",
+      "mtime_iso": "2026-08-06T16:18:28+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/8tier.json",
+      "size_bytes": 925,
+      "sha256": "aead72a8e780a98c8b6d45d16327ccc77034414b32f342e2e043de9ca65c157b",
+      "mtime_iso": "2026-08-06T16:18:28+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/9tier.json",
+      "size_bytes": 1521,
+      "sha256": "2e90606407764878028b9496991bb055292bbd412f8fda3836e0c2305e0ece52",
+      "mtime_iso": "2026-08-27T22:29:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/archaion.json",
+      "size_bytes": 219,
+      "sha256": "7c5a50c4a649df0976ece954bd07b6f064b74df1993e1ac284b0217af9debe53",
+      "mtime_iso": "2026-09-04T15:15:42+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/l2.json",
+      "size_bytes": 2564,
+      "sha256": "0c2b62d7911432ebf1ba0ee7c58f882465bdfc1261a416f1f78f099fbc5800d1",
+      "mtime_iso": "2026-09-12T18:36:05+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/staff.json",
+      "size_bytes": 1455,
+      "sha256": "b33f1455be83320c0fe5a52d5a60ddc97b6221993f4acddf005955ce4bece7eb",
+      "mtime_iso": "2026-09-06T13:44:05+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json",
+      "size_bytes": 239,
+      "sha256": "300a7614357ae7b7f918bd9d2398ba163a4f1027371248f420e5a4c2b6dcc7c1",
+      "mtime_iso": "2026-09-19T03:16:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/materials.json",
+      "size_bytes": 1435,
+      "sha256": "a9a37341f1e09602dfc2c160f72b1dfaa5f825f16b4860ae2851a3ef8384f97b",
+      "mtime_iso": "1980-02-01T00:00:00+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/staff_item/staffs.json",
+      "size_bytes": 524,
+      "sha256": "7adb5c934916795737eba76aaefd255d1e69b0b6081a75c85d0fe29d57995e0d",
+      "mtime_iso": "2026-09-03T17:22:05+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_desert_house.json",
+      "size_bytes": 915,
+      "sha256": "22ec73056bc16bbaac55865da335a87f9ae1becca5e9773c423aadcd592b1a80",
+      "mtime_iso": "2026-08-13T05:55:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_plains_house.json",
+      "size_bytes": 915,
+      "sha256": "237cd1b242d7e1d05f14bc29d1f322cc2c7f720666192f614f74c659c047a0ba",
+      "mtime_iso": "2026-08-13T05:55:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_savanna_house.json",
+      "size_bytes": 916,
+      "sha256": "16e6c8f1d1f07c989bdf7e2953d40c51d0868ec2ce2c58f9657c9a2ff4a45a7f",
+      "mtime_iso": "2026-08-13T05:55:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_snowy_house.json",
+      "size_bytes": 914,
+      "sha256": "90886ef5240d219df8bfe8d2b5e5e2f1977c0b4d20902ebbe8bf743d558845d8",
+      "mtime_iso": "2026-08-13T05:55:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_taiga_house.json",
+      "size_bytes": 914,
+      "sha256": "5d5954b7c12bae8827c9225410b4bab9d1ad1b3612b442490bdeebdb7537fc4f",
+      "mtime_iso": "2026-08-13T05:55:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.armor.json",
+      "size_bytes": 335,
+      "sha256": "f764f7e00da9a5c786bd9580e00031fc4ed4e7ad217ad78c138f9d1eab7cd47a",
+      "mtime_iso": "2026-11-06T19:33:25+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.armor_toughness.json",
+      "size_bytes": 345,
+      "sha256": "6c8bb39b8f5c1d40d35effb4ccd283fd0608dc9ecae59b83bea94d6761bdfc9d",
+      "mtime_iso": "2026-11-06T19:33:36+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.attack_damage.json",
+      "size_bytes": 356,
+      "sha256": "1398eedab240a09b63eb80f7f534f8649fa9ff3b9117764483a8b5a94bc076a0",
+      "mtime_iso": "2026-09-04T14:52:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.knockback_resistance.json",
+      "size_bytes": 352,
+      "sha256": "04a2b0ccc6ba6d8b39c4f75629d2cd171bba2b18874c1faeae806ceebe31953b",
+      "mtime_iso": "2026-08-26T20:12:16+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.max_health.json",
+      "size_bytes": 350,
+      "sha256": "f2cce466137a0d2160901178fbe4a01edc3dd017582feea8f9cae971f0c7e87d",
+      "mtime_iso": "2026-08-26T23:28:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/advancement/first_welcome.json",
+      "size_bytes": 216,
+      "sha256": "b23711cecb11971802bbcb18bb1dcffdfb3f2b648f52cd046ae595a368c92437",
+      "mtime_iso": "2026-08-02T01:10:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/function/complete_then_reset.mcfunction.mcfunction",
+      "size_bytes": 54,
+      "sha256": "5f499ab5b6234bad070eeac5b5efef0deca3839fd278e2661dcf3cbca79aa60e",
+      "mtime_iso": "2026-10-17T00:02:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/function/first_welcome/welcome.mcfunction",
+      "size_bytes": 505,
+      "sha256": "22e059f56ca3057c0252a22c48332be88da71382736d887aac3d9611794ff799",
+      "mtime_iso": "2026-08-28T02:51:25+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/lang/en_us.json",
+      "size_bytes": 181,
+      "sha256": "839f35df7f5bcc84d0f10c97748eef0d67595cbc1b058476989b2ec4ea8b6cd6",
+      "mtime_iso": "2026-08-02T01:10:10+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/lang/zh_cn.json",
+      "size_bytes": 177,
+      "sha256": "9a5de190c2eb057b48a1e1d24bf15ca94c8ef7726ad700758bb3e9ec34ed1f20",
+      "mtime_iso": "2026-07-26T13:27:38+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/structure/sakura_cottage.nbt",
+      "size_bytes": 14989,
+      "sha256": "a6e543cf20f321ab969fda37a999b6b73f48ae04f636177b99aa63e32ae64194",
+      "mtime_iso": "2026-08-24T18:14:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/structure/threateningly_mobs_summon_structure.nbt",
+      "size_bytes": 1646,
+      "sha256": "b6c7bbbddcafb13814ae8d3b197e60a5954d4dec13d90305e99e551054d8ed73",
+      "mtime_iso": "2026-08-13T06:55:12+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_crops.json",
+      "size_bytes": 248,
+      "sha256": "5bafbd95dabd037dfacbd6001cef143d981a6b605a53e744b8bac2b6ebc74c41",
+      "mtime_iso": "2026-08-13T05:42:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_dishes.json",
+      "size_bytes": 2047,
+      "sha256": "fbc3bc83e2c5f6a135d9d05e50b6a9a2095fe604cd5e243b37ec7f9cbf5bb9c0",
+      "mtime_iso": "2026-08-13T05:42:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_food.json",
+      "size_bytes": 432,
+      "sha256": "4045a3e7b56651f49fae41f51d689168b4b8d5212daf8c068d761cb9c11935f3",
+      "mtime_iso": "2026-08-13T05:42:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_seeds.json",
+      "size_bytes": 357,
+      "sha256": "0e4f383a14ef0405176ae39eb54b0982ccd0d81d54554341e0c3810aac64b26b",
+      "mtime_iso": "2026-08-13T05:42:24+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/plume_summoner/summon_limits/bosses.json",
+      "size_bytes": 6431,
+      "sha256": "820ddec9b66a04d73db1474904614e440fb2512a5d6c919712497911f7e815a4",
+      "mtime_iso": "2026-10-17T21:34:14+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/simple_enhancement/recipe/upgrade_orb_base.json",
+      "size_bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "mtime_iso": "2026-09-05T10:13:19+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/acacia_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "cbe5fd70f5d9b306c37972dacde922001dae867737028a2535b866865f920713",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/acacia_chest.json",
+      "size_bytes": 924,
+      "sha256": "7e3bfc843d5551a3163ce40ef77a32f4f23e4e6e9f46c3244a82e8ea2c9eec36",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/bamboo_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "e7da61706be57cbfcdd2bbf6b9b819e0c3f38e1a8811aa8c5c3f6bf334d84e19",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/bamboo_chest.json",
+      "size_bytes": 924,
+      "sha256": "a7271b5cf03a2c1d19c7ccbf781491308ed869b5e38adf0a2c4e07eb8e67d638",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/birch_barrel.json",
+      "size_bytes": 1034,
+      "sha256": "31b8a4162540d8a1115a5ceb56781a43c291540bc289696a4a9651953d3e7354",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/birch_chest.json",
+      "size_bytes": 922,
+      "sha256": "2d80630562b47045c13a0aa0bd9346172a9985a873831c3331cc46b4a4eab872",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/cherry_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "80085c34eaba29f60bd20d6d623e4891b81d40e7ed3cd26fb1f1a94907d4d5f1",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/cherry_chest.json",
+      "size_bytes": 924,
+      "sha256": "58b389d88b02119e5c73793522a0b729c48b5c34951b3846a6316376368d1c48",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/crimson_barrel.json",
+      "size_bytes": 1040,
+      "sha256": "cbc888f7fc026c86aa17750d057ee22ed9c97f0923c93d71cb2b116c490304ae",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/crimson_chest.json",
+      "size_bytes": 926,
+      "sha256": "0802671ecfe0ca3ab51549c077688a0a9ee6c0162d6e48e78f78e82755800cad",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/dark_oak_barrel.json",
+      "size_bytes": 1043,
+      "sha256": "e4402d29f307d0703cfb188f6fa62835287a1ba4c824ed94c271a7652c74b7ef",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/dark_oak_chest.json",
+      "size_bytes": 928,
+      "sha256": "17fc544dc2e0a545c50a04496996fc16b7568c6bdb806e5438e2fa5c2e3a218e",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/generic_barrel.json",
+      "size_bytes": 1045,
+      "sha256": "4151e45b62d44645d0c7b29141458dd29198549b7a33717b86ade607f8defc33",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/generic_chest.json",
+      "size_bytes": 929,
+      "sha256": "70176d4b0a7b0f9a7463c30ded3e8eed7a088a1bab91af390bde3534459176af",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/jungle_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "2911c3f0bf2d36986bfcd6765de265b8dfcf88f6d28f1bbb1a4d421f4c4a8dea",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/jungle_chest.json",
+      "size_bytes": 924,
+      "sha256": "9edfed9e49baec0d869928a1f714b73391800ebbe464acdfd4dd1f3010c5a4a3",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/mangrove_barrel.json",
+      "size_bytes": 1043,
+      "sha256": "78ceb7dfc36b402e97f585249c0c26ff64ff7bd5fca1357c3d57c6c0aeb5b161",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/mangrove_chest.json",
+      "size_bytes": 928,
+      "sha256": "023af53575d96f4c926f702fa5119b889ef0b4cc8221042a562e09f79b02f004",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_barrel.json",
+      "size_bytes": 1028,
+      "sha256": "965f065528ed9983ffb9a8608c993136c47f87023fcd12b5006c3fd50ac41456",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_chest.json",
+      "size_bytes": 918,
+      "sha256": "d72efb2ba885a9f632c9aa5aaa13c9b7fc45131335da59ad12c97f3e03d4eae3",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_chest_from_vanilla_chest.json",
+      "size_bytes": 816,
+      "sha256": "9bb7f3111b6b9ef88804b2d4595bf7f4f7e1d60bb460d3eea228f644d41a7e71",
+      "mtime_iso": "2026-08-12T19:13:17+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "617f7fd28a3c0fa5fa0fe99a892f6768e7435a46c62fb4900730d2c6f8c1e200",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_barrel_from_vanilla_barrel.json",
+      "size_bytes": 822,
+      "sha256": "489c3644db6b1ad73fc2cbc6c530580fa56c6c83589b943c76f7eb557c33cd27",
+      "mtime_iso": "2026-08-12T19:13:17+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_chest.json",
+      "size_bytes": 924,
+      "sha256": "f65263aed2bf905741a611481d416e609cb7426933a6de34c3007d2cb4d63b5d",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/warped_barrel.json",
+      "size_bytes": 1037,
+      "sha256": "f1cde0fdea87869a7ac50ba448aeccd89071e58aceb8b94596d7771910c9cd2f",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/warped_chest.json",
+      "size_bytes": 924,
+      "sha256": "e7140ebee322265a07f8708c180f65cf3d65c92976047a514b8452547d7ee0c5",
+      "mtime_iso": "2026-08-12T19:13:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/threateningly_mobs/advancement/the_threateningly_mobs.json",
+      "size_bytes": 535,
+      "sha256": "737d34a2a67258e791c1e0f070e3d34a5be0fef3ab8a90f6c67d101a8244329e",
+      "mtime_iso": "2026-08-13T06:14:44+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/uncrafting_table.json",
+      "size_bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "mtime_iso": "2026-08-29T15:06:49+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/canopy_chest.json",
+      "size_bytes": 435,
+      "sha256": "dace34c41dea4ce375d94677c5cc8e66d924da1a1f2ff07629f9486857f52a7f",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/dark_chest.json",
+      "size_bytes": 431,
+      "sha256": "1fe7b10ffcadce5c3edc99e5f27824b8cb05a021de2f536148104ae5861570e1",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/mangrove_chest.json",
+      "size_bytes": 439,
+      "sha256": "6669f8ded1e8fc9feb3b0461b6ae99860f7ac10786c44dfe488164d53f728682",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/mining_chest.json",
+      "size_bytes": 435,
+      "sha256": "6ba4afc3e979b7adf7e78fcfe40cc648b52c6f619241f8cf1d03aae3d7115d71",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/sorting_chest.json",
+      "size_bytes": 437,
+      "sha256": "b96b5a2618e1140515a7e69bc48be5b52e87e9efec9d03b97689231a0df273b7",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/time_chest.json",
+      "size_bytes": 431,
+      "sha256": "35ebfd82f236a6d82b2fb8cfd4bd117f431091a4822f2ca251343d913c405184",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/transformation_chest.json",
+      "size_bytes": 451,
+      "sha256": "3ed210dcdf13e7692dcdd6b823519b27027af0c6792a1badf7025317b40c655c",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/twilight_oak_chest.json",
+      "size_bytes": 447,
+      "sha256": "654b22caa52887f47a9dbf00871996ff3be2bd89314ad30b9107e1ea9c048381",
+      "mtime_iso": "2026-08-12T19:29:32+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/xbbsroaringknightmod/advancement/root_roaring_knight.json",
+      "size_bytes": 636,
+      "sha256": "13839fe80896d24fe4925b94866be6b184307b024992250c102a0deb8bf3c65e",
+      "mtime_iso": "2026-08-13T06:14:45+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/docs/README.md",
+      "size_bytes": 821,
+      "sha256": "c2c51058bf96cb10dfa3f835ca7f93892df39dbe88f79abc44837a433f4dcb03",
+      "mtime_iso": "2026-08-07T05:32:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/docs/champions/README.md",
+      "size_bytes": 2385,
+      "sha256": "a9b28e1b11161a323c1bd9ec269dbb19bdbcd3eec3dc8bd100bca4702537bb02",
+      "mtime_iso": "2026-08-07T05:32:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/docs/config/README.md",
+      "size_bytes": 1596,
+      "sha256": "76d280839b538a52d7ee2cb60e7cb1169443fc2a0aac5211d17b54ba5a685f89",
+      "mtime_iso": "2026-08-07T05:32:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/docs/datapack/README.md",
+      "size_bytes": 4039,
+      "sha256": "62a2c7726abb164f41012ed5c9fde261f00f5175495fc8675bcc9e0662d3b198",
+      "mtime_iso": "2026-08-13T05:55:35+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/docs/issues/known-issues.md",
+      "size_bytes": 1733,
+      "sha256": "54aba771a761b52e2dcd2ab64da6dcad5f145a99e242b1db8dba8413716c634c",
+      "mtime_iso": "2026-08-07T05:32:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/pack.mcmeta",
+      "size_bytes": 130,
+      "sha256": "fa029301d56b0e9bb8214265c10bd692ca96117dbf6357318f34add679612872",
+      "mtime_iso": "2026-08-07T05:32:01+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/cataclysm/tags/worldgen/biome/has_structure/acropolis_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/cataclysm/tags/worldgen/biome/has_structure/ancient_factory_biomes.json",
+      "size_bytes": 125,
+      "sha256": "73069ecbc928c4d8cb7cd037aeb4dc57ac6f70aa182927b26328ae7954dea5b8",
+      "mtime_iso": "2026-11-13T23:32:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/cataclysm/tags/worldgen/biome/has_structure/cursed_pyramid_biomes.json",
+      "size_bytes": 121,
+      "sha256": "47771c76bddfad2a9b64229729099c29ce37873c661a9fd8652c3d7dfdb741c8",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/cataclysm/tags/worldgen/biome/has_structure/frosted_prison_biomes.json",
+      "size_bytes": 133,
+      "sha256": "b69a6558adffa5505f5fce1b8a2cf97f7b788fe7dc61f52285641ecc7f5dfb62",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/cataclysm/tags/worldgen/biome/has_structure/sunken_city_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/abandoned_temple_biomes.json",
+      "size_bytes": 196,
+      "sha256": "5760f6fb5f99efe7f2cf48fc9242f9ae7a16ac003e7319ad53b2fb6c04d9b0a0",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/bandit_towers_biomes.json",
+      "size_bytes": 124,
+      "sha256": "4b000212644b05f4c9116ab9a4bb013ba9334d71bec713195936dbbfbebb1bf4",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/bandit_village_biomes.json",
+      "size_bytes": 124,
+      "sha256": "4b000212644b05f4c9116ab9a4bb013ba9334d71bec713195936dbbfbebb1bf4",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/bathhouse_biomes.json",
+      "size_bytes": 631,
+      "sha256": "7e9c32f617a5010d83f309ef7a8811db07164032cad03e830581fe24ef7b90df",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/ceryneian_hind_biomes.json",
+      "size_bytes": 121,
+      "sha256": "47771c76bddfad2a9b64229729099c29ce37873c661a9fd8652c3d7dfdb741c8",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/coliseum_biomes.json",
+      "size_bytes": 631,
+      "sha256": "7e9c32f617a5010d83f309ef7a8811db07164032cad03e830581fe24ef7b90df",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/fishing_hut_biomes.json",
+      "size_bytes": 191,
+      "sha256": "a096b2e7ace1259b89a1a082a6558fee2b3393758a3db7f54e50028cad6607f8",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/foundry_biomes.json",
+      "size_bytes": 115,
+      "sha256": "7dba9c129fb8d058dd2b7871b3fef7c380abc8ffd5b77080124a31d99206780c",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/giant_mushroom_biomes.json",
+      "size_bytes": 119,
+      "sha256": "047005ae4e47b8f44d64805a8ade78ab256556548eb0637ca60c7f8ba45291ef",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/greenwood_pub_biomes.json",
+      "size_bytes": 117,
+      "sha256": "11d03e768b90b01a1111542b9653a2fa299dcd2a52a0dfbb8006fcaa59c3ad4f",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/heavenly_challenger_biomes.json",
+      "size_bytes": 207,
+      "sha256": "5d678e47aabdcccd5a4d74ce343e78d6a32a430ce6a296383c7897103000f722",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/heavenly_conqueror_biomes.json",
+      "size_bytes": 207,
+      "sha256": "5d678e47aabdcccd5a4d74ce343e78d6a32a430ce6a296383c7897103000f722",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/heavenly_rider_biomes.json",
+      "size_bytes": 207,
+      "sha256": "5d678e47aabdcccd5a4d74ce343e78d6a32a430ce6a296383c7897103000f722",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/illager_campsite_biomes.json",
+      "size_bytes": 120,
+      "sha256": "70562d057045d41a44e758c669e15e1d32b575a354a2e80436dcaaaf325ba80b",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/illager_corsair_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:30:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/illager_fort_biomes.json",
+      "size_bytes": 133,
+      "sha256": "b69a6558adffa5505f5fce1b8a2cf97f7b788fe7dc61f52285641ecc7f5dfb62",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/illager_galley_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:30:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/illager_windmill_biomes.json",
+      "size_bytes": 117,
+      "sha256": "885efa78f0fe35ebb6bd09cd43814460266449dd91de98b3f1255a6e4be3b19a",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/infested_temple_biomes.json",
+      "size_bytes": 196,
+      "sha256": "5760f6fb5f99efe7f2cf48fc9242f9ae7a16ac003e7319ad53b2fb6c04d9b0a0",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/jungle_tree_house_biomes.json",
+      "size_bytes": 117,
+      "sha256": "9322edc03917a520ebec2a33c012443d001dad302aad03fb12027d0d88ac2b9d",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/keep_kayra_biomes.json",
+      "size_bytes": 116,
+      "sha256": "ecbd1b7eced3b6c29d4a752142f12ebad497c3d38150317f1db9a40164658a75",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/kisegi_sanctuary_biomes.json",
+      "size_bytes": 198,
+      "sha256": "21e811bff53c6ce09a1b8f17b3744c26dc27998840e671c1c8ba5f3ad7dac13d",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/lighthouse_biomes.json",
+      "size_bytes": 191,
+      "sha256": "a096b2e7ace1259b89a1a082a6558fee2b3393758a3db7f54e50028cad6607f8",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/mechanical_nest_biomes.json",
+      "size_bytes": 167,
+      "sha256": "0a3ba2fe13536c01a364a5fc7c6c5921f4a5be09b9ef753d1b21aafc74719ca6",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/merchant_campsite_biomes.json",
+      "size_bytes": 120,
+      "sha256": "70562d057045d41a44e758c669e15e1d32b575a354a2e80436dcaaaf325ba80b",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/mining_complex_biomes.json",
+      "size_bytes": 115,
+      "sha256": "7dba9c129fb8d058dd2b7871b3fef7c380abc8ffd5b77080124a31d99206780c",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/monastery_biomes.json",
+      "size_bytes": 196,
+      "sha256": "5760f6fb5f99efe7f2cf48fc9242f9ae7a16ac003e7319ad53b2fb6c04d9b0a0",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/mushroom_house_biomes.json",
+      "size_bytes": 80,
+      "sha256": "675a3f8dbbe36e7aa45917f94b28b88bf5627ed43ae40d044965d171a70f43b1",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/mushroom_mines_biomes.json",
+      "size_bytes": 80,
+      "sha256": "675a3f8dbbe36e7aa45917f94b28b88bf5627ed43ae40d044965d171a70f43b1",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/mushroom_village_biomes.json",
+      "size_bytes": 80,
+      "sha256": "675a3f8dbbe36e7aa45917f94b28b88bf5627ed43ae40d044965d171a70f43b1",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/plague_asylum_biomes.json",
+      "size_bytes": 117,
+      "sha256": "11d03e768b90b01a1111542b9653a2fa299dcd2a52a0dfbb8006fcaa59c3ad4f",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/scorched_mines_biomes.json",
+      "size_bytes": 121,
+      "sha256": "47771c76bddfad2a9b64229729099c29ce37873c661a9fd8652c3d7dfdb741c8",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/shiraz_palace_biomes.json",
+      "size_bytes": 121,
+      "sha256": "47771c76bddfad2a9b64229729099c29ce37873c661a9fd8652c3d7dfdb741c8",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/small_blimp_biomes.json",
+      "size_bytes": 631,
+      "sha256": "7e9c32f617a5010d83f309ef7a8811db07164032cad03e830581fe24ef7b90df",
+      "mtime_iso": "2026-11-13T23:30:04+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/small_prairie_house_biomes.json",
+      "size_bytes": 117,
+      "sha256": "885efa78f0fe35ebb6bd09cd43814460266449dd91de98b3f1255a6e4be3b19a",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/thornborn_towers_biomes.json",
+      "size_bytes": 117,
+      "sha256": "11d03e768b90b01a1111542b9653a2fa299dcd2a52a0dfbb8006fcaa59c3ad4f",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/typhon_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:30:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/undead_pirate_ship_biomes.json",
+      "size_bytes": 115,
+      "sha256": "1696b96da6d74f23a7ea12b116b1ecb4610e35e81124af4b4c04a199d5a2782e",
+      "mtime_iso": "2026-08-12T18:30:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/dungeons_arise/tags/worldgen/biome/has_structure/wishing_well_biomes.json",
+      "size_bytes": 120,
+      "sha256": "70562d057045d41a44e758c669e15e1d32b575a354a2e80436dcaaaf325ba80b",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/eternal_starlight/tags/worldgen/biome/has_portal_ruins_cold.json",
+      "size_bytes": 133,
+      "sha256": "b69a6558adffa5505f5fce1b8a2cf97f7b788fe7dc61f52285641ecc7f5dfb62",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/eternal_starlight/tags/worldgen/biome/has_portal_ruins_common.json",
+      "size_bytes": 169,
+      "sha256": "c279a05ba4a314afd41fc088d92730f00a58b2d8318f472f4cb03a7b39ab1704",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/eternal_starlight/tags/worldgen/biome/has_portal_ruins_desert.json",
+      "size_bytes": 167,
+      "sha256": "05a1654959b7356c1c5922e624d107f59905a3553f5442233fbcaf99a6a3cca0",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/eternal_starlight/tags/worldgen/biome/has_portal_ruins_forest.json",
+      "size_bytes": 117,
+      "sha256": "11d03e768b90b01a1111542b9653a2fa299dcd2a52a0dfbb8006fcaa59c3ad4f",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/eternal_starlight/tags/worldgen/biome/has_portal_ruins_jungle.json",
+      "size_bytes": 117,
+      "sha256": "9322edc03917a520ebec2a33c012443d001dad302aad03fb12027d0d88ac2b9d",
+      "mtime_iso": "2026-08-12T18:29:29+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/abandoned_crypt_biomes.json",
+      "size_bytes": 544,
+      "sha256": "d6ad926e3fe6684b4eb1fbf82718c2da0ff2765f5e933cdb49c981bdf23581ed",
+      "mtime_iso": "2026-11-13T23:30:12+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/ancient_stronghold_biomes.json",
+      "size_bytes": 167,
+      "sha256": "bca4b79f8c5a2133731ab018f134c705cef80c602d203b7d48216e848e822fc3",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/cloudy_temple_biomes.json",
+      "size_bytes": 548,
+      "sha256": "7eddad667fa738ca34022568c26fa3360fbbf983d6d511e251a091ee240e834f",
+      "mtime_iso": "2026-11-13T23:33:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/collapsed_kingdom_biomes.json",
+      "size_bytes": 168,
+      "sha256": "acdde40cfc9b48c55ab0934f4733ad967f1117b2fc2c0c2b913861bfb2d365a5",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/frostbitten_temple_biomes.json",
+      "size_bytes": 133,
+      "sha256": "b69a6558adffa5505f5fce1b8a2cf97f7b788fe7dc61f52285641ecc7f5dfb62",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/mossy_temple_biomes.json",
+      "size_bytes": 117,
+      "sha256": "9322edc03917a520ebec2a33c012443d001dad302aad03fb12027d0d88ac2b9d",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/data/legendary_monsters/tags/worldgen/biome/has_structure/ruined_pyramid_biomes.json",
+      "size_bytes": 121,
+      "sha256": "47771c76bddfad2a9b64229729099c29ce37873c661a9fd8652c3d7dfdb741c8",
+      "mtime_iso": "2026-08-12T18:26:54+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/terralith_structure_biomes_compat/pack.mcmeta",
+      "size_bytes": 223,
+      "sha256": "ac59040ade556ac2d42c91589c33c8ac525d240d9531ce53e19248f8307514f3",
+      "mtime_iso": "2026-08-12T18:32:14+08:00"
+    },
+    {
+      "rel_path": "kubejs/README.txt",
+      "size_bytes": 1203,
+      "sha256": "989f3737ae4621b8ff6730bce4cbeeee756921e7e510e0c281c8a350501d98af",
+      "mtime_iso": "2026-08-09T19:34:19+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/ChironGoRoundTC.ttf",
+      "size_bytes": 24325384,
+      "sha256": "493b8bb2edfa4cb3a81d3f6500325b507c15efd79d43828025f41284eee814af",
+      "mtime_iso": "2026-08-20T23:27:33+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/lang/en_us.json",
+      "size_bytes": 1987,
+      "sha256": "230700bdf3cf702814b9e789fb3127ec65eea0878392b7e6c514ad1acf73a1d4",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/lang/zh_cn.json",
+      "size_bytes": 1847,
+      "sha256": "39ce945bde1e25f3b4bdb7cd43979ca022e4cd9dddaeeff29109fe152dc21647",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/block/example_block.png",
+      "size_bytes": 247,
+      "sha256": "783d78bd1ee61d3b32273670dff9d82c34cd74c5ae899a10f104f473828d5bbc",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/1_1_relic.png",
+      "size_bytes": 823220,
+      "sha256": "fcd168ebcfeee128e8d9cd8c625c43f25eae260d30ce5b2986b9488c2834971f",
+      "mtime_iso": "2026-08-28T03:44:59+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/1_1_relic_damage.png",
+      "size_bytes": 882499,
+      "sha256": "4be324809c4ab6b8e7fa8a8f027b603cb2b401a37a8f2f08ffadacf808e809f4",
+      "mtime_iso": "2026-08-28T03:42:26+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/1_1_relic_mechanism.png",
+      "size_bytes": 890169,
+      "sha256": "062f59bd9b8e0655e5c53367e662e814f0e24895724b3057234ff4511c1e6c84",
+      "mtime_iso": "2026-08-28T12:31:59+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/1_1_relic_remote.png",
+      "size_bytes": 839333,
+      "sha256": "8a56ba61eeb768b374076d0a03ee1964006e4a7955c498a3fc25c2810ccf6cfc",
+      "mtime_iso": "2026-08-28T03:43:03+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_1.png",
+      "size_bytes": 543460,
+      "sha256": "30a8ca7d130718b568e15bd22f29d6b020f5d09b07375de9b225bb70f0d20d52",
+      "mtime_iso": "2026-08-29T16:42:57+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_2.png",
+      "size_bytes": 539010,
+      "sha256": "a8f49d1451edab55b36be93e932bad602aee510fd5b81650cfbcfc894ff97610",
+      "mtime_iso": "2026-08-29T16:46:44+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_3.png",
+      "size_bytes": 535877,
+      "sha256": "bd5494eb3b914c9aaf31ecd0cabace8ffbc5680a2d3a99dffa440dbd391e2d62",
+      "mtime_iso": "2026-08-29T16:49:04+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_4.png",
+      "size_bytes": 541436,
+      "sha256": "83fba347cd2b95f0aa57617334a9bf949e6839bf01bf23839a47281dd1d7a06a",
+      "mtime_iso": "2026-08-29T16:52:24+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_5.png",
+      "size_bytes": 530069,
+      "sha256": "7d08663c1b64311bb3b4e1ecdf4a5e6d8e810ff3aef12105b82ffe69cf213c47",
+      "mtime_iso": "2026-08-29T16:53:54+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/photo_6.png",
+      "size_bytes": 548174,
+      "sha256": "451ed7973eaac7defca029c4fd9377e567fd032958d9b929c3cbcd3a04ee1af8",
+      "mtime_iso": "2026-08-29T18:05:16+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/board/shop.png",
+      "size_bytes": 1139979,
+      "sha256": "24e502b266e0a171fd8b74cdd9409a409871d93c3cdd7efc160a78f5a71ff639",
+      "mtime_iso": "2026-08-28T15:12:42+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/boss_checklist_book.png",
+      "size_bytes": 814,
+      "sha256": "3d94bc462bd9337a8ca67d7487703fd025a26f281d8b931e2a23eba2247d7f53",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/broom.png",
+      "size_bytes": 383,
+      "sha256": "698ed867e57962999d475ff15317dd1f4d9d9422deb92a9d9ea0998bcacb18a0",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/button.png",
+      "size_bytes": 305,
+      "sha256": "a6d3000ee48429e13c628439b4d678577e2ad69a02bef0cad8b0c638bfc11a20",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/crystal_forging_material.png",
+      "size_bytes": 405,
+      "sha256": "f034e92a4f8c68635ac5bb6a00ee733de3c53679c85dba4a6fe6ae9dd0d96b9f",
+      "mtime_iso": "2026-08-13T15:12:16+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/memory.png",
+      "size_bytes": 354,
+      "sha256": "9851b862a08b3bbd8ea5ffe6df1b17b24130b5935d95b8293c364e544fdd93ea",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/item/sakura_blueprint.png",
+      "size_bytes": 1751,
+      "sha256": "d222876e8fe16a3b30472660b8dc2511369a09ee288ad0f73cc613bcb77ee34a",
+      "mtime_iso": "2026-08-25T00:27:10+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/jei-icon.png",
+      "size_bytes": 201,
+      "sha256": "cd78b8b9d284a3d453ca079e8f1f468dae3f8a0ad25ae653d0a6a8c42dae2986",
+      "mtime_iso": "1980-02-01T00:00:00+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/ability_menu.png",
+      "size_bytes": 188782,
+      "sha256": "adc5ffd94e12152b4541c7f5158e16c404fa69e5ae207f386fc775c338a099d3",
+      "mtime_iso": "2026-11-20T00:38:49+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/alloy_furnace.png",
+      "size_bytes": 727863,
+      "sha256": "deb5b289a5f8048bbaca4ce97716e3ad8d7ea432761f8f43c80ed122914e78df",
+      "mtime_iso": "2026-09-18T23:11:27+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/compass.png",
+      "size_bytes": 63137,
+      "sha256": "8bf8754aab861314bcff767f23be148fce556d97fa0be103ecd9ea2e9d848b20",
+      "mtime_iso": "2026-09-12T21:34:42+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/curse_open.png",
+      "size_bytes": 91694,
+      "sha256": "97d397f3a3c6ceb8e2d8dc991da422fc1bed9d494dc3ab2302603b3ad6411ff4",
+      "mtime_iso": "2026-11-20T01:32:23+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/died.png",
+      "size_bytes": 131553,
+      "sha256": "967ec81cdbd23539e0a2692fc12f5c04fdc5ac290efdb65ab58378450e673e2a",
+      "mtime_iso": "2026-09-12T22:43:34+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/dog.png",
+      "size_bytes": 57310,
+      "sha256": "8376b00d5854a2841fc44049617e9efa54e104842fdf6ecd5c8c6d844341fb02",
+      "mtime_iso": "2026-10-04T00:28:08+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/eat.png",
+      "size_bytes": 215497,
+      "sha256": "382eee5adcd16dd75d78c51a8d299d69ba2a4bdcebd198c7af974022909b9fc0",
+      "mtime_iso": "2026-09-18T22:58:33+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/enchantments/1.png",
+      "size_bytes": 584773,
+      "sha256": "2ba5d238b8cc0de941b79b1a7e6bb2c661490b16659cc9739d14d4c777df3b12",
+      "mtime_iso": "2026-08-25T14:21:22+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/enchantments/2.png",
+      "size_bytes": 612995,
+      "sha256": "2cbee353dfd0427b0aaca23d722e7dfa35379d7268bfa042303263de339e8afa",
+      "mtime_iso": "2026-08-25T14:21:02+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/enchantments/3.png",
+      "size_bytes": 603293,
+      "sha256": "3c712fd92ce5b0becbcb70a90d0f85c8015de3ee01d26093be032df71876756b",
+      "mtime_iso": "2026-08-25T14:21:09+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/enchantments/4.png",
+      "size_bytes": 1014494,
+      "sha256": "7c0ce35621f464f2208cb1ac172342567744982c34576180dfb0a325ae6339fb",
+      "mtime_iso": "2026-08-25T14:21:32+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/enhance.png",
+      "size_bytes": 587141,
+      "sha256": "da623405401d83fdb2c07029732a25a22841d045ec09d8dbebb5055587974d07",
+      "mtime_iso": "2026-09-19T03:18:38+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/fdboss/1.png",
+      "size_bytes": 2352562,
+      "sha256": "8ad5a5bf78dd9e2f9544a6fdfd486354a1130abb2d6a1313cc46944f32be1155",
+      "mtime_iso": "2026-09-04T15:52:10+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/fdboss/2.png",
+      "size_bytes": 2377677,
+      "sha256": "da3c10b764e06fc4d4623023b88693e9624ec73150f4a952a65ee0084cb07b4f",
+      "mtime_iso": "2026-09-04T15:52:37+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/fdboss/3.png",
+      "size_bytes": 3808373,
+      "sha256": "9286f0bd5c8dfc4f670488c7f4c4dcdb3dcf84dcb50837b7e419b299a92ac187",
+      "mtime_iso": "2026-09-04T15:54:28+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/fdboss/4.png",
+      "size_bytes": 1585673,
+      "sha256": "3588b6d269ee83facd55994cde18ab9f427a4cc963c20a67443c9e0959a6cebb",
+      "mtime_iso": "2026-09-04T15:54:38+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/feather.png",
+      "size_bytes": 244295,
+      "sha256": "be5a99c090b10da306a7cf7b220ee23ffef781d934ae5b43f03d45331b46c0c6",
+      "mtime_iso": "2026-10-16T23:43:48+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/feather2.png",
+      "size_bytes": 2223938,
+      "sha256": "adc118355e151a1c0bde6dd2e8fa507e36a3b2a8c5bcaff7a904ad25edc9e8a7",
+      "mtime_iso": "2026-10-16T23:45:34+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/furnace.png",
+      "size_bytes": 44885,
+      "sha256": "d22e246ea8f35e15ec47727a590241151ccc2f2e2583e37810a0ff2bc1c5e9ff",
+      "mtime_iso": "2026-11-19T23:42:16+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/guide1.png",
+      "size_bytes": 31918,
+      "sha256": "467695c6dbfe0248b103bd2beda08f85a050f9c7b701da5b6e6be798a85d998e",
+      "mtime_iso": "2026-09-12T21:38:58+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/guide2.png",
+      "size_bytes": 23297,
+      "sha256": "81381ef9a14d562656e3c7d6a4b2312f3312698b22a9f12fc3a2cde3589e0578",
+      "mtime_iso": "2026-09-28T03:43:11+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/heal.png",
+      "size_bytes": 276475,
+      "sha256": "383cb49c337b478ba8312eea869884376c28998db8d47b112daa7804d3a8084c",
+      "mtime_iso": "2026-09-19T00:06:30+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/house/1.png",
+      "size_bytes": 1441749,
+      "sha256": "137aa1c3d0b540e71a10e61f56faa95d1cbd06445cfa50a19d3a79f87646b781",
+      "mtime_iso": "2026-09-06T08:17:23+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/house/2.png",
+      "size_bytes": 1255997,
+      "sha256": "dcfa926c102d53e1779af8a1c928bb5bcbe41bfbafc2705e391d40351c713ace",
+      "mtime_iso": "2026-09-06T08:17:30+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/house/3.png",
+      "size_bytes": 3670672,
+      "sha256": "04562e7f47625315d9b5e4457738dca4ca1d00cb256f13e2cbb90f786616bdb0",
+      "mtime_iso": "2026-09-06T08:17:49+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/iris.png",
+      "size_bytes": 326077,
+      "sha256": "82f21537089fbfd97c47694b33baba5e04d0c653e705c05b691f9a260ceb5fa3",
+      "mtime_iso": "2026-09-06T08:20:31+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/lensoul_upgrade.png",
+      "size_bytes": 554625,
+      "sha256": "aa8d089ca1ce4a8fab32b4f94b6a3992c2fe4d4668e594dc599cd7373111370e",
+      "mtime_iso": "2026-08-25T17:39:46+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/menu.png",
+      "size_bytes": 41629,
+      "sha256": "9c193101c7ca009430199fc358bf648ba2a4a9268aefed26d82d093c4e8a4f2e",
+      "mtime_iso": "2026-10-23T22:25:56+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/multiplayer/1.png",
+      "size_bytes": 557841,
+      "sha256": "908915e05bd292864f1267c1b959508f74bdc678d71770b8e2a1f4211dbc28e3",
+      "mtime_iso": "2026-08-25T23:35:20+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/multiplayer/2.png",
+      "size_bytes": 482975,
+      "sha256": "2036810d4492618721e43ff5fd7e7a8abe0b8fb292e1dff75ebca08e2b1bc69d",
+      "mtime_iso": "2026-08-25T23:36:24+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/pet.png",
+      "size_bytes": 38136,
+      "sha256": "a71914b5d4cee7f6a943044e3c7da1f0a1f433b22a81bf5dcb17c17a13e3cb92",
+      "mtime_iso": "2026-10-17T21:14:21+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/photos.png",
+      "size_bytes": 1387249,
+      "sha256": "fbba0bd5d5f63543e3ef12c052e580d666263bd548b6e3fb0517c01d3350ad72",
+      "mtime_iso": "2026-10-16T23:45:56+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/portal.png",
+      "size_bytes": 51391,
+      "sha256": "8a7a707c4f83f4b2945a4f6544efc3317f9eeab4cb89349d792de27d08537327",
+      "mtime_iso": "2026-09-12T17:15:46+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/projectile/1.png",
+      "size_bytes": 24505,
+      "sha256": "bd41a7883ba059ba7897361af00e6f2b25bd0b0038e07cef12ca6562a7b6da1e",
+      "mtime_iso": "2026-09-30T23:04:44+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/projectile/2.png",
+      "size_bytes": 45676,
+      "sha256": "c8ce5381cd2684957b5877dcc6ced74ba364f0dfc80e885027605e2a3c0cc139",
+      "mtime_iso": "2026-09-30T23:04:52+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/quick_camera.png",
+      "size_bytes": 178775,
+      "sha256": "fc9f8a2d53510f875b2cb13bd0070598652e30bf21829a5b2e0145e28ccd9253",
+      "mtime_iso": "2026-11-20T00:54:26+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/shot.png",
+      "size_bytes": 69658,
+      "sha256": "ed3fb60ce55a7849decdb4e68e752c1c0ca98831a98dfeadbdf9372acc1c8b9c",
+      "mtime_iso": "2026-10-30T21:55:57+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/sleep/1.png",
+      "size_bytes": 79729,
+      "sha256": "39ccbc7eaf3b8ea760f27eb12ccba7d552fece11fe6e9fcfe394e9522c7abcd6",
+      "mtime_iso": "2026-09-18T22:56:07+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/sleep/2.png",
+      "size_bytes": 40699,
+      "sha256": "04a5c4b0a0e70ee40b004b4a4201543e4eaf01669a3d0aa9ec18860891995c4c",
+      "mtime_iso": "2026-09-18T22:56:38+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/sleep_boost.png",
+      "size_bytes": 37702,
+      "sha256": "14ac66200fcb0d96a793a0b4bc7c41649123e8100a088f94630f88b342befddd",
+      "mtime_iso": "2026-10-01T23:09:14+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/slowness.png",
+      "size_bytes": 119898,
+      "sha256": "44ff0a208d1fd1d859aa0d43dcc54668546b40ffc10e749ddea971b03d28e76e",
+      "mtime_iso": "2026-09-27T06:40:00+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/speedcap.png",
+      "size_bytes": 214914,
+      "sha256": "03117a0cb521dadc7e7696109bd2312c080a89887657cbc20d85db778cc8407c",
+      "mtime_iso": "2026-09-13T10:49:48+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/speedcap2.png",
+      "size_bytes": 52699,
+      "sha256": "71277c9b8a20375ddbba6d94f27376efcd1f2703121661a39058641df9f577a3",
+      "mtime_iso": "2026-09-13T10:50:14+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/summoner.png",
+      "size_bytes": 139221,
+      "sha256": "18e3580ad3dda45522b5f5db49bdf0f60a82855c3976ec7133f8ade82d9aecd8",
+      "mtime_iso": "2026-10-17T00:04:25+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/toughness.png",
+      "size_bytes": 251042,
+      "sha256": "bc2836eb50638d679b3933e93b9c6428fa6b4400f336d9f677be0d72c15a5a0b",
+      "mtime_iso": "2026-08-28T21:58:15+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/toughness2.png",
+      "size_bytes": 292331,
+      "sha256": "7e43c8593845613d5130a267a970ae493511dc484edc574b554ea226ca6a1c5d",
+      "mtime_iso": "2026-08-28T21:58:23+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/toughness3.png",
+      "size_bytes": 3188081,
+      "sha256": "f62e01acc90fdcc54534f8bca0f27fdc86a59a00c74f592aa72996cec5b953ec",
+      "mtime_iso": "2026-09-03T02:17:29+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/twitcher.png",
+      "size_bytes": 1146827,
+      "sha256": "1513addeeef9dd180a187c643a7f50f82a6dc34c1eafea720fbea372b3c9be12",
+      "mtime_iso": "2026-08-26T14:46:25+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/twitcher2.png",
+      "size_bytes": 1244760,
+      "sha256": "be29c7e684215f211e3f7434ea932917212b3d603d8f124be7324637a36e61f5",
+      "mtime_iso": "2026-08-26T14:47:35+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/underworld_knight.png",
+      "size_bytes": 1653925,
+      "sha256": "e1b2e66cd6e7845beb13f0825e6c8c475ca4529ea24ce616e84d7e83350d8e4f",
+      "mtime_iso": "2026-09-12T17:32:16+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/upgrade_orb.png",
+      "size_bytes": 527879,
+      "sha256": "f4cbd87387ee7539b72bf2833e6701e7b81a6949f442999bcb9a852974afa98c",
+      "mtime_iso": "2026-08-27T13:42:55+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/upgrade_orb2.png",
+      "size_bytes": 604791,
+      "sha256": "024f8524af29193fae511e63be80268761dc1e8506075651d5f5f4bbe2f9b1b7",
+      "mtime_iso": "2026-08-27T13:43:38+08:00"
+    },
+    {
+      "rel_path": "kubejs/assets/kubejs/textures/screenshots/wrong.png",
+      "size_bytes": 383377,
+      "sha256": "f71dda76b5420150c9e3830958a14783a5b438ed5d5c64ef913434b5bc8a479a",
+      "mtime_iso": "2026-10-30T21:51:36+08:00"
+    },
+    {
+      "rel_path": "kubejs/client_scripts/confluence_jei_hide.js",
+      "size_bytes": 5950,
+      "sha256": "b12b6b3d2f216354b3b8435609bd422be361464a12bbe593bae711071af91ddb",
+      "mtime_iso": "2026-12-31T22:02:25+08:00"
+    },
+    {
+      "rel_path": "kubejs/client_scripts/effects_tooltips.js",
+      "size_bytes": 10047,
+      "sha256": "a502ab09a55efbd2f2a1ada3b1120a59c61095bdbd43fbb44a9d872c7a8f8d3f",
+      "mtime_iso": "2026-08-27T22:40:02+08:00"
+    },
+    {
+      "rel_path": "kubejs/client_scripts/main.js",
+      "size_bytes": 119,
+      "sha256": "4e5d2a296790c002a5f998d65331079c06aa1332416553ac2877b2f2541c5014",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/config/client.json",
+      "size_bytes": 184,
+      "sha256": "0aeb4cb329b896e33a0777a1683b0b813a6f2f0adc5bc2cf3e6d10e18e442fef",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/config/common.json",
+      "size_bytes": 446,
+      "sha256": "e00a67922942660d77c213379b5128a46c5abc894178b0be04006d325ff5f6b3",
+      "mtime_iso": "2026-12-31T19:53:58+08:00"
+    },
+    {
+      "rel_path": "kubejs/config/probe-settings.json",
+      "size_bytes": 270,
+      "sha256": "5439864ea6c3e8f8fba47f4d9e3949a2ce277de9afc87f2a3f00f83f7334f348",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/config/web_server.json",
+      "size_bytes": 120,
+      "sha256": "568653519563a3dfd510b97c69c40b873081acd0cd990171b096510a64d42f7b",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/package.json",
+      "size_bytes": 30,
+      "sha256": "f312a1006906fb7b7a409715c0567b4fe169a5346cb966143b63b64dc8dc16a6",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/all_effects.js",
+      "size_bytes": 15278,
+      "sha256": "e7c6adedbbb179dd3664e8eecc43e050fbac96d57a6e34b473af4cf3dfbd0102",
+      "mtime_iso": "2026-10-17T20:32:55+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/confluence_slimming.js",
+      "size_bytes": 12509,
+      "sha256": "9d90f0d2b513bc63757609dcac163f9ebaf4ca83147db380ce729d9fbb9f7a79",
+      "mtime_iso": "2026-12-31T22:03:42+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/crystal_forging.js",
+      "size_bytes": 2960,
+      "sha256": "9bdc2b1f054351d862b7423272581299433cc92ab444f711b7b6e302deb1f534",
+      "mtime_iso": "2026-08-25T17:10:26+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/health_threshold_effects.js",
+      "size_bytes": 6417,
+      "sha256": "30aed6311e75c10b869d02128060ef943c6199433a8c1a3da8a43326a64f9b8f",
+      "mtime_iso": "2026-09-04T16:25:02+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/loot_modifications.js",
+      "size_bytes": 9816,
+      "sha256": "64792b5f7b12a8042c0ba23844ac3c72b389806a7e78d2bd6695462fa35f1be7",
+      "mtime_iso": "2026-09-30T21:36:33+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/morejs_brewing.js",
+      "size_bytes": 671,
+      "sha256": "24455a1b968d0cc91369b8153f524ff06b485a6ac9a45061be22caa13edd61f2",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/packprobe.js",
+      "size_bytes": 5434,
+      "sha256": "860b298c3444da0a91da095206012e1b097f9f0cceb86db2f27a787bc43fbb3e",
+      "mtime_iso": "2026-12-27T19:05:53+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/recipes.js",
+      "size_bytes": 24097,
+      "sha256": "242916c55ed6608a78b5aa39dc3266a7df36f9a5189428cb2019d4543e0285f9",
+      "mtime_iso": "2026-10-30T21:48:51+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/terra_curio_acquisition.js",
+      "size_bytes": 11930,
+      "sha256": "d3692e241b92a684bede4e0054c05e5dd482f3c88baab162fa482b403c6ba81c",
+      "mtime_iso": "2026-10-03T19:47:00+08:00"
+    },
+    {
+      "rel_path": "kubejs/server_scripts/terra_curio_shears.js",
+      "size_bytes": 2029,
+      "sha256": "d4bd11216043e02dd7a27f392c7088d8ec16a3f047d5f25d894fc32bd1d7fa8d",
+      "mtime_iso": "2026-10-01T00:36:49+08:00"
+    },
+    {
+      "rel_path": "kubejs/startup_scripts/items.js",
+      "size_bytes": 851,
+      "sha256": "7d229940a64bc94c8217179bcb5af8e0b2292eb1a50e523b98892d146b7e0569",
+      "mtime_iso": "2026-09-25T02:23:09+08:00"
+    },
+    {
+      "rel_path": "kubejs/startup_scripts/potions.js",
+      "size_bytes": 807,
+      "sha256": "e82650c0c48f2b5351431bf19569591e882256dbe264be97df0d950b06976e9b",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "logs/latest.log",
+      "size_bytes": 847322,
+      "sha256": "04bc59223c7aa638e07acd3cdc9f3b35cb8fe9776239455bfc2f6ed8c40a47e9",
+      "mtime_iso": "2026-12-31T20:19:34+08:00"
+    },
+    {
+      "rel_path": "mods/0Pack2Reload-NeoForge-1.21.1-1.0.1.jar",
+      "size_bytes": 5561,
+      "sha256": "a0c5e1558db5c5bab7547cfe68f75b84ddaad3abcbe7b6a0eb72238e61ff610d",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/AdvancedCoreInfo-neoforge-1.21.1-1.6.0.jar",
+      "size_bytes": 276565,
+      "sha256": "1368ff938b4b54abcbe54f3a45ab6d60c6fd5c6fc80f2cddca5a3ffc11750a3a",
+      "mtime_iso": "2026-12-05T03:33:52+08:00"
+    },
+    {
+      "rel_path": "mods/AlwaysEat-neoforge-1.0.0.jar",
+      "size_bytes": 5036,
+      "sha256": "ed6b9bfedaddb5c15c592a83af9a4c76815d94fd70718718be1722a34e5f93ed",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/BS_addon_neoforge-1.21.1-1.4.0.jar",
+      "size_bytes": 49029,
+      "sha256": "3013f7ae48262d334ef950c5ef2706588d54c2530510a54dcebb66afcf53c748",
+      "mtime_iso": "2026-08-19T14:00:25+08:00"
+    },
+    {
+      "rel_path": "mods/CosmicEntropy-0.0.6-1.21.1-NeoForge.jar",
+      "size_bytes": 476783,
+      "sha256": "a16d6790a5a424b2136458ccce4e69aa6cac3e90057fec4898983230226c0913",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/Curios-9.6.1-1.21.1-NeoForge.jar",
+      "size_bytes": 411934,
+      "sha256": "84188457b9ef22e74113f1856fca7ffeb1195445627bfdf976f2e3006f0f3f5b",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/DwarfsTyranny-1.0.9-1.21.1-NeoForge.jar",
+      "size_bytes": 4688552,
+      "sha256": "8c395e8ce0a080041cd6c6fd6e2b5226f9969181497a577a05996f657823fc44",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/Explorify v1.6.5.mod.jar",
+      "size_bytes": 767884,
+      "sha256": "2dc76398b48b2aae9b4024642da098b0880125572de160cb5ecf91d102890cad",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/FastMove-Enhanced-NeoForge-1.21.1-v1.1.0.jar",
+      "size_bytes": 861163,
+      "sha256": "2ec33fcb524d4e64e08474e9bc1f3a70ffbdad9381d0c879b8824ed15ad88b7d",
+      "mtime_iso": "2026-09-28T02:57:57+08:00"
+    },
+    {
+      "rel_path": "mods/GeckoLib-4.9.6-1.21.1-NeoForge.jar",
+      "size_bytes": 639024,
+      "sha256": "f1d8bb6beb736d566e1ef5f9cf53ffe32d820668c79ca4599c856c61f4aed9ee",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar",
+      "size_bytes": 2848518,
+      "sha256": "a5c4dc5d0dfc787d7afe441f05c5ea14ba179728e6c2005e17d8820cd2cfd4d4",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/Ixeris-4.5.2+1.21.1-neoforge.jar",
+      "size_bytes": 635668,
+      "sha256": "6f0e58055dbf1fefa486c44a4d00b7cff0ca9d70bc9eb8f089fe870cf15a87b1",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/LesRaisins-Tactical-Equipements-1.21.1-0.4.3.jar",
+      "size_bytes": 6612829,
+      "sha256": "b492f2d37a993d76a8ffd6b79bea89a64de91d4710b1b4841f63d65982f610ac",
+      "mtime_iso": "2026-12-27T17:26:26+08:00"
+    },
+    {
+      "rel_path": "mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar",
+      "size_bytes": 80626002,
+      "sha256": "a47a9d70036050daab6aa7ec0871ee80f0c543a6657a15b7ade644f766405328",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/OverflowingBars-v21.1.1-1.21.1-NeoForge.jar",
+      "size_bytes": 78482,
+      "sha256": "5f856c47156915fd13ff42917401e488212bb5e2df25fde41f6ec1b032e383db",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/ParticleEffects-1.5.0+1.21.1+neoforge.jar",
+      "size_bytes": 309141,
+      "sha256": "496ae9069eaa766921fa10b042579898d561bf2659a02b8cc47d72983e51a7b2",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/Prism-1.21.1-neoforge-1.0.11.jar",
+      "size_bytes": 62031,
+      "sha256": "b6a1e585416c48d7d9fa53fc12c67122ad1f3a6965202b51d4e2c643ffca61c2",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+      "size_bytes": 1425176,
+      "sha256": "00069866c4c6bb67ee5192d1b425d46e6a1601dc598e61bd10b67ba5fa8b029c",
+      "mtime_iso": "2026-08-09T19:33:00+08:00"
+    },
+    {
+      "rel_path": "mods/Stackable Potions-neoforge-1.21.1-1.0.0.jar",
+      "size_bytes": 7051,
+      "sha256": "98748185796fa8091b890fbe50d05e96f81908292a5821853914542d2c51f641",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/StellarRTP-mc1.21.1-neoforge-1.0.2.jar",
+      "size_bytes": 254198,
+      "sha256": "67eda024d7ed5e675cdcdaca23f252199ec7e337114e1a2873f7e90ef3f2abe8",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/StylishEffects-v21.1.3-1.21.1-NeoForge.jar",
+      "size_bytes": 122436,
+      "sha256": "3ca34d58433125748ae348e952669c6de043bad4bf055ac7b593e9cfda035778",
+      "mtime_iso": "2026-12-27T18:28:48+08:00"
+    },
+    {
+      "rel_path": "mods/Sus_InstantSwap-3.0.0-NF1.21.1.jar",
+      "size_bytes": 71916,
+      "sha256": "77c090790d733aa8267aab9ceeb96d46452c33f49cd829e48c0523b4abe27012",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/Terralith_1.21.x_v2.6.2.jar",
+      "size_bytes": 2814865,
+      "sha256": "d38bd304897731b42f6c013cdc07e082e74411e80c74aabcee385251beb3b546",
+      "mtime_iso": "2026-08-09T19:33:11+08:00"
+    },
+    {
+      "rel_path": "mods/[Blackey的Boss战] BlackeysBossBattle-1.7.2-1.21.1-NeoForge.jar",
+      "size_bytes": 127852815,
+      "sha256": "5e060a9e88a91497684df13599d1ad17d3cb1e0cffc47660e07947d7e73a1576",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[FTB任务书增强] quest_enhance-1.21.1-neoforge-3.11.jar",
+      "size_bytes": 377363,
+      "sha256": "e66c03e314f12c8edb8fcdc9e9f1d68ab20af92a9f5b522c24293e6be88136f4",
+      "mtime_iso": "2026-09-28T01:19:14+08:00"
+    },
+    {
+      "rel_path": "mods/[JEI 纹饰模板隐藏] jei_trim_hider-1.0.2-NeoForge-1.21.1.jar",
+      "size_bytes": 22227,
+      "sha256": "652eb3be34838061641e9df35d7b81d7ac68c38990d920925ef8c4e39efeede0",
+      "mtime_iso": "2026-08-05T15:43:13+08:00"
+    },
+    {
+      "rel_path": "mods/[JEI物品管理器] jei-1.21.1-neoforge-19.64.0.455.jar",
+      "size_bytes": 2375741,
+      "sha256": "f7a9de3d7ee07eed8d293a1a1a0f6afaac556eb43c103523457bd07ebb551e7b",
+      "mtime_iso": "2026-12-05T03:28:39+08:00"
+    },
+    {
+      "rel_path": "mods/[JEI迅速复制] jei_swift_copy-1.0.1-1.21.1.jar",
+      "size_bytes": 31222,
+      "sha256": "e895ebfb7688f09e2f6cf11af31b146d824aaa9c30638e1700defade1672c38f",
+      "mtime_iso": "2026-12-05T03:29:08+08:00"
+    },
+    {
+      "rel_path": "mods/[Lambd的动态光源] lambdynamiclights-4.8.10+1.21.1.jar",
+      "size_bytes": 2022585,
+      "sha256": "94e955443ce3817f798c74cbbbb4973e7b55c8b6dec12808b9378e74376b2eb9",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[MC百科搜索] searchonmcmod-neoforge-1.21-1.21.8-0.1.0.jar",
+      "size_bytes": 25721,
+      "sha256": "54bd4754bce2112f7995370a984602daffe5a88185f408bb5bb672d53993434d",
+      "mtime_iso": "2026-08-09T19:32:53+08:00"
+    },
+    {
+      "rel_path": "mods/[api]CreativeCore_NEOFORGE_v2.13.41_mc1.21.1.jar",
+      "size_bytes": 1218640,
+      "sha256": "bd4164b9ec8e21775e34a99a8d21e5280ee8cc6d3bd003a1b32dc3ada59ae887",
+      "mtime_iso": "2026-08-09T19:33:03+08:00"
+    },
+    {
+      "rel_path": "mods/[api]LibX-1.21.1-6.0.13.jar",
+      "size_bytes": 1262251,
+      "sha256": "31f0ecb1c890849bc2e4c430e03cc28cdf696326501d5b83e2e3458add916dd8",
+      "mtime_iso": "2026-08-09T19:32:58+08:00"
+    },
+    {
+      "rel_path": "mods/[api]OctoLib-NEOFORGE-0.6.2+1.21.jar",
+      "size_bytes": 544378,
+      "sha256": "92ba07d9d9e55a65421f3c3f203c72fe5149cb024d5277267e81d812e11a7f38",
+      "mtime_iso": "2026-08-09T19:33:00+08:00"
+    },
+    {
+      "rel_path": "mods/[api]Searchables-neoforge-1.21.1-1.0.2.jar",
+      "size_bytes": 77326,
+      "sha256": "ca193f0c69033d8f709f9e073a7c1ef4ea46714e5c2f94eb23ace12781c6aa68",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[api]Zeta-1.1-40.jar",
+      "size_bytes": 763725,
+      "sha256": "4f17d1a2b9fd6d18ddb7697aa451db7fb154053b8648f79de279ae0d7e68a2fa",
+      "mtime_iso": "2026-08-09T19:32:55+08:00"
+    },
+    {
+      "rel_path": "mods/[api][冰山] Iceberg-1.21.1-neoforge-1.3.2.jar",
+      "size_bytes": 213853,
+      "sha256": "0d620c975619b04110b94a73d5b42d252563ff59c1eae9d21ab2ee7e38460a3c",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[api]architectury-13.0.11-neoforge.jar",
+      "size_bytes": 584734,
+      "sha256": "9cc92f2c09533fc5482c60f993bd891c655a0e32b637037cdcb7c2b23adedeeb",
+      "mtime_iso": "2026-09-30T23:27:50+08:00"
+    },
+    {
+      "rel_path": "mods/[api]balm-neoforge-1.21.1-21.0.62.jar",
+      "size_bytes": 782318,
+      "sha256": "c4c3d4bd1d36fe8c2fb0bf3980b5a25490727f95dadc39e265b95460b5a58774",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/[api]bookshelf-neoforge-1.21.1-21.1.81.jar",
+      "size_bytes": 328813,
+      "sha256": "19e88d40da2b6a114c2b808f7fb469d96e66a5379df0a8a43fcb7834498b3e76",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[api]cloth-config-15.0.140-neoforge.jar",
+      "size_bytes": 1163890,
+      "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[api]fragmentum-neoforge-1.21.1-2.2.4.jar",
+      "size_bytes": 1936521,
+      "sha256": "15951685cdf983b3ddd4118d64aa87fe2715ba13492866c339e5a7ab77b7e52a",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/[api]ftb-library-neoforge-2101.1.36.jar",
+      "size_bytes": 1439427,
+      "sha256": "5122579e4d55d77057e98a1403b6006dde95d397976fc3c2ee7dd066747c696f",
+      "mtime_iso": "2026-09-28T01:10:49+08:00"
+    },
+    {
+      "rel_path": "mods/[api]fzzy_config-0.7.6+1.21+neoforge.jar",
+      "size_bytes": 2369895,
+      "sha256": "4e5cc1438087b0bc0276969e88b9ad0bdf2bcc60d6caf5fe79e18947d7a29050",
+      "mtime_iso": "2026-08-09T19:33:07+08:00"
+    },
+    {
+      "rel_path": "mods/[api]kotlinforforge-5.12.0-all.jar",
+      "size_bytes": 7279264,
+      "sha256": "2785a4dd6de5c6c56065fd8eb789c82771bd2ee773c30794c23160a3b2c39139",
+      "mtime_iso": "2026-08-09T19:33:22+08:00"
+    },
+    {
+      "rel_path": "mods/[api]libraryferret-neoforge-1.21.1-4.0.0.jar",
+      "size_bytes": 139464,
+      "sha256": "fcc7cbe7ec7d2e5bce6a9d24c14d94bc27a577c293311077476e5f43937be1a2",
+      "mtime_iso": "2026-08-09T19:32:56+08:00"
+    },
+    {
+      "rel_path": "mods/[api]prickle-neoforge-1.21.1-21.1.11.jar",
+      "size_bytes": 84812,
+      "sha256": "ccf46c442ed3c7fe41ad056f0940560829ec4dd88360985dfacd78f4614eb167",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[丰富的饰品：重铸] bountifulbaubles-1.2.5.jar",
+      "size_bytes": 617077,
+      "sha256": "36079a968007b8aa284e206472752e1843cc6bdc3415ffb4645996e353569815",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[仁慈的虚空] forgivingvoid-neoforge-1.21.1-21.1.7.jar",
+      "size_bytes": 76432,
+      "sha256": "49073587e3650bbf53b76476c65128715b31559fe21d4ff58bb8c738d08cbcb3",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/[传奇怪物] legendary_monsters-2.2.4 MC 1.21.1.jar",
+      "size_bytes": 44757511,
+      "sha256": "5a659453d7f439f36a1cdf0cb74eb29cfa98d2b6c693424157e2b67ecb16e136",
+      "mtime_iso": "2026-11-15T12:09:58+08:00"
+    },
+    {
+      "rel_path": "mods/[传送石碑／指路石] waystones-neoforge-1.21.1-21.1.40.jar",
+      "size_bytes": 1210134,
+      "sha256": "3d5d0e9fc2715da8eab9fee5ba56e6b900e1f2e9c68586ed19762cb3a01b1781",
+      "mtime_iso": "2026-08-12T17:47:52+08:00"
+    },
+    {
+      "rel_path": "mods/[伤害引擎] damage-engine-2.2.2.1-NeoForge-1.21.1.jar",
+      "size_bytes": 876884,
+      "sha256": "23e32f2d912bb49a84a460d8c00c345b39a8aeb32080745c68b5b17e51b43618",
+      "mtime_iso": "2026-10-30T20:46:34+08:00"
+    },
+    {
+      "rel_path": "mods/[光子] photon-neoforge-1.21.1-2.2.11.a-all.jar",
+      "size_bytes": 7519935,
+      "sha256": "fd734735463018bfbb2fd3e9d6ce6b77685a75beb5b6a096e6b42abd123097ac",
+      "mtime_iso": "2026-11-28T13:15:08+08:00"
+    },
+    {
+      "rel_path": "mods/[冠军／强敌再续] champions-neoforge-1.21.1-2.1.11.3.jar",
+      "size_bytes": 401075,
+      "sha256": "f30bc2bf0c1be1d11c0adcf0b4baaa08c7dcc362e8095e82578be4efeb70ae70",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[图书馆] librarianlib-5.0.0-neoforge.jar",
+      "size_bytes": 1761501,
+      "sha256": "6bd6ccfe2ddf74e0f0f3fac31b22da32380ae0345938ae8c9df85d44a9c7bb3b",
+      "mtime_iso": "2026-08-09T19:33:01+08:00"
+    },
+    {
+      "rel_path": "mods/[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar",
+      "size_bytes": 11842679,
+      "sha256": "7eee1eca7e3b2c6c1bede055934f391ae2e8349ffe33e106f451176d2cfcf0e4",
+      "mtime_iso": "2026-08-09T19:33:28+08:00"
+    },
+    {
+      "rel_path": "mods/[奇异饰品] artifacts-neoforge-13.2.3.jar",
+      "size_bytes": 1086882,
+      "sha256": "5841434f9ac404de3d3fdd05880f699b41d4388c4047aba4eccc70e356892e48",
+      "mtime_iso": "2026-08-26T16:58:28+08:00"
+    },
+    {
+      "rel_path": "mods/[实用][客户端微调] clienttweaks-neoforge-1.21.1-21.1.13.jar",
+      "size_bytes": 174325,
+      "sha256": "7d6a59392fd95deed42d9a47041c4fcd2b8c8fb9ab1ad70dbd2aa1674305630a",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[实用][更多熔炉] ironfurnaces-neoforge-1.21.1-4.3.2.jar",
+      "size_bytes": 576866,
+      "sha256": "97c0d7c323fda4aa852fdce69bf1250a40323bb9d34ef6c87790e07334d1c2de",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[幽邃黑暗] DeeperAndDarker-1.4.1-1.21.1-NeoForge.jar",
+      "size_bytes": 3906057,
+      "sha256": "eee3f51222b0bcc714def002ff089ac9e131d3cae4575b542fd0a7dd101fe0af",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[建筑手杖-耕云钓月版] constructionwand-kots-1.21.1-2.16.9.jar",
+      "size_bytes": 202805,
+      "sha256": "cf6ed4cf33d7cd44e026c4e6d2d337d022db7050a861ee11cae92c6bb3507b8f",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[异步日志] asynclogger-2.2.3+1.21.1-neoforge.jar",
+      "size_bytes": 589640,
+      "sha256": "66904d62fd6831a5b41e079556acfbf696346d362d8bb55da83d6d10ba85f0a2",
+      "mtime_iso": "2026-11-15T11:55:19+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][全局数据包] globalpacks-neoforge-1.21.1-21.0.6.jar",
+      "size_bytes": 27239,
+      "sha256": "598781933726c596ac95a4dc960861af0746d5713a12fb8a05d4b8cef45ec48d",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][多态合成] polymorph-neoforge-1.1.0+1.21.1.jar",
+      "size_bytes": 174972,
+      "sha256": "bec8118978adeb052de9c4eaf9a595830621d82515a764f32f9c8a4dd52ab94b",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][通用拼音搜索] jecharacters-1.21.1-neoforge-4.5.30.jar",
+      "size_bytes": 255428,
+      "sha256": "1b8e41c97fe4bc3b569475c2adb1351a38547e25bfda322a6ab80e44efd992e1",
+      "mtime_iso": "2026-12-05T03:29:59+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][配置界面] configured-neoforge-1.21.1-2.6.3.jar",
+      "size_bytes": 428793,
+      "sha256": "421ffd2604b5487cbdb284d1eb5d1cb8a7d28f3ff84d5b4bda25e0a579282a15",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][键位冲突显示] Controlling-neoforge-1.21.1-19.0.5.jar",
+      "size_bytes": 77555,
+      "sha256": "cc525fb6b030d9e4d33176983f278919e17b33935e2ca568929bdfa98f2b44a0",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[必装][鼠标手势] MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "size_bytes": 73938,
+      "sha256": "68e6f4201c5de97b77929a7215c9552495696ca6a3bf3ae4eacc34e135f6cc8b",
+      "mtime_iso": "2026-08-09T19:32:54+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化]Not Enough Recipe Book-NEOFORGE-0.4.3+1.21.jar",
+      "size_bytes": 23830,
+      "sha256": "ad4abc829b00061d4e162dee0dfa74219b3474d7f21385388aca8d5f27bf23d0",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化][现代化修复] modernfix-neoforge-5.27.15+mc1.21.1.jar",
+      "size_bytes": 597318,
+      "sha256": "60bad0cb2436b8f5dd277d752e83f05b244477da85ba01456b2bfe01f1ede850",
+      "mtime_iso": "2026-08-09T19:32:58+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化][经验机制改革] Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "size_bytes": 18382,
+      "sha256": "b524ccdace2ef8fd19f5b2074f7de1103ac5065c52553f064c00e098346c293e",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化][锂] lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "size_bytes": 774220,
+      "sha256": "488f33216030c1cb0baa33e59de3d657d08d5795a6c2080c8c8bbbc133fc8757",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化]noseenotick-2.0.0.jar",
+      "size_bytes": 145823,
+      "sha256": "d6a5a0304e4349bd2b23c98c429141bf0edc72dcd90997c1cdc6491add71f582",
+      "mtime_iso": "2026-08-09T19:32:56+08:00"
+    },
+    {
+      "rel_path": "mods/[性能优化]yeetusexperimentus-neoforge-87.0.0.jar",
+      "size_bytes": 570057,
+      "sha256": "9117db8b5905abf18f64fdf8f8d8ca5a91c23abd0a7fa2c9986c21aa17d74e75",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[抓钩] hooked-neoforge-2.0.2.jar",
+      "size_bytes": 493736,
+      "sha256": "93789765b76c6be6c560993fb1359a9e0e4a9779d3f1ed0872e7020ac7a31b5d",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/[探险者指南针] ExplorersCompass-1.21.1-3.4.0-neoforge.jar",
+      "size_bytes": 174668,
+      "sha256": "71e7b47bd88c9c210d7c06fe5276736fc2e225e869778216537d584e6d1faf24",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[救救我的答辩网络] smsn-neoforge-1.4.3-1.21.1.jar",
+      "size_bytes": 116160,
+      "sha256": "52af12f26e469759aa073a1d9d0badab4ae54b2994441f914d29fdb04e3fe4e6",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/[暮色森林] twilightforest-1.21.1-4.8.3345-universal.jar",
+      "size_bytes": 27154121,
+      "sha256": "493da16d10210f9f53a3c33b3d8fcb4ae9b14016ee420d753c894562bd9aba35",
+      "mtime_iso": "2026-08-09T19:33:28+08:00"
+    },
+    {
+      "rel_path": "mods/[更好的图腾] inventorytotem-1.21.1-3.4.jar",
+      "size_bytes": 24904,
+      "sha256": "f5204f53a4a13366794b492ba71b6a3c2091a7cced6e267c257130f7935cde54",
+      "mtime_iso": "2026-07-21T23:16:06+08:00"
+    },
+    {
+      "rel_path": "mods/[更好的夜视] betternightvision-1.0.4+1.21.1-neoforge.jar",
+      "size_bytes": 111933,
+      "sha256": "ae886253b47886b05892ec206b8eb8089f29a175ae6b6d20e5c7b5b88f8084d1",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[更好的攀爬] better_climbing-neoforge-4.jar",
+      "size_bytes": 7127,
+      "sha256": "5b3467bab819272eebea599410e940736d302f18332097e9a2d34193b4189b80",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[机制优化][免税附魔] TaxFreeLevels-1.4.23-neoforge-1.21.1.jar",
+      "size_bytes": 36871,
+      "sha256": "4ceb608924c7795422298fdb3b96e6533534212440ae2326a6313a2eae2c8810",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[机制优化][属性修复] attributefix-neoforge-1.21.1-21.1.3.jar",
+      "size_bytes": 19809,
+      "sha256": "b2b20f3d44e824071284c14de3f4d3323d420e1c450040b339a5c37d2c382ad4",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[森罗物语：兼容] kaleidoscope_compat-2.9.4-neoforge+mc1.21.1.jar",
+      "size_bytes": 1440127,
+      "sha256": "732ca2ec6deab86e6514a6d20b694613865c8a5ac2751d4f9a0afe7bf378f38a",
+      "mtime_iso": "2026-08-09T19:33:05+08:00"
+    },
+    {
+      "rel_path": "mods/[森罗物语：厨房] kaleidoscopecookery-1.4.1-neoforge+mc1.21.1.jar",
+      "size_bytes": 5018991,
+      "sha256": "04dd114f975df57fb8bb3f09e8c96d6de18587838ab5a019271b51a2aec24f74",
+      "mtime_iso": "2026-08-09T19:33:07+08:00"
+    },
+    {
+      "rel_path": "mods/[森罗物语：暮色] kaleidoscope_twilight-1.0.6-neoforge+mc1.21.1.jar",
+      "size_bytes": 531140,
+      "sha256": "5db88c0b0a3cba3952a03b300274273a34056d4f487a586dc53999a57792ad19",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/[模组目录] catalogue-neoforge-1.21.1-1.11.2.jar",
+      "size_bytes": 302750,
+      "sha256": "b3c958772c61354fccf04b52264f2e398c8bf9a28d192d675bf82359b647ef43",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[永恒星光] eternalstarlight-0.9.0+1.21.1+neoforge.jar",
+      "size_bytes": 53135932,
+      "sha256": "73e1b5e0f07c4e7962351250c2e597e735930df6e9161cd366469f8603146f38",
+      "mtime_iso": "2026-08-20T23:29:40+08:00"
+    },
+    {
+      "rel_path": "mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "size_bytes": 53647236,
+      "sha256": "0b8335a9d0ec8bbb18efd2458311d559d29584501080f808969b6833e37c386e",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[派蒙之怒] WrathOfPaimon-0.0.4-1.21.1-NeoForge.jar",
+      "size_bytes": 9544302,
+      "sha256": "545cf0ac9bdc94ca0a0d43d23f40688bc5e826a5648c8784e03d21a3147e029e",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[滑翔伞] Paraglider-neoforge-21.1.5.jar",
+      "size_bytes": 658184,
+      "sha256": "2f084b728383d9de7e9c652c3a92cad086e0b38f131b61f8900d25ba18734e44",
+      "mtime_iso": "2026-08-09T19:33:02+08:00"
+    },
+    {
+      "rel_path": "mods/[灾变] L_Ender's Cataclysm 1.21.1-3.33.jar",
+      "size_bytes": 73375667,
+      "sha256": "371956d0c2e3b56729ee93b955e936875d210e372fe734cdb74326d89ef79875",
+      "mtime_iso": "2026-10-17T21:27:03+08:00"
+    },
+    {
+      "rel_path": "mods/[烟花苦力怕] CreeperFirework-neoforge-2.2.0.jar",
+      "size_bytes": 41106,
+      "sha256": "f047bbfaab90995c51311464d9a277008d92c3689be26cc2400f28aef813a760",
+      "mtime_iso": "2026-08-09T19:32:53+08:00"
+    },
+    {
+      "rel_path": "mods/[物品栏HUD+] inventoryhud.neoforged.1.21.1-3.4.28.jar",
+      "size_bytes": 236206,
+      "sha256": "1bbd368273b299857ccdb236d096169d289513f67e7561d4743375b55f5a584a",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[玩法][夸克] Quark-4.1-481.jar",
+      "size_bytes": 15568423,
+      "sha256": "9743a8d319832547ca76b1ae509a86233a19a395c91b2889567a533e63b46ac9",
+      "mtime_iso": "2026-08-09T19:33:16+08:00"
+    },
+    {
+      "rel_path": "mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar",
+      "size_bytes": 2192415,
+      "sha256": "674c537a99f69b2bae53521c95dae59bc5f4eb2eb15418eec0ecbaf36b53d888",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[现代化 UI] ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar",
+      "size_bytes": 25228113,
+      "sha256": "258623778012daad6fdd8793add3324b970df62a07c477697c43fe85deef1db6",
+      "mtime_iso": "2026-08-09T19:33:25+08:00"
+    },
+    {
+      "rel_path": "mods/[生活调味料：胡萝卜版] solcarrot-1.21.1-1.16.6.jar",
+      "size_bytes": 105355,
+      "sha256": "ae3e73a08c8373fbee639b2feaf21c2e08caf9e4a44f8dfa610f44a5143f2fd1",
+      "mtime_iso": "2026-08-09T19:32:55+08:00"
+    },
+    {
+      "rel_path": "mods/[甲哇！／盔甲耐久损失限制] ArmorDamageLimit-neoforge-1.21.1-1.21.4-1.0.1.jar",
+      "size_bytes": 7903,
+      "sha256": "8da841436c7a25a8447f1c36576fdf8ec3c49d2820c3b8246e924e5b8020e396",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[砂轮增强] grind-enchantments-4.0.1+neoforge-1.21.1.jar",
+      "size_bytes": 223970,
+      "sha256": "e69e677570df1e655532beddf9269368b420a150254b8d83910e0ed317466262",
+      "mtime_iso": "2026-06-18T23:17:00+08:00"
+    },
+    {
+      "rel_path": "mods/[神明吞噬者] DevourerOfGods-1.2.0-hotfix2-1.21.1-NeoForge.jar",
+      "size_bytes": 20503416,
+      "sha256": "cb254f8a6a2d7481e8612bcaf23097657648b9dadeedac452fb96f3944ceaac9",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[简易铁砧] EasyAnvils-v21.1.0-1.21.1-NeoForge.jar",
+      "size_bytes": 152297,
+      "sha256": "dcd0e562710a639b4fdd60a7500dc9404c6fbd1007215a088248ce1c57ccc6dc",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[精妙存储] sophisticatedstorage-1.21.1-1.5.83.2017.jar",
+      "size_bytes": 1828640,
+      "sha256": "bab1af711e9e9152569e2c8a6bd5e777198d989ea126f6daecced2ea13183b04",
+      "mtime_iso": "2026-09-28T02:16:33+08:00"
+    },
+    {
+      "rel_path": "mods/[精妙核心] sophisticatedcore-1.21.1-1.4.80.2194.jar",
+      "size_bytes": 1673669,
+      "sha256": "759da116d317f0edbfff6c2bcdd976f3f458c430c86262b68766c9a7f3861768",
+      "mtime_iso": "2026-09-28T02:16:32+08:00"
+    },
+    {
+      "rel_path": "mods/[精妙背包] sophisticatedbackpacks-1.21.1-3.25.73.2020.jar",
+      "size_bytes": 1144238,
+      "sha256": "e2608ff671b38937ae4f92195be1393bd421a262dc6ca2bfacc735fe5ec2928b",
+      "mtime_iso": "2026-09-28T02:16:39+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]ItemPhysicLite_NEOFORGE_v1.6.11_mc1.21.1.jar",
+      "size_bytes": 20181,
+      "sha256": "f6ed887d2e0a43eeb4617080f7617e368614beaa2ae80f7532a05d1b8c3da3d7",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[美化][3D 皮肤层] skinlayers3d-neoforge-1.11.2-mc1.21.1.jar",
+      "size_bytes": 1979027,
+      "sha256": "21724b7f676696f8d3716142406440adba9e63fc6519eeadc2b7ee8aae64c760",
+      "mtime_iso": "2026-08-09T19:33:06+08:00"
+    },
+    {
+      "rel_path": "mods/[美化][物品高亮] Highlighter-1.21-neoforge-1.1.11.jar",
+      "size_bytes": 30417,
+      "sha256": "cc9480a383a8f9bcf2c6c3bfc913aa7e3b1b9ad1062c5180c4d0d281000c9f8b",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]constantmusic-neoforge-1.0.6+mc1.21.1.jar",
+      "size_bytes": 790358,
+      "sha256": "441eb69dd3f4c2665e0e93a4931c27f79c8c1221c5b4a6ca9b91eb560f9e4f2c",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]extrasounds-1.5.6+1.21.1-neoforge.jar",
+      "size_bytes": 376588,
+      "sha256": "24f81dcf0965503733ec110b107b8180f0a80a489fe70554734bd01c947f311e",
+      "mtime_iso": "2026-08-30T15:32:05+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]fusion-1.3.5-neoforge-mc1.21.1.jar",
+      "size_bytes": 893204,
+      "sha256": "848b618be23ad4d02686285d640de6ac44e5b22ebcf25bcc2957fb7530ddccef",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+      "size_bytes": 2540723,
+      "sha256": "60d5f8bf52f25e9986440f4a4270a6bd986d9cff994510e1108ac1547063b314",
+      "mtime_iso": "2026-08-09T19:33:00+08:00"
+    },
+    {
+      "rel_path": "mods/[美化]particular-1.21.1-NeoForge-1.5.5.jar",
+      "size_bytes": 314940,
+      "sha256": "9911906ae0d883a617ce950ff4f1833bd9e379c5b221df18a2b3e09556f84b2a",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/[群系间谍] biomespy-neoforge-1.21.1-1.3.3.jar",
+      "size_bytes": 38566,
+      "sha256": "2207ccff37f0631ebfaf692cf5aed9304835298c34df31c39b8558fd8c568acb",
+      "mtime_iso": "2026-08-20T23:27:50+08:00"
+    },
+    {
+      "rel_path": "mods/[联机][自定义局域网联机] lanserverproperties-1.13.2-neoforge.jar",
+      "size_bytes": 44799,
+      "sha256": "7a0a065c7412116d8202d48ed05a475e6ac096cff798c99948f17b7140afdb10",
+      "mtime_iso": "2026-08-09T19:32:58+08:00"
+    },
+    {
+      "rel_path": "mods/[自定义游戏加载界面] drippyloadingscreen_neoforge_3.1.5_MC_1.21.1.jar",
+      "size_bytes": 168632,
+      "sha256": "f1fcb6cf3cbc7a6055fed0912bf284a7c455a0830de42460943fc5e130072759",
+      "mtime_iso": "2026-08-23T05:52:22+08:00"
+    },
+    {
+      "rel_path": "mods/[自定义附魔台] enchantment_custom_table-2.0.1-neoforge-mc1.21.1.jar",
+      "size_bytes": 538084,
+      "sha256": "66fa0679b7f59679a1d17fce629d1b71a75d394afa410339da7bb8615fb480f0",
+      "mtime_iso": "2026-08-25T03:08:36+08:00"
+    },
+    {
+      "rel_path": "mods/[舒适用品] comforts-neoforge-9.0.5+1.21.1.jar",
+      "size_bytes": 422658,
+      "sha256": "6b0fd35a1349107e08a45539adbde9683bb203febc43a3305f6fc4ac73e59615",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[莱特兰-弓艺] l2archery-3.0.4.jar",
+      "size_bytes": 443402,
+      "sha256": "11e4cc13c3435e75492ae10634bc91ae5542c8292fd8b5c9ec963b20b01254cc",
+      "mtime_iso": "2026-08-13T13:46:37+08:00"
+    },
+    {
+      "rel_path": "mods/[莱特兰-扩充] l2complements-3.1.3.jar",
+      "size_bytes": 1129976,
+      "sha256": "111968216d2088eda26eaee34619656c5a3e570f08da0f9c270e923130d20334",
+      "mtime_iso": "2026-08-13T13:46:28+08:00"
+    },
+    {
+      "rel_path": "mods/[试验假人] dummmmmmy-neoforge-1.21-2.1.0.jar",
+      "size_bytes": 214030,
+      "sha256": "0b9aebae5437545681aa9931223f987f6b8c3019dd0157ec0a1b6cee227b46af",
+      "mtime_iso": "2026-08-26T19:05:53+08:00"
+    },
+    {
+      "rel_path": "mods/[资源下载机] Resourcify (1.21.1-neoforge)-1.8.3.jar",
+      "size_bytes": 2624797,
+      "sha256": "bcd34c462e72b764bce8f139e7dd2bf4ae6e234bc8bf7cc63cbe536e3d410257",
+      "mtime_iso": "2026-08-09T19:33:01+08:00"
+    },
+    {
+      "rel_path": "mods/[超越维度] beyonddimensions-1.21.1-neoforge-0.7.24.jar",
+      "size_bytes": 3520947,
+      "sha256": "eb58c522f3ed76cbdf71ad8d1f8c6831ed21b28aeaf8d180877b7e1431c1143d",
+      "mtime_iso": "2026-08-09T19:33:15+08:00"
+    },
+    {
+      "rel_path": "mods/[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-5.0.10.jar",
+      "size_bytes": 399811,
+      "sha256": "28be648d5606989a40e9937f5ae7af68edbb1cc0768b299dc38bb58737cbb2f7",
+      "mtime_iso": "2026-08-11T11:33:12+08:00"
+    },
+    {
+      "rel_path": "mods/[跳过剧情等于跳过人生] bosses_rise_intro_skipper-1.0-neoforge.jar",
+      "size_bytes": 17859,
+      "sha256": "d66a6f98f1b73795275925c5b93c26e79d562df4f89ebc69f7ecacdbd2e6244a",
+      "mtime_iso": "2026-09-12T16:51:28+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][Xaero的世界地图] xaeroworldmap-neoforge-1.21.1-1.42.0.jar",
+      "size_bytes": 1407266,
+      "sha256": "8b200d28b9f3d05712f892f968d54ad70fe8bd99335da176a62b2b98d94df373",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][Xaero的小地图] xaerominimap-neoforge-1.21.1-26.2.1.jar",
+      "size_bytes": 2173497,
+      "sha256": "eed76adc65e4d19a0c1d11657877f68ad81699006c0b9cbda9b60bdfb7d30b15",
+      "mtime_iso": "2026-08-09T19:33:05+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][垃圾槽] trashslot-neoforge-1.21.1-21.1.11.jar",
+      "size_bytes": 77535,
+      "sha256": "61fdb5de0fc3d36db0e5dd82c2e03341e449bbc47ce13eeab834b05596b7bb5b",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][存档置顶] cherishedworlds-neoforge-10.1.1+1.21.1.jar",
+      "size_bytes": 61728,
+      "sha256": "73a352263e4d21dc4eaa9d52b31f949b896c507aec373e4218b0942fff8f73a3",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][搬运] carryon-neoforge-1.21.1-2.2.5.8.jar",
+      "size_bytes": 357508,
+      "sha256": "467a03769cb981d57f3deff07f65625849a56949e84191e4d4e11ae91d2753ee",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][玉 🔍] Jade-1.21.1-NeoForge-15.10.5.jar",
+      "size_bytes": 725742,
+      "sha256": "067bb4b007e1d6f6b79f0afe99c91252aa825472b99a76d33a60d24442f9e92d",
+      "mtime_iso": "2026-08-09T19:33:00+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][自然罗盘／生物群系指南针] NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+      "size_bytes": 224643,
+      "sha256": "e54bb52146da6fb324ea8a51ad964ee0ad34c0467604fba01b36ccd77829637c",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][苹果皮] appleskin-neoforge-mc1.21-3.0.9.jar",
+      "size_bytes": 75804,
+      "sha256": "38b48dd6231341c9f964ce6e42c57ec866c6cc8f72bec938390a59bafb3922df",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[辅助][连锁破坏] ftb-ultimine-neoforge-2101.1.15.jar",
+      "size_bytes": 177109,
+      "sha256": "1393a85ceb6e4794450d5f06043e3a033278e31b86de8e03950d8b87604b2213",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[辐射荒原] RadiationZoneReborn-1.2.3.1-1.21.1-NeoForge.jar",
+      "size_bytes": 2751462,
+      "sha256": "959ba96d6e03194dce5d8492f04af08fc93836883189bcbbbc5e0740f90c054a",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[逆卡巴拉：觉醒] fdbosses-3.2-1.21.1.jar",
+      "size_bytes": 25979434,
+      "sha256": "b388d0e1c4987dff41eadac5e236ebc16d41b18bb06b9bbcbf7c40a53fdef78c",
+      "mtime_iso": "2026-08-04T14:12:08+08:00"
+    },
+    {
+      "rel_path": "mods/[鈇] flerovium-neoforge-1.21.1-1.1.2-all.jar",
+      "size_bytes": 182579,
+      "sha256": "2274b5c3e66cda6958b17a968ef8e6ef8710ff8a0a8bb99050fb5a167ba07928",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[钠] sodium-neoforge-0.8.12+mc1.21.1.jar",
+      "size_bytes": 1291418,
+      "sha256": "2f9e69ec9521e657100ef83b3bdf3f18dba6078d57f9853722d7643a577b2266",
+      "mtime_iso": "2026-08-09T19:33:05+08:00"
+    },
+    {
+      "rel_path": "mods/[铁氧体磁芯] ferritecore-7.0.3-neoforge.jar",
+      "size_bytes": 121559,
+      "sha256": "d87ea28262715ebff45b8a82d493e6b468e7a4521bc021df5d88302196d030a8",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/[阿撒泻勒] CultOfAzazel-1.1.4.12-1.21.1-NeoForge.jar",
+      "size_bytes": 10920502,
+      "sha256": "e633ff5fd6ecf5dd36eccfdddb8ded606fbb33ba3ea9e5730f11446b18aa351a",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[附魔灌注台] EnchantingInfuser-v21.1.4-1.21.1-NeoForge.jar",
+      "size_bytes": 200056,
+      "sha256": "8f0d315de1e404e5760297b862ab13f1d0f16246f9e6ce1db612ac332c4a2089",
+      "mtime_iso": "2026-08-11T11:31:54+08:00"
+    },
+    {
+      "rel_path": "mods/[鞘翅插槽 ／ 鞘翅槽位] elytraslot-neoforge-9.0.2+1.21.1.jar",
+      "size_bytes": 65086,
+      "sha256": "d86adf384390c40b144a296ef4fc11b72fd81e2780b264bd9ceb7b5ab9147399",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/[首领崛起] block_factorys_bosses-2.1.2-neo-1.21.1.jar",
+      "size_bytes": 23943105,
+      "sha256": "9e230bd509e7aeb3af4c08125db0340734c0179d83483649a16e45c0ea085e8c",
+      "mtime_iso": "2026-08-09T19:33:32+08:00"
+    },
+    {
+      "rel_path": "mods/[高级战利品信息显示] AdvancedLootInfo-neoforge-1.21.1-2.6.0.jar",
+      "size_bytes": 767058,
+      "sha256": "d296d55dc3f206ad841c1da0e0364516a1498a51e089a5aaed2372f5b96bf88e",
+      "mtime_iso": "2026-12-05T03:33:52+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改][FTB 任务] ftb-quests-neoforge-2101.1.36.jar",
+      "size_bytes": 1609984,
+      "sha256": "6a39982c4b3afc00b1e788041a4f0d394e1659e3b3a6e5d078cd790bc36d0018",
+      "mtime_iso": "2026-09-28T01:10:49+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改][FTB 团队] ftb-teams-neoforge-2101.1.11.jar",
+      "size_bytes": 308236,
+      "sha256": "e6bcd670493624e6906df872a9c6af4a33fe6405cac57a32c59cd4cd5838c655",
+      "mtime_iso": "2026-09-28T01:10:49+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改][犀牛] rhino-2101.2.7-build.85.jar",
+      "size_bytes": 882075,
+      "sha256": "95df92ce578b2504cb16d8c9fc285303bf062eb15452246a18e57b7cf091c19a",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改]ftb-filter-system-neoforge-21.1.4.jar",
+      "size_bytes": 211671,
+      "sha256": "b8700e8bfd9c78b09bc7819cb28a6318b20d2bf68969bc6894a0bfa39581a99b",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改]ftb-xmod-compat-neoforge-21.1.11.jar",
+      "size_bytes": 153045,
+      "sha256": "0bfa6513c51b697a81ab2afc1b25983d3e39fe4a33ec334b57e6384b25a17450",
+      "mtime_iso": "2026-09-28T02:16:36+08:00"
+    },
+    {
+      "rel_path": "mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "size_bytes": 2281720,
+      "sha256": "28867299e7a9f02cfd74e34745fdbbb073fe4887fddbc98fd6c1ed2e87b01482",
+      "mtime_iso": "2026-08-09T19:33:07+08:00"
+    },
+    {
+      "rel_path": "mods/aaa_particles-neoforge-1.21.1-2.2.3.jar",
+      "size_bytes": 5067291,
+      "sha256": "a8fedf88f0bdfd9c6a55f846de4ec899bef2257905aaf09c909cf2beda7af451",
+      "mtime_iso": "2026-09-04T14:47:17+08:00"
+    },
+    {
+      "rel_path": "mods/accelerated-decay-neoforge-21.0.0.jar",
+      "size_bytes": 10478,
+      "sha256": "808cd7c554ca5953aa7b3ee54da15cabe9bbad7cdb8b2d9133929269cf8a00ac",
+      "mtime_iso": "2026-08-09T19:32:53+08:00"
+    },
+    {
+      "rel_path": "mods/accessible-step-neoforge-mc1.21.1-2.2.2+1.21.1.jar",
+      "size_bytes": 127290,
+      "sha256": "0bb3c3379104d5bdf1eaf64305302fe60e08d16d2beb3d697e6601f1e84abdbd",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/alltheleaks-1.1.10+1.21.1-neoforge.jar",
+      "size_bytes": 538832,
+      "sha256": "43bf78569341397ac67901029bf199aa98cd11db70373bccfc87975b4a9c53bb",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/archaion-1.21.1-1.4.3.jar",
+      "size_bytes": 7254266,
+      "sha256": "86e7e9a0b8911b2a38fb8227ecf1b06e65cfaff5710068a3c01086293b14a521",
+      "mtime_iso": "2026-09-04T14:47:14+08:00"
+    },
+    {
+      "rel_path": "mods/baguettelib-1.21.1-NeoForge-2.0.3.jar",
+      "size_bytes": 74380,
+      "sha256": "98addfb68b1e92d4f40ef37cdea8f46217bf7188991cc7347a3fc510a410f1e5",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/bettercombat-neoforge-2.3.2+1.21.1.jar",
+      "size_bytes": 1041845,
+      "sha256": "afb1f28271ee3b622947f533aa754bb22ed67edd4940a3e9fdf2cca1edb7b8a9",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/bfb_glow_outline_fix-1.0.0.jar",
+      "size_bytes": 2910,
+      "sha256": "7ba06aa7aa7fcab77d0c9a944137cf0d24d6d78fb904e2d592c483d06a2f5575",
+      "mtime_iso": "2026-10-30T23:19:41+08:00"
+    },
+    {
+      "rel_path": "mods/boss_checklist-neoforge-5.1.0.jar",
+      "size_bytes": 819502,
+      "sha256": "3438f0c765865038ceffbc59fca7550fe5873778d13153d6074288c203c85753",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/byepregen-1.21.1-1.1.2.4.jar",
+      "size_bytes": 885769,
+      "sha256": "6f744695dc13d4c3af6c533245cfd70745acf528a92396a973bfff0d11a4afb6",
+      "mtime_iso": "2026-09-13T09:51:51+08:00"
+    },
+    {
+      "rel_path": "mods/caelus-neoforge-7.0.1+1.21.1.jar",
+      "size_bytes": 50235,
+      "sha256": "432a645557f29de159d9edde2fd109f8e3b32ff30895b4fede04ee5f1a1a682f",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/cataclysm_curios_edited-1.1.jar",
+      "size_bytes": 35621,
+      "sha256": "5ae09a157f63d67b546267b561d2180456af9f26aa481c194840a399c84914b8",
+      "mtime_iso": "2026-10-17T21:26:20+08:00"
+    },
+    {
+      "rel_path": "mods/certain_questing_additions-neoforge-1.2.0.4+mc1.21.1.jar",
+      "size_bytes": 589716,
+      "sha256": "a16b5f93cf55ef0966b659a714c80e0740fbf36fd528b84c03a1813890350151",
+      "mtime_iso": "2026-08-14T21:29:41+08:00"
+    },
+    {
+      "rel_path": "mods/chloride-NEOFORGE-mc1.21.1-v1.8.1.jar",
+      "size_bytes": 527889,
+      "sha256": "d0b0a80a241078f917afb96e53821d7c70c38faebaca9adee0c86a9a8cb482c1",
+      "mtime_iso": "2026-07-29T10:33:25+08:00"
+    },
+    {
+      "rel_path": "mods/clangor-2.1.2-neoforge-1.21.1.jar",
+      "size_bytes": 130178,
+      "sha256": "aadcc4ab6bef9375b772deeee26fa3109efa4565342bed1cc4a1119bb66cdd6a",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/collective-1.21.1-8.39.jar",
+      "size_bytes": 1061931,
+      "sha256": "ae59b63790c3097fb01e7801c21f3e7feed13b151c2ad993895196c74381a8fe",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/comfortable_campfires-2.0.1+1.21.1-neoforge.jar",
+      "size_bytes": 322032,
+      "sha256": "17ed8952aa6d43546fee2b208b0758f6ea736c6501b79811ed18e02fc4c10aa0",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/configuration-neoforge-1.21.1-3.1.1.jar",
+      "size_bytes": 423189,
+      "sha256": "b903cc326e10af63226c7a45571bda1e0cf88b978c9920275806e852bcd92bc1",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/coroutil-neoforge-1.21.0-1.3.9.jar",
+      "size_bytes": 65716,
+      "sha256": "097434e256a428335cc4e9b718ad7bb9c6804c2c775aa3dd7149a6904adca2bc",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/cupboard-1.21.1-4.1.jar",
+      "size_bytes": 30206,
+      "sha256": "7d3f1bcca3acf2e7b1f3d359d5e0691cbb5a0f95869064752e7612b2d13e5b9e",
+      "mtime_iso": "2026-09-13T09:57:04+08:00"
+    },
+    {
+      "rel_path": "mods/custom_building-1.21.1-1.0.1.jar",
+      "size_bytes": 2048037,
+      "sha256": "1d0b465a3026195f33f33e1aa7e15232ed7c1658edbf3fea9b0b2ad181b5a30c",
+      "mtime_iso": "2026-09-29T21:08:23+08:00"
+    },
+    {
+      "rel_path": "mods/eatinganimation-1.21.0-6.0.1.jar",
+      "size_bytes": 289863,
+      "sha256": "3b222ada8de0cd982b755019cb9ada012d0f8a440fb67f2bdc634c241b7481cb",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/enchantmentdisabler-3.4.3+1.21.1-neoforge.jar",
+      "size_bytes": 135113,
+      "sha256": "969335f5b5a6adbd49937eda03252785ed2260fc3e1ff9e7aa2c9ebb43a8857f",
+      "mtime_iso": "2026-08-29T13:09:26+08:00"
+    },
+    {
+      "rel_path": "mods/exposure_expanded-neoforge-1.0.1.jar",
+      "size_bytes": 948607,
+      "sha256": "41b872bfdbac1adf02fe44c31515c7f620364aecb65303b5f9b434859d1ddf8c",
+      "mtime_iso": "2026-10-01T16:13:36+08:00"
+    },
+    {
+      "rel_path": "mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar",
+      "size_bytes": 361361,
+      "sha256": "6585f7c8764d798ec05a5dce09dec6cd6b9a8367b4529169de98d42b5190dcea",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/ezactions-neoforge-1.21.1-2.0.3.5.jar",
+      "size_bytes": 498920,
+      "sha256": "82d9c555180298970c1bf011e785c5cff006feb6e54e675b5b0ba5ca5a983017",
+      "mtime_iso": "2026-08-10T21:04:27+08:00"
+    },
+    {
+      "rel_path": "mods/fancymenu_neoforge_3.9.10_MC_1.21.1.jar",
+      "size_bytes": 25905546,
+      "sha256": "e7c425718ca40a39128b690ae22ea069d30e8136aca9c33238589cb17114a63a",
+      "mtime_iso": "2026-08-20T23:30:10+08:00"
+    },
+    {
+      "rel_path": "mods/fancytoasts-neoforge-1.21.1-1.4.7.jar",
+      "size_bytes": 372782,
+      "sha256": "a352f25089c0c2402040068a8d07ab465a522520e5a6150bbbaabbe530ace551",
+      "mtime_iso": "2026-08-20T23:27:37+08:00"
+    },
+    {
+      "rel_path": "mods/fastboot-1.21.x-v1.3neo.jar",
+      "size_bytes": 9085,
+      "sha256": "23f44f8b2c479a4242f070e118c6dfe8084942b12d125743e784e121d076ad8d",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/fdlib-1.0.9-1.21.1.jar",
+      "size_bytes": 973335,
+      "sha256": "84c2ba547695abbe488533681714ee53bc4412c6983f305d2d9deaa3ada0a710",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/fieldguide-1.27.6-1.21.1-neoforge.jar",
+      "size_bytes": 1346849,
+      "sha256": "fba16292ed7b41c7214867ae0ca2adfae57353b50ade16a68d609896700f72ed",
+      "mtime_iso": "2026-12-27T17:58:03+08:00"
+    },
+    {
+      "rel_path": "mods/firstgulp-1.0.0.jar",
+      "size_bytes": 335324,
+      "sha256": "d86357a4f47520f12e4fd4330be84530d83309737efec15463a2eaf93e3d486d",
+      "mtime_iso": "2026-09-29T20:49:44+08:00"
+    },
+    {
+      "rel_path": "mods/forgified-fabric-api-0.116.14+2.3.0+1.21.1.jar",
+      "size_bytes": 5592546,
+      "sha256": "4a2487dac22314075b0c2f4baf61a08b332d38b706fb0bb3fadfb060a8ca05a3",
+      "mtime_iso": "2026-08-09T19:33:31+08:00"
+    },
+    {
+      "rel_path": "mods/gml-6.0.2.jar",
+      "size_bytes": 10981280,
+      "sha256": "c508464433fc7739c1aa6a7208c5dbf2c02038fe9813f98187b3fb10e457d2bd",
+      "mtime_iso": "2026-08-09T19:33:04+08:00"
+    },
+    {
+      "rel_path": "mods/gunsmithlib-neoforge-1.21.1-tacz1.2.0_hotfix-7.5.0.jar",
+      "size_bytes": 1293243,
+      "sha256": "0aa3972a230c952ba0330ab118d6818c74308e8129e7f740777c758d9db01d00",
+      "mtime_iso": "2026-12-27T17:19:36+08:00"
+    },
+    {
+      "rel_path": "mods/gytrinket-1.2.4.jar",
+      "size_bytes": 5139551,
+      "sha256": "4be78d174f1c28d8b168c8105725e6550d91a30ff4dcfe8edf4199d9c2ac9d54",
+      "mtime_iso": "2026-10-30T20:31:31+08:00"
+    },
+    {
+      "rel_path": "mods/hold_to_whip-1.0.0.jar",
+      "size_bytes": 6829,
+      "sha256": "ede14b0b88c39e870ce6c31c4d6c30a3439dce4cb473f8456ac897e35924ea0b",
+      "mtime_iso": "2026-10-25T12:08:20+08:00"
+    },
+    {
+      "rel_path": "mods/irons_artifice-1.21.1-1.2.0.jar",
+      "size_bytes": 1612273,
+      "sha256": "cb964bd83e283d5889a9f12ab93ed192104a35361997908764ca6f091a84f41a",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/irons_lib-1.21.1-2.5.1.jar",
+      "size_bytes": 502402,
+      "sha256": "b43b88c870ba4f7efa4c27f73b61da89a5b4830970ad9662f25f3258023f1472",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/keybindbundles-1.4.0.jar",
+      "size_bytes": 89565,
+      "sha256": "2098f7aa403d560d0da11cff33e122ca91c34122686a0fd61a675a51ffcdbbd1",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/kilagraph-neoforge-1.21.1-21.1.0.17.jar",
+      "size_bytes": 2426019,
+      "sha256": "10881349bb10c8ee4194229bc9d5db768ffa0f2e18d49fad9e9371293f611a97",
+      "mtime_iso": "2026-11-28T13:15:10+08:00"
+    },
+    {
+      "rel_path": "mods/konkrete_neoforge_1.9.9_MC_1.21.jar",
+      "size_bytes": 618842,
+      "sha256": "791c5538751dd3015ef3a2ce92d98719e1a28a48ebbd817b78506771256654cd",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/l2curiospagefix-1.0.0.jar",
+      "size_bytes": 11796,
+      "sha256": "f5b636aa57f1eee65d787916d2c1f8bca7737ad4b668be29ee134828a0052ebe",
+      "mtime_iso": "2026-10-01T20:35:20+08:00"
+    },
+    {
+      "rel_path": "mods/l2library-3.0.8.jar",
+      "size_bytes": 973882,
+      "sha256": "26038e30873cf505bc289e28f9dcf084561b8a4929b294dd0552ba5e52505dd6",
+      "mtime_iso": "2026-08-09T19:32:52+08:00"
+    },
+    {
+      "rel_path": "mods/ldlib2-neoforge-1.21.1-2.2.43-all.jar",
+      "size_bytes": 7698839,
+      "sha256": "ea8dbfb2116cd22a056b8e801235c8b5e91e80d6aef0d36d6c0159bb3d9fd9e7",
+      "mtime_iso": "2026-12-05T03:31:24+08:00"
+    },
+    {
+      "rel_path": "mods/lensouls-1.8.373.jar",
+      "size_bytes": 42848507,
+      "sha256": "3bff046e53c7d8139378d85f0957ac0e075587acdc1109f0f3a6f4861d87d05b",
+      "mtime_iso": "2026-12-31T22:17:08+08:00"
+    },
+    {
+      "rel_path": "mods/lightspeed-1.21.1-1.2.0hotfix4.jar",
+      "size_bytes": 73680,
+      "sha256": "2b19ad1df04e9e88d32d7233ec16668c3320ee1b0f1d0c7bedeb53013a8ab280",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/lionfishapi-3.1.jar",
+      "size_bytes": 91596,
+      "sha256": "aeebf0692650afbbc78259c0d4e3d5b7edf037707e8ae5d56045066d83a19cf6",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/lithostitched-1.7.13-neoforge-21.1.jar",
+      "size_bytes": 852541,
+      "sha256": "a90b1d485b138328ceaa156b7897b0829eb1ee1522b997870a53129ae65e5512",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/lootjs-neoforge-1.21.1-3.7.0.jar",
+      "size_bytes": 247689,
+      "sha256": "d168fd80f45e5f23dced8a54fdee87347a4c7fc6ccd9c76d30ae4d067ba9c60a",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/melody_neoforge_1.0.10_MC_1.21.jar",
+      "size_bytes": 36096,
+      "sha256": "6b973a4564703c531fc0eae09db08b07a38091e0a743c687b8d2049457e84871",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/midnight_thoughts_xp_gift-1.0.0.jar",
+      "size_bytes": 152799,
+      "sha256": "7bd3f4619d69cb1d8791ce79c29364f011d9dc8d3f206fbffe8ee0f15398946d",
+      "mtime_iso": "2026-10-23T21:04:42+08:00"
+    },
+    {
+      "rel_path": "mods/midnightthoughts-1.4.2+neoforge.1.21.1.jar",
+      "size_bytes": 387128,
+      "sha256": "179d3dc62ab5aa5549eefbbdc4e32be1ef8f59e14242482147412207b59ee66f",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/monster_checklist_mod-1.2.5.jar",
+      "size_bytes": 51050,
+      "sha256": "7409729f164f848089505c287613ad6ed5452946feb53e6409c2107d4db72965",
+      "mtime_iso": "2026-08-24T20:48:37+08:00"
+    },
+    {
+      "rel_path": "mods/moonlight-1.21.1-3.5.0-neoforge.jar",
+      "size_bytes": 2182870,
+      "sha256": "41f071e09f1cddaf6ce0b366798388f3a3e58d5ed8e56b789c3688a797d7f602",
+      "mtime_iso": "2026-08-26T19:05:53+08:00"
+    },
+    {
+      "rel_path": "mods/morearrows-1.0.0.jar",
+      "size_bytes": 88006,
+      "sha256": "97bffd1b586cd8e5aaa4655af4535530337baa68e94585b35a98c93d14cc5c33",
+      "mtime_iso": "2026-08-09T19:33:02+08:00"
+    },
+    {
+      "rel_path": "mods/morejs-neoforge-1.21.1-0.16.0.jar",
+      "size_bytes": 157690,
+      "sha256": "0d25215db6f4ba53a1ac69eddcbc3ef4fd5e9834947317a01925eaa49fc17ab7",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/omni-1.2-OVERHAUL+1.21.1-neoforge.jar",
+      "size_bytes": 55636,
+      "sha256": "e1ee4c143de38f68f3fc8336a991dff29c46e8d47b8d46ea1636140a58294327",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/packed_packs-neoforge-2.2.1+1.21.1.jar",
+      "size_bytes": 781271,
+      "sha256": "3affcc0b26056993139d226f9e1c8ad32109bbe6c11f12b9862f05e55803dd61",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/packetfixer-3.3.1-1.20.5-1.21.X-merged.jar",
+      "size_bytes": 46623,
+      "sha256": "2979a8a3f44e5d5df4f9f6315d18c220f3debf736bb8a2c2740acdfb13bd820f",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "size_bytes": 203149,
+      "sha256": "dbe5de45f5cd60c0e5e47af14e6d564534a98456e973cf670cb881f6938eee92",
+      "mtime_iso": "2026-08-09T19:32:57+08:00"
+    },
+    {
+      "rel_path": "mods/plume_smithing_fix-1.0.0.jar",
+      "size_bytes": 217730,
+      "sha256": "f90c165ca3af22449cab6a245426e8d30a2a76ee89eed40b29dd0c27ab738f77",
+      "mtime_iso": "2026-08-27T19:10:24+08:00"
+    },
+    {
+      "rel_path": "mods/plume_summoner-1.1.3-1.21.1-neoforge.jar",
+      "size_bytes": 411066,
+      "sha256": "2c7b84356e91a29e0c798ab1945a2a585eb9a98ef2d20cd85e7a42756fa934a9",
+      "mtime_iso": "2026-09-12T23:26:01+08:00"
+    },
+    {
+      "rel_path": "mods/plumes_ftb_compat-1.0.3.jar",
+      "size_bytes": 43951,
+      "sha256": "06fb3327f4072289a74f88e4674c6c21760a204e9c5a97d46067389773fe3e4e",
+      "mtime_iso": "2026-10-31T15:18:00+08:00"
+    },
+    {
+      "rel_path": "mods/plumestweaks-1.0.3.jar",
+      "size_bytes": 1741834,
+      "sha256": "59c96810212fdfd7fbe563a80d52e71b718888600ecfd009166333c8ccd97d11",
+      "mtime_iso": "2026-12-27T20:18:52+08:00"
+    },
+    {
+      "rel_path": "mods/portableworkstations-1.2.0.jar",
+      "size_bytes": 172136,
+      "sha256": "8c5a645ef55e96e51a6c90f4acc686ffbdeab0a498318895a391b5b5a47e7aa1",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/quick-pack-neoforge-1.3.3+1.21.8.jar",
+      "size_bytes": 11581,
+      "sha256": "9d5de9bfd86a65c90159b67eb0358a1023892f12878a4647d5a9b23017404bd6",
+      "mtime_iso": "2026-08-09T19:32:51+08:00"
+    },
+    {
+      "rel_path": "mods/reliable_recipes-neoforge-1.21.1-2.2.0.jar",
+      "size_bytes": 106743,
+      "sha256": "cda8b816e68b795cf3c228c0190fb34d15a2c30011effb9a550a76cb9fd5d452",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/reliable_remover-neoforge-1.21.1-2.9.2.jar",
+      "size_bytes": 108359,
+      "sha256": "866931367ff4019447797c197aa642986efd32a29181a1fcfcb79ec848d48be5",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/resourcefulconfig-neoforge-1.21-3.0.11.jar",
+      "size_bytes": 341009,
+      "sha256": "25b4f3502d25c535004acd4a9420272fff01d2f1e2df352239fec93fdab005d4",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/saturation_plus-1.1.0-neoforge-1.21.jar",
+      "size_bytes": 26401,
+      "sha256": "522611a5804d7c4a045a06012be75c1dca9467ea256a47faed37298156c926d1",
+      "mtime_iso": "2026-08-09T19:32:59+08:00"
+    },
+    {
+      "rel_path": "mods/sbnetjeiindex-1.0.0.jar",
+      "size_bytes": 46708,
+      "sha256": "45757b31fd20669f69c5e75a4c1c4dc78df7fa1a09cfff0aa35cac60e6aeaa31",
+      "mtime_iso": "2026-10-05T20:30:47+08:00"
+    },
+    {
+      "rel_path": "mods/searchable_ftbquests-1.0.0+1.21.1-neoforge.jar",
+      "size_bytes": 691499,
+      "sha256": "74f989e3c0326f5e09ee258fddb5d88db1ffc0b35473692e00d35a289b312742",
+      "mtime_iso": "2026-10-01T01:43:13+08:00"
+    },
+    {
+      "rel_path": "mods/simple_enhancement-1.1.11.jar",
+      "size_bytes": 224224,
+      "sha256": "b02013f3731bd9d366718dc91012718c04edb24d04e08ef85d35379c7f7400d5",
+      "mtime_iso": "2026-10-31T16:02:39+08:00"
+    },
+    {
+      "rel_path": "mods/smooth_steps-neoforge-1.1.0.jar",
+      "size_bytes": 63265,
+      "sha256": "0252b2c99e509fb4a59086370ae0966ca9c4d61f801df0c68b78b91feaabf3ba",
+      "mtime_iso": "2026-08-09T19:32:47+08:00"
+    },
+    {
+      "rel_path": "mods/smoothscrolling-1.21.1-NeoForge-1.0.1.jar",
+      "size_bytes": 40161,
+      "sha256": "71aa542af4d15a23dea6fb4726861f329266d6e0fc890bcd615d3e8be873df31",
+      "mtime_iso": "2026-08-09T19:32:49+08:00"
+    },
+    {
+      "rel_path": "mods/speedcap-neoforge-1.1.3-1.21.1.jar",
+      "size_bytes": 93569,
+      "sha256": "dce903d7a43f26282d416109765aca413c3e31008371f37621e8b76521b69e68",
+      "mtime_iso": "2026-08-26T16:45:21+08:00"
+    },
+    {
+      "rel_path": "mods/structure_layout_optimizer-neoforge-1.0.12.jar",
+      "size_bytes": 61777,
+      "sha256": "ef8eb29c5c4f111c74a49d379843e4c2f51d11b28c8116a49be13636c83f4385",
+      "mtime_iso": "2026-08-09T19:32:50+08:00"
+    },
+    {
+      "rel_path": "mods/structureessentials-1.21.1-5.0.jar",
+      "size_bytes": 60833,
+      "sha256": "7ecb6c9d04e20a6803ba6e51dd226eaa289ba2c2c095248f3645222a8bfc1c8d",
+      "mtime_iso": "2026-06-25T10:16:37+08:00"
+    },
+    {
+      "rel_path": "mods/superdog-1.0.5.jar",
+      "size_bytes": 192653,
+      "sha256": "78314d4a4e9ab5d464da3878be0e108b35e41fbc413a1a91241ede2d1027b7f1",
+      "mtime_iso": "2026-10-17T14:12:32+08:00"
+    },
+    {
+      "rel_path": "mods/tacz-bcn-neoforge-1.21.1-1.0.1.jar",
+      "size_bytes": 158187,
+      "sha256": "3286fd5bf0064098db1c8f48b0d64ba88b264bce88607677d3817e9812298dbd",
+      "mtime_iso": "2026-12-27T17:31:49+08:00"
+    },
+    {
+      "rel_path": "mods/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar",
+      "size_bytes": 68563537,
+      "sha256": "b7e1ce718ae38d62fa20d50708038265128350c1f9b363c21ca084613c8d6ce1",
+      "mtime_iso": "2026-12-27T17:02:00+08:00"
+    },
+    {
+      "rel_path": "mods/tectonic-neoforge-1.21.1-2.4.3.jar",
+      "size_bytes": 223655,
+      "sha256": "aa14e95c144f9519d0a66f30bb15549b0634d05a72ca4e5a32307290dd2c29cb",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/walljump-1.21.1-1.3.8-neoforge.jar",
+      "size_bytes": 189780,
+      "sha256": "6450433f7785277ecee8553b7e057867473524cf2027830bd2785a8fbeb1b1a9",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "mods/watermedia-3.0.0.23.jar",
+      "size_bytes": 3434482,
+      "sha256": "9b6526fa9d072b1fbf34ac40c8f44f8276dd0b31d6d537eeb29218553a043886",
+      "mtime_iso": "2026-11-01T08:50:13+08:00"
+    },
+    {
+      "rel_path": "mods/watermedia_binaries-3.0.0.6.jar",
+      "size_bytes": 143725808,
+      "sha256": "2d9333061c3d2330033fe68837a31f546dbf58984455b0cfec0deeff6b1f121e",
+      "mtime_iso": "2026-11-01T08:50:13+08:00"
+    },
+    {
+      "rel_path": "mods/worldplaytime-1.2.2-1.21-NEOFORGE.jar",
+      "size_bytes": 80646,
+      "sha256": "6c8a98a6d9183afa4e96900dc6f91b79f6bb01ffddb19155b37081d26fa4e365",
+      "mtime_iso": "2026-06-25T10:16:32+08:00"
+    },
+    {
+      "rel_path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "size_bytes": 1118651,
+      "sha256": "b5c30321b46cfaa521645a04aff89d2804d8167a25bb23ad4b1ae8da73093a2f",
+      "mtime_iso": "2026-08-09T19:32:58+08:00"
+    },
+    {
+      "rel_path": "mods/zfastnoise-1.0.13+1.21.1+neoforge.jar",
+      "size_bytes": 39526,
+      "sha256": "36ee58475c46c56e76c199eebe48dc95aacaa1133512617dcc46053339c2fb5d",
+      "mtime_iso": "2026-07-11T05:27:45+08:00"
+    },
+    {
+      "rel_path": "options.txt",
+      "size_bytes": 23043,
+      "sha256": "354c51717823b7c6c84fa8b826c277808b6001a263b1bb810b92d6678e7d8b7b",
+      "mtime_iso": "2026-12-31T22:01:23+08:00"
+    }
+  ],
+  "historical_files_not_analyzed": [
+    {
+      "path": "logs/debug-1.log.gz",
+      "size_bytes": 635663,
+      "mtime_iso": "2026-12-31T19:53:42+08:00"
+    },
+    {
+      "path": "logs/debug-2.log.gz",
+      "size_bytes": 672825,
+      "mtime_iso": "2026-12-31T19:40:30+08:00"
+    },
+    {
+      "path": "logs/debug-3.log.gz",
+      "size_bytes": 677792,
+      "mtime_iso": "2026-12-27T18:49:59+08:00"
+    },
+    {
+      "path": "logs/debug-4.log.gz",
+      "size_bytes": 683070,
+      "mtime_iso": "2026-12-27T18:42:06+08:00"
+    },
+    {
+      "path": "logs/debug-5.log.gz",
+      "size_bytes": 668963,
+      "mtime_iso": "2026-12-27T18:32:48+08:00"
+    },
+    {
+      "path": "logs/debug.log",
+      "size_bytes": 9998846,
+      "mtime_iso": "2026-12-31T20:19:34+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-12_18.53.39-client.txt",
+      "size_bytes": 90743,
+      "mtime_iso": "2026-08-12T18:53:40+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-19_10.36.30-client.txt",
+      "size_bytes": 143661,
+      "mtime_iso": "2026-08-19T10:36:31+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-20_10.53.55-client.txt",
+      "size_bytes": 52050,
+      "mtime_iso": "2026-08-20T10:53:55+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-21_19.30.54-client.txt",
+      "size_bytes": 190922,
+      "mtime_iso": "2026-08-21T19:30:55+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-21_19.32.18-client.txt",
+      "size_bytes": 190898,
+      "mtime_iso": "2026-08-21T19:32:18+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-21_22.04.42-client.txt",
+      "size_bytes": 190898,
+      "mtime_iso": "2026-08-21T22:04:43+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-23_05.54.24-client.txt",
+      "size_bytes": 70817,
+      "mtime_iso": "2026-08-23T05:54:25+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-24_15.24.24-fml.txt",
+      "size_bytes": 3922,
+      "mtime_iso": "2026-08-24T15:24:24+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-25_04.23.02-server.txt",
+      "size_bytes": 191741,
+      "mtime_iso": "2026-08-25T04:23:03+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-08-25_12.58.12-server.txt",
+      "size_bytes": 191502,
+      "mtime_iso": "2026-08-25T12:58:13+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-04_17.12.43-client.txt",
+      "size_bytes": 187593,
+      "mtime_iso": "2026-09-04T17:12:44+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-04_17.14.21-server.txt",
+      "size_bytes": 125652,
+      "mtime_iso": "2026-09-04T17:14:22+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-12_16.52.14-fml.txt",
+      "size_bytes": 4001,
+      "mtime_iso": "2026-09-12T16:52:14+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-12_16.55.41-fml.txt",
+      "size_bytes": 3991,
+      "mtime_iso": "2026-09-12T16:55:41+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-13_10.10.52-client.txt",
+      "size_bytes": 152391,
+      "mtime_iso": "2026-09-13T10:10:52+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.07.34-fml.txt",
+      "size_bytes": 3947,
+      "mtime_iso": "2026-09-28T01:07:34+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.08.43-fml.txt",
+      "size_bytes": 4892,
+      "mtime_iso": "2026-09-28T01:08:43+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.10.03-fml.txt",
+      "size_bytes": 3949,
+      "mtime_iso": "2026-09-28T01:10:03+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.11.21-fml.txt",
+      "size_bytes": 3959,
+      "mtime_iso": "2026-09-28T01:11:21+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.18.47-client.txt",
+      "size_bytes": 146246,
+      "mtime_iso": "2026-09-28T01:18:47+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.25.17-client.txt",
+      "size_bytes": 146882,
+      "mtime_iso": "2026-09-28T01:25:18+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_01.59.02-client.txt",
+      "size_bytes": 139243,
+      "mtime_iso": "2026-09-28T01:59:02+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_02.29.58-fml.txt",
+      "size_bytes": 3940,
+      "mtime_iso": "2026-09-28T02:29:58+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_02.30.43-fml.txt",
+      "size_bytes": 3951,
+      "mtime_iso": "2026-09-28T02:30:43+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-28_02.33.45-fml.txt",
+      "size_bytes": 3945,
+      "mtime_iso": "2026-09-28T02:33:45+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-29_20.59.08-client.txt",
+      "size_bytes": 141178,
+      "mtime_iso": "2026-09-29T20:59:09+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-30_20.40.14-client.txt",
+      "size_bytes": 54566,
+      "mtime_iso": "2026-09-30T20:40:14+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-09-30_21.02.52-client.txt",
+      "size_bytes": 54562,
+      "mtime_iso": "2026-09-30T21:02:52+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-01_01.27.25-client.txt",
+      "size_bytes": 169967,
+      "mtime_iso": "2026-10-01T01:27:25+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-01_01.35.47-client.txt",
+      "size_bytes": 158422,
+      "mtime_iso": "2026-10-01T01:35:47+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-01_12.04.31-client.txt",
+      "size_bytes": 110447,
+      "mtime_iso": "2026-10-01T12:04:32+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-01_12.34.10-client.txt",
+      "size_bytes": 146650,
+      "mtime_iso": "2026-10-01T12:34:10+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-01_15.15.58-client.txt",
+      "size_bytes": 82043,
+      "mtime_iso": "2026-10-01T15:15:58+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-02_00.19.26-server.txt",
+      "size_bytes": 542619,
+      "mtime_iso": "2026-10-02T00:19:27+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-02_00.19.28-client.txt",
+      "size_bytes": 566778,
+      "mtime_iso": "2026-10-02T00:19:29+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-17_21.24.10-fml.txt",
+      "size_bytes": 3929,
+      "mtime_iso": "2026-10-17T21:24:10+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-17_21.25.18-fml.txt",
+      "size_bytes": 3932,
+      "mtime_iso": "2026-10-17T21:25:18+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-24_00.07.34-fml.txt",
+      "size_bytes": 3912,
+      "mtime_iso": "2026-10-24T00:07:34+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-24_15.35.22-fml.txt",
+      "size_bytes": 69704,
+      "mtime_iso": "2026-10-24T15:35:22+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-24_15.36.01-client.txt",
+      "size_bytes": 85873,
+      "mtime_iso": "2026-10-24T15:36:01+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-10-24_15.36.01-fml.txt",
+      "size_bytes": 69702,
+      "mtime_iso": "2026-10-24T15:36:01+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-01_00.48.39-fml.txt",
+      "size_bytes": 3926,
+      "mtime_iso": "2026-11-01T00:48:39+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-01_01.15.45-fml.txt",
+      "size_bytes": 72529,
+      "mtime_iso": "2026-11-01T01:15:45+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-01_01.15.48-client.txt",
+      "size_bytes": 91002,
+      "mtime_iso": "2026-11-01T01:15:48+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-01_01.19.48-client.txt",
+      "size_bytes": 29792,
+      "mtime_iso": "2026-11-01T01:19:48+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-13_20.30.49-server.txt",
+      "size_bytes": 163807,
+      "mtime_iso": "2026-11-13T20:30:50+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-13_20.34.02-server.txt",
+      "size_bytes": 164787,
+      "mtime_iso": "2026-11-13T20:34:03+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-13_21.23.12-server.txt",
+      "size_bytes": 164833,
+      "mtime_iso": "2026-11-13T21:23:13+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-20_00.27.29-fml.txt",
+      "size_bytes": 72330,
+      "mtime_iso": "2026-11-20T00:27:29+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-20_02.41.28-client.txt",
+      "size_bytes": 5562049,
+      "mtime_iso": "2026-11-20T02:41:28+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-11-20_02.58.59-client.txt",
+      "size_bytes": 171369,
+      "mtime_iso": "2026-11-20T02:58:59+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-12-05_03.30.57-fml.txt",
+      "size_bytes": 3980,
+      "mtime_iso": "2026-12-05T03:30:57+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-12-05_04.50.44-client.txt",
+      "size_bytes": 158750,
+      "mtime_iso": "2026-12-05T04:50:44+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-12-10_07.12.48-server.txt",
+      "size_bytes": 126276,
+      "mtime_iso": "2026-12-10T07:12:49+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-12-27_17.56.16-fml.txt",
+      "size_bytes": 4468,
+      "mtime_iso": "2026-12-27T17:56:16+08:00"
+    },
+    {
+      "path": "crash-reports/crash-2026-12-27_18.02.11-client.txt",
+      "size_bytes": 86963,
+      "mtime_iso": "2026-12-27T18:02:11+08:00"
+    }
+  ],
+  "scan_errors": [
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-5.0.10.jar!assets/shouldersurfing/lang/en_us.json (lang json)",
+      "error": "JSONDecodeError: Invalid control character at: line 376 column 100 (char 35143)"
+    },
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-5.0.10.jar!assets/shouldersurfing/lang/zh_cn.json (lang json)",
+      "error": "JSONDecodeError: Invalid control character at: line 370 column 84 (char 26724)"
+    },
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\fancytoasts-neoforge-1.21.1-1.4.7.jar!assets/fancytoasts/lang/en_us.json (lang json)",
+      "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 2 column 3 (char 5)"
+    },
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\fancytoasts-neoforge-1.21.1-1.4.7.jar!assets/fancytoasts/lang/zh_cn.json (lang json)",
+      "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 2 column 3 (char 5)"
+    },
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\ParticleEffects-1.5.0+1.21.1+neoforge.jar!assets/particle_effects/lang/en_us.json (lang json)",
+      "error": "JSONDecodeError: Invalid control character at: line 4 column 165 (char 385)"
+    },
+    {
+      "where": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer\\mods\\ParticleEffects-1.5.0+1.21.1+neoforge.jar!assets/particle_effects/lang/zh_cn.json (lang json)",
+      "error": "JSONDecodeError: Invalid control character at: line 4 column 132 (char 288)"
+    }
+  ]
+}

@@ -348,6 +348,10 @@ public class KeyBindings {
                 return;
             }
             if (event.getAction() == GLFW.GLFW_PRESS) {
+                // 兼容 Gunsmith Lib：手持可切换弹种/部件的武器时，优先交给它触发
+                if (com.plumejade.lensouls.client.compat.GunsmithLibCompat.tryIntercept(CONVERTER_KEY.get(), true)) {
+                    return;
+                }
                 converterKeyHeld = true;
                 pressStartNanos = System.nanoTime();
                 if (getMode(mc) == MODE_FAST) {

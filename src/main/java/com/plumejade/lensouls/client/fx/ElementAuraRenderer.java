@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -28,11 +27,7 @@ import java.util.Random;
  * 3A 元素活性常驻魂炎渲染器。
  * <p>
  * <ul>
- *   <li><b>玩家实体</b>：保持常驻绘制（第一人称隐藏本地玩家自身）；</li>
- *   <li><b>非玩家生物</b>：仅在服务端下发药水新增/有效刷新位（{@code refreshMask}）时批准独立
- *       {@link #NON_PLAYER_WINDOW_SEC 5.0s} 显示窗口，进视野不自动重亮；
- *       窗口内前 ~0.25s 平滑淡入、末 ~0.45s 平滑淡出；药水提前消失立刻淡出；
- *       淡出途中再次刷新从当前透明度无缝拉回并重算 5.0s；粒子同步受透明度阈值门控；</li>
+ *   <li>玩家和其他生物按各元素当前活性独立淡入、常驻和淡出，第一人称隐藏本地玩家自身。</li>
  *   <li>活性默认使用 element_wisp，可切回 element_aura。抑制仅在触发时由 WorldFxBursts 绘制。</li>
  * </ul>
  */
@@ -41,8 +36,6 @@ public final class ElementAuraRenderer {
 
     private static final float HUMANOID_SPAN = 1.90F;
     private static final double MAX_RANGE_SQR = 48.0 * 48.0;
-    private static final float NON_PLAYER_WINDOW_SEC = 5.0F;
-    private static final float FADE_OUT_WINDOW_SEC = 0.45F;
     private static final float MOTE_VISIBLE_THRESHOLD = 0.25F;
     private static final Random RNG = new Random();
 
@@ -52,7 +45,6 @@ public final class ElementAuraRenderer {
 
     private static final class AuraState {
         final float[] elAlpha = new float[4];
-        final float[] elTimer = new float[4];
         final ElementWisp.Timing wispTiming = new ElementWisp.Timing();
         float moteTimer;
         Vec3 previous;
@@ -62,29 +54,19 @@ public final class ElementAuraRenderer {
 
     private static final Int2ObjectOpenHashMap<AuraState> STATES = new Int2ObjectOpenHashMap<>();
     private static final Int2IntOpenHashMap SYNCED = new Int2IntOpenHashMap();
-    private static final Int2IntOpenHashMap PENDING_REFRESH = new Int2IntOpenHashMap();
 
     private ElementAuraRenderer() {
     }
 
     public static void sync(int id, int mask) {
-        sync(id, mask, 0);
-    }
-
-    public static void sync(int id, int mask, int refreshMask) {
         // 常驻绘制仅消费低四位元素活性。
         mask &= 0x0F;
-        refreshMask &= 0x0F;
         if (mask == 0) SYNCED.remove(id);
         else SYNCED.put(id, mask);
-        if (refreshMask != 0) {
-            PENDING_REFRESH.put(id, PENDING_REFRESH.get(id) | refreshMask);
-        }
     }
 
     public static void clear() {
         SYNCED.clear();
-        PENDING_REFRESH.clear();
         STATES.clear();
     }
 
@@ -97,7 +79,6 @@ public final class ElementAuraRenderer {
         }
 
         SYNCED.keySet().removeIf((int id) -> level.getEntity(id) == null);
-        PENDING_REFRESH.keySet().removeIf((int id) -> level.getEntity(id) == null);
 
         float kIn = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-8.5F * dt);   // ~0.25s 平滑淡入
         float kOut = dt <= 0.0F ? 1.0F : 1.0F - (float) Math.exp(-5.5F * dt);  // ~0.42s 平滑淡出
@@ -107,17 +88,12 @@ public final class ElementAuraRenderer {
             if (le.distanceToSqr(camera) > MAX_RANGE_SQR) continue;
 
             int id = le.getId();
-            boolean isPlayer = le instanceof Player;
             int mask = SYNCED.get(id);
-            if (isPlayer && mask == 0 && !le.getActiveEffects().isEmpty()) {
+            if (mask == 0 && !le.getActiveEffects().isEmpty()) {
                 mask = ElementStatePacket.capture(le) & 0x0F;
             }
-            int refreshed = PENDING_REFRESH.remove(id);
             AuraState existing = STATES.get(id);
-
-            // 非玩家既无待刷新事件、也没有正在显示的窗口/淡出残影 → 不创建状态也不绘制
-            if (!isPlayer && refreshed == 0 && existing == null) continue;
-            if (isPlayer && mask == 0 && existing == null) continue;
+            if (mask == 0 && existing == null) continue;
 
             AuraState st = existing != null ? existing : STATES.computeIfAbsent(id, k -> new AuraState());
             st.seen = true;
@@ -126,24 +102,9 @@ public final class ElementAuraRenderer {
                 int elBit = 1 << i;
                 boolean hasEl = (mask & elBit) != 0;
 
-                if (isPlayer) {
-                    st.elAlpha[i] = stepPermanentAlpha(st.elAlpha[i], hasEl, kIn, kOut, dt);
-                } else {
-                    if ((refreshed & elBit) != 0 && hasEl) {
-                        st.elTimer[i] = NON_PLAYER_WINDOW_SEC;
-                    }
-                    if (!hasEl) {
-                        st.elTimer[i] = 0.0F;
-                    } else if (st.elTimer[i] > 0.0F) {
-                        st.elTimer[i] = Math.max(0.0F, st.elTimer[i] - dt);
-                    }
-                    st.elAlpha[i] = stepTimedAlpha(st.elAlpha[i], hasEl, st.elTimer[i], kIn, kOut, dt);
-                }
+                st.elAlpha[i] = stepPermanentAlpha(st.elAlpha[i], hasEl, kIn, kOut, dt);
             }
         }
-
-        // 超出 48 格未在本帧消费的刷新信号直接丢弃，避免几分钟后走近时延迟补播
-        PENDING_REFRESH.clear();
 
         boolean firstPerson = mc.options.getCameraType() == CameraType.FIRST_PERSON;
         int selfId = mc.player.getId();
@@ -154,7 +115,6 @@ public final class ElementAuraRenderer {
             AuraState st = entry.getValue();
             if (!st.seen) {
                 for (int i = 0; i < 4; i++) {
-                    st.elTimer[i] = 0.0F;
                     st.elAlpha[i] = fadeOutOnly(st.elAlpha[i], kOut, dt);
                 }
             }
@@ -173,21 +133,6 @@ public final class ElementAuraRenderer {
             return Math.min(1.0F, cur + (1.0F - cur) * kIn);
         }
         return fadeOutOnly(cur, kOut, dt);
-    }
-
-    private static float stepTimedAlpha(float cur, boolean hasEffect, float timer, float kIn, float kOut, float dt) {
-        if (!hasEffect || timer <= 0.0F) {
-            return fadeOutOnly(cur, kOut, dt);
-        }
-        if (timer > FADE_OUT_WINDOW_SEC) {
-            // 淡入 & 稳定展示阶段（若从淡出中途被再次刷新，直接从当前透明度平滑拉回 1.0）
-            return Math.min(1.0F, cur + (1.0F - cur) * kIn);
-        }
-        // 最后 0.45s 平滑收尾淡出至 0
-        float ratio = timer / FADE_OUT_WINDOW_SEC;
-        float target = ratio * ratio * (3.0F - 2.0F * ratio);
-        float next = cur > target ? Math.max(target, cur - dt * 2.6F) : Math.min(target, cur + (target - cur) * kIn);
-        return next <= 0.012F ? 0.0F : next;
     }
 
     private static float fadeOutOnly(float cur, float kOut, float dt) {

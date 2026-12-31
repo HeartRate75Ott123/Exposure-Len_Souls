@@ -1,0 +1,18 @@
+Compiled from "QuestCompletionContextMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.QuestCompletionContextMixin {
+  public com.plumejade.plumesftbcompat.mixin.QuestCompletionContextMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void plumesftbcompat$enterCompletion(dev.ftb.mods.ftbquests.events.QuestProgressEventData<?>, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: invokestatic  #7                  // Method com/plumejade/plumesftbcompat/util/AutoClaimContext.enter:()V
+       3: return
+
+  private void plumesftbcompat$exitCompletion(dev.ftb.mods.ftbquests.events.QuestProgressEventData<?>, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: invokestatic  #12                 // Method com/plumejade/plumesftbcompat/util/AutoClaimContext.exit:()V
+       3: return
+}

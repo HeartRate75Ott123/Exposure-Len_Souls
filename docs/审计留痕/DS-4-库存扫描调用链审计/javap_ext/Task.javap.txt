@@ -1,0 +1,631 @@
+Compiled from "Task.java"
+public abstract class dev.ftb.mods.ftbquests.quest.task.Task extends dev.ftb.mods.ftbquests.quest.QuestObject {
+  private final dev.ftb.mods.ftbquests.quest.Quest quest;
+
+  private boolean optionalTask;
+
+  public dev.ftb.mods.ftbquests.quest.task.Task(long, dev.ftb.mods.ftbquests.quest.Quest);
+    Code:
+       0: aload_0
+       1: lload_1
+       2: invokespecial #39                 // Method dev/ftb/mods/ftbquests/quest/QuestObject."<init>":(J)V
+       5: aload_0
+       6: aload_3
+       7: putfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      10: aload_0
+      11: iconst_0
+      12: putfield      #43                 // Field optionalTask:Z
+      15: return
+
+  public dev.ftb.mods.ftbquests.quest.Quest getQuest();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: areturn
+
+  public dev.ftb.mods.ftbquests.quest.Quest getRelatedQuest();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: areturn
+
+  public final dev.ftb.mods.ftbquests.quest.QuestObjectType getObjectType();
+    Code:
+       0: getstatic     #57                 // Field dev/ftb/mods/ftbquests/quest/QuestObjectType.TASK:Ldev/ftb/mods/ftbquests/quest/QuestObjectType;
+       3: areturn
+
+  public final dev.ftb.mods.ftbquests.quest.BaseQuestFile getQuestFile();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: invokevirtual #65                 // Method dev/ftb/mods/ftbquests/quest/Quest.getChapter:()Ldev/ftb/mods/ftbquests/quest/Chapter;
+       7: getfield      #71                 // Field dev/ftb/mods/ftbquests/quest/Chapter.file:Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      10: areturn
+
+  public final dev.ftb.mods.ftbquests.quest.Chapter getQuestChapter();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: invokevirtual #65                 // Method dev/ftb/mods/ftbquests/quest/Quest.getChapter:()Ldev/ftb/mods/ftbquests/quest/Chapter;
+       7: areturn
+
+  public final long getParentID();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: getfield      #76                 // Field dev/ftb/mods/ftbquests/quest/Quest.id:J
+       7: lreturn
+
+  public abstract dev.ftb.mods.ftbquests.quest.task.TaskType getType();
+
+  public final int getRelativeProgressFromChildren(dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_0
+       1: invokevirtual #84                 // Method getMaxProgress:()J
+       4: lstore_2
+       5: lload_2
+       6: lconst_0
+       7: lcmp
+       8: ifgt          13
+      11: iconst_0
+      12: ireturn
+      13: aload_1
+      14: aload_0
+      15: invokevirtual #90                 // Method dev/ftb/mods/ftbquests/quest/TeamData.getProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;)J
+      18: lstore        4
+      20: lload         4
+      22: lconst_0
+      23: lcmp
+      24: ifgt          29
+      27: iconst_0
+      28: ireturn
+      29: lload         4
+      31: lload_2
+      32: lcmp
+      33: iflt          39
+      36: bipush        100
+      38: ireturn
+      39: dconst_1
+      40: lload         4
+      42: l2d
+      43: ldc2_w        #91                 // double 100.0d
+      46: dmul
+      47: lload_2
+      48: l2d
+      49: ddiv
+      50: invokestatic  #98                 // Method java/lang/Math.max:(DD)D
+      53: d2i
+      54: ireturn
+
+  public void onStarted(dev.ftb.mods.ftbquests.events.QuestProgressEventData<?>);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: getfield      #104                // Field id:J
+       5: invokevirtual #109                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.setStarted:(J)V
+       8: getstatic     #112                // Field dev/ftb/mods/ftbquests/events/ObjectStartedEvent.TASK:Ldev/architectury/event/Event;
+      11: invokeinterface #118,  1          // InterfaceMethod dev/architectury/event/Event.invoker:()Ljava/lang/Object;
+      16: checkcast     #120                // class dev/architectury/event/EventActor
+      19: new           #7                  // class dev/ftb/mods/ftbquests/events/ObjectStartedEvent$TaskEvent
+      22: dup
+      23: aload_1
+      24: aload_0
+      25: invokevirtual #124                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.withObject:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;
+      28: invokespecial #126                // Method dev/ftb/mods/ftbquests/events/ObjectStartedEvent$TaskEvent."<init>":(Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;)V
+      31: invokeinterface #130,  2          // InterfaceMethod dev/architectury/event/EventActor.act:(Ljava/lang/Object;)Ldev/architectury/event/EventResult;
+      36: pop
+      37: aload_0
+      38: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      41: aload_1
+      42: aload_0
+      43: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      46: invokevirtual #124                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.withObject:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;
+      49: invokevirtual #132                // Method dev/ftb/mods/ftbquests/quest/Quest.onStarted:(Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;)V
+      52: return
+
+  public final void onCompleted(dev.ftb.mods.ftbquests.events.QuestProgressEventData<?>);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: getfield      #104                // Field id:J
+       5: invokevirtual #138                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.setCompleted:(J)V
+       8: getstatic     #139                // Field dev/ftb/mods/ftbquests/events/ObjectCompletedEvent.TASK:Ldev/architectury/event/Event;
+      11: invokeinterface #118,  1          // InterfaceMethod dev/architectury/event/Event.invoker:()Ljava/lang/Object;
+      16: checkcast     #120                // class dev/architectury/event/EventActor
+      19: new           #12                 // class dev/ftb/mods/ftbquests/events/ObjectCompletedEvent$TaskEvent
+      22: dup
+      23: aload_1
+      24: aload_0
+      25: invokevirtual #124                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.withObject:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;
+      28: invokespecial #140                // Method dev/ftb/mods/ftbquests/events/ObjectCompletedEvent$TaskEvent."<init>":(Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;)V
+      31: invokeinterface #130,  2          // InterfaceMethod dev/architectury/event/EventActor.act:(Ljava/lang/Object;)Ldev/architectury/event/EventResult;
+      36: pop
+      37: aload_0
+      38: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      41: aload_1
+      42: invokevirtual #144                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.getTeamData:()Ldev/ftb/mods/ftbquests/quest/TeamData;
+      45: invokevirtual #148                // Method dev/ftb/mods/ftbquests/quest/Quest.isCompletedRaw:(Ldev/ftb/mods/ftbquests/quest/TeamData;)Z
+      48: istore_2
+      49: aload_0
+      50: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      53: invokevirtual #152                // Method dev/ftb/mods/ftbquests/quest/Quest.getTasks:()Ljava/util/Collection;
+      56: invokeinterface #158,  1          // InterfaceMethod java/util/Collection.size:()I
+      61: iconst_1
+      62: if_icmple     84
+      65: iload_2
+      66: ifne          84
+      69: aload_0
+      70: getfield      #161                // Field disableToast:Z
+      73: ifne          84
+      76: aload_1
+      77: aload_0
+      78: getfield      #104                // Field id:J
+      81: invokevirtual #164                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.notifyPlayers:(J)V
+      84: iload_2
+      85: ifeq          103
+      88: aload_0
+      89: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      92: aload_1
+      93: aload_0
+      94: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      97: invokevirtual #124                // Method dev/ftb/mods/ftbquests/events/QuestProgressEventData.withObject:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;
+     100: invokevirtual #166                // Method dev/ftb/mods/ftbquests/quest/Quest.onCompleted:(Ldev/ftb/mods/ftbquests/events/QuestProgressEventData;)V
+     103: return
+
+  public boolean isOptionalForProgression(dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_0
+       1: getfield      #43                 // Field optionalTask:Z
+       4: ireturn
+
+  public long getMaxProgress();
+    Code:
+       0: lconst_1
+       1: lreturn
+
+  public java.lang.String formatMaxProgress();
+    Code:
+       0: aload_0
+       1: invokevirtual #84                 // Method getMaxProgress:()J
+       4: l2d
+       5: iconst_1
+       6: invokestatic  #177                // Method dev/ftb/mods/ftblibrary/util/StringUtils.formatDouble:(DZ)Ljava/lang/String;
+       9: areturn
+
+  public java.lang.String formatProgress(dev.ftb.mods.ftbquests.quest.TeamData, long);
+    Code:
+       0: lload_2
+       1: l2d
+       2: iconst_1
+       3: invokestatic  #177                // Method dev/ftb/mods/ftblibrary/util/StringUtils.formatDouble:(DZ)Ljava/lang/String;
+       6: areturn
+
+  public final void forceProgress(dev.ftb.mods.ftbquests.quest.TeamData, dev.ftb.mods.ftbquests.util.ProgressChange);
+    Code:
+       0: aload_2
+       1: invokevirtual #188                // Method dev/ftb/mods/ftbquests/util/ProgressChange.isValid:()Z
+       4: ifeq          27
+       7: aload_1
+       8: aload_0
+       9: aload_2
+      10: invokevirtual #191                // Method dev/ftb/mods/ftbquests/util/ProgressChange.shouldReset:()Z
+      13: ifeq          20
+      16: lconst_0
+      17: goto          24
+      20: aload_0
+      21: invokevirtual #84                 // Method getMaxProgress:()J
+      24: invokevirtual #195                // Method dev/ftb/mods/ftbquests/quest/TeamData.setProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;J)V
+      27: return
+
+  public final void deleteSelf();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: aload_0
+       5: invokevirtual #202                // Method dev/ftb/mods/ftbquests/quest/Quest.removeTask:(Ldev/ftb/mods/ftbquests/quest/task/Task;)V
+       8: aload_0
+       9: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      12: invokevirtual #65                 // Method dev/ftb/mods/ftbquests/quest/Quest.getChapter:()Ldev/ftb/mods/ftbquests/quest/Chapter;
+      15: getfield      #71                 // Field dev/ftb/mods/ftbquests/quest/Chapter.file:Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      18: invokevirtual #207                // Method dev/ftb/mods/ftbquests/quest/BaseQuestFile.getAllTeamData:()Ljava/util/Collection;
+      21: invokeinterface #211,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      26: astore_1
+      27: aload_1
+      28: invokeinterface #216,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      33: ifeq          54
+      36: aload_1
+      37: invokeinterface #219,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      42: checkcast     #86                 // class dev/ftb/mods/ftbquests/quest/TeamData
+      45: astore_2
+      46: aload_2
+      47: aload_0
+      48: invokevirtual #222                // Method dev/ftb/mods/ftbquests/quest/TeamData.resetProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;)V
+      51: goto          27
+      54: aload_0
+      55: invokespecial #224                // Method dev/ftb/mods/ftbquests/quest/QuestObject.deleteSelf:()V
+      58: return
+
+  public void editedFromGUI();
+    Code:
+       0: ldc           #231                // class dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen
+       2: invokestatic  #237                // Method dev/ftb/mods/ftblibrary/util/client/ClientUtils.getCurrentGuiAs:(Ljava/lang/Class;)Ljava/lang/Object;
+       5: checkcast     #231                // class dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen
+       8: astore_1
+       9: aload_1
+      10: ifnull        25
+      13: aload_1
+      14: invokevirtual #240                // Method dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen.refreshChapterPanel:()V
+      17: aload_1
+      18: invokevirtual #243                // Method dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen.refreshQuestPanel:()V
+      21: aload_1
+      22: invokevirtual #246                // Method dev/ftb/mods/ftbquests/client/gui/quests/QuestScreen.refreshViewQuestPanel:()V
+      25: return
+
+  public final void onCreated();
+    Code:
+       0: aload_0
+       1: invokespecial #251                // Method dev/ftb/mods/ftbquests/quest/QuestObject.onCreated:()V
+       4: aload_0
+       5: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       8: aload_0
+       9: invokevirtual #254                // Method dev/ftb/mods/ftbquests/quest/Quest.addTask:(Ldev/ftb/mods/ftbquests/quest/task/Task;)V
+      12: aload_0
+      13: instanceof    #256                // class dev/ftb/mods/ftbquests/quest/task/CustomTask
+      16: ifeq          57
+      19: aload_0
+      20: invokevirtual #258                // Method getQuestFile:()Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      23: invokevirtual #261                // Method dev/ftb/mods/ftbquests/quest/BaseQuestFile.isServerSide:()Z
+      26: ifeq          57
+      29: getstatic     #266                // Field dev/ftb/mods/ftbquests/events/CustomTaskEvent.EVENT:Ldev/architectury/event/Event;
+      32: invokeinterface #118,  1          // InterfaceMethod dev/architectury/event/Event.invoker:()Ljava/lang/Object;
+      37: checkcast     #120                // class dev/architectury/event/EventActor
+      40: new           #263                // class dev/ftb/mods/ftbquests/events/CustomTaskEvent
+      43: dup
+      44: aload_0
+      45: checkcast     #256                // class dev/ftb/mods/ftbquests/quest/task/CustomTask
+      48: invokespecial #269                // Method dev/ftb/mods/ftbquests/events/CustomTaskEvent."<init>":(Ldev/ftb/mods/ftbquests/quest/task/CustomTask;)V
+      51: invokeinterface #130,  2          // InterfaceMethod dev/architectury/event/EventActor.act:(Ljava/lang/Object;)Ldev/architectury/event/EventResult;
+      56: pop
+      57: return
+
+  public net.minecraft.network.chat.Component getAltTitle();
+    Code:
+       0: aload_0
+       1: invokevirtual #273                // Method getType:()Ldev/ftb/mods/ftbquests/quest/task/TaskType;
+       4: invokevirtual #278                // Method dev/ftb/mods/ftbquests/quest/task/TaskType.getDisplayName:()Lnet/minecraft/network/chat/Component;
+       7: areturn
+
+  public dev.ftb.mods.ftblibrary.icon.Icon getAltIcon();
+    Code:
+       0: aload_0
+       1: invokevirtual #273                // Method getType:()Ldev/ftb/mods/ftbquests/quest/task/TaskType;
+       4: invokevirtual #283                // Method dev/ftb/mods/ftbquests/quest/task/TaskType.getIconSupplier:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+       7: areturn
+
+  public final dev.ftb.mods.ftblibrary.config.ConfigGroup createSubGroup(dev.ftb.mods.ftblibrary.config.ConfigGroup);
+    Code:
+       0: aload_0
+       1: invokevirtual #273                // Method getType:()Ldev/ftb/mods/ftbquests/quest/task/TaskType;
+       4: astore_2
+       5: aload_1
+       6: aload_0
+       7: invokevirtual #288                // Method getObjectType:()Ldev/ftb/mods/ftbquests/quest/QuestObjectType;
+      10: invokevirtual #291                // Method dev/ftb/mods/ftbquests/quest/QuestObjectType.getId:()Ljava/lang/String;
+      13: invokevirtual #297                // Method dev/ftb/mods/ftblibrary/config/ConfigGroup.getOrCreateSubgroup:(Ljava/lang/String;)Ldev/ftb/mods/ftblibrary/config/ConfigGroup;
+      16: aload_2
+      17: invokevirtual #301                // Method dev/ftb/mods/ftbquests/quest/task/TaskType.getTypeId:()Lnet/minecraft/resources/ResourceLocation;
+      20: invokevirtual #306                // Method net/minecraft/resources/ResourceLocation.getNamespace:()Ljava/lang/String;
+      23: invokevirtual #297                // Method dev/ftb/mods/ftblibrary/config/ConfigGroup.getOrCreateSubgroup:(Ljava/lang/String;)Ldev/ftb/mods/ftblibrary/config/ConfigGroup;
+      26: aload_2
+      27: invokevirtual #301                // Method dev/ftb/mods/ftbquests/quest/task/TaskType.getTypeId:()Lnet/minecraft/resources/ResourceLocation;
+      30: invokevirtual #309                // Method net/minecraft/resources/ResourceLocation.getPath:()Ljava/lang/String;
+      33: invokevirtual #297                // Method dev/ftb/mods/ftblibrary/config/ConfigGroup.getOrCreateSubgroup:(Ljava/lang/String;)Ldev/ftb/mods/ftblibrary/config/ConfigGroup;
+      36: areturn
+
+  public void drawGUI(dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.client.gui.GuiGraphics, int, int, int, int);
+    Code:
+       0: aload_0
+       1: invokevirtual #322                // Method getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+       4: aload_2
+       5: iload_3
+       6: iload         4
+       8: iload         5
+      10: iload         6
+      12: invokevirtual #328                // Method dev/ftb/mods/ftblibrary/icon/Icon.draw:(Lnet/minecraft/client/gui/GuiGraphics;IIII)V
+      15: return
+
+  public boolean canInsertItem();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public boolean consumesResources();
+    Code:
+       0: aload_0
+       1: invokevirtual #334                // Method canInsertItem:()Z
+       4: ireturn
+
+  public boolean hideProgressNumbers();
+    Code:
+       0: aload_0
+       1: invokevirtual #84                 // Method getMaxProgress:()J
+       4: lconst_1
+       5: lcmp
+       6: ifgt          13
+       9: iconst_1
+      10: goto          14
+      13: iconst_0
+      14: ireturn
+
+  public void addMouseOverHeader(dev.ftb.mods.ftblibrary.util.TooltipList, dev.ftb.mods.ftbquests.quest.TeamData, boolean);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokevirtual #342                // Method getTitle:()Lnet/minecraft/network/chat/Component;
+       5: invokevirtual #348                // Method dev/ftb/mods/ftblibrary/util/TooltipList.add:(Lnet/minecraft/network/chat/Component;)V
+       8: return
+
+  public void addMouseOverText(dev.ftb.mods.ftblibrary.util.TooltipList, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: return
+
+  public boolean addTitleInMouseOverText();
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  public void onButtonClicked(dev.ftb.mods.ftblibrary.ui.Button, boolean);
+    Code:
+       0: iload_2
+       1: ifeq          29
+       4: aload_0
+       5: invokevirtual #359                // Method autoSubmitOnPlayerTick:()I
+       8: ifgt          29
+      11: aload_1
+      12: invokevirtual #364                // Method dev/ftb/mods/ftblibrary/ui/Button.playClickSound:()V
+      15: new           #366                // class dev/ftb/mods/ftbquests/net/SubmitTaskMessage
+      18: dup
+      19: aload_0
+      20: getfield      #104                // Field id:J
+      23: invokespecial #367                // Method dev/ftb/mods/ftbquests/net/SubmitTaskMessage."<init>":(J)V
+      26: invokestatic  #373                // Method dev/architectury/networking/NetworkManager.sendToServer:(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V
+      29: return
+
+  public boolean submitItemsOnInventoryChange();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public java.util.Optional<dev.ftb.mods.ftblibrary.util.client.PositionedIngredient> getIngredient(dev.ftb.mods.ftblibrary.ui.Widget);
+    Code:
+       0: aload_0
+       1: invokevirtual #381                // Method addTitleInMouseOverText:()Z
+       4: ifeq          19
+       7: aload_0
+       8: invokevirtual #322                // Method getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+      11: invokevirtual #383                // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+      14: aload_1
+      15: invokestatic  #389                // Method dev/ftb/mods/ftblibrary/util/client/PositionedIngredient.of:(Ljava/lang/Object;Ldev/ftb/mods/ftblibrary/ui/Widget;)Ljava/util/Optional;
+      18: areturn
+      19: invokestatic  #395                // Method java/util/Optional.empty:()Ljava/util/Optional;
+      22: areturn
+
+  public java.util.Set<dev.ftb.mods.ftbquests.integration.RecipeModHelper$Components> componentsToRefresh();
+    Code:
+       0: getstatic     #403                // Field dev/ftb/mods/ftbquests/integration/RecipeModHelper$Components.QUESTS:Ldev/ftb/mods/ftbquests/integration/RecipeModHelper$Components;
+       3: invokestatic  #408                // Method java/util/EnumSet.of:(Ljava/lang/Enum;)Ljava/util/EnumSet;
+       6: areturn
+
+  public net.minecraft.network.chat.MutableComponent getButtonText();
+    Code:
+       0: aload_0
+       1: invokevirtual #84                 // Method getMaxProgress:()J
+       4: lconst_1
+       5: lcmp
+       6: ifgt          16
+       9: aload_0
+      10: invokevirtual #412                // Method consumesResources:()Z
+      13: ifeq          26
+      16: aload_0
+      17: invokevirtual #414                // Method formatMaxProgress:()Ljava/lang/String;
+      20: invokestatic  #420                // InterfaceMethod net/minecraft/network/chat/Component.literal:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      23: goto          29
+      26: invokestatic  #422                // InterfaceMethod net/minecraft/network/chat/Component.empty:()Lnet/minecraft/network/chat/MutableComponent;
+      29: areturn
+
+  public int autoSubmitOnPlayerTick();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public final boolean cacheProgress();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public void submitTask(dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack);
+    Code:
+       0: return
+
+  public final void submitTask(dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: getstatic     #437                // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+       6: invokevirtual #439                // Method submitTask:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;)V
+       9: return
+
+  protected final boolean checkTaskSequence(dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+       4: invokevirtual #443                // Method dev/ftb/mods/ftbquests/quest/Quest.getRequireSequentialTasks:()Z
+       7: ifeq          59
+      10: aload_0
+      11: getfield      #41                 // Field quest:Ldev/ftb/mods/ftbquests/quest/Quest;
+      14: invokevirtual #447                // Method dev/ftb/mods/ftbquests/quest/Quest.getTasksAsList:()Ljava/util/List;
+      17: astore_2
+      18: aload_2
+      19: aload_0
+      20: invokeinterface #453,  2          // InterfaceMethod java/util/List.indexOf:(Ljava/lang/Object;)I
+      25: istore_3
+      26: iload_3
+      27: iflt          57
+      30: iload_3
+      31: ifeq          53
+      34: aload_1
+      35: aload_2
+      36: iload_3
+      37: iconst_1
+      38: isub
+      39: invokeinterface #457,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      44: checkcast     #4                  // class dev/ftb/mods/ftbquests/quest/QuestObject
+      47: invokevirtual #461                // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      50: ifeq          57
+      53: iconst_1
+      54: goto          58
+      57: iconst_0
+      58: ireturn
+      59: iconst_1
+      60: ireturn
+
+  public boolean checkOnLogin();
+    Code:
+       0: aload_0
+       1: invokevirtual #412                // Method consumesResources:()Z
+       4: ifne          11
+       7: iconst_1
+       8: goto          12
+      11: iconst_0
+      12: ireturn
+
+  public void writeData(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokespecial #472                // Method dev/ftb/mods/ftbquests/quest/QuestObject.writeData:(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V
+       6: aload_0
+       7: getfield      #43                 // Field optionalTask:Z
+      10: ifeq          21
+      13: aload_1
+      14: ldc_w         #474                // String optional_task
+      17: iconst_1
+      18: invokevirtual #480                // Method net/minecraft/nbt/CompoundTag.putBoolean:(Ljava/lang/String;Z)V
+      21: return
+
+  public void readData(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokespecial #485                // Method dev/ftb/mods/ftbquests/quest/QuestObject.readData:(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V
+       6: aload_0
+       7: aload_1
+       8: ldc_w         #474                // String optional_task
+      11: invokevirtual #489                // Method net/minecraft/nbt/CompoundTag.getBoolean:(Ljava/lang/String;)Z
+      14: putfield      #43                 // Field optionalTask:Z
+      17: return
+
+  public void writeNetData(net.minecraft.network.RegistryFriendlyByteBuf);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #494                // Method dev/ftb/mods/ftbquests/quest/QuestObject.writeNetData:(Lnet/minecraft/network/RegistryFriendlyByteBuf;)V
+       5: aload_1
+       6: aload_0
+       7: getfield      #43                 // Field optionalTask:Z
+      10: invokevirtual #500                // Method net/minecraft/network/RegistryFriendlyByteBuf.writeBoolean:(Z)Lnet/minecraft/network/FriendlyByteBuf;
+      13: pop
+      14: return
+
+  public void readNetData(net.minecraft.network.RegistryFriendlyByteBuf);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #504                // Method dev/ftb/mods/ftbquests/quest/QuestObject.readNetData:(Lnet/minecraft/network/RegistryFriendlyByteBuf;)V
+       5: aload_0
+       6: aload_1
+       7: invokevirtual #507                // Method net/minecraft/network/RegistryFriendlyByteBuf.readBoolean:()Z
+      10: putfield      #43                 // Field optionalTask:Z
+      13: return
+
+  public void fillConfigGroup(dev.ftb.mods.ftblibrary.config.ConfigGroup);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #512                // Method dev/ftb/mods/ftbquests/quest/QuestObject.fillConfigGroup:(Ldev/ftb/mods/ftblibrary/config/ConfigGroup;)V
+       5: aload_1
+       6: ldc_w         #474                // String optional_task
+       9: aload_0
+      10: getfield      #43                 // Field optionalTask:Z
+      13: aload_0
+      14: invokedynamic #531,  0            // InvokeDynamic #0:accept:(Ldev/ftb/mods/ftbquests/quest/task/Task;)Ljava/util/function/Consumer;
+      19: iconst_0
+      20: invokevirtual #535                // Method dev/ftb/mods/ftblibrary/config/ConfigGroup.addBool:(Ljava/lang/String;ZLjava/util/function/Consumer;Z)Ldev/ftb/mods/ftblibrary/config/BooleanConfig;
+      23: ldc_w         #537                // String ftbquests.quest.misc.optional_task
+      26: invokevirtual #543                // Method dev/ftb/mods/ftblibrary/config/BooleanConfig.setNameKey:(Ljava/lang/String;)Ldev/ftb/mods/ftblibrary/config/ConfigValue;
+      29: pop
+      30: return
+
+  protected net.minecraft.resources.ResourceLocation safeResourceLocation(java.lang.String, net.minecraft.resources.ResourceLocation);
+    Code:
+       0: aload_1
+       1: invokestatic  #551                // Method net/minecraft/resources/ResourceLocation.tryParse:(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;
+       4: astore_3
+       5: aload_3
+       6: ifnull        11
+       9: aload_3
+      10: areturn
+      11: aload_0
+      12: invokevirtual #258                // Method getQuestFile:()Ldev/ftb/mods/ftbquests/quest/BaseQuestFile;
+      15: invokevirtual #261                // Method dev/ftb/mods/ftbquests/quest/BaseQuestFile.isServerSide:()Z
+      18: ifeq          43
+      21: getstatic     #557                // Field dev/ftb/mods/ftbquests/FTBQuests.LOGGER:Lorg/apache/logging/log4j/Logger;
+      24: ldc_w         #559                // String Ignoring bad resource location \'{}\' for task {}
+      27: aload_1
+      28: aload_0
+      29: getfield      #104                // Field id:J
+      32: invokestatic  #565                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+      35: invokeinterface #571,  4          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+      40: goto          65
+      43: invokestatic  #577                // Method dev/ftb/mods/ftbquests/client/FTBQuestsClient.getClientPlayer:()Lnet/minecraft/world/entity/player/Player;
+      46: aload_1
+      47: invokedynamic #589,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      52: invokestatic  #420                // InterfaceMethod net/minecraft/network/chat/Component.literal:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      55: getstatic     #595                // Field net/minecraft/ChatFormatting.RED:Lnet/minecraft/ChatFormatting;
+      58: invokevirtual #599                // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+      61: iconst_0
+      62: invokevirtual #605                // Method net/minecraft/world/entity/player/Player.displayClientMessage:(Lnet/minecraft/network/chat/Component;Z)V
+      65: aload_2
+      66: areturn
+
+  public net.minecraft.nbt.CompoundTag makeExtraCreationData();
+    Code:
+       0: aload_0
+       1: invokespecial #612                // Method dev/ftb/mods/ftbquests/quest/QuestObject.makeExtraCreationData:()Lnet/minecraft/nbt/CompoundTag;
+       4: aload_0
+       5: invokedynamic #619,  0            // InvokeDynamic #2:accept:(Ldev/ftb/mods/ftbquests/quest/task/Task;)Ljava/util/function/Consumer;
+      10: invokestatic  #625                // Method net/minecraft/Util.make:(Ljava/lang/Object;Ljava/util/function/Consumer;)Ljava/lang/Object;
+      13: checkcast     #476                // class net/minecraft/nbt/CompoundTag
+      16: areturn
+
+  private void lambda$makeExtraCreationData$1(net.minecraft.nbt.CompoundTag);
+    Code:
+       0: aload_1
+       1: ldc_w         #627                // String type
+       4: aload_0
+       5: invokevirtual #273                // Method getType:()Ldev/ftb/mods/ftbquests/quest/task/TaskType;
+       8: invokevirtual #630                // Method dev/ftb/mods/ftbquests/quest/task/TaskType.getTypeForNBT:()Ljava/lang/String;
+      11: invokevirtual #634                // Method net/minecraft/nbt/CompoundTag.putString:(Ljava/lang/String;Ljava/lang/String;)V
+      14: return
+
+  private void lambda$fillConfigGroup$0(java.lang.Boolean);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #640                // Method java/lang/Boolean.booleanValue:()Z
+       5: putfield      #43                 // Field optionalTask:Z
+       8: return
+}

@@ -1,0 +1,477 @@
+Classfile jar:file:///E:/programs/PCL2/.minecraft/versions/����Ӱ�澳��Photo%20Wanderer/mods/plumes_ftb_compat-1.0.3.jar!/com/plumejade/plumesftbcompat/mixin/RewardButtonMixin.class
+  Last modified 1980��2��1��; size 5372 bytes
+  SHA-256 checksum a5da76733fb77c72e80a6148dcb1c3e59f63f8620ecbee331d3e5d61f3f0893c
+  Compiled from "RewardButtonMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.RewardButtonMixin
+  minor version: 0
+  major version: 65
+  flags: (0x0421) ACC_PUBLIC, ACC_SUPER, ACC_ABSTRACT
+  this_class: #29                         // com/plumejade/plumesftbcompat/mixin/RewardButtonMixin
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 1, methods: 6, attributes: 3
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Methodref          #8.#9         // dev/ftb/mods/ftblibrary/ui/input/MouseButton.isMiddle:()Z
+    #8 = Class              #10           // dev/ftb/mods/ftblibrary/ui/input/MouseButton
+    #9 = NameAndType        #11:#12       // isMiddle:()Z
+   #10 = Utf8               dev/ftb/mods/ftblibrary/ui/input/MouseButton
+   #11 = Utf8               isMiddle
+   #12 = Utf8               ()Z
+   #13 = Methodref          #8.#14        // dev/ftb/mods/ftblibrary/ui/input/MouseButton.isRight:()Z
+   #14 = NameAndType        #15:#12       // isRight:()Z
+   #15 = Utf8               isRight
+   #16 = Methodref          #17.#18       // dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+   #17 = Class              #19           // dev/ftb/mods/ftbquests/client/ClientQuestFile
+   #18 = NameAndType        #20:#12       // exists:()Z
+   #19 = Utf8               dev/ftb/mods/ftbquests/client/ClientQuestFile
+   #20 = Utf8               exists
+   #21 = Fieldref           #17.#22       // dev/ftb/mods/ftbquests/client/ClientQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+   #22 = NameAndType        #23:#24       // INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+   #23 = Utf8               INSTANCE
+   #24 = Utf8               Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+   #25 = Methodref          #17.#26       // dev/ftb/mods/ftbquests/client/ClientQuestFile.canEdit:()Z
+   #26 = NameAndType        #27:#12       // canEdit:()Z
+   #27 = Utf8               canEdit
+   #28 = Methodref          #29.#30       // com/plumejade/plumesftbcompat/mixin/RewardButtonMixin.plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+   #29 = Class              #31           // com/plumejade/plumesftbcompat/mixin/RewardButtonMixin
+   #30 = NameAndType        #32:#33       // plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+   #31 = Utf8               com/plumejade/plumesftbcompat/mixin/RewardButtonMixin
+   #32 = Utf8               plumesftbcompat$rewardStack
+   #33 = Utf8               ()Lnet/minecraft/world/item/ItemStack;
+   #34 = Methodref          #35.#36       // dev/ftb/mods/ftbquests/FTBQuests.getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+   #35 = Class              #37           // dev/ftb/mods/ftbquests/FTBQuests
+   #36 = NameAndType        #38:#39       // getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+   #37 = Utf8               dev/ftb/mods/ftbquests/FTBQuests
+   #38 = Utf8               getRecipeModHelper
+   #39 = Utf8               ()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+   #40 = InterfaceMethodref #41.#42       // dev/ftb/mods/ftbquests/integration/RecipeModHelper.showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+   #41 = Class              #43           // dev/ftb/mods/ftbquests/integration/RecipeModHelper
+   #42 = NameAndType        #44:#45       // showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+   #43 = Utf8               dev/ftb/mods/ftbquests/integration/RecipeModHelper
+   #44 = Utf8               showRecipes
+   #45 = Utf8               (Lnet/minecraft/world/item/ItemStack;)V
+   #46 = Methodref          #47.#48       // org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+   #47 = Class              #49           // org/spongepowered/asm/mixin/injection/callback/CallbackInfo
+   #48 = NameAndType        #50:#6        // cancel:()V
+   #49 = Utf8               org/spongepowered/asm/mixin/injection/callback/CallbackInfo
+   #50 = Utf8               cancel
+   #51 = Class              #52           // dev/ftb/mods/ftblibrary/ui/Widget
+   #52 = Utf8               dev/ftb/mods/ftblibrary/ui/Widget
+   #53 = Methodref          #51.#54       // dev/ftb/mods/ftblibrary/ui/Widget.isMouseOver:()Z
+   #54 = NameAndType        #55:#12       // isMouseOver:()Z
+   #55 = Utf8               isMouseOver
+   #56 = Methodref          #29.#57       // com/plumejade/plumesftbcompat/mixin/RewardButtonMixin.plumesftbcompat$isShowRecipeKey:(Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+   #57 = NameAndType        #58:#59       // plumesftbcompat$isShowRecipeKey:(Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+   #58 = Utf8               plumesftbcompat$isShowRecipeKey
+   #59 = Utf8               (Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+   #60 = Methodref          #61.#62       // java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+   #61 = Class              #63           // java/lang/Boolean
+   #62 = NameAndType        #64:#65       // valueOf:(Z)Ljava/lang/Boolean;
+   #63 = Utf8               java/lang/Boolean
+   #64 = Utf8               valueOf
+   #65 = Utf8               (Z)Ljava/lang/Boolean;
+   #66 = Methodref          #67.#68       // org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+   #67 = Class              #69           // org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable
+   #68 = NameAndType        #70:#71       // setReturnValue:(Ljava/lang/Object;)V
+   #69 = Utf8               org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable
+   #70 = Utf8               setReturnValue
+   #71 = Utf8               (Ljava/lang/Object;)V
+   #72 = String             #73           // plumes_ftb_compat.view_recipes_hint
+   #73 = Utf8               plumes_ftb_compat.view_recipes_hint
+   #74 = InterfaceMethodref #75.#76       // net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+   #75 = Class              #77           // net/minecraft/network/chat/Component
+   #76 = NameAndType        #78:#79       // translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+   #77 = Utf8               net/minecraft/network/chat/Component
+   #78 = Utf8               translatable
+   #79 = Utf8               (Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+   #80 = Fieldref           #81.#82       // net/minecraft/ChatFormatting.DARK_GRAY:Lnet/minecraft/ChatFormatting;
+   #81 = Class              #83           // net/minecraft/ChatFormatting
+   #82 = NameAndType        #84:#85       // DARK_GRAY:Lnet/minecraft/ChatFormatting;
+   #83 = Utf8               net/minecraft/ChatFormatting
+   #84 = Utf8               DARK_GRAY
+   #85 = Utf8               Lnet/minecraft/ChatFormatting;
+   #86 = Methodref          #87.#88       // net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+   #87 = Class              #89           // net/minecraft/network/chat/MutableComponent
+   #88 = NameAndType        #90:#91       // withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+   #89 = Utf8               net/minecraft/network/chat/MutableComponent
+   #90 = Utf8               withStyle
+   #91 = Utf8               (Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+   #92 = Methodref          #93.#94       // dev/ftb/mods/ftblibrary/util/TooltipList.add:(Lnet/minecraft/network/chat/Component;)V
+   #93 = Class              #95           // dev/ftb/mods/ftblibrary/util/TooltipList
+   #94 = NameAndType        #96:#97       // add:(Lnet/minecraft/network/chat/Component;)V
+   #95 = Utf8               dev/ftb/mods/ftblibrary/util/TooltipList
+   #96 = Utf8               add
+   #97 = Utf8               (Lnet/minecraft/network/chat/Component;)V
+   #98 = Fieldref           #99.#100      // dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration.runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+   #99 = Class              #101          // dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration
+  #100 = NameAndType        #102:#103     // runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+  #101 = Utf8               dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration
+  #102 = Utf8               runtime
+  #103 = Utf8               Lmezz/jei/api/runtime/IJeiRuntime;
+  #104 = InterfaceMethodref #105.#106     // mezz/jei/api/runtime/IJeiRuntime.getKeyMappings:()Lmezz/jei/api/runtime/IJeiKeyMappings;
+  #105 = Class              #107          // mezz/jei/api/runtime/IJeiRuntime
+  #106 = NameAndType        #108:#109     // getKeyMappings:()Lmezz/jei/api/runtime/IJeiKeyMappings;
+  #107 = Utf8               mezz/jei/api/runtime/IJeiRuntime
+  #108 = Utf8               getKeyMappings
+  #109 = Utf8               ()Lmezz/jei/api/runtime/IJeiKeyMappings;
+  #110 = InterfaceMethodref #111.#112     // mezz/jei/api/runtime/IJeiKeyMappings.getShowRecipe:()Lmezz/jei/api/runtime/IJeiKeyMapping;
+  #111 = Class              #113          // mezz/jei/api/runtime/IJeiKeyMappings
+  #112 = NameAndType        #114:#115     // getShowRecipe:()Lmezz/jei/api/runtime/IJeiKeyMapping;
+  #113 = Utf8               mezz/jei/api/runtime/IJeiKeyMappings
+  #114 = Utf8               getShowRecipe
+  #115 = Utf8               ()Lmezz/jei/api/runtime/IJeiKeyMapping;
+  #116 = Methodref          #117.#118     // dev/ftb/mods/ftblibrary/ui/input/Key.getInputMapping:()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+  #117 = Class              #119          // dev/ftb/mods/ftblibrary/ui/input/Key
+  #118 = NameAndType        #120:#121     // getInputMapping:()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+  #119 = Utf8               dev/ftb/mods/ftblibrary/ui/input/Key
+  #120 = Utf8               getInputMapping
+  #121 = Utf8               ()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+  #122 = InterfaceMethodref #123.#124     // mezz/jei/api/runtime/IJeiKeyMapping.isActiveAndMatches:(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+  #123 = Class              #125          // mezz/jei/api/runtime/IJeiKeyMapping
+  #124 = NameAndType        #126:#127     // isActiveAndMatches:(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+  #125 = Utf8               mezz/jei/api/runtime/IJeiKeyMapping
+  #126 = Utf8               isActiveAndMatches
+  #127 = Utf8               (Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+  #128 = Fieldref           #29.#129      // com/plumejade/plumesftbcompat/mixin/RewardButtonMixin.reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+  #129 = NameAndType        #130:#131     // reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+  #130 = Utf8               reward
+  #131 = Utf8               Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+  #132 = Methodref          #133.#134     // dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+  #133 = Class              #135          // dev/ftb/mods/ftbquests/quest/reward/Reward
+  #134 = NameAndType        #136:#137     // getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+  #135 = Utf8               dev/ftb/mods/ftbquests/quest/reward/Reward
+  #136 = Utf8               getIcon
+  #137 = Utf8               ()Ldev/ftb/mods/ftblibrary/icon/Icon;
+  #138 = Methodref          #139.#140     // dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+  #139 = Class              #141          // dev/ftb/mods/ftblibrary/icon/Icon
+  #140 = NameAndType        #142:#143     // getIngredient:()Ljava/lang/Object;
+  #141 = Utf8               dev/ftb/mods/ftblibrary/icon/Icon
+  #142 = Utf8               getIngredient
+  #143 = Utf8               ()Ljava/lang/Object;
+  #144 = Class              #145          // net/minecraft/world/item/ItemStack
+  #145 = Utf8               net/minecraft/world/item/ItemStack
+  #146 = Methodref          #144.#147     // net/minecraft/world/item/ItemStack.isEmpty:()Z
+  #147 = NameAndType        #148:#12      // isEmpty:()Z
+  #148 = Utf8               isEmpty
+  #149 = Utf8               RuntimeVisibleAnnotations
+  #150 = Utf8               Lorg/spongepowered/asm/mixin/Shadow;
+  #151 = Utf8               Code
+  #152 = Utf8               LineNumberTable
+  #153 = Utf8               LocalVariableTable
+  #154 = Utf8               this
+  #155 = Utf8               Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+  #156 = Utf8               plumesftbcompat$onClicked
+  #157 = Utf8               (Ldev/ftb/mods/ftblibrary/ui/input/MouseButton;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+  #158 = Utf8               stack
+  #159 = Utf8               Lnet/minecraft/world/item/ItemStack;
+  #160 = Utf8               button
+  #161 = Utf8               Ldev/ftb/mods/ftblibrary/ui/input/MouseButton;
+  #162 = Utf8               ci
+  #163 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+  #164 = Utf8               StackMapTable
+  #165 = Utf8               Lorg/spongepowered/asm/mixin/injection/Inject;
+  #166 = Utf8               method
+  #167 = Utf8               onClicked
+  #168 = Utf8               at
+  #169 = Utf8               Lorg/spongepowered/asm/mixin/injection/At;
+  #170 = Utf8               value
+  #171 = Utf8               HEAD
+  #172 = Utf8               cancellable
+  #173 = Integer            1
+  #174 = Utf8               remap
+  #175 = Integer            0
+  #176 = Utf8               require
+  #177 = Utf8               plumesftbcompat$keyPressed
+  #178 = Utf8               (Ldev/ftb/mods/ftblibrary/ui/input/Key;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V
+  #179 = Utf8               key
+  #180 = Utf8               Ldev/ftb/mods/ftblibrary/ui/input/Key;
+  #181 = Utf8               cir
+  #182 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;
+  #183 = Utf8               LocalVariableTypeTable
+  #184 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Boolean;>;
+  #185 = Utf8               Signature
+  #186 = Utf8               (Ldev/ftb/mods/ftblibrary/ui/input/Key;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Boolean;>;)V
+  #187 = Utf8               keyPressed
+  #188 = Utf8               plumesftbcompat$addHint
+  #189 = Utf8               (Ldev/ftb/mods/ftblibrary/util/TooltipList;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+  #190 = Utf8               list
+  #191 = Utf8               Ldev/ftb/mods/ftblibrary/util/TooltipList;
+  #192 = Utf8               addMouseOverText
+  #193 = Utf8               TAIL
+  #194 = Utf8               ingredient
+  #195 = Utf8               Ljava/lang/Object;
+  #196 = Utf8               SourceFile
+  #197 = Utf8               RewardButtonMixin.java
+  #198 = Utf8               RuntimeInvisibleAnnotations
+  #199 = Utf8               Lorg/spongepowered/asm/mixin/Mixin;
+  #200 = Utf8               Ldev/ftb/mods/ftbquests/client/gui/quests/RewardButton;
+  #201 = Utf8               InnerClasses
+  #202 = Class              #203          // com/mojang/blaze3d/platform/InputConstants$Key
+  #203 = Utf8               com/mojang/blaze3d/platform/InputConstants$Key
+  #204 = Class              #205          // com/mojang/blaze3d/platform/InputConstants
+  #205 = Utf8               com/mojang/blaze3d/platform/InputConstants
+  #206 = Utf8               Key
+{
+  dev.ftb.mods.ftbquests.quest.reward.Reward reward;
+    descriptor: Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+    flags: (0x0000)
+    RuntimeVisibleAnnotations:
+      0: #150()
+        org.spongepowered.asm.mixin.Shadow
+
+  public com.plumejade.plumesftbcompat.mixin.RewardButtonMixin();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 31: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+
+  private void plumesftbcompat$onClicked(dev.ftb.mods.ftblibrary.ui.input.MouseButton, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    descriptor: (Ldev/ftb/mods/ftblibrary/ui/input/MouseButton;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=2, locals=4, args_size=3
+         0: aload_1
+         1: invokevirtual #7                  // Method dev/ftb/mods/ftblibrary/ui/input/MouseButton.isMiddle:()Z
+         4: ifne          29
+         7: aload_1
+         8: invokevirtual #13                 // Method dev/ftb/mods/ftblibrary/ui/input/MouseButton.isRight:()Z
+        11: ifeq          51
+        14: invokestatic  #16                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+        17: ifeq          51
+        20: getstatic     #21                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+        23: invokevirtual #25                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.canEdit:()Z
+        26: ifne          51
+        29: aload_0
+        30: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+        33: astore_3
+        34: aload_3
+        35: ifnull        47
+        38: invokestatic  #34                 // Method dev/ftb/mods/ftbquests/FTBQuests.getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+        41: aload_3
+        42: invokeinterface #40,  2           // InterfaceMethod dev/ftb/mods/ftbquests/integration/RecipeModHelper.showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+        47: aload_2
+        48: invokevirtual #46                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+        51: return
+      LineNumberTable:
+        line 40: 0
+        line 41: 29
+        line 42: 34
+        line 43: 38
+        line 45: 47
+        line 47: 51
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+           34      17     3 stack   Lnet/minecraft/world/item/ItemStack;
+            0      52     0  this   Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+            0      52     1 button   Ldev/ftb/mods/ftblibrary/ui/input/MouseButton;
+            0      52     2    ci   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+      StackMapTable: number_of_entries = 3
+        frame_type = 29 /* same */
+        frame_type = 252 /* append */
+          offset_delta = 17
+          locals = [ class net/minecraft/world/item/ItemStack ]
+        frame_type = 250 /* chop */
+          offset_delta = 3
+    RuntimeVisibleAnnotations:
+      0: #165(#166=[s#167],#168=[@#169(#170=s#171)],#172=Z#173,#174=Z#175,#176=I#175)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["onClicked"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="HEAD"
+          )]
+          cancellable=true
+          remap=false
+          require=0
+        )
+
+  private void plumesftbcompat$keyPressed(dev.ftb.mods.ftblibrary.ui.input.Key, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.lang.Boolean>);
+    descriptor: (Ldev/ftb/mods/ftblibrary/ui/input/Key;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=2, locals=4, args_size=3
+         0: aload_0
+         1: checkcast     #51                 // class dev/ftb/mods/ftblibrary/ui/Widget
+         4: invokevirtual #53                 // Method dev/ftb/mods/ftblibrary/ui/Widget.isMouseOver:()Z
+         7: ifeq          43
+        10: aload_1
+        11: invokestatic  #56                 // Method plumesftbcompat$isShowRecipeKey:(Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+        14: ifeq          43
+        17: aload_0
+        18: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+        21: astore_3
+        22: aload_3
+        23: ifnull        43
+        26: invokestatic  #34                 // Method dev/ftb/mods/ftbquests/FTBQuests.getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+        29: aload_3
+        30: invokeinterface #40,  2           // InterfaceMethod dev/ftb/mods/ftbquests/integration/RecipeModHelper.showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+        35: aload_2
+        36: iconst_1
+        37: invokestatic  #60                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        40: invokevirtual #66                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+        43: return
+      LineNumberTable:
+        line 54: 0
+        line 55: 17
+        line 56: 22
+        line 57: 26
+        line 58: 35
+        line 61: 43
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+           22      21     3 stack   Lnet/minecraft/world/item/ItemStack;
+            0      44     0  this   Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+            0      44     1   key   Ldev/ftb/mods/ftblibrary/ui/input/Key;
+            0      44     2   cir   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      44     2   cir   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Boolean;>;
+      StackMapTable: number_of_entries = 1
+        frame_type = 43 /* same */
+    Signature: #186                         // (Ldev/ftb/mods/ftblibrary/ui/input/Key;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Boolean;>;)V
+    RuntimeVisibleAnnotations:
+      0: #165(#166=[s#187],#168=[@#169(#170=s#171)],#172=Z#173,#174=Z#175,#176=I#175)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["keyPressed"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="HEAD"
+          )]
+          cancellable=true
+          remap=false
+          require=0
+        )
+
+  private void plumesftbcompat$addHint(dev.ftb.mods.ftblibrary.util.TooltipList, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    descriptor: (Ldev/ftb/mods/ftblibrary/util/TooltipList;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=3, locals=3, args_size=3
+         0: aload_0
+         1: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+         4: ifnull        22
+         7: aload_1
+         8: ldc           #72                 // String plumes_ftb_compat.view_recipes_hint
+        10: invokestatic  #74                 // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+        13: getstatic     #80                 // Field net/minecraft/ChatFormatting.DARK_GRAY:Lnet/minecraft/ChatFormatting;
+        16: invokevirtual #86                 // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+        19: invokevirtual #92                 // Method dev/ftb/mods/ftblibrary/util/TooltipList.add:(Lnet/minecraft/network/chat/Component;)V
+        22: return
+      LineNumberTable:
+        line 68: 0
+        line 69: 7
+        line 71: 22
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      23     0  this   Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+            0      23     1  list   Ldev/ftb/mods/ftblibrary/util/TooltipList;
+            0      23     2    ci   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+      StackMapTable: number_of_entries = 1
+        frame_type = 22 /* same */
+    RuntimeVisibleAnnotations:
+      0: #165(#166=[s#192],#168=[@#169(#170=s#193)],#174=Z#175,#176=I#175)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["addMouseOverText"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="TAIL"
+          )]
+          remap=false
+          require=0
+        )
+
+  private static boolean plumesftbcompat$isShowRecipeKey(dev.ftb.mods.ftblibrary.ui.input.Key);
+    descriptor: (Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+    flags: (0x000a) ACC_PRIVATE, ACC_STATIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: getstatic     #98                 // Field dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration.runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+         3: ifnull        35
+         6: getstatic     #98                 // Field dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration.runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+         9: invokeinterface #104,  1          // InterfaceMethod mezz/jei/api/runtime/IJeiRuntime.getKeyMappings:()Lmezz/jei/api/runtime/IJeiKeyMappings;
+        14: invokeinterface #110,  1          // InterfaceMethod mezz/jei/api/runtime/IJeiKeyMappings.getShowRecipe:()Lmezz/jei/api/runtime/IJeiKeyMapping;
+        19: aload_0
+        20: invokevirtual #116                // Method dev/ftb/mods/ftblibrary/ui/input/Key.getInputMapping:()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+        23: invokeinterface #122,  2          // InterfaceMethod mezz/jei/api/runtime/IJeiKeyMapping.isActiveAndMatches:(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+        28: ifeq          35
+        31: iconst_1
+        32: goto          36
+        35: iconst_0
+        36: ireturn
+      LineNumberTable:
+        line 75: 0
+        line 76: 9
+        line 75: 36
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      37     0   key   Ldev/ftb/mods/ftblibrary/ui/input/Key;
+      StackMapTable: number_of_entries = 2
+        frame_type = 35 /* same */
+        frame_type = 64 /* same_locals_1_stack_item */
+          stack = [ int ]
+
+  private net.minecraft.world.item.ItemStack plumesftbcompat$rewardStack();
+    descriptor: ()Lnet/minecraft/world/item/ItemStack;
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=1, locals=3, args_size=1
+         0: aload_0
+         1: getfield      #128                // Field reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+         4: ifnonnull     9
+         7: aconst_null
+         8: areturn
+         9: aload_0
+        10: getfield      #128                // Field reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+        13: invokevirtual #132                // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+        16: invokevirtual #138                // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+        19: astore_1
+        20: aload_1
+        21: instanceof    #144                // class net/minecraft/world/item/ItemStack
+        24: ifeq          41
+        27: aload_1
+        28: checkcast     #144                // class net/minecraft/world/item/ItemStack
+        31: astore_2
+        32: aload_2
+        33: invokevirtual #146                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        36: ifne          41
+        39: aload_2
+        40: areturn
+        41: aconst_null
+        42: areturn
+      LineNumberTable:
+        line 80: 0
+        line 81: 7
+        line 83: 9
+        line 84: 20
+        line 85: 39
+        line 87: 41
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+           32       9     2 stack   Lnet/minecraft/world/item/ItemStack;
+            0      43     0  this   Lcom/plumejade/plumesftbcompat/mixin/RewardButtonMixin;
+           20      23     1 ingredient   Ljava/lang/Object;
+      StackMapTable: number_of_entries = 2
+        frame_type = 9 /* same */
+        frame_type = 252 /* append */
+          offset_delta = 31
+          locals = [ class java/lang/Object ]
+}
+SourceFile: "RewardButtonMixin.java"
+RuntimeInvisibleAnnotations:
+  0: #199(#170=[c#200],#174=Z#175)
+    org.spongepowered.asm.mixin.Mixin(
+      value=[class Ldev/ftb/mods/ftbquests/client/gui/quests/RewardButton;]
+      remap=false
+    )
+InnerClasses:
+  public static final #206= #202 of #204; // Key=class com/mojang/blaze3d/platform/InputConstants$Key of class com/mojang/blaze3d/platform/InputConstants

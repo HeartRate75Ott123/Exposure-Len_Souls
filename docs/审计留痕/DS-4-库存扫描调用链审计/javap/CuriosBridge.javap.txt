@@ -1,0 +1,190 @@
+Compiled from "CuriosBridge.java"
+public final class com.plumejade.plumesftbcompat.storage.CuriosBridge {
+  private static final java.lang.String API_CLASS = "top.theillusivec4.curios.api.CuriosApi";
+
+  private static final java.lang.String HANDLER_CLASS = "top.theillusivec4.curios.api.type.capability.ICuriosItemHandler";
+
+  private static final java.lang.String STACKS_HANDLER_CLASS = "top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler";
+
+  private static com.plumejade.plumesftbcompat.storage.CuriosBridge instance;
+
+  private final java.lang.invoke.MethodHandle getCuriosInventory;
+
+  private final java.lang.invoke.MethodHandle getCurios;
+
+  private final java.lang.invoke.MethodHandle getStacks;
+
+  private static boolean permanentlyFailed;
+
+  private com.plumejade.plumesftbcompat.storage.CuriosBridge(java.lang.invoke.MethodHandle, java.lang.invoke.MethodHandle, java.lang.invoke.MethodHandle);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field getCuriosInventory:Ljava/lang/invoke/MethodHandle;
+       9: aload_0
+      10: aload_2
+      11: putfield      #13                 // Field getCurios:Ljava/lang/invoke/MethodHandle;
+      14: aload_0
+      15: aload_3
+      16: putfield      #16                 // Field getStacks:Ljava/lang/invoke/MethodHandle;
+      19: return
+
+  public static com.plumejade.plumesftbcompat.storage.CuriosBridge create();
+    Code:
+       0: getstatic     #19                 // Field permanentlyFailed:Z
+       3: ifeq          8
+       6: aconst_null
+       7: areturn
+       8: getstatic     #23                 // Field instance:Lcom/plumejade/plumesftbcompat/storage/CuriosBridge;
+      11: ifnonnull     20
+      14: invokestatic  #27                 // Method createInstance:()Lcom/plumejade/plumesftbcompat/storage/CuriosBridge;
+      17: putstatic     #23                 // Field instance:Lcom/plumejade/plumesftbcompat/storage/CuriosBridge;
+      20: getstatic     #23                 // Field instance:Lcom/plumejade/plumesftbcompat/storage/CuriosBridge;
+      23: areturn
+
+  private static com.plumejade.plumesftbcompat.storage.CuriosBridge createInstance();
+    Code:
+       0: ldc           #31                 // String top.theillusivec4.curios.api.CuriosApi
+       2: invokestatic  #33                 // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+       5: astore_0
+       6: ldc           #39                 // String top.theillusivec4.curios.api.type.capability.ICuriosItemHandler
+       8: invokestatic  #33                 // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+      11: astore_1
+      12: ldc           #41                 // String top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler
+      14: invokestatic  #33                 // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+      17: astore_2
+      18: ldc           #43                 // String top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler
+      20: invokestatic  #33                 // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+      23: astore_3
+      24: invokestatic  #45                 // Method java/lang/invoke/MethodHandles.publicLookup:()Ljava/lang/invoke/MethodHandles$Lookup;
+      27: astore        4
+      29: aload         4
+      31: aload_0
+      32: ldc           #51                 // String getCuriosInventory
+      34: ldc           #52                 // class java/util/Optional
+      36: ldc           #54                 // class net/minecraft/world/entity/LivingEntity
+      38: invokestatic  #56                 // Method java/lang/invoke/MethodType.methodType:(Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/invoke/MethodType;
+      41: invokevirtual #62                 // Method java/lang/invoke/MethodHandles$Lookup.findStatic:(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;
+      44: astore        5
+      46: aload         4
+      48: aload_1
+      49: ldc           #68                 // String getCurios
+      51: ldc           #69                 // class java/util/Map
+      53: invokestatic  #71                 // Method java/lang/invoke/MethodType.methodType:(Ljava/lang/Class;)Ljava/lang/invoke/MethodType;
+      56: invokevirtual #74                 // Method java/lang/invoke/MethodHandles$Lookup.findVirtual:(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;
+      59: astore        6
+      61: aload         4
+      63: aload_2
+      64: ldc           #77                 // String getStacks
+      66: aload_3
+      67: invokestatic  #71                 // Method java/lang/invoke/MethodType.methodType:(Ljava/lang/Class;)Ljava/lang/invoke/MethodType;
+      70: invokevirtual #74                 // Method java/lang/invoke/MethodHandles$Lookup.findVirtual:(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;
+      73: astore        7
+      75: getstatic     #78                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+      78: ldc           #84                 // String [{}] Curios reflection bridge ready
+      80: ldc           #86                 // String plumes_ftb_compat
+      82: invokeinterface #88,  3           // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;)V
+      87: new           #8                  // class com/plumejade/plumesftbcompat/storage/CuriosBridge
+      90: dup
+      91: aload         5
+      93: aload         6
+      95: aload         7
+      97: invokespecial #94                 // Method "<init>":(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)V
+     100: areturn
+     101: astore_0
+     102: iconst_1
+     103: putstatic     #19                 // Field permanentlyFailed:Z
+     106: getstatic     #78                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     109: ldc           #99                 // String [{}] Curios not found or API changed, curios slots will not be visible to quest tasks ({})
+     111: ldc           #86                 // String plumes_ftb_compat
+     113: aload_0
+     114: invokevirtual #101                // Method java/lang/Throwable.toString:()Ljava/lang/String;
+     117: invokeinterface #105,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     122: aconst_null
+     123: areturn
+    Exception table:
+       from    to  target type
+           0   100   101   Class java/lang/Throwable
+
+  public java.util.List<net.minecraft.world.item.ItemStack> getEquippedStacks(net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: new           #108                // class java/util/ArrayList
+       3: dup
+       4: invokespecial #110                // Method java/util/ArrayList."<init>":()V
+       7: astore_2
+       8: aload_0
+       9: getfield      #7                  // Field getCuriosInventory:Ljava/lang/invoke/MethodHandle;
+      12: aload_1
+      13: invokevirtual #111                // Method java/lang/invoke/MethodHandle.invoke:(Lnet/minecraft/server/level/ServerPlayer;)Ljava/lang/Object;
+      16: astore_3
+      17: aload_3
+      18: instanceof    #52                 // class java/util/Optional
+      21: ifeq          38
+      24: aload_3
+      25: checkcast     #52                 // class java/util/Optional
+      28: astore        4
+      30: aload         4
+      32: invokevirtual #117                // Method java/util/Optional.isPresent:()Z
+      35: ifne          40
+      38: aload_2
+      39: areturn
+      40: aload         4
+      42: invokevirtual #121                // Method java/util/Optional.get:()Ljava/lang/Object;
+      45: astore        5
+      47: aload_0
+      48: getfield      #13                 // Field getCurios:Ljava/lang/invoke/MethodHandle;
+      51: aload         5
+      53: invokevirtual #125                // Method java/lang/invoke/MethodHandle.invoke:(Ljava/lang/Object;)Ljava/util/Map;
+      56: astore        6
+      58: aload         6
+      60: invokeinterface #128,  1          // InterfaceMethod java/util/Map.values:()Ljava/util/Collection;
+      65: invokeinterface #132,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      70: astore        7
+      72: aload         7
+      74: invokeinterface #138,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      79: ifeq          154
+      82: aload         7
+      84: invokeinterface #143,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      89: astore        8
+      91: aload_0
+      92: getfield      #16                 // Field getStacks:Ljava/lang/invoke/MethodHandle;
+      95: aload         8
+      97: invokevirtual #146                // Method java/lang/invoke/MethodHandle.invoke:(Ljava/lang/Object;)Lnet/neoforged/neoforge/items/IItemHandler;
+     100: astore        9
+     102: iconst_0
+     103: istore        10
+     105: iload         10
+     107: aload         9
+     109: invokeinterface #149,  1          // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getSlots:()I
+     114: if_icmpge     151
+     117: aload         9
+     119: iload         10
+     121: invokeinterface #155,  2          // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getStackInSlot:(I)Lnet/minecraft/world/item/ItemStack;
+     126: astore        11
+     128: aload         11
+     130: invokevirtual #159                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     133: ifne          145
+     136: aload_2
+     137: aload         11
+     139: invokeinterface #164,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     144: pop
+     145: iinc          10, 1
+     148: goto          105
+     151: goto          72
+     154: goto          158
+     157: astore_3
+     158: aload_2
+     159: areturn
+    Exception table:
+       from    to  target type
+           8    39   157   Class java/lang/Throwable
+          40   154   157   Class java/lang/Throwable
+
+  static {};
+    Code:
+       0: iconst_0
+       1: putstatic     #19                 // Field permanentlyFailed:Z
+       4: return
+}

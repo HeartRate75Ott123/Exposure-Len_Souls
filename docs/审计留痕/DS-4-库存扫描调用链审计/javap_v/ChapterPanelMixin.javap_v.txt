@@ -1,0 +1,275 @@
+Classfile jar:file:///E:/programs/PCL2/.minecraft/versions/����Ӱ�澳��Photo%20Wanderer/mods/plumes_ftb_compat-1.0.3.jar!/com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin.class
+  Last modified 1980��2��1��; size 2326 bytes
+  SHA-256 checksum b53628caef9139d83b2ce1f545161dd74328c1a4ae925d24bcb2a38b2c954893
+  Compiled from "ChapterPanelMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.ChapterPanelMixin
+  minor version: 0
+  major version: 65
+  flags: (0x0421) ACC_PUBLIC, ACC_SUPER, ACC_ABSTRACT
+  this_class: #8                          // com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 3, methods: 3, attributes: 2
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Fieldref           #8.#9         // com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin.plumesftbcompat$lastTickNanos:J
+    #8 = Class              #10           // com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin
+    #9 = NameAndType        #11:#12       // plumesftbcompat$lastTickNanos:J
+   #10 = Utf8               com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin
+   #11 = Utf8               plumesftbcompat$lastTickNanos
+   #12 = Utf8               J
+   #13 = Methodref          #14.#15       // java/lang/System.nanoTime:()J
+   #14 = Class              #16           // java/lang/System
+   #15 = NameAndType        #17:#18       // nanoTime:()J
+   #16 = Utf8               java/lang/System
+   #17 = Utf8               nanoTime
+   #18 = Utf8               ()J
+   #19 = Float              5.0E7f
+   #20 = Float              40.0f
+   #21 = Fieldref           #8.#22        // com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin.expanded:Z
+   #22 = NameAndType        #23:#24       // expanded:Z
+   #23 = Utf8               expanded
+   #24 = Utf8               Z
+   #25 = Fieldref           #8.#26        // com/plumejade/plumesftbcompat/mixin/ChapterPanelMixin.curX:I
+   #26 = NameAndType        #27:#28       // curX:I
+   #27 = Utf8               curX
+   #28 = Utf8               I
+   #29 = Methodref          #30.#31       // java/lang/Math.floor:(D)D
+   #30 = Class              #32           // java/lang/Math
+   #31 = NameAndType        #33:#34       // floor:(D)D
+   #32 = Utf8               java/lang/Math
+   #33 = Utf8               floor
+   #34 = Utf8               (D)D
+   #35 = Methodref          #30.#36       // java/lang/Math.min:(II)I
+   #36 = NameAndType        #37:#38       // min:(II)I
+   #37 = Utf8               min
+   #38 = Utf8               (II)I
+   #39 = Methodref          #40.#41       // java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+   #40 = Class              #42           // java/lang/Integer
+   #41 = NameAndType        #43:#44       // valueOf:(I)Ljava/lang/Integer;
+   #42 = Utf8               java/lang/Integer
+   #43 = Utf8               valueOf
+   #44 = Utf8               (I)Ljava/lang/Integer;
+   #45 = Methodref          #46.#47       // org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+   #46 = Class              #48           // org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable
+   #47 = NameAndType        #49:#50       // setReturnValue:(Ljava/lang/Object;)V
+   #48 = Utf8               org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable
+   #49 = Utf8               setReturnValue
+   #50 = Utf8               (Ljava/lang/Object;)V
+   #51 = Methodref          #30.#52       // java/lang/Math.ceil:(D)D
+   #52 = NameAndType        #53:#34       // ceil:(D)D
+   #53 = Utf8               ceil
+   #54 = Class              #55           // dev/ftb/mods/ftblibrary/ui/Widget
+   #55 = Utf8               dev/ftb/mods/ftblibrary/ui/Widget
+   #56 = Fieldref           #54.#57       // dev/ftb/mods/ftblibrary/ui/Widget.width:I
+   #57 = NameAndType        #58:#28       // width:I
+   #58 = Utf8               width
+   #59 = Methodref          #30.#60       // java/lang/Math.max:(II)I
+   #60 = NameAndType        #61:#38       // max:(II)I
+   #61 = Utf8               max
+   #62 = Utf8               RuntimeVisibleAnnotations
+   #63 = Utf8               Lorg/spongepowered/asm/mixin/Shadow;
+   #64 = Utf8               Code
+   #65 = Utf8               LineNumberTable
+   #66 = Utf8               LocalVariableTable
+   #67 = Utf8               this
+   #68 = Utf8               Lcom/plumejade/plumesftbcompat/mixin/ChapterPanelMixin;
+   #69 = Utf8               plumesftbcompat$onPanelTick
+   #70 = Utf8               (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+   #71 = Utf8               ci
+   #72 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+   #73 = Utf8               Lorg/spongepowered/asm/mixin/injection/Inject;
+   #74 = Utf8               method
+   #75 = Utf8               tick
+   #76 = Utf8               at
+   #77 = Utf8               Lorg/spongepowered/asm/mixin/injection/At;
+   #78 = Utf8               value
+   #79 = Utf8               TAIL
+   #80 = Utf8               remap
+   #81 = Integer            0
+   #82 = Utf8               require
+   #83 = Utf8               plumesftbcompat$smoothGetX
+   #84 = Utf8               (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V
+   #85 = Utf8               cir
+   #86 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;
+   #87 = Utf8               extra
+   #88 = Utf8               F
+   #89 = Utf8               LocalVariableTypeTable
+   #90 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Integer;>;
+   #91 = Utf8               StackMapTable
+   #92 = Utf8               Signature
+   #93 = Utf8               (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Integer;>;)V
+   #94 = Utf8               getX
+   #95 = Utf8               HEAD
+   #96 = Utf8               cancellable
+   #97 = Integer            1
+   #98 = Utf8               SourceFile
+   #99 = Utf8               ChapterPanelMixin.java
+  #100 = Utf8               RuntimeInvisibleAnnotations
+  #101 = Utf8               Lorg/spongepowered/asm/mixin/Mixin;
+  #102 = Utf8               Ldev/ftb/mods/ftbquests/client/gui/quests/ChapterPanel;
+{
+  boolean expanded;
+    descriptor: Z
+    flags: (0x0000)
+    RuntimeVisibleAnnotations:
+      0: #63()
+        org.spongepowered.asm.mixin.Shadow
+
+  int curX;
+    descriptor: I
+    flags: (0x0000)
+    RuntimeVisibleAnnotations:
+      0: #63()
+        org.spongepowered.asm.mixin.Shadow
+
+  private long plumesftbcompat$lastTickNanos;
+    descriptor: J
+    flags: (0x0002) ACC_PRIVATE
+
+  public com.plumejade.plumesftbcompat.mixin.ChapterPanelMixin();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: lconst_0
+         6: putfield      #7                  // Field plumesftbcompat$lastTickNanos:J
+         9: return
+      LineNumberTable:
+        line 29: 0
+        line 36: 4
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lcom/plumejade/plumesftbcompat/mixin/ChapterPanelMixin;
+
+  private void plumesftbcompat$onPanelTick(org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    descriptor: (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: invokestatic  #13                 // Method java/lang/System.nanoTime:()J
+         4: putfield      #7                  // Field plumesftbcompat$lastTickNanos:J
+         7: return
+      LineNumberTable:
+        line 43: 0
+        line 44: 7
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Lcom/plumejade/plumesftbcompat/mixin/ChapterPanelMixin;
+            0       8     1    ci   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+    RuntimeVisibleAnnotations:
+      0: #73(#74=[s#75],#76=[@#77(#78=s#79)],#80=Z#81,#82=I#81)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["tick"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="TAIL"
+          )]
+          remap=false
+          require=0
+        )
+
+  private void plumesftbcompat$smoothGetX(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.lang.Integer>);
+    descriptor: (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=4, locals=3, args_size=2
+         0: aload_0
+         1: getfield      #7                  // Field plumesftbcompat$lastTickNanos:J
+         4: lconst_0
+         5: lcmp
+         6: ifne          10
+         9: return
+        10: invokestatic  #13                 // Method java/lang/System.nanoTime:()J
+        13: aload_0
+        14: getfield      #7                  // Field plumesftbcompat$lastTickNanos:J
+        17: lsub
+        18: l2f
+        19: ldc           #19                 // float 5.0E7f
+        21: fdiv
+        22: ldc           #20                 // float 40.0f
+        24: fmul
+        25: fstore_2
+        26: aload_0
+        27: getfield      #21                 // Field expanded:Z
+        30: ifeq          59
+        33: aload_1
+        34: aload_0
+        35: getfield      #25                 // Field curX:I
+        38: i2f
+        39: fload_2
+        40: fadd
+        41: f2d
+        42: invokestatic  #29                 // Method java/lang/Math.floor:(D)D
+        45: d2i
+        46: iconst_0
+        47: invokestatic  #35                 // Method java/lang/Math.min:(II)I
+        50: invokestatic  #39                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        53: invokevirtual #45                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+        56: goto          89
+        59: aload_1
+        60: aload_0
+        61: getfield      #25                 // Field curX:I
+        64: i2f
+        65: fload_2
+        66: fsub
+        67: f2d
+        68: invokestatic  #51                 // Method java/lang/Math.ceil:(D)D
+        71: d2i
+        72: aload_0
+        73: checkcast     #54                 // class dev/ftb/mods/ftblibrary/ui/Widget
+        76: getfield      #56                 // Field dev/ftb/mods/ftblibrary/ui/Widget.width:I
+        79: ineg
+        80: invokestatic  #59                 // Method java/lang/Math.max:(II)I
+        83: invokestatic  #39                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        86: invokevirtual #45                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+        89: return
+      LineNumberTable:
+        line 52: 0
+        line 53: 9
+        line 57: 10
+        line 59: 26
+        line 61: 33
+        line 64: 59
+        line 66: 89
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      90     0  this   Lcom/plumejade/plumesftbcompat/mixin/ChapterPanelMixin;
+            0      90     1   cir   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;
+           26      64     2 extra   F
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      90     1   cir   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Integer;>;
+      StackMapTable: number_of_entries = 3
+        frame_type = 10 /* same */
+        frame_type = 252 /* append */
+          offset_delta = 48
+          locals = [ float ]
+        frame_type = 29 /* same */
+    Signature: #93                          // (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable<Ljava/lang/Integer;>;)V
+    RuntimeVisibleAnnotations:
+      0: #73(#74=[s#94],#76=[@#77(#78=s#95)],#96=Z#97,#80=Z#81,#82=I#81)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["getX"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="HEAD"
+          )]
+          cancellable=true
+          remap=false
+          require=0
+        )
+}
+SourceFile: "ChapterPanelMixin.java"
+RuntimeInvisibleAnnotations:
+  0: #101(#78=[c#102],#80=Z#81)
+    org.spongepowered.asm.mixin.Mixin(
+      value=[class Ldev/ftb/mods/ftbquests/client/gui/quests/ChapterPanel;]
+      remap=false
+    )

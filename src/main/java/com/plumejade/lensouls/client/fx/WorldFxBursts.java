@@ -261,7 +261,7 @@ public final class WorldFxBursts {
             return switch (hitKind) {
                 case ToughnessFeedbackPacket.KIND_GRAY -> 0.48F;
                 case ToughnessFeedbackPacket.KIND_IMMUNE -> 0.60F;
-                case ToughnessFeedbackPacket.KIND_GOLD -> 0.85F;
+                case ToughnessFeedbackPacket.KIND_GOLD -> GoldImpactMotion.END;
                 case ToughnessFeedbackPacket.KIND_BREAK -> 1.25F;
                 case ToughnessFeedbackPacket.KIND_VITAL -> 0.50F;
                 default -> 0.30F;
@@ -396,30 +396,25 @@ public final class WorldFxBursts {
 
         private void renderGold(BufferBuilder buf, Matrix4f pose, Vector3f center, Vector3f right, Vector3f up, float scale, float time) {
             float size = scale * (0.90F + Math.max(0.25F, gold) * 0.40F);
-            if (t < 0.11F) {
-                float u = clamp01(t / 0.09F);
+            if (t < 0.095F) {
+                float u = clamp01(t / 0.045F);
                 float rIn = size * (0.42F - 0.26F * u);
-                WorldFx.ring(buf, pose, center, right, up, rIn, 0.042F * size, 255, 192, 24, Math.round(220 * (1.0F - u * 0.4F)), 32);
+                WorldFx.ring(buf, pose, center, right, up, rIn, 0.042F * size, 255, 192, 24, Math.round(220 * (1.0F - u * 0.4F) * (1F - smoothstep(GoldImpactMotion.RELEASE, 0.095F, t))), 32);
             }
-            if (t >= 0.06F && t < 0.46F) {
-                float shoot = smoothstep(0.06F, 0.17F, t);
-                float fade = 1.0F - smoothstep(0.20F, 0.46F, t);
+            if (t >= GoldImpactMotion.RELEASE && t < 0.26F) {
+                float shoot = smoothstep(GoldImpactMotion.RELEASE, 0.115F, t);
+                float fade = 1.0F - smoothstep(0.125F, 0.26F, t);
                 float blade = size * (0.30F + 2.25F * shoot);
                 Vector3f[] line = {new Vector3f(center).fma(-blade, right), center, new Vector3f(center).fma(blade, right)};
-                WorldFx.polyline(buf, pose, line, null, 0.092F * size, 255, 168, 12, Math.round(248 * shoot * fade), new float[]{0F, 1F, 0F});
-                WorldFx.polyline(buf, pose, line, null, 0.032F * size, 255, 242, 185, Math.round(215 * shoot * fade), new float[]{0F, 1F, 0F});
+                WorldFx.polyline(buf, pose, line, null, 0.075F * size, 255, 195, 40, Math.round(248 * shoot * fade), new float[]{0F, 1F, 0F});
+                WorldFx.polyline(buf, pose, line, null, 0.028F * size, 255, 242, 185, Math.round(255 * shoot * fade), new float[]{0F, 1F, 0F});
             }
-            float remaining = 1 - clamp01((t - 0.14F) / 0.68F);
-            float outer = size * (1.10F - 0.86F * remaining * remaining * remaining);
-            // 两框同轴、同步起扩。内框到峰值后轻收，电弧边界随内框一起缩回。
-            float innerRadius = outer * 0.70F;
-            if (t > 0.625F) {
-                float atPeak = 1 - (0.625F - 0.14F) / 0.68F;
-                float peak = size * (1.10F - 0.86F * atPeak * atPeak * atPeak) * 0.70F;
-                innerRadius = peak * (1 - 0.095F * smoothstep(0.625F, 0.735F, t));
-            }
-            if (t >= 0.14F && t < 0.82F) {
-                float fade = 1.0F - smoothstep(0.52F, 1.0F, 1 - remaining);
+            float age = t - GoldImpactMotion.RELEASE;
+            float innerAge = age - GoldImpactMotion.INNER_DELAY;
+            float outer = size * GoldImpactMotion.frame(age);
+            float innerRadius = size * 0.70F * GoldImpactMotion.frame(innerAge);
+            if (age >= 0F && t < GoldImpactMotion.END) {
+                float fade = 1F - smoothstep(0.245F, GoldImpactMotion.END, t);
                 GOLD_AXES[0].set(up);
                 GOLD_AXES[1].set(right);
                 GOLD_AXES[2].set(up).negate();
@@ -427,7 +422,7 @@ public final class WorldFxBursts {
                 GOLD_AXES[4].set(up);
                 for (int layer = 0; layer < 2; layer++) {
                     boolean inner = layer == 1;
-                    float strength = inner ? 0.80F * (1 - smoothstep(0.66F, 0.82F, t)) : fade;
+                    float strength = inner ? 0.80F * smoothstep(0F, 0.015F, innerAge) * fade : fade;
                     int a = Math.round(240 * strength);
                     if (a == 0) continue;
                     float radius = inner ? innerRadius : outer;
@@ -436,13 +431,14 @@ public final class WorldFxBursts {
                     WorldFx.polyline(buf, pose, GOLD_CORNERS, GOLD_AXES, width, 255, 165 + 45 * layer, 14, a, null);
                 }
             }
-            if (t >= 0.20F && t < 0.85F) {
-                float u = clamp01((t - 0.20F) / 0.65F);
+            if (innerAge >= 0F && innerAge < 0.32F) {
+                float u = clamp01(innerAge / 0.32F);
                 float ease = 1.0F - (1.0F - u) * (1.0F - u);
                 float env = smoothstep(0.0F, 0.12F, u) * (1.0F - smoothstep(0.42F, 1.0F, u));
                 int a = Math.round(215 * env);
                 if (a == 0) return;
                 float arcLen = 0.88F * scale * ease;
+                float detach = smoothstep(0.46F, 0.96F, u);
                 float lw = 0.056F * (0.72F + 0.35F * scale);
                 Vector3f dir = new Vector3f(), perp = new Vector3f();
                 for (int i = 0; i < angles.length; i++) {
@@ -457,7 +453,7 @@ public final class WorldFxBursts {
                         float q = (float) s / (segs - 1);
                         float jag = (float) Math.sin(q * 11.0 + i * 2.5 + time * 19.0) * 0.11F * scale * (float) Math.sin(Math.PI * q);
                         float side = jag + bends[i] * scale * q * q;
-                        float along = len * q;
+                        float along = len * (detach + (1F - detach) * q);
                         float extent = Math.abs(along * dx - side * dy) + Math.abs(along * dy + side * dx);
                         float shrink = extent > limit ? limit / extent : 1;
                         GOLD_POINTS[s].set(center).fma(along * shrink, dir).fma(side * shrink, perp);

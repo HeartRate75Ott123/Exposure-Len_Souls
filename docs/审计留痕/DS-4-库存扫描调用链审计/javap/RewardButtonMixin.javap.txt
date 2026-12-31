@@ -1,0 +1,113 @@
+Compiled from "RewardButtonMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.RewardButtonMixin {
+  dev.ftb.mods.ftbquests.quest.reward.Reward reward;
+
+  public com.plumejade.plumesftbcompat.mixin.RewardButtonMixin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void plumesftbcompat$onClicked(dev.ftb.mods.ftblibrary.ui.input.MouseButton, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_1
+       1: invokevirtual #7                  // Method dev/ftb/mods/ftblibrary/ui/input/MouseButton.isMiddle:()Z
+       4: ifne          29
+       7: aload_1
+       8: invokevirtual #13                 // Method dev/ftb/mods/ftblibrary/ui/input/MouseButton.isRight:()Z
+      11: ifeq          51
+      14: invokestatic  #16                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.exists:()Z
+      17: ifeq          51
+      20: getstatic     #21                 // Field dev/ftb/mods/ftbquests/client/ClientQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/client/ClientQuestFile;
+      23: invokevirtual #25                 // Method dev/ftb/mods/ftbquests/client/ClientQuestFile.canEdit:()Z
+      26: ifne          51
+      29: aload_0
+      30: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+      33: astore_3
+      34: aload_3
+      35: ifnull        47
+      38: invokestatic  #34                 // Method dev/ftb/mods/ftbquests/FTBQuests.getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+      41: aload_3
+      42: invokeinterface #40,  2           // InterfaceMethod dev/ftb/mods/ftbquests/integration/RecipeModHelper.showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+      47: aload_2
+      48: invokevirtual #46                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+      51: return
+
+  private void plumesftbcompat$keyPressed(dev.ftb.mods.ftblibrary.ui.input.Key, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.lang.Boolean>);
+    Code:
+       0: aload_0
+       1: checkcast     #51                 // class dev/ftb/mods/ftblibrary/ui/Widget
+       4: invokevirtual #53                 // Method dev/ftb/mods/ftblibrary/ui/Widget.isMouseOver:()Z
+       7: ifeq          43
+      10: aload_1
+      11: invokestatic  #56                 // Method plumesftbcompat$isShowRecipeKey:(Ldev/ftb/mods/ftblibrary/ui/input/Key;)Z
+      14: ifeq          43
+      17: aload_0
+      18: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+      21: astore_3
+      22: aload_3
+      23: ifnull        43
+      26: invokestatic  #34                 // Method dev/ftb/mods/ftbquests/FTBQuests.getRecipeModHelper:()Ldev/ftb/mods/ftbquests/integration/RecipeModHelper;
+      29: aload_3
+      30: invokeinterface #40,  2           // InterfaceMethod dev/ftb/mods/ftbquests/integration/RecipeModHelper.showRecipes:(Lnet/minecraft/world/item/ItemStack;)V
+      35: aload_2
+      36: iconst_1
+      37: invokestatic  #60                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      40: invokevirtual #66                 // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.setReturnValue:(Ljava/lang/Object;)V
+      43: return
+
+  private void plumesftbcompat$addHint(dev.ftb.mods.ftblibrary.util.TooltipList, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_0
+       1: invokevirtual #28                 // Method plumesftbcompat$rewardStack:()Lnet/minecraft/world/item/ItemStack;
+       4: ifnull        22
+       7: aload_1
+       8: ldc           #72                 // String plumes_ftb_compat.view_recipes_hint
+      10: invokestatic  #74                 // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+      13: getstatic     #80                 // Field net/minecraft/ChatFormatting.DARK_GRAY:Lnet/minecraft/ChatFormatting;
+      16: invokevirtual #86                 // Method net/minecraft/network/chat/MutableComponent.withStyle:(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
+      19: invokevirtual #92                 // Method dev/ftb/mods/ftblibrary/util/TooltipList.add:(Lnet/minecraft/network/chat/Component;)V
+      22: return
+
+  private static boolean plumesftbcompat$isShowRecipeKey(dev.ftb.mods.ftblibrary.ui.input.Key);
+    Code:
+       0: getstatic     #98                 // Field dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration.runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+       3: ifnull        35
+       6: getstatic     #98                 // Field dev/ftb/mods/ftbxmodcompat/ftbquests/jei/FTBQuestsJEIIntegration.runtime:Lmezz/jei/api/runtime/IJeiRuntime;
+       9: invokeinterface #104,  1          // InterfaceMethod mezz/jei/api/runtime/IJeiRuntime.getKeyMappings:()Lmezz/jei/api/runtime/IJeiKeyMappings;
+      14: invokeinterface #110,  1          // InterfaceMethod mezz/jei/api/runtime/IJeiKeyMappings.getShowRecipe:()Lmezz/jei/api/runtime/IJeiKeyMapping;
+      19: aload_0
+      20: invokevirtual #116                // Method dev/ftb/mods/ftblibrary/ui/input/Key.getInputMapping:()Lcom/mojang/blaze3d/platform/InputConstants$Key;
+      23: invokeinterface #122,  2          // InterfaceMethod mezz/jei/api/runtime/IJeiKeyMapping.isActiveAndMatches:(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z
+      28: ifeq          35
+      31: iconst_1
+      32: goto          36
+      35: iconst_0
+      36: ireturn
+
+  private net.minecraft.world.item.ItemStack plumesftbcompat$rewardStack();
+    Code:
+       0: aload_0
+       1: getfield      #128                // Field reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+       4: ifnonnull     9
+       7: aconst_null
+       8: areturn
+       9: aload_0
+      10: getfield      #128                // Field reward:Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+      13: invokevirtual #132                // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getIcon:()Ldev/ftb/mods/ftblibrary/icon/Icon;
+      16: invokevirtual #138                // Method dev/ftb/mods/ftblibrary/icon/Icon.getIngredient:()Ljava/lang/Object;
+      19: astore_1
+      20: aload_1
+      21: instanceof    #144                // class net/minecraft/world/item/ItemStack
+      24: ifeq          41
+      27: aload_1
+      28: checkcast     #144                // class net/minecraft/world/item/ItemStack
+      31: astore_2
+      32: aload_2
+      33: invokevirtual #146                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      36: ifne          41
+      39: aload_2
+      40: areturn
+      41: aconst_null
+      42: areturn
+}

@@ -1,0 +1,64 @@
+﻿issue_type,entity_or_ref_id,min_tier,max_tier,source_file,location,static_mod_present,suggestion_note,evidence_source
+CONFIG_NOTE,general,,,config/champions-common.toml,L1,待核,"entitiesList=11 项, dimensionList=[], championSpawners=false, showHud=false",config/champions-common.toml
+CONFIG_NOTE,ranks,,,config/champions-ranks.toml,L1,待核,"tiers=[0, 1, 2, 3, 4, 5], weight_sum=10150, 条目数=6",config/champions-ranks.toml
+DUPLICATE_ENTRY,legendary_monsters:resurrected_knight,0,1,config/champions-entities.toml,"L314,322",是,重复实体条目，需人工确认保留哪一条及 Champions 对重复键的覆盖语义,"config/champions-entities.toml:314,322"
+FTB_OR_SCRIPT_REF,champions:adaptable,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/adaptable.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/adaptable.json:2
+FTB_OR_SCRIPT_REF,champions:champion_egg,,,global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json,L14,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json:14
+FTB_OR_SCRIPT_REF,champions:champion_egg,,,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt,L146,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt:146
+FTB_OR_SCRIPT_REF,champions:champion_egg,,,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt,L166,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt:166
+FTB_OR_SCRIPT_REF,champions:dampening,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/dampening.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/dampening.json:2
+FTB_OR_SCRIPT_REF,champions:desecrating,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/desecrating.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/desecrating.json:2
+FTB_OR_SCRIPT_REF,champions:entity_tag,,,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt,L136,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt:136
+FTB_OR_SCRIPT_REF,champions:entity_tag,,,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt,L155,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt:155
+FTB_OR_SCRIPT_REF,champions:infested,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/infested.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/infested.json:2
+FTB_OR_SCRIPT_REF,champions:magnetic,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/magnetic.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/magnetic.json:2
+FTB_OR_SCRIPT_REF,champions:molten,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/molten.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/molten.json:2
+FTB_OR_SCRIPT_REF,champions:plagued,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/plagued.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/plagued.json:2
+FTB_OR_SCRIPT_REF,champions:reflective,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/reflective.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/reflective.json:2
+FTB_OR_SCRIPT_REF,champions:shielding,,,global_packs/required_data/photo_wanderer/data/champions/affix_setting/shielding.json,L2,是,champions:* 引用台账；移除/替换前核对任务 ID、奖励表、已领取记录,global_packs/required_data/photo_wanderer/data/champions/affix_setting/shielding.json:2
+POSSIBLE_MISSING_ENTITY,block_factorys_bosses:cinematic_kraken,0,1,config/champions-entities.toml,L338,是,疑似未注册/已失效实体 ID，待运行时注册表复验；未在实体语言键中命中；静态资源不能证明未注册,config/champions-entities.toml:338; mods jar 语言键
+POSSIBLE_MISSING_ENTITY,eternal_starlight:solar_creeper,0,1,config/champions-entities.toml,L818,是,疑似未注册/已失效实体 ID，待运行时注册表复验；未在实体语言键中命中；静态资源不能证明未注册,config/champions-entities.toml:818; mods jar 语言键
+POSSIBLE_MISSING_ENTITY,gravestone:player_ghost,0,1,config/champions-entities.toml,L882,否,疑似未注册/已失效实体 ID，待运行时注册表复验；命名空间 gravestone 不在已安装模组资源中,config/champions-entities.toml:882; mods 命名空间集合
+POSSIBLE_MISSING_ENTITY,twilightforest:plateau_boss,0,1,config/champions-entities.toml,L1594,是,疑似未注册/已失效实体 ID，待运行时注册表复验；未在实体语言键中命中；静态资源不能证明未注册,config/champions-entities.toml:1594; mods jar 语言键
+TIER_INVERTED,archaion:last_of_deepslate,2,1,config/champions-entities.toml,L1770,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:1770
+TIER_INVERTED,block_factorys_bosses:underworld_knight,4,3,config/champions-entities.toml,L10,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:10
+TIER_INVERTED,block_factorys_bosses:yeti,2,1,config/champions-entities.toml,L194,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:194
+TIER_INVERTED,cataclysm:ancient_remnant,3,2,config/champions-entities.toml,L138,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:138
+TIER_INVERTED,cataclysm:ender_guardian,5,4,config/champions-entities.toml,L42,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:42
+TIER_INVERTED,cataclysm:ignis,4,3,config/champions-entities.toml,L2,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:2
+TIER_INVERTED,cataclysm:maledictus,3,2,config/champions-entities.toml,L114,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:114
+TIER_INVERTED,cataclysm:netherite_monstrosity,3,2,config/champions-entities.toml,L122,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:122
+TIER_INVERTED,cataclysm:scylla,3,2,config/champions-entities.toml,L130,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:130
+TIER_INVERTED,cataclysm:the_harbinger,3,2,config/champions-entities.toml,L146,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:146
+TIER_INVERTED,cataclysm:the_leviathan,4,3,config/champions-entities.toml,L34,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:34
+TIER_INVERTED,eternal_starlight:lunar_monstrosity,1,0,config/champions-entities.toml,L298,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:298
+TIER_INVERTED,eternal_starlight:starlight_golem,1,0,config/champions-entities.toml,L282,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:282
+TIER_INVERTED,eternal_starlight:the_gatekeeper,1,0,config/champions-entities.toml,L290,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:290
+TIER_INVERTED,legendary_monsters:ancient_guardian,2,1,config/champions-entities.toml,L210,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:210
+TIER_INVERTED,legendary_monsters:annihilation_pursuer,5,4,config/champions-entities.toml,L74,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:74
+TIER_INVERTED,legendary_monsters:beheaded_knight,4,3,config/champions-entities.toml,L306,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:306
+TIER_INVERTED,legendary_monsters:cloud_golem,4,3,config/champions-entities.toml,L90,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:90
+TIER_INVERTED,legendary_monsters:dune_sentinel,2,1,config/champions-entities.toml,L162,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:162
+TIER_INVERTED,legendary_monsters:endersent,5,4,config/champions-entities.toml,L66,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:66
+TIER_INVERTED,legendary_monsters:frostbitten_golem,2,1,config/champions-entities.toml,L178,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:178
+TIER_INVERTED,legendary_monsters:lava_eater,2,1,config/champions-entities.toml,L186,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:186
+TIER_INVERTED,legendary_monsters:overgrown_colossus,2,1,config/champions-entities.toml,L154,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:154
+TIER_INVERTED,legendary_monsters:posessed_paladin,4,3,config/champions-entities.toml,L82,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:82
+TIER_INVERTED,legendary_monsters:resurrected_knight,0,1,config/champions-entities.toml,L314,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:314
+TIER_INVERTED,legendary_monsters:shulker_mimic,5,4,config/champions-entities.toml,L58,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:58
+TIER_INVERTED,legendary_monsters:skeletosaurus,2,1,config/champions-entities.toml,L170,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:170
+TIER_INVERTED,legendary_monsters:the_obliterator,5,4,config/champions-entities.toml,L18,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:18
+TIER_INVERTED,legendary_monsters:withered_abomination,2,1,config/champions-entities.toml,L202,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:202
+TIER_INVERTED,lensouls:level2_staff_boss,1,0,config/champions-entities.toml,L1730,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:1730
+TIER_INVERTED,lensouls:twilight_twisted_jicanggui,2,1,config/champions-entities.toml,L26,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:26
+TIER_INVERTED,minecraft:ender_dragon,5,4,config/champions-entities.toml,L50,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:50
+TIER_INVERTED,minecraft:warden,4,3,config/champions-entities.toml,L106,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:106
+TIER_INVERTED,minecraft:wither,4,3,config/champions-entities.toml,L98,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:98
+TIER_INVERTED,twilightforest:alpha_yeti,1,0,config/champions-entities.toml,L266,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:266
+TIER_INVERTED,twilightforest:hydra,1,0,config/champions-entities.toml,L242,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:242
+TIER_INVERTED,twilightforest:knight_phantom,1,0,config/champions-entities.toml,L250,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:250
+TIER_INVERTED,twilightforest:lich,1,0,config/champions-entities.toml,L226,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:226
+TIER_INVERTED,twilightforest:minoshroom,1,0,config/champions-entities.toml,L234,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:234
+TIER_INVERTED,twilightforest:naga,1,0,config/champions-entities.toml,L218,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:218
+TIER_INVERTED,twilightforest:snow_queen,1,0,config/champions-entities.toml,L274,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:274
+TIER_INVERTED,twilightforest:ur_ghast,1,0,config/champions-entities.toml,L258,是,上下限倒置，需人工决定是否互换或纳入镜魂接管；本轮保持原值未互换,config/champions-entities.toml:258

@@ -1,0 +1,575 @@
+Compiled from "FTBQuestsEventHandler.java"
+public final class dev.ftb.mods.ftbquests.FTBQuestsEventHandler extends java.lang.Enum<dev.ftb.mods.ftbquests.FTBQuestsEventHandler> {
+  public static final dev.ftb.mods.ftbquests.FTBQuestsEventHandler INSTANCE;
+
+  private java.util.List<dev.ftb.mods.ftbquests.quest.task.KillTask> killTasks;
+
+  private java.util.List<dev.ftb.mods.ftbquests.quest.task.Task> autoSubmitTasks;
+
+  private static final dev.ftb.mods.ftbquests.FTBQuestsEventHandler[] $VALUES;
+
+  public static dev.ftb.mods.ftbquests.FTBQuestsEventHandler[] values();
+    Code:
+       0: getstatic     #82                 // Field $VALUES:[Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;
+       3: invokevirtual #87                 // Method "[Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;".clone:()Ljava/lang/Object;
+       6: checkcast     #83                 // class "[Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;"
+       9: areturn
+
+  public static dev.ftb.mods.ftbquests.FTBQuestsEventHandler valueOf(java.lang.String);
+    Code:
+       0: ldc           #2                  // class dev/ftb/mods/ftbquests/FTBQuestsEventHandler
+       2: aload_0
+       3: invokestatic  #93                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+       6: checkcast     #2                  // class dev/ftb/mods/ftbquests/FTBQuestsEventHandler
+       9: areturn
+
+  private dev.ftb.mods.ftbquests.FTBQuestsEventHandler();
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: invokespecial #99                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+       6: aload_0
+       7: aconst_null
+       8: putfield      #101                // Field killTasks:Ljava/util/List;
+      11: aload_0
+      12: aconst_null
+      13: putfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      16: return
+
+  void init();
+    Code:
+       0: getstatic     #109                // Field dev/architectury/event/events/common/LifecycleEvent.SERVER_BEFORE_START:Ldev/architectury/event/Event;
+       3: aload_0
+       4: invokedynamic #128,  0            // InvokeDynamic #0:stateChanged:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/LifecycleEvent$ServerState;
+       9: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      14: getstatic     #138                // Field dev/architectury/event/events/common/CommandRegistrationEvent.EVENT:Ldev/architectury/event/Event;
+      17: aload_0
+      18: invokedynamic #147,  0            // InvokeDynamic #1:register:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/CommandRegistrationEvent;
+      23: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      28: getstatic     #150                // Field dev/architectury/event/events/common/LifecycleEvent.SERVER_STARTED:Ldev/architectury/event/Event;
+      31: aload_0
+      32: invokedynamic #155,  0            // InvokeDynamic #2:stateChanged:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/LifecycleEvent$ServerState;
+      37: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      42: getstatic     #158                // Field dev/architectury/event/events/common/LifecycleEvent.SERVER_STOPPING:Ldev/architectury/event/Event;
+      45: aload_0
+      46: invokedynamic #163,  0            // InvokeDynamic #3:stateChanged:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/LifecycleEvent$ServerState;
+      51: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      56: getstatic     #166                // Field dev/architectury/event/events/common/LifecycleEvent.SERVER_LEVEL_SAVE:Ldev/architectury/event/Event;
+      59: aload_0
+      60: invokedynamic #178,  0            // InvokeDynamic #4:act:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/LifecycleEvent$ServerLevelState;
+      65: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      70: invokestatic  #182                // Method dev/ftb/mods/ftbquests/registry/ModDataComponents.register:()V
+      73: invokestatic  #185                // Method dev/ftb/mods/ftbquests/registry/ModBlocks.register:()V
+      76: invokestatic  #188                // Method dev/ftb/mods/ftbquests/registry/ModItems.register:()V
+      79: invokestatic  #191                // Method dev/ftb/mods/ftbquests/registry/ModBlockEntityTypes.register:()V
+      82: getstatic     #194                // Field dev/ftb/mods/ftbquests/events/ClearFileCacheEvent.EVENT:Ldev/architectury/event/Event;
+      85: aload_0
+      86: invokedynamic #204,  0            // InvokeDynamic #5:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ljava/util/function/Consumer;
+      91: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+      96: getstatic     #209                // Field dev/ftb/mods/ftbteams/api/event/TeamEvent.PLAYER_LOGGED_IN:Ldev/architectury/event/Event;
+      99: aload_0
+     100: invokedynamic #216,  0            // InvokeDynamic #6:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ljava/util/function/Consumer;
+     105: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     110: getstatic     #219                // Field dev/ftb/mods/ftbteams/api/event/TeamEvent.CREATED:Ldev/architectury/event/Event;
+     113: aload_0
+     114: invokedynamic #226,  0            // InvokeDynamic #7:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ljava/util/function/Consumer;
+     119: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     124: getstatic     #229                // Field dev/ftb/mods/ftbteams/api/event/TeamEvent.PLAYER_CHANGED:Ldev/architectury/event/Event;
+     127: aload_0
+     128: invokedynamic #236,  0            // InvokeDynamic #8:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ljava/util/function/Consumer;
+     133: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     138: getstatic     #239                // Field dev/architectury/event/events/common/EntityEvent.LIVING_DEATH:Ldev/architectury/event/Event;
+     141: aload_0
+     142: invokedynamic #249,  0            // InvokeDynamic #9:die:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/EntityEvent$LivingDeath;
+     147: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     152: getstatic     #252                // Field dev/architectury/event/events/common/TickEvent.PLAYER_POST:Ldev/architectury/event/Event;
+     155: aload_0
+     156: invokedynamic #262,  0            // InvokeDynamic #10:tick:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/TickEvent$Player;
+     161: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     166: getstatic     #265                // Field dev/architectury/event/events/common/PlayerEvent.CRAFT_ITEM:Ldev/architectury/event/Event;
+     169: aload_0
+     170: invokedynamic #275,  0            // InvokeDynamic #11:craft:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/PlayerEvent$CraftItem;
+     175: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     180: getstatic     #278                // Field dev/architectury/event/events/common/PlayerEvent.SMELT_ITEM:Ldev/architectury/event/Event;
+     183: aload_0
+     184: invokedynamic #288,  0            // InvokeDynamic #12:smelt:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/PlayerEvent$SmeltItem;
+     189: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     194: getstatic     #291                // Field dev/architectury/event/events/common/PlayerEvent.PLAYER_CLONE:Ldev/architectury/event/Event;
+     197: aload_0
+     198: invokedynamic #300,  0            // InvokeDynamic #13:clone:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/PlayerEvent$PlayerClone;
+     203: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     208: getstatic     #303                // Field dev/architectury/event/events/common/PlayerEvent.CHANGE_DIMENSION:Ldev/architectury/event/Event;
+     211: aload_0
+     212: invokedynamic #313,  0            // InvokeDynamic #14:change:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/PlayerEvent$ChangeDimension;
+     217: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     222: getstatic     #316                // Field dev/architectury/event/events/common/PlayerEvent.OPEN_MENU:Ldev/architectury/event/Event;
+     225: aload_0
+     226: invokedynamic #326,  0            // InvokeDynamic #15:open:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;)Ldev/architectury/event/events/common/PlayerEvent$OpenMenu;
+     231: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     236: getstatic     #329                // Field dev/architectury/event/events/common/TickEvent.SERVER_POST:Ldev/architectury/event/Event;
+     239: invokedynamic #337,  0            // InvokeDynamic #16:tick:()Ldev/architectury/event/events/common/TickEvent$Server;
+     244: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     249: getstatic     #329                // Field dev/architectury/event/events/common/TickEvent.SERVER_POST:Ldev/architectury/event/Event;
+     252: invokedynamic #340,  0            // InvokeDynamic #17:tick:()Ldev/architectury/event/events/common/TickEvent$Server;
+     257: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     262: getstatic     #329                // Field dev/architectury/event/events/common/TickEvent.SERVER_POST:Ldev/architectury/event/Event;
+     265: invokedynamic #343,  0            // InvokeDynamic #18:tick:()Ldev/architectury/event/events/common/TickEvent$Server;
+     270: invokeinterface #133,  2          // InterfaceMethod dev/architectury/event/Event.register:(Ljava/lang/Object;)V
+     275: return
+
+  private void serverAboutToStart(net.minecraft.server.MinecraftServer);
+    Code:
+       0: new           #346                // class dev/ftb/mods/ftbquests/quest/ServerQuestFile
+       3: dup
+       4: aload_1
+       5: invokespecial #348                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile."<init>":(Lnet/minecraft/server/MinecraftServer;)V
+       8: putstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      11: return
+
+  private void registerCommands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>, net.minecraft.commands.CommandBuildContext, net.minecraft.commands.Commands$CommandSelection);
+    Code:
+       0: aload_1
+       1: invokestatic  #361                // Method dev/ftb/mods/ftbquests/command/FTBQuestsCommands.register:(Lcom/mojang/brigadier/CommandDispatcher;)V
+       4: return
+
+  private void serverStarted(net.minecraft.server.MinecraftServer);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: invokevirtual #368                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.load:()V
+       6: return
+
+  private void serverStopped(net.minecraft.server.MinecraftServer);
+    Code:
+       0: aload_0
+       1: invokevirtual #371                // Method clearCachedData:()V
+       4: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       7: invokevirtual #374                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.saveNow:()V
+      10: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      13: invokevirtual #377                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.unload:()V
+      16: aconst_null
+      17: putstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      20: return
+
+  private void worldSaved(net.minecraft.server.level.ServerLevel);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: ifnull        12
+       6: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       9: invokevirtual #374                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.saveNow:()V
+      12: return
+
+  private void fileCacheClear(dev.ftb.mods.ftbquests.quest.BaseQuestFile);
+    Code:
+       0: aload_1
+       1: invokevirtual #386                // Method dev/ftb/mods/ftbquests/quest/BaseQuestFile.isServerSide:()Z
+       4: ifeq          11
+       7: aload_0
+       8: invokevirtual #371                // Method clearCachedData:()V
+      11: return
+
+  private void clearCachedData();
+    Code:
+       0: aload_0
+       1: aconst_null
+       2: putfield      #101                // Field killTasks:Ljava/util/List;
+       5: aload_0
+       6: aconst_null
+       7: putfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      10: return
+
+  private void playerLoggedIn(dev.ftb.mods.ftbteams.api.event.PlayerLoggedInAfterTeamEvent);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: aload_1
+       4: invokevirtual #389                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.playerLoggedIn:(Ldev/ftb/mods/ftbteams/api/event/PlayerLoggedInAfterTeamEvent;)V
+       7: return
+
+  private void teamCreated(dev.ftb.mods.ftbteams.api.event.TeamCreatedEvent);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: aload_1
+       4: invokevirtual #391                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.teamCreated:(Ldev/ftb/mods/ftbteams/api/event/TeamCreatedEvent;)V
+       7: return
+
+  private void playerChangedTeam(dev.ftb.mods.ftbteams.api.event.PlayerChangedTeamEvent);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: aload_1
+       4: invokevirtual #393                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.playerChangedTeam:(Ldev/ftb/mods/ftbteams/api/event/PlayerChangedTeamEvent;)V
+       7: return
+
+  private dev.architectury.event.EventResult playerKill(net.minecraft.world.entity.LivingEntity, net.minecraft.world.damagesource.DamageSource);
+    Code:
+       0: aload_2
+       1: ifnonnull     8
+       4: invokestatic  #402                // Method dev/architectury/event/EventResult.pass:()Ldev/architectury/event/EventResult;
+       7: areturn
+       8: aload_2
+       9: invokevirtual #408                // Method net/minecraft/world/damagesource/DamageSource.getEntity:()Lnet/minecraft/world/entity/Entity;
+      12: astore        4
+      14: aload         4
+      16: instanceof    #410                // class net/minecraft/server/level/ServerPlayer
+      19: ifeq          88
+      22: aload         4
+      24: checkcast     #410                // class net/minecraft/server/level/ServerPlayer
+      27: astore_3
+      28: aload_3
+      29: invokestatic  #416                // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+      32: ifne          88
+      35: aload_0
+      36: getfield      #101                // Field killTasks:Ljava/util/List;
+      39: ifnonnull     55
+      42: aload_0
+      43: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      46: ldc_w         #418                // class dev/ftb/mods/ftbquests/quest/task/KillTask
+      49: invokevirtual #422                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.collect:(Ljava/lang/Class;)Ljava/util/List;
+      52: putfield      #101                // Field killTasks:Ljava/util/List;
+      55: aload_0
+      56: getfield      #101                // Field killTasks:Ljava/util/List;
+      59: invokeinterface #429,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+      64: ifeq          71
+      67: invokestatic  #402                // Method dev/architectury/event/EventResult.pass:()Ldev/architectury/event/EventResult;
+      70: areturn
+      71: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      74: aload_3
+      75: invokevirtual #433                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getTeamData:(Lnet/minecraft/world/entity/player/Player;)Ljava/util/Optional;
+      78: aload_0
+      79: aload_1
+      80: invokedynamic #443,  0            // InvokeDynamic #19:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/function/Consumer;
+      85: invokevirtual #449                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      88: invokestatic  #402                // Method dev/architectury/event/EventResult.pass:()Ldev/architectury/event/EventResult;
+      91: areturn
+
+  private void playerTick(net.minecraft.world.entity.player.Player);
+    Code:
+       0: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+       3: astore_2
+       4: aload_1
+       5: instanceof    #410                // class net/minecraft/server/level/ServerPlayer
+       8: ifeq          87
+      11: aload_1
+      12: checkcast     #410                // class net/minecraft/server/level/ServerPlayer
+      15: astore_3
+      16: aload_2
+      17: ifnull        87
+      20: aload_1
+      21: invokestatic  #416                // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+      24: ifne          87
+      27: aload_0
+      28: getfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      31: ifnonnull     50
+      34: aload_0
+      35: aload_2
+      36: ldc_w         #457                // class dev/ftb/mods/ftbquests/quest/task/Task
+      39: invokedynamic #469,  0            // InvokeDynamic #20:test:()Ljava/util/function/Predicate;
+      44: invokevirtual #472                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.collect:(Ljava/lang/Class;Ljava/util/function/Predicate;)Ljava/util/List;
+      47: putfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      50: aload_0
+      51: getfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      54: ifnull        69
+      57: aload_0
+      58: getfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+      61: invokeinterface #429,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+      66: ifeq          70
+      69: return
+      70: aload_2
+      71: aload_1
+      72: invokevirtual #433                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getTeamData:(Lnet/minecraft/world/entity/player/Player;)Ljava/util/Optional;
+      75: aload_0
+      76: aload_1
+      77: aload_2
+      78: aload_3
+      79: invokedynamic #480,  0            // InvokeDynamic #21:accept:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;Lnet/minecraft/world/entity/player/Player;Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/function/Consumer;
+      84: invokevirtual #449                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      87: return
+
+  private void itemCrafted(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack, net.minecraft.world.Container);
+    Code:
+       0: aload_1
+       1: instanceof    #410                // class net/minecraft/server/level/ServerPlayer
+       4: ifeq          23
+       7: aload_2
+       8: invokevirtual #487                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      11: ifne          23
+      14: aload_1
+      15: checkcast     #410                // class net/minecraft/server/level/ServerPlayer
+      18: aload_2
+      19: lconst_0
+      20: invokestatic  #493                // Method dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener.detect:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;J)V
+      23: return
+
+  private void itemSmelted(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack);
+    Code:
+       0: aload_1
+       1: instanceof    #410                // class net/minecraft/server/level/ServerPlayer
+       4: ifeq          23
+       7: aload_2
+       8: invokevirtual #487                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      11: ifne          23
+      14: aload_1
+      15: checkcast     #410                // class net/minecraft/server/level/ServerPlayer
+      18: aload_2
+      19: lconst_0
+      20: invokestatic  #493                // Method dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener.detect:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;J)V
+      23: return
+
+  private void cloned(net.minecraft.server.level.ServerPlayer, net.minecraft.server.level.ServerPlayer, boolean);
+    Code:
+       0: aload_2
+       1: getfield      #503                // Field net/minecraft/server/level/ServerPlayer.inventoryMenu:Lnet/minecraft/world/inventory/InventoryMenu;
+       4: new           #489                // class dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener
+       7: dup
+       8: aload_2
+       9: invokespecial #506                // Method dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener."<init>":(Lnet/minecraft/server/level/ServerPlayer;)V
+      12: invokevirtual #512                // Method net/minecraft/world/inventory/InventoryMenu.addSlotListener:(Lnet/minecraft/world/inventory/ContainerListener;)V
+      15: iload_3
+      16: ifeq          20
+      19: return
+      20: aload_2
+      21: invokestatic  #416                // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+      24: ifne          43
+      27: aload_2
+      28: invokevirtual #515                // Method net/minecraft/server/level/ServerPlayer.level:()Lnet/minecraft/world/level/Level;
+      31: invokevirtual #521                // Method net/minecraft/world/level/Level.getGameRules:()Lnet/minecraft/world/level/GameRules;
+      34: getstatic     #525                // Field net/minecraft/world/level/GameRules.RULE_KEEPINVENTORY:Lnet/minecraft/world/level/GameRules$Key;
+      37: invokevirtual #529                // Method net/minecraft/world/level/GameRules.getBoolean:(Lnet/minecraft/world/level/GameRules$Key;)Z
+      40: ifeq          44
+      43: return
+      44: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      47: invokevirtual #532                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.dropBookOnDeath:()Z
+      50: ifne          135
+      53: iconst_0
+      54: istore        4
+      56: iload         4
+      58: aload_1
+      59: invokevirtual #536                // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      62: getfield      #542                // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+      65: invokevirtual #548                // Method net/minecraft/core/NonNullList.size:()I
+      68: if_icmpge     135
+      71: aload_1
+      72: invokevirtual #536                // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      75: getfield      #542                // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+      78: iload         4
+      80: invokevirtual #552                // Method net/minecraft/core/NonNullList.get:(I)Ljava/lang/Object;
+      83: checkcast     #486                // class net/minecraft/world/item/ItemStack
+      86: astore        5
+      88: aload         5
+      90: invokevirtual #556                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+      93: getstatic     #560                // Field dev/ftb/mods/ftbquests/registry/ModItems.BOOK:Ldev/architectury/registry/registries/RegistrySupplier;
+      96: invokeinterface #564,  1          // InterfaceMethod dev/architectury/registry/registries/RegistrySupplier.get:()Ljava/lang/Object;
+     101: if_acmpne     129
+     104: aload_2
+     105: aload         5
+     107: invokevirtual #568                // Method net/minecraft/server/level/ServerPlayer.addItem:(Lnet/minecraft/world/item/ItemStack;)Z
+     110: ifeq          129
+     113: aload_1
+     114: invokevirtual #536                // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+     117: getfield      #542                // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+     120: iload         4
+     122: getstatic     #571                // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+     125: invokevirtual #575                // Method net/minecraft/core/NonNullList.set:(ILjava/lang/Object;)Ljava/lang/Object;
+     128: pop
+     129: iinc          4, 1
+     132: goto          56
+     135: return
+
+  private void changedDimension(net.minecraft.server.level.ServerPlayer, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>);
+    Code:
+       0: aload_1
+       1: invokestatic  #416                // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+       4: ifne          29
+       7: getstatic     #351                // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+      10: astore        4
+      12: aload         4
+      14: aload_1
+      15: invokevirtual #433                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getTeamData:(Lnet/minecraft/world/entity/player/Player;)Ljava/util/Optional;
+      18: aload         4
+      20: aload_1
+      21: invokedynamic #590,  0            // InvokeDynamic #22:accept:(Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/function/Consumer;
+      26: invokevirtual #449                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+      29: return
+
+  private void containerOpened(net.minecraft.world.entity.player.Player, net.minecraft.world.inventory.AbstractContainerMenu);
+    Code:
+       0: aload_1
+       1: instanceof    #410                // class net/minecraft/server/level/ServerPlayer
+       4: ifeq          36
+       7: aload_1
+       8: invokestatic  #416                // Method dev/architectury/hooks/level/entity/PlayerHooks.isFake:(Lnet/minecraft/world/entity/player/Player;)Z
+      11: ifne          36
+      14: aload_2
+      15: instanceof    #508                // class net/minecraft/world/inventory/InventoryMenu
+      18: ifne          36
+      21: aload_2
+      22: new           #489                // class dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener
+      25: dup
+      26: aload_1
+      27: checkcast     #410                // class net/minecraft/server/level/ServerPlayer
+      30: invokespecial #506                // Method dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener."<init>":(Lnet/minecraft/server/level/ServerPlayer;)V
+      33: invokevirtual #596                // Method net/minecraft/world/inventory/AbstractContainerMenu.addSlotListener:(Lnet/minecraft/world/inventory/ContainerListener;)V
+      36: return
+
+  private static void lambda$changedDimension$5(dev.ftb.mods.ftbquests.quest.ServerQuestFile, net.minecraft.server.level.ServerPlayer, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_2
+       1: invokevirtual #603                // Method dev/ftb/mods/ftbquests/quest/TeamData.isLocked:()Z
+       4: ifne          20
+       7: aload_0
+       8: aload_1
+       9: aload_0
+      10: aload_2
+      11: aload_1
+      12: invokedynamic #613,  0            // InvokeDynamic #23:run:(Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)Ljava/lang/Runnable;
+      17: invokevirtual #617                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.withPlayerContext:(Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V
+      20: return
+
+  private static void lambda$changedDimension$4(dev.ftb.mods.ftbquests.quest.ServerQuestFile, dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: aload_0
+       1: ldc_w         #620                // class dev/ftb/mods/ftbquests/quest/task/DimensionTask
+       4: invokevirtual #422                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.collect:(Ljava/lang/Class;)Ljava/util/List;
+       7: invokeinterface #624,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      12: astore_3
+      13: aload_3
+      14: invokeinterface #629,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      19: ifeq          55
+      22: aload_3
+      23: invokeinterface #632,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      28: checkcast     #620                // class dev/ftb/mods/ftbquests/quest/task/DimensionTask
+      31: astore        4
+      33: aload_1
+      34: aload         4
+      36: invokevirtual #636                // Method dev/ftb/mods/ftbquests/quest/task/DimensionTask.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      39: invokevirtual #640                // Method dev/ftb/mods/ftbquests/quest/TeamData.canStartTasks:(Ldev/ftb/mods/ftbquests/quest/Quest;)Z
+      42: ifeq          52
+      45: aload         4
+      47: aload_1
+      48: aload_2
+      49: invokevirtual #644                // Method dev/ftb/mods/ftbquests/quest/task/DimensionTask.submitTask:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)V
+      52: goto          13
+      55: return
+
+  private void lambda$playerTick$3(net.minecraft.world.entity.player.Player, dev.ftb.mods.ftbquests.quest.ServerQuestFile, net.minecraft.server.level.ServerPlayer, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_1
+       1: invokevirtual #649                // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+       4: invokevirtual #653                // Method net/minecraft/world/level/Level.getGameTime:()J
+       7: lstore        5
+       9: aload_2
+      10: aload_3
+      11: aload_0
+      12: lload         5
+      14: aload         4
+      16: aload_3
+      17: invokedynamic #661,  0            // InvokeDynamic #24:run:(Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;JLdev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)Ljava/lang/Runnable;
+      22: invokevirtual #617                // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.withPlayerContext:(Lnet/minecraft/server/level/ServerPlayer;Ljava/lang/Runnable;)V
+      25: return
+
+  private void lambda$playerTick$2(long, dev.ftb.mods.ftbquests.quest.TeamData, net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: aload_0
+       1: getfield      #103                // Field autoSubmitTasks:Ljava/util/List;
+       4: invokeinterface #624,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+       9: astore        5
+      11: aload         5
+      13: invokeinterface #629,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      18: ifeq          89
+      21: aload         5
+      23: invokeinterface #632,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      28: checkcast     #457                // class dev/ftb/mods/ftbquests/quest/task/Task
+      31: astore        6
+      33: aload         6
+      35: invokevirtual #666                // Method dev/ftb/mods/ftbquests/quest/task/Task.autoSubmitOnPlayerTick:()I
+      38: i2l
+      39: lstore        7
+      41: lload         7
+      43: lconst_0
+      44: lcmp
+      45: ifle          86
+      48: lload_1
+      49: lload         7
+      51: lrem
+      52: lconst_0
+      53: lcmp
+      54: ifne          86
+      57: aload_3
+      58: aload         6
+      60: invokevirtual #670                // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+      63: ifne          86
+      66: aload_3
+      67: aload         6
+      69: invokevirtual #671                // Method dev/ftb/mods/ftbquests/quest/task/Task.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      72: invokevirtual #640                // Method dev/ftb/mods/ftbquests/quest/TeamData.canStartTasks:(Ldev/ftb/mods/ftbquests/quest/Quest;)Z
+      75: ifeq          86
+      78: aload         6
+      80: aload_3
+      81: aload         4
+      83: invokevirtual #672                // Method dev/ftb/mods/ftbquests/quest/task/Task.submitTask:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/server/level/ServerPlayer;)V
+      86: goto          11
+      89: return
+
+  private static boolean lambda$playerTick$1(dev.ftb.mods.ftbquests.quest.task.Task);
+    Code:
+       0: aload_0
+       1: invokevirtual #666                // Method dev/ftb/mods/ftbquests/quest/task/Task.autoSubmitOnPlayerTick:()I
+       4: ifle          11
+       7: iconst_1
+       8: goto          12
+      11: iconst_0
+      12: ireturn
+
+  private void lambda$playerKill$0(net.minecraft.world.entity.LivingEntity, dev.ftb.mods.ftbquests.quest.TeamData);
+    Code:
+       0: aload_0
+       1: getfield      #101                // Field killTasks:Ljava/util/List;
+       4: invokeinterface #624,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+       9: astore_3
+      10: aload_3
+      11: invokeinterface #629,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          67
+      19: aload_3
+      20: invokeinterface #632,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #418                // class dev/ftb/mods/ftbquests/quest/task/KillTask
+      28: astore        4
+      30: aload_2
+      31: aload         4
+      33: invokevirtual #679                // Method dev/ftb/mods/ftbquests/quest/TeamData.getProgress:(Ldev/ftb/mods/ftbquests/quest/task/Task;)J
+      36: aload         4
+      38: invokevirtual #682                // Method dev/ftb/mods/ftbquests/quest/task/KillTask.getMaxProgress:()J
+      41: lcmp
+      42: ifge          64
+      45: aload_2
+      46: aload         4
+      48: invokevirtual #683                // Method dev/ftb/mods/ftbquests/quest/task/KillTask.getQuest:()Ldev/ftb/mods/ftbquests/quest/Quest;
+      51: invokevirtual #640                // Method dev/ftb/mods/ftbquests/quest/TeamData.canStartTasks:(Ldev/ftb/mods/ftbquests/quest/Quest;)Z
+      54: ifeq          64
+      57: aload         4
+      59: aload_2
+      60: aload_1
+      61: invokevirtual #687                // Method dev/ftb/mods/ftbquests/quest/task/KillTask.kill:(Ldev/ftb/mods/ftbquests/quest/TeamData;Lnet/minecraft/world/entity/LivingEntity;)V
+      64: goto          10
+      67: return
+
+  private static dev.ftb.mods.ftbquests.FTBQuestsEventHandler[] $values();
+    Code:
+       0: iconst_1
+       1: anewarray     #2                  // class dev/ftb/mods/ftbquests/FTBQuestsEventHandler
+       4: dup
+       5: iconst_0
+       6: getstatic     #691                // Field INSTANCE:Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;
+       9: aastore
+      10: areturn
+
+  static {};
+    Code:
+       0: new           #2                  // class dev/ftb/mods/ftbquests/FTBQuestsEventHandler
+       3: dup
+       4: ldc_w         #693                // String INSTANCE
+       7: iconst_0
+       8: invokespecial #694                // Method "<init>":(Ljava/lang/String;I)V
+      11: putstatic     #691                // Field INSTANCE:Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;
+      14: invokestatic  #696                // Method $values:()[Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;
+      17: putstatic     #82                 // Field $VALUES:[Ldev/ftb/mods/ftbquests/FTBQuestsEventHandler;
+      20: return
+}

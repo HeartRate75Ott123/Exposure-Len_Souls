@@ -1,0 +1,22 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "lensouls:wanderer_water",
+    "fragment": "lensouls:wanderer_water",
+    "attributes": [ "Position", "UV0" ],
+    "samplers": [
+        { "name": "Sampler0" }
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat",   "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat",        "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "WandererTime",   "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "WandererMouse",  "type": "float",     "count": 2,  "values": [ 0.0, 0.0 ] },
+        { "name": "WandererMotion", "type": "float",     "count": 1,  "values": [ 1.0 ] },
+        { "name": "WandererMode",   "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "WandererAlpha",  "type": "float",     "count": 1,  "values": [ 1.0 ] }
+    ]
+}

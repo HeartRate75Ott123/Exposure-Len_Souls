@@ -1,0 +1,211 @@
+Compiled from "ItemCapabilityBridge.java"
+public final class com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge extends java.lang.Enum<com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge> implements com.plumejade.plumesftbcompat.storage.StorageBridge {
+  public static final com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge INSTANCE;
+
+  private static final com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge[] $VALUES;
+
+  public static com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge[] values();
+    Code:
+       0: getstatic     #7                  // Field $VALUES:[Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;
+       3: invokevirtual #11                 // Method "[Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;".clone:()Ljava/lang/Object;
+       6: checkcast     #12                 // class "[Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;"
+       9: areturn
+
+  public static com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge valueOf(java.lang.String);
+    Code:
+       0: ldc           #1                  // class com/plumejade/plumesftbcompat/storage/ItemCapabilityBridge
+       2: aload_0
+       3: invokestatic  #16                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+       6: checkcast     #1                  // class com/plumejade/plumesftbcompat/storage/ItemCapabilityBridge
+       9: areturn
+
+  private com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge();
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: invokespecial #22                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+       6: return
+
+  private static java.util.List<net.minecraft.world.item.ItemStack> getCarriers(net.minecraft.server.level.ServerPlayer);
+    Code:
+       0: new           #26                 // class java/util/ArrayList
+       3: dup
+       4: aload_0
+       5: invokevirtual #28                 // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+       8: getfield      #34                 // Field net/minecraft/world/entity/player/Inventory.items:Lnet/minecraft/core/NonNullList;
+      11: invokespecial #40                 // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+      14: astore_1
+      15: aload_1
+      16: aload_0
+      17: invokevirtual #28                 // Method net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+      20: getfield      #43                 // Field net/minecraft/world/entity/player/Inventory.offhand:Lnet/minecraft/core/NonNullList;
+      23: invokeinterface #46,  2           // InterfaceMethod java/util/List.addAll:(Ljava/util/Collection;)Z
+      28: pop
+      29: invokestatic  #52                 // Method com/plumejade/plumesftbcompat/storage/CuriosBridge.create:()Lcom/plumejade/plumesftbcompat/storage/CuriosBridge;
+      32: astore_2
+      33: aload_2
+      34: ifnull        49
+      37: aload_1
+      38: aload_2
+      39: aload_0
+      40: invokevirtual #58                 // Method com/plumejade/plumesftbcompat/storage/CuriosBridge.getEquippedStacks:(Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/List;
+      43: invokeinterface #46,  2           // InterfaceMethod java/util/List.addAll:(Ljava/util/Collection;)Z
+      48: pop
+      49: aload_1
+      50: areturn
+
+  public void collect(net.minecraft.server.level.ServerPlayer, java.util.function.Consumer<net.minecraft.world.item.ItemStack>);
+    Code:
+       0: aload_1
+       1: invokestatic  #62                 // Method getCarriers:(Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/List;
+       4: invokeinterface #65,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+       9: astore_3
+      10: aload_3
+      11: invokeinterface #69,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          113
+      19: aload_3
+      20: invokeinterface #75,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #78                 // class net/minecraft/world/item/ItemStack
+      28: astore        4
+      30: aload         4
+      32: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      35: ifeq          41
+      38: goto          10
+      41: aload         4
+      43: getstatic     #83                 // Field net/neoforged/neoforge/capabilities/Capabilities$ItemHandler.ITEM:Lnet/neoforged/neoforge/capabilities/ItemCapability;
+      46: invokevirtual #89                 // Method net/minecraft/world/item/ItemStack.getCapability:(Lnet/neoforged/neoforge/capabilities/ItemCapability;)Ljava/lang/Object;
+      49: checkcast     #93                 // class net/neoforged/neoforge/items/IItemHandler
+      52: astore        5
+      54: aload         5
+      56: ifnonnull     62
+      59: goto          10
+      62: iconst_0
+      63: istore        6
+      65: iload         6
+      67: aload         5
+      69: invokeinterface #95,  1           // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getSlots:()I
+      74: if_icmpge     110
+      77: aload         5
+      79: iload         6
+      81: invokeinterface #99,  2           // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getStackInSlot:(I)Lnet/minecraft/world/item/ItemStack;
+      86: astore        7
+      88: aload         7
+      90: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      93: ifne          104
+      96: aload_2
+      97: aload         7
+      99: invokeinterface #103,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+     104: iinc          6, 1
+     107: goto          65
+     110: goto          10
+     113: return
+
+  public long extractMatching(net.minecraft.server.level.ServerPlayer, java.util.function.Predicate<net.minecraft.world.item.ItemStack>, long);
+    Code:
+       0: lconst_0
+       1: lstore        5
+       3: aload_1
+       4: invokestatic  #62                 // Method getCarriers:(Lnet/minecraft/server/level/ServerPlayer;)Ljava/util/List;
+       7: invokeinterface #65,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      12: astore        7
+      14: aload         7
+      16: invokeinterface #69,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      21: ifeq          197
+      24: aload         7
+      26: invokeinterface #75,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      31: checkcast     #78                 // class net/minecraft/world/item/ItemStack
+      34: astore        8
+      36: lload         5
+      38: lload_3
+      39: lcmp
+      40: iflt          46
+      43: goto          197
+      46: aload         8
+      48: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+      51: ifeq          57
+      54: goto          14
+      57: aload         8
+      59: getstatic     #83                 // Field net/neoforged/neoforge/capabilities/Capabilities$ItemHandler.ITEM:Lnet/neoforged/neoforge/capabilities/ItemCapability;
+      62: invokevirtual #89                 // Method net/minecraft/world/item/ItemStack.getCapability:(Lnet/neoforged/neoforge/capabilities/ItemCapability;)Ljava/lang/Object;
+      65: checkcast     #93                 // class net/neoforged/neoforge/items/IItemHandler
+      68: astore        9
+      70: aload         9
+      72: ifnonnull     78
+      75: goto          14
+      78: iconst_0
+      79: istore        10
+      81: iload         10
+      83: aload         9
+      85: invokeinterface #95,  1           // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getSlots:()I
+      90: if_icmpge     194
+      93: lload         5
+      95: lload_3
+      96: lcmp
+      97: ifge          194
+     100: aload         9
+     102: iload         10
+     104: invokeinterface #99,  2           // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.getStackInSlot:(I)Lnet/minecraft/world/item/ItemStack;
+     109: astore        11
+     111: aload         11
+     113: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     116: ifne          188
+     119: aload_2
+     120: aload         11
+     122: invokeinterface #109,  2          // InterfaceMethod java/util/function/Predicate.test:(Ljava/lang/Object;)Z
+     127: ifne          133
+     130: goto          188
+     133: aload         11
+     135: invokevirtual #115                // Method net/minecraft/world/item/ItemStack.getCount:()I
+     138: i2l
+     139: lload_3
+     140: lload         5
+     142: lsub
+     143: invokestatic  #118                // Method java/lang/Math.min:(JJ)J
+     146: lstore        12
+     148: aload         9
+     150: iload         10
+     152: lload         12
+     154: ldc2_w        #126                // long 2147483647l
+     157: invokestatic  #118                // Method java/lang/Math.min:(JJ)J
+     160: l2i
+     161: iconst_0
+     162: invokeinterface #128,  4          // InterfaceMethod net/neoforged/neoforge/items/IItemHandler.extractItem:(IIZ)Lnet/minecraft/world/item/ItemStack;
+     167: astore        14
+     169: aload         14
+     171: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+     174: ifne          188
+     177: lload         5
+     179: aload         14
+     181: invokevirtual #115                // Method net/minecraft/world/item/ItemStack.getCount:()I
+     184: i2l
+     185: ladd
+     186: lstore        5
+     188: iinc          10, 1
+     191: goto          81
+     194: goto          14
+     197: lload         5
+     199: lreturn
+
+  private static com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge[] $values();
+    Code:
+       0: iconst_1
+       1: anewarray     #1                  // class com/plumejade/plumesftbcompat/storage/ItemCapabilityBridge
+       4: dup
+       5: iconst_0
+       6: getstatic     #3                  // Field INSTANCE:Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;
+       9: aastore
+      10: areturn
+
+  static {};
+    Code:
+       0: new           #1                  // class com/plumejade/plumesftbcompat/storage/ItemCapabilityBridge
+       3: dup
+       4: ldc           #132                // String INSTANCE
+       6: iconst_0
+       7: invokespecial #133                // Method "<init>":(Ljava/lang/String;I)V
+      10: putstatic     #3                  // Field INSTANCE:Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;
+      13: invokestatic  #134                // Method $values:()[Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;
+      16: putstatic     #7                  // Field $VALUES:[Lcom/plumejade/plumesftbcompat/storage/ItemCapabilityBridge;
+      19: return
+}

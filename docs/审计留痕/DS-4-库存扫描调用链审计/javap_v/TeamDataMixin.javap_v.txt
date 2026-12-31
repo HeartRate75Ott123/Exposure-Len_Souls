@@ -1,0 +1,345 @@
+Classfile jar:file:///E:/programs/PCL2/.minecraft/versions/����Ӱ�澳��Photo%20Wanderer/mods/plumes_ftb_compat-1.0.3.jar!/com/plumejade/plumesftbcompat/mixin/TeamDataMixin.class
+  Last modified 1980��2��1��; size 3293 bytes
+  SHA-256 checksum 49b62257a6fa9b11561637fa24d7672f948b8c96c059727dac5703a710d4625f
+  Compiled from "TeamDataMixin.java"
+public abstract class com.plumejade.plumesftbcompat.mixin.TeamDataMixin
+  minor version: 0
+  major version: 65
+  flags: (0x0421) ACC_PUBLIC, ACC_SUPER, ACC_ABSTRACT
+  this_class: #116                        // com/plumejade/plumesftbcompat/mixin/TeamDataMixin
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 2
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Class              #8            // dev/ftb/mods/ftbquests/quest/TeamData
+    #8 = Utf8               dev/ftb/mods/ftbquests/quest/TeamData
+    #9 = Methodref          #10.#11       // org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+   #10 = Class              #12           // org/spongepowered/asm/mixin/injection/callback/CallbackInfo
+   #11 = NameAndType        #13:#6        // cancel:()V
+   #12 = Utf8               org/spongepowered/asm/mixin/injection/callback/CallbackInfo
+   #13 = Utf8               cancel
+   #14 = Methodref          #15.#16       // com/plumejade/plumesftbcompat/util/AutoClaimContext.isCompleting:()Z
+   #15 = Class              #17           // com/plumejade/plumesftbcompat/util/AutoClaimContext
+   #16 = NameAndType        #18:#19       // isCompleting:()Z
+   #17 = Utf8               com/plumejade/plumesftbcompat/util/AutoClaimContext
+   #18 = Utf8               isCompleting
+   #19 = Utf8               ()Z
+   #20 = Methodref          #21.#22       // dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+   #21 = Class              #23           // dev/ftb/mods/ftbquests/quest/Quest
+   #22 = NameAndType        #24:#25       // getRewards:()Ljava/util/Collection;
+   #23 = Utf8               dev/ftb/mods/ftbquests/quest/Quest
+   #24 = Utf8               getRewards
+   #25 = Utf8               ()Ljava/util/Collection;
+   #26 = InterfaceMethodref #27.#28       // java/util/Collection.isEmpty:()Z
+   #27 = Class              #29           // java/util/Collection
+   #28 = NameAndType        #30:#19       // isEmpty:()Z
+   #29 = Utf8               java/util/Collection
+   #30 = Utf8               isEmpty
+   #31 = Methodref          #7.#32        // dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+   #32 = NameAndType        #33:#34       // isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+   #33 = Utf8               isCompleted
+   #34 = Utf8               (Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+   #35 = Fieldref           #36.#37       // dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+   #36 = Class              #38           // dev/ftb/mods/ftbquests/quest/ServerQuestFile
+   #37 = NameAndType        #39:#40       // INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+   #38 = Utf8               dev/ftb/mods/ftbquests/quest/ServerQuestFile
+   #39 = Utf8               INSTANCE
+   #40 = Utf8               Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+   #41 = Methodref          #36.#42       // dev/ftb/mods/ftbquests/quest/ServerQuestFile.getCurrentPlayer:()Lnet/minecraft/server/level/ServerPlayer;
+   #42 = NameAndType        #43:#44       // getCurrentPlayer:()Lnet/minecraft/server/level/ServerPlayer;
+   #43 = Utf8               getCurrentPlayer
+   #44 = Utf8               ()Lnet/minecraft/server/level/ServerPlayer;
+   #45 = InterfaceMethodref #27.#46       // java/util/Collection.iterator:()Ljava/util/Iterator;
+   #46 = NameAndType        #47:#48       // iterator:()Ljava/util/Iterator;
+   #47 = Utf8               iterator
+   #48 = Utf8               ()Ljava/util/Iterator;
+   #49 = InterfaceMethodref #50.#51       // java/util/Iterator.hasNext:()Z
+   #50 = Class              #52           // java/util/Iterator
+   #51 = NameAndType        #53:#19       // hasNext:()Z
+   #52 = Utf8               java/util/Iterator
+   #53 = Utf8               hasNext
+   #54 = InterfaceMethodref #50.#55       // java/util/Iterator.next:()Ljava/lang/Object;
+   #55 = NameAndType        #56:#57       // next:()Ljava/lang/Object;
+   #56 = Utf8               next
+   #57 = Utf8               ()Ljava/lang/Object;
+   #58 = Class              #59           // dev/ftb/mods/ftbquests/quest/reward/Reward
+   #59 = Utf8               dev/ftb/mods/ftbquests/quest/reward/Reward
+   #60 = Methodref          #58.#61       // dev/ftb/mods/ftbquests/quest/reward/Reward.getAutoClaimType:()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #61 = NameAndType        #62:#63       // getAutoClaimType:()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #62 = Utf8               getAutoClaimType
+   #63 = Utf8               ()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #64 = Fieldref           #65.#66       // dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.DISABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #65 = Class              #67           // dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim
+   #66 = NameAndType        #68:#69       // DISABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #67 = Utf8               dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim
+   #68 = Utf8               DISABLED
+   #69 = Utf8               Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #70 = Fieldref           #65.#71       // dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.ENABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #71 = NameAndType        #72:#69       // ENABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+   #72 = Utf8               ENABLED
+   #73 = Methodref          #7.#74        // dev/ftb/mods/ftbquests/quest/TeamData.claimReward:(Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/quest/reward/Reward;Z)V
+   #74 = NameAndType        #75:#76       // claimReward:(Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/quest/reward/Reward;Z)V
+   #75 = Utf8               claimReward
+   #76 = Utf8               (Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/quest/reward/Reward;Z)V
+   #77 = Fieldref           #78.#79       // com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+   #78 = Class              #80           // com/plumejade/plumesftbcompat/PlumesFTBCompat
+   #79 = NameAndType        #81:#82       // LOGGER:Lorg/slf4j/Logger;
+   #80 = Utf8               com/plumejade/plumesftbcompat/PlumesFTBCompat
+   #81 = Utf8               LOGGER
+   #82 = Utf8               Lorg/slf4j/Logger;
+   #83 = String             #84           // [{}] auto-claimed reward {} of quest {} for trigger player {}
+   #84 = Utf8               [{}] auto-claimed reward {} of quest {} for trigger player {}
+   #85 = String             #86           // plumes_ftb_compat
+   #86 = Utf8               plumes_ftb_compat
+   #87 = Fieldref           #58.#88       // dev/ftb/mods/ftbquests/quest/reward/Reward.id:J
+   #88 = NameAndType        #89:#90       // id:J
+   #89 = Utf8               id
+   #90 = Utf8               J
+   #91 = Methodref          #92.#93       // java/lang/Long.valueOf:(J)Ljava/lang/Long;
+   #92 = Class              #94           // java/lang/Long
+   #93 = NameAndType        #95:#96       // valueOf:(J)Ljava/lang/Long;
+   #94 = Utf8               java/lang/Long
+   #95 = Utf8               valueOf
+   #96 = Utf8               (J)Ljava/lang/Long;
+   #97 = Fieldref           #21.#88       // dev/ftb/mods/ftbquests/quest/Quest.id:J
+   #98 = Methodref          #99.#100      // net/minecraft/server/level/ServerPlayer.getName:()Lnet/minecraft/network/chat/Component;
+   #99 = Class              #101          // net/minecraft/server/level/ServerPlayer
+  #100 = NameAndType        #102:#103     // getName:()Lnet/minecraft/network/chat/Component;
+  #101 = Utf8               net/minecraft/server/level/ServerPlayer
+  #102 = Utf8               getName
+  #103 = Utf8               ()Lnet/minecraft/network/chat/Component;
+  #104 = InterfaceMethodref #105.#106     // net/minecraft/network/chat/Component.getString:()Ljava/lang/String;
+  #105 = Class              #107          // net/minecraft/network/chat/Component
+  #106 = NameAndType        #108:#109     // getString:()Ljava/lang/String;
+  #107 = Utf8               net/minecraft/network/chat/Component
+  #108 = Utf8               getString
+  #109 = Utf8               ()Ljava/lang/String;
+  #110 = InterfaceMethodref #111.#112     // org/slf4j/Logger.debug:(Ljava/lang/String;[Ljava/lang/Object;)V
+  #111 = Class              #113          // org/slf4j/Logger
+  #112 = NameAndType        #114:#115     // debug:(Ljava/lang/String;[Ljava/lang/Object;)V
+  #113 = Utf8               org/slf4j/Logger
+  #114 = Utf8               debug
+  #115 = Utf8               (Ljava/lang/String;[Ljava/lang/Object;)V
+  #116 = Class              #117          // com/plumejade/plumesftbcompat/mixin/TeamDataMixin
+  #117 = Utf8               com/plumejade/plumesftbcompat/mixin/TeamDataMixin
+  #118 = Utf8               Code
+  #119 = Utf8               LineNumberTable
+  #120 = Utf8               LocalVariableTable
+  #121 = Utf8               this
+  #122 = Utf8               Lcom/plumejade/plumesftbcompat/mixin/TeamDataMixin;
+  #123 = Utf8               plumesftbcompat$autoClaimForTriggerOnly
+  #124 = Utf8               (Ldev/ftb/mods/ftbquests/quest/Quest;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+  #125 = Utf8               auto
+  #126 = Utf8               notify
+  #127 = Utf8               Z
+  #128 = Utf8               reward
+  #129 = Utf8               Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+  #130 = Utf8               quest
+  #131 = Utf8               Ldev/ftb/mods/ftbquests/quest/Quest;
+  #132 = Utf8               ci
+  #133 = Utf8               Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+  #134 = Utf8               self
+  #135 = Utf8               Ldev/ftb/mods/ftbquests/quest/TeamData;
+  #136 = Utf8               trigger
+  #137 = Utf8               Lnet/minecraft/server/level/ServerPlayer;
+  #138 = Utf8               StackMapTable
+  #139 = Utf8               RuntimeVisibleAnnotations
+  #140 = Utf8               Lorg/spongepowered/asm/mixin/injection/Inject;
+  #141 = Utf8               method
+  #142 = Utf8               checkAutoCompletion
+  #143 = Utf8               at
+  #144 = Utf8               Lorg/spongepowered/asm/mixin/injection/At;
+  #145 = Utf8               value
+  #146 = Utf8               HEAD
+  #147 = Utf8               cancellable
+  #148 = Integer            1
+  #149 = Utf8               remap
+  #150 = Integer            0
+  #151 = Utf8               require
+  #152 = Utf8               SourceFile
+  #153 = Utf8               TeamDataMixin.java
+  #154 = Utf8               RuntimeInvisibleAnnotations
+  #155 = Utf8               Lorg/spongepowered/asm/mixin/Mixin;
+{
+  public com.plumejade.plumesftbcompat.mixin.TeamDataMixin();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 34: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/plumejade/plumesftbcompat/mixin/TeamDataMixin;
+
+  private void plumesftbcompat$autoClaimForTriggerOnly(dev.ftb.mods.ftbquests.quest.Quest, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    descriptor: (Ldev/ftb/mods/ftbquests/quest/Quest;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=7, locals=9, args_size=3
+         0: aload_0
+         1: checkcast     #7                  // class dev/ftb/mods/ftbquests/quest/TeamData
+         4: astore_3
+         5: aload_2
+         6: invokevirtual #9                  // Method org/spongepowered/asm/mixin/injection/callback/CallbackInfo.cancel:()V
+         9: invokestatic  #14                 // Method com/plumejade/plumesftbcompat/util/AutoClaimContext.isCompleting:()Z
+        12: ifne          16
+        15: return
+        16: aload_1
+        17: invokevirtual #20                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+        20: invokeinterface #26,  1           // InterfaceMethod java/util/Collection.isEmpty:()Z
+        25: ifne          36
+        28: aload_3
+        29: aload_1
+        30: invokevirtual #31                 // Method dev/ftb/mods/ftbquests/quest/TeamData.isCompleted:(Ldev/ftb/mods/ftbquests/quest/QuestObject;)Z
+        33: ifne          37
+        36: return
+        37: getstatic     #35                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+        40: ifnonnull     44
+        43: return
+        44: getstatic     #35                 // Field dev/ftb/mods/ftbquests/quest/ServerQuestFile.INSTANCE:Ldev/ftb/mods/ftbquests/quest/ServerQuestFile;
+        47: invokevirtual #41                 // Method dev/ftb/mods/ftbquests/quest/ServerQuestFile.getCurrentPlayer:()Lnet/minecraft/server/level/ServerPlayer;
+        50: astore        4
+        52: aload         4
+        54: ifnonnull     58
+        57: return
+        58: aload_1
+        59: invokevirtual #20                 // Method dev/ftb/mods/ftbquests/quest/Quest.getRewards:()Ljava/util/Collection;
+        62: invokeinterface #45,  1           // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+        67: astore        5
+        69: aload         5
+        71: invokeinterface #49,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+        76: ifeq          190
+        79: aload         5
+        81: invokeinterface #54,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        86: checkcast     #58                 // class dev/ftb/mods/ftbquests/quest/reward/Reward
+        89: astore        6
+        91: aload         6
+        93: invokevirtual #60                 // Method dev/ftb/mods/ftbquests/quest/reward/Reward.getAutoClaimType:()Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+        96: astore        7
+        98: aload         7
+       100: getstatic     #64                 // Field dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.DISABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+       103: if_acmpne     109
+       106: goto          69
+       109: aload         7
+       111: getstatic     #70                 // Field dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim.ENABLED:Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+       114: if_acmpne     121
+       117: iconst_1
+       118: goto          122
+       121: iconst_0
+       122: istore        8
+       124: aload_3
+       125: aload         4
+       127: aload         6
+       129: iload         8
+       131: invokevirtual #73                 // Method dev/ftb/mods/ftbquests/quest/TeamData.claimReward:(Lnet/minecraft/server/level/ServerPlayer;Ldev/ftb/mods/ftbquests/quest/reward/Reward;Z)V
+       134: getstatic     #77                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+       137: ldc           #83                 // String [{}] auto-claimed reward {} of quest {} for trigger player {}
+       139: iconst_4
+       140: anewarray     #2                  // class java/lang/Object
+       143: dup
+       144: iconst_0
+       145: ldc           #85                 // String plumes_ftb_compat
+       147: aastore
+       148: dup
+       149: iconst_1
+       150: aload         6
+       152: getfield      #87                 // Field dev/ftb/mods/ftbquests/quest/reward/Reward.id:J
+       155: invokestatic  #91                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+       158: aastore
+       159: dup
+       160: iconst_2
+       161: aload_1
+       162: getfield      #97                 // Field dev/ftb/mods/ftbquests/quest/Quest.id:J
+       165: invokestatic  #91                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+       168: aastore
+       169: dup
+       170: iconst_3
+       171: aload         4
+       173: invokevirtual #98                 // Method net/minecraft/server/level/ServerPlayer.getName:()Lnet/minecraft/network/chat/Component;
+       176: invokeinterface #104,  1          // InterfaceMethod net/minecraft/network/chat/Component.getString:()Ljava/lang/String;
+       181: aastore
+       182: invokeinterface #110,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;[Ljava/lang/Object;)V
+       187: goto          69
+       190: return
+      LineNumberTable:
+        line 40: 0
+        line 43: 5
+        line 45: 9
+        line 47: 15
+        line 49: 16
+        line 50: 36
+        line 52: 37
+        line 53: 43
+        line 56: 44
+        line 57: 52
+        line 59: 57
+        line 62: 58
+        line 63: 91
+        line 64: 98
+        line 65: 106
+        line 67: 109
+        line 68: 124
+        line 69: 134
+        line 70: 155
+        line 69: 182
+        line 71: 187
+        line 72: 190
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+           98      89     7  auto   Ldev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim;
+          124      63     8 notify   Z
+           91      96     6 reward   Ldev/ftb/mods/ftbquests/quest/reward/Reward;
+            0     191     0  this   Lcom/plumejade/plumesftbcompat/mixin/TeamDataMixin;
+            0     191     1 quest   Ldev/ftb/mods/ftbquests/quest/Quest;
+            0     191     2    ci   Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;
+            5     186     3  self   Ldev/ftb/mods/ftbquests/quest/TeamData;
+           52     139     4 trigger   Lnet/minecraft/server/level/ServerPlayer;
+      StackMapTable: number_of_entries = 10
+        frame_type = 252 /* append */
+          offset_delta = 16
+          locals = [ class dev/ftb/mods/ftbquests/quest/TeamData ]
+        frame_type = 19 /* same */
+        frame_type = 0 /* same */
+        frame_type = 6 /* same */
+        frame_type = 252 /* append */
+          offset_delta = 13
+          locals = [ class net/minecraft/server/level/ServerPlayer ]
+        frame_type = 252 /* append */
+          offset_delta = 10
+          locals = [ class java/util/Iterator ]
+        frame_type = 253 /* append */
+          offset_delta = 39
+          locals = [ class dev/ftb/mods/ftbquests/quest/reward/Reward, class dev/ftb/mods/ftbquests/quest/reward/RewardAutoClaim ]
+        frame_type = 11 /* same */
+        frame_type = 64 /* same_locals_1_stack_item */
+          stack = [ int ]
+        frame_type = 248 /* chop */
+          offset_delta = 67
+    RuntimeVisibleAnnotations:
+      0: #140(#141=[s#142],#143=[@#144(#145=s#146)],#147=Z#148,#149=Z#150,#151=I#150)
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["checkAutoCompletion"]
+          at=[@org.spongepowered.asm.mixin.injection.At(
+            value="HEAD"
+          )]
+          cancellable=true
+          remap=false
+          require=0
+        )
+}
+SourceFile: "TeamDataMixin.java"
+RuntimeInvisibleAnnotations:
+  0: #155(#145=[c#135],#149=Z#150)
+    org.spongepowered.asm.mixin.Mixin(
+      value=[class Ldev/ftb/mods/ftbquests/quest/TeamData;]
+      remap=false
+    )

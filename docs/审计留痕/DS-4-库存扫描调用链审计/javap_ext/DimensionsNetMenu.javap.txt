@@ -1,0 +1,684 @@
+Compiled from "DimensionsNetMenu.java"
+public class com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu extends com.wintercogs.beyonddimensions.common.menu.BDBaseMenu {
+  public int maxLines;
+
+  public int lineData;
+
+  public int maxLineData;
+
+  private java.lang.String searchText;
+
+  public com.wintercogs.beyonddimensions.api.storage.handler.impl.AbstractUnorderedStackHandler storage;
+
+  public com.wintercogs.beyonddimensions.common.menu.widget.ClientNetStorage clientNetStorage;
+
+  public boolean hasShiftDown;
+
+  protected int storageStartIndex;
+
+  protected int storageEndIndex;
+
+  public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENU_TYPES;
+
+  public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu>> Dimensions_Net_Menu;
+
+  public com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu(int, net.minecraft.world.entity.player.Inventory, net.minecraft.network.FriendlyByteBuf);
+    Code:
+       0: aload_0
+       1: getstatic     #1                  // Field Dimensions_Net_Menu:Ljava/util/function/Supplier;
+       4: invokeinterface #7,  1            // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
+       9: checkcast     #13                 // class net/minecraft/world/inventory/MenuType
+      12: iload_1
+      13: aload_2
+      14: new           #15                 // class com/wintercogs/beyonddimensions/api/storage/handler/impl/UnorderedStackHandlerRemoveZero
+      17: dup
+      18: getstatic     #17                 // Field com/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler$UiTimestampPolicy.NONE:Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler$UiTimestampPolicy;
+      21: invokespecial #23                 // Method com/wintercogs/beyonddimensions/api/storage/handler/impl/UnorderedStackHandlerRemoveZero."<init>":(Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler$UiTimestampPolicy;)V
+      24: invokespecial #27                 // Method "<init>":(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;)V
+      27: return
+
+  public com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu(net.minecraft.world.inventory.MenuType<?>, int, net.minecraft.world.entity.player.Inventory, com.wintercogs.beyonddimensions.api.storage.handler.impl.AbstractUnorderedStackHandler);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: aload_3
+       4: invokespecial #30                 // Method com/wintercogs/beyonddimensions/common/menu/BDBaseMenu."<init>":(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;)V
+       7: aload_0
+       8: bipush        6
+      10: putfield      #35                 // Field maxLines:I
+      13: aload_0
+      14: iconst_0
+      15: putfield      #39                 // Field lineData:I
+      18: aload_0
+      19: iconst_0
+      20: putfield      #42                 // Field maxLineData:I
+      23: aload_0
+      24: ldc           #45                 // String
+      26: putfield      #47                 // Field searchText:Ljava/lang/String;
+      29: aload_0
+      30: iconst_0
+      31: putfield      #51                 // Field hasShiftDown:Z
+      34: aload_0
+      35: getfield      #55                 // Field player:Lnet/minecraft/world/entity/player/Player;
+      38: invokevirtual #59                 // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      41: invokevirtual #65                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      44: ifeq          61
+      47: aload_0
+      48: getstatic     #71                 // Field com/wintercogs/beyonddimensions/config/CommonConfigRuntime.uiPageNum:I
+      51: putfield      #35                 // Field maxLines:I
+      54: aload_0
+      55: getstatic     #76                 // Field com/wintercogs/beyonddimensions/config/CommonConfigRuntime.uiSearch:Ljava/lang/String;
+      58: putfield      #47                 // Field searchText:Ljava/lang/String;
+      61: aload_0
+      62: aload         4
+      64: putfield      #79                 // Field storage:Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;
+      67: aload_0
+      68: getfield      #55                 // Field player:Lnet/minecraft/world/entity/player/Player;
+      71: invokevirtual #59                 // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      74: invokevirtual #65                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      77: ifeq          98
+      80: aload_0
+      81: new           #83                 // class com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage
+      84: dup
+      85: aload_0
+      86: getfield      #79                 // Field storage:Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;
+      89: invokespecial #85                 // Method com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage."<init>":(Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;)V
+      92: putfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      95: goto          103
+      98: aload_0
+      99: aconst_null
+     100: putfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+     103: aload_0
+     104: new           #92                 // class com/wintercogs/beyonddimensions/common/menu/DimensionsNetMenu$1
+     107: dup
+     108: aload_0
+     109: aload_0
+     110: aload_0
+     111: getfield      #94                 // Field slotGroupSyncs:Ljava/util/List;
+     114: invokeinterface #98,  1           // InterfaceMethod java/util/List.size:()I
+     119: aload_0
+     120: getfield      #79                 // Field storage:Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;
+     123: invokespecial #104                // Method com/wintercogs/beyonddimensions/common/menu/DimensionsNetMenu$1."<init>":(Lcom/wintercogs/beyonddimensions/common/menu/DimensionsNetMenu;Lcom/wintercogs/beyonddimensions/common/menu/BDBaseMenu;ILcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;)V
+     126: invokevirtual #107                // Method addSlotGroupSync:(Lcom/wintercogs/beyonddimensions/common/menu/widget/slot/SlotGroupSync;)V
+     129: aload_0
+     130: aload_3
+     131: invokevirtual #111                // Method addPlayerInv:(Lnet/minecraft/world/entity/player/Inventory;)V
+     134: aload_0
+     135: invokevirtual #115                // Method addStorageSlots:()V
+     138: return
+
+  protected void addStorageSlots();
+    Code:
+       0: aload_0
+       1: aload_0
+       2: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+       5: invokevirtual #123                // Method net/minecraft/core/NonNullList.size:()I
+       8: putfield      #126                // Field storageStartIndex:I
+      11: aload_0
+      12: aload_0
+      13: getfield      #126                // Field storageStartIndex:I
+      16: putfield      #129                // Field vanillaQuickMoveStartIndex:I
+      19: aload_0
+      20: getfield      #55                 // Field player:Lnet/minecraft/world/entity/player/Player;
+      23: invokevirtual #59                 // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+      26: invokevirtual #65                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      29: ifeq          118
+      32: iconst_0
+      33: istore_1
+      34: iload_1
+      35: bipush        99
+      37: if_icmpge     115
+      40: iconst_0
+      41: istore_2
+      42: iload_2
+      43: bipush        9
+      45: if_icmpge     109
+      48: new           #132                // class com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot
+      51: dup
+      52: aload_0
+      53: aload_0
+      54: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      57: iconst_m1
+      58: aload_0
+      59: getfield      #134                // Field inventoryStartIndex:I
+      62: aload_0
+      63: getfield      #137                // Field inventoryEndIndex:I
+      66: bipush        8
+      68: iload_2
+      69: bipush        18
+      71: imul
+      72: iadd
+      73: bipush        25
+      75: iload_1
+      76: bipush        18
+      78: imul
+      79: iadd
+      80: invokespecial #140                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot."<init>":(Lcom/wintercogs/beyonddimensions/common/menu/BDBaseMenu;Lcom/wintercogs/beyonddimensions/api/storage/handler/IStackHandler;IIIII)V
+      83: astore_3
+      84: iload_1
+      85: aload_0
+      86: invokevirtual #143                // Method getLines:()I
+      89: if_icmplt     97
+      92: aload_3
+      93: iconst_0
+      94: invokevirtual #146                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot.setActive:(Z)V
+      97: aload_0
+      98: aload_3
+      99: invokevirtual #150                // Method addSlot:(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
+     102: pop
+     103: iinc          2, 1
+     106: goto          42
+     109: iinc          1, 1
+     112: goto          34
+     115: goto          201
+     118: iconst_0
+     119: istore_1
+     120: iload_1
+     121: bipush        99
+     123: if_icmpge     201
+     126: iconst_0
+     127: istore_2
+     128: iload_2
+     129: bipush        9
+     131: if_icmpge     195
+     134: new           #132                // class com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot
+     137: dup
+     138: aload_0
+     139: aload_0
+     140: getfield      #79                 // Field storage:Lcom/wintercogs/beyonddimensions/api/storage/handler/impl/AbstractUnorderedStackHandler;
+     143: iconst_m1
+     144: aload_0
+     145: getfield      #134                // Field inventoryStartIndex:I
+     148: aload_0
+     149: getfield      #137                // Field inventoryEndIndex:I
+     152: bipush        8
+     154: iload_2
+     155: bipush        18
+     157: imul
+     158: iadd
+     159: bipush        25
+     161: iload_1
+     162: bipush        18
+     164: imul
+     165: iadd
+     166: invokespecial #140                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot."<init>":(Lcom/wintercogs/beyonddimensions/common/menu/BDBaseMenu;Lcom/wintercogs/beyonddimensions/api/storage/handler/IStackHandler;IIIII)V
+     169: astore_3
+     170: iload_1
+     171: aload_0
+     172: invokevirtual #143                // Method getLines:()I
+     175: if_icmplt     183
+     178: aload_3
+     179: iconst_0
+     180: invokevirtual #146                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/DisorderedStackTypedSlot.setActive:(Z)V
+     183: aload_0
+     184: aload_3
+     185: invokevirtual #150                // Method addSlot:(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
+     188: pop
+     189: iinc          2, 1
+     192: goto          128
+     195: iinc          1, 1
+     198: goto          120
+     201: aload_0
+     202: aload_0
+     203: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+     206: invokevirtual #123                // Method net/minecraft/core/NonNullList.size:()I
+     209: putfield      #154                // Field storageEndIndex:I
+     212: aload_0
+     213: aload_0
+     214: getfield      #154                // Field storageEndIndex:I
+     217: putfield      #157                // Field vanillaQuickMoveEndIndex:I
+     220: return
+
+  protected void addPlayerInv(net.minecraft.world.entity.player.Inventory);
+    Code:
+       0: aload_0
+       1: aload_0
+       2: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+       5: invokevirtual #123                // Method net/minecraft/core/NonNullList.size:()I
+       8: putfield      #134                // Field inventoryStartIndex:I
+      11: iconst_0
+      12: istore_2
+      13: iload_2
+      14: iconst_3
+      15: if_icmpge     90
+      18: iconst_0
+      19: istore_3
+      20: iload_3
+      21: bipush        9
+      23: if_icmpge     84
+      26: aload_0
+      27: new           #160                // class net/minecraft/world/inventory/Slot
+      30: dup
+      31: aload_1
+      32: iload_3
+      33: iload_2
+      34: bipush        9
+      36: imul
+      37: iadd
+      38: bipush        9
+      40: iadd
+      41: bipush        8
+      43: iload_3
+      44: bipush        18
+      46: imul
+      47: iadd
+      48: bipush        25
+      50: aload_0
+      51: invokevirtual #143                // Method getLines:()I
+      54: iconst_1
+      55: isub
+      56: bipush        18
+      58: imul
+      59: iadd
+      60: bipush        26
+      62: iadd
+      63: bipush        6
+      65: iadd
+      66: iload_2
+      67: bipush        18
+      69: imul
+      70: iadd
+      71: invokespecial #162                // Method net/minecraft/world/inventory/Slot."<init>":(Lnet/minecraft/world/Container;III)V
+      74: invokevirtual #150                // Method addSlot:(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
+      77: pop
+      78: iinc          3, 1
+      81: goto          20
+      84: iinc          2, 1
+      87: goto          13
+      90: iconst_0
+      91: istore_2
+      92: iload_2
+      93: bipush        9
+      95: if_icmpge     148
+      98: aload_0
+      99: new           #160                // class net/minecraft/world/inventory/Slot
+     102: dup
+     103: aload_1
+     104: iload_2
+     105: bipush        8
+     107: iload_2
+     108: bipush        18
+     110: imul
+     111: iadd
+     112: bipush        25
+     114: aload_0
+     115: invokevirtual #143                // Method getLines:()I
+     118: iconst_1
+     119: isub
+     120: bipush        18
+     122: imul
+     123: iadd
+     124: bipush        26
+     126: iadd
+     127: bipush        6
+     129: iadd
+     130: bipush        54
+     132: iadd
+     133: iconst_4
+     134: iadd
+     135: invokespecial #162                // Method net/minecraft/world/inventory/Slot."<init>":(Lnet/minecraft/world/Container;III)V
+     138: invokevirtual #150                // Method addSlot:(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
+     141: pop
+     142: iinc          2, 1
+     145: goto          92
+     148: aload_0
+     149: aload_0
+     150: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+     153: invokevirtual #123                // Method net/minecraft/core/NonNullList.size:()I
+     156: putfield      #137                // Field inventoryEndIndex:I
+     159: return
+
+  public void rebuildSlots();
+    Code:
+       0: iconst_0
+       1: istore_1
+       2: aload_0
+       3: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+       6: invokevirtual #165                // Method net/minecraft/core/NonNullList.iterator:()Ljava/util/Iterator;
+       9: astore_2
+      10: aload_2
+      11: invokeinterface #169,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          69
+      19: aload_2
+      20: invokeinterface #174,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #160                // class net/minecraft/world/inventory/Slot
+      28: astore_3
+      29: aload_3
+      30: instanceof    #177                // class com/wintercogs/beyonddimensions/common/menu/widget/slot/AbstractStackTypedSlot
+      33: ifeq          66
+      36: aload_3
+      37: checkcast     #177                // class com/wintercogs/beyonddimensions/common/menu/widget/slot/AbstractStackTypedSlot
+      40: astore        4
+      42: aload         4
+      44: iload_1
+      45: bipush        9
+      47: idiv
+      48: aload_0
+      49: invokevirtual #143                // Method getLines:()I
+      52: if_icmpge     59
+      55: iconst_1
+      56: goto          60
+      59: iconst_0
+      60: invokevirtual #179                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/AbstractStackTypedSlot.setActive:(Z)V
+      63: iinc          1, 1
+      66: goto          10
+      69: iconst_0
+      70: istore_2
+      71: aload_0
+      72: getfield      #134                // Field inventoryStartIndex:I
+      75: istore_3
+      76: iload_3
+      77: aload_0
+      78: getfield      #137                // Field inventoryEndIndex:I
+      81: if_icmpge     176
+      84: aload_0
+      85: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+      88: iload_3
+      89: invokevirtual #180                // Method net/minecraft/core/NonNullList.get:(I)Ljava/lang/Object;
+      92: checkcast     #160                // class net/minecraft/world/inventory/Slot
+      95: astore        4
+      97: iload_2
+      98: bipush        9
+     100: idiv
+     101: iconst_3
+     102: if_icmpge     139
+     105: aload         4
+     107: bipush        25
+     109: aload_0
+     110: invokevirtual #143                // Method getLines:()I
+     113: iconst_1
+     114: isub
+     115: bipush        18
+     117: imul
+     118: iadd
+     119: bipush        26
+     121: iadd
+     122: bipush        6
+     124: iadd
+     125: iload_2
+     126: bipush        9
+     128: idiv
+     129: bipush        18
+     131: imul
+     132: iadd
+     133: putfield      #183                // Field net/minecraft/world/inventory/Slot.y:I
+     136: goto          167
+     139: aload         4
+     141: bipush        25
+     143: aload_0
+     144: invokevirtual #143                // Method getLines:()I
+     147: iconst_1
+     148: isub
+     149: bipush        18
+     151: imul
+     152: iadd
+     153: bipush        26
+     155: iadd
+     156: bipush        6
+     158: iadd
+     159: bipush        54
+     161: iadd
+     162: iconst_4
+     163: iadd
+     164: putfield      #183                // Field net/minecraft/world/inventory/Slot.y:I
+     167: iinc          2, 1
+     170: iinc          3, 1
+     173: goto          76
+     176: return
+
+  public int getLines();
+    Code:
+       0: aload_0
+       1: getfield      #35                 // Field maxLines:I
+       4: ireturn
+
+  public void reduceLines();
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #35                 // Field maxLines:I
+       5: iconst_1
+       6: isub
+       7: putfield      #35                 // Field maxLines:I
+      10: return
+
+  public void addLines();
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #35                 // Field maxLines:I
+       5: iconst_1
+       6: iadd
+       7: putfield      #35                 // Field maxLines:I
+      10: return
+
+  public void setLines(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #35                 // Field maxLines:I
+       5: return
+
+  public void updateViewerStorage(boolean);
+    Code:
+       0: aload_0
+       1: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+       4: ifnonnull     8
+       7: return
+       8: aload_0
+       9: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      12: iload_1
+      13: invokevirtual #186                // Method com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage.resolvePendingOrAllUpdate:(Z)V
+      16: iload_1
+      17: ifne          24
+      20: aload_0
+      21: invokevirtual #189                // Method buildIndexList:()V
+      24: return
+
+  public void buildIndexList();
+    Code:
+       0: aload_0
+       1: getfield      #55                 // Field player:Lnet/minecraft/world/entity/player/Player;
+       4: invokevirtual #59                 // Method net/minecraft/world/entity/player/Player.level:()Lnet/minecraft/world/level/Level;
+       7: invokevirtual #65                 // Method net/minecraft/world/level/Level.isClientSide:()Z
+      10: ifeq          20
+      13: aload_0
+      14: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      17: ifnonnull     21
+      20: return
+      21: aload_0
+      22: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      25: getstatic     #192                // Field com/wintercogs/beyonddimensions/config/CommonConfigRuntime.uiSortButton:Lcom/wintercogs/beyonddimensions/api/ButtonState;
+      28: getstatic     #196                // Field com/wintercogs/beyonddimensions/config/CommonConfigRuntime.uiSecondSortButton:Lcom/wintercogs/beyonddimensions/api/ButtonState;
+      31: getstatic     #199                // Field com/wintercogs/beyonddimensions/config/CommonConfigRuntime.uiReverseButton:Lcom/wintercogs/beyonddimensions/api/ButtonState;
+      34: getstatic     #202                // Field com/wintercogs/beyonddimensions/api/ButtonState.ENABLED:Lcom/wintercogs/beyonddimensions/api/ButtonState;
+      37: if_acmpne     44
+      40: iconst_1
+      41: goto          45
+      44: iconst_0
+      45: invokevirtual #207                // Method com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage.buildSortedIndex:(Lcom/wintercogs/beyonddimensions/api/ButtonState;Lcom/wintercogs/beyonddimensions/api/ButtonState;Z)Ljava/util/List;
+      48: astore_1
+      49: aload_0
+      50: aload_1
+      51: invokeinterface #98,  1           // InterfaceMethod java/util/List.size:()I
+      56: invokevirtual #211                // Method updateScrollLineData:(I)V
+      59: new           #215                // class java/util/ArrayList
+      62: dup
+      63: invokespecial #217                // Method java/util/ArrayList."<init>":()V
+      66: astore_2
+      67: iconst_0
+      68: istore_3
+      69: iload_3
+      70: aload_0
+      71: invokevirtual #143                // Method getLines:()I
+      74: bipush        9
+      76: imul
+      77: if_icmpge     149
+      80: iload_3
+      81: aload_0
+      82: getfield      #39                 // Field lineData:I
+      85: bipush        9
+      87: imul
+      88: iadd
+      89: aload_1
+      90: invokeinterface #98,  1           // InterfaceMethod java/util/List.size:()I
+      95: if_icmpge     134
+      98: aload_1
+      99: iload_3
+     100: aload_0
+     101: getfield      #39                 // Field lineData:I
+     104: bipush        9
+     106: imul
+     107: iadd
+     108: invokeinterface #219,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     113: checkcast     #220                // class java/lang/Integer
+     116: invokevirtual #222                // Method java/lang/Integer.intValue:()I
+     119: istore        4
+     121: aload_2
+     122: iload         4
+     124: invokestatic  #225                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     127: invokevirtual #229                // Method java/util/ArrayList.add:(Ljava/lang/Object;)Z
+     130: pop
+     131: goto          143
+     134: aload_2
+     135: iconst_m1
+     136: invokestatic  #225                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     139: invokevirtual #229                // Method java/util/ArrayList.add:(Ljava/lang/Object;)Z
+     142: pop
+     143: iinc          3, 1
+     146: goto          69
+     149: aload_0
+     150: aload_2
+     151: invokevirtual #233                // Method loadIndexList:(Ljava/util/ArrayList;)V
+     154: return
+
+  public void loadIndexList(java.util.ArrayList<java.lang.Integer>);
+    Code:
+       0: iconst_0
+       1: istore_2
+       2: aload_0
+       3: getfield      #126                // Field storageStartIndex:I
+       6: istore_3
+       7: iload_2
+       8: aload_1
+       9: invokevirtual #237                // Method java/util/ArrayList.size:()I
+      12: if_icmpge     57
+      15: iload_3
+      16: aload_0
+      17: getfield      #154                // Field storageEndIndex:I
+      20: if_icmpge     57
+      23: aload_0
+      24: getfield      #119                // Field slots:Lnet/minecraft/core/NonNullList;
+      27: iload_3
+      28: invokevirtual #180                // Method net/minecraft/core/NonNullList.get:(I)Ljava/lang/Object;
+      31: checkcast     #177                // class com/wintercogs/beyonddimensions/common/menu/widget/slot/AbstractStackTypedSlot
+      34: aload_1
+      35: iload_2
+      36: invokevirtual #238                // Method java/util/ArrayList.get:(I)Ljava/lang/Object;
+      39: checkcast     #220                // class java/lang/Integer
+      42: invokevirtual #222                // Method java/lang/Integer.intValue:()I
+      45: invokevirtual #239                // Method com/wintercogs/beyonddimensions/common/menu/widget/slot/AbstractStackTypedSlot.setTheSlotIndex:(I)V
+      48: iinc          2, 1
+      51: iinc          3, 1
+      54: goto          7
+      57: return
+
+  public void loadSearchText(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+       4: ifnonnull     8
+       7: return
+       8: aload_0
+       9: aload_1
+      10: getstatic     #242                // Field java/util/Locale.ENGLISH:Ljava/util/Locale;
+      13: invokevirtual #248                // Method java/lang/String.toLowerCase:(Ljava/util/Locale;)Ljava/lang/String;
+      16: putfield      #47                 // Field searchText:Ljava/lang/String;
+      19: aload_0
+      20: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      23: aload_0
+      24: getfield      #47                 // Field searchText:Ljava/lang/String;
+      27: invokevirtual #254                // Method com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage.setSearchText:(Ljava/lang/String;)V
+      30: return
+
+  public void markForceAllUpdateClientView();
+    Code:
+       0: aload_0
+       1: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+       4: ifnonnull     8
+       7: return
+       8: aload_0
+       9: getfield      #88                 // Field clientNetStorage:Lcom/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage;
+      12: invokevirtual #258                // Method com/wintercogs/beyonddimensions/common/menu/widget/ClientNetStorage.markForceAllUpdate:()V
+      15: return
+
+  public void updateScrollLineData(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: bipush        9
+       4: idiv
+       5: putfield      #42                 // Field maxLineData:I
+       8: iload_1
+       9: bipush        9
+      11: irem
+      12: ifeq          25
+      15: aload_0
+      16: dup
+      17: getfield      #42                 // Field maxLineData:I
+      20: iconst_1
+      21: iadd
+      22: putfield      #42                 // Field maxLineData:I
+      25: aload_0
+      26: dup
+      27: getfield      #42                 // Field maxLineData:I
+      30: aload_0
+      31: invokevirtual #143                // Method getLines:()I
+      34: isub
+      35: putfield      #42                 // Field maxLineData:I
+      38: aload_0
+      39: aload_0
+      40: getfield      #42                 // Field maxLineData:I
+      43: iconst_0
+      44: invokestatic  #261                // Method java/lang/Math.max:(II)I
+      47: putfield      #42                 // Field maxLineData:I
+      50: aload_0
+      51: aload_0
+      52: getfield      #39                 // Field lineData:I
+      55: iconst_0
+      56: invokestatic  #261                // Method java/lang/Math.max:(II)I
+      59: putfield      #39                 // Field lineData:I
+      62: aload_0
+      63: aload_0
+      64: getfield      #39                 // Field lineData:I
+      67: aload_0
+      68: getfield      #42                 // Field maxLineData:I
+      71: invokestatic  #267                // Method java/lang/Math.min:(II)I
+      74: putfield      #39                 // Field lineData:I
+      77: return
+
+  public boolean stillValid(net.minecraft.world.entity.player.Player);
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  private static net.minecraft.world.inventory.MenuType lambda$static$0();
+    Code:
+       0: invokedynamic #270,  0            // InvokeDynamic #0:create:()Lnet/neoforged/neoforge/network/IContainerFactory;
+       5: invokestatic  #274                // InterfaceMethod net/neoforged/neoforge/common/extensions/IMenuTypeExtension.create:(Lnet/neoforged/neoforge/network/IContainerFactory;)Lnet/minecraft/world/inventory/MenuType;
+       8: areturn
+
+  static {};
+    Code:
+       0: getstatic     #279                // Field net/minecraft/core/registries/Registries.MENU:Lnet/minecraft/resources/ResourceKey;
+       3: ldc_w         #287                // String beyonddimensions
+       6: invokestatic  #289                // Method net/neoforged/neoforge/registries/DeferredRegister.create:(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;)Lnet/neoforged/neoforge/registries/DeferredRegister;
+       9: putstatic     #294                // Field MENU_TYPES:Lnet/neoforged/neoforge/registries/DeferredRegister;
+      12: getstatic     #294                // Field MENU_TYPES:Lnet/neoforged/neoforge/registries/DeferredRegister;
+      15: ldc_w         #298                // String dimensions_net_menu
+      18: invokedynamic #300,  0            // InvokeDynamic #1:get:()Ljava/util/function/Supplier;
+      23: invokevirtual #303                // Method net/neoforged/neoforge/registries/DeferredRegister.register:(Ljava/lang/String;Ljava/util/function/Supplier;)Lnet/neoforged/neoforge/registries/DeferredHolder;
+      26: putstatic     #1                  // Field Dimensions_Net_Menu:Ljava/util/function/Supplier;
+      29: return
+}

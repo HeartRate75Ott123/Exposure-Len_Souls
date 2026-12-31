@@ -1,0 +1,46 @@
+{
+  "required": false,
+  "package": "com.plumejade.lensouls.compat.confluence.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "lensouls.confluence.mixins.refmap.json",
+  "plugin": "com.plumejade.lensouls.compat.confluence.mixin.ConfluenceMixinPlugin",
+  "mixins": [
+    "ConfluenceModUtilsMixin",
+    "ConfluenceHardmodeConvertorMixin",
+    "ConfluenceHardmodeConvertorItemMixin",
+    "ConfluenceSpreadableMixin",
+    "ConfluenceGameEventMixin",
+    "ConfluenceAskForSoftcoreMixin",
+    "ConfluencePlayerUtilsMixin",
+    "ConfluencePrefixUtilsMixin",
+    "ConfluenceInventoryCleanupMixin",
+    "ConfluenceProgressionItemMixin",
+    "ConfluenceGelatinCrystalMixin",
+    "ConfluencePlanteraBulbMixin",
+    "ConfluencePathServiceMixin",
+    "ConfluenceWhipSessionMixin",
+    "ConfluenceWindStateMixin",
+    "ConfluenceEnvironmentalMachinesMixin",
+    "ConfluenceSummonerParticleDataMixin",
+    "ConfluenceFirecrackerItemMixin",
+    "ConfluencePlayerVoidVaultMixin",
+    "ConfluenceChunkDropletsMixin"
+  ],
+  "client": [
+    "client.ConfluenceGameClientEventsMixin",
+    "client.ConfluenceKeyRequestMixin",
+    "client.ConfluenceHookThrowingMixin",
+    "client.ConfluenceGunHandlerMixin",
+    "client.ConfluenceClientSoulHandlerMixin",
+    "client.ConfluenceMinecraftCleanupMixin",
+    "client.ConfluenceCreateWorldTabCleanupMixin",
+    "client.ConfluenceWorldListEntryCleanupMixin",
+    "client.ConfluenceModJeiPluginMixin",
+    "client.ConfluenceTFJeiPluginMixin",
+    "client.ConfluenceArcSurgeVfxMixin",
+    "client.ConfluenceThunderstrikeVfxMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -72,6 +72,7 @@ public class LenSoulsClient {
         modEventBus.addListener(LenSoulsClient::registerShaders);
         // 羽毛界面的圆角（SDF）shader：显式注册并打日志（自动订阅失败是静默的）
         com.plumejade.lensouls.client.feather.FeatherShaders.register(modEventBus);
+        com.plumejade.lensouls.client.menu.WandererShaders.register(modEventBus);
         modEventBus.addListener(LenSoulsClient::registerParticleProviders);
         modEventBus.addListener(LenSoulsClient::registerItemDecorations);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
@@ -137,6 +138,10 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
         // 特化版实体信息显示区 HUD（方案 A：折角战术玻璃 + 液态血条 + 4 元素着色器 + 两栏药水滚动）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.class);
+        // 汇流来世（Confluence）客户端 HUD 精简层：仅在检测到 confluence 时注册
+        if (net.neoforged.fml.ModList.get().isLoaded("confluence")) {
+            NeoForge.EVENT_BUS.register(com.plumejade.lensouls.compat.confluence.ConfluenceClientCompat.class);
+        }
         // ⑦ e5「誓约·封库」：检测到精妙背包 / 维度网络界面就自动关闭（ScreenEvent + ClientTick）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.curse.LibrarySealScreenHandler.class);
         // 断线清空诅咒镜像（含「是否装着」的 activeMask），避免跨存档 / 跨服务器残留

@@ -1,0 +1,6 @@
+Compiled from "StorageBridge.java"
+public interface com.plumejade.plumesftbcompat.storage.StorageBridge {
+  public abstract void collect(net.minecraft.server.level.ServerPlayer, java.util.function.Consumer<net.minecraft.world.item.ItemStack>);
+
+  public abstract long extractMatching(net.minecraft.server.level.ServerPlayer, java.util.function.Predicate<net.minecraft.world.item.ItemStack>, long);
+}

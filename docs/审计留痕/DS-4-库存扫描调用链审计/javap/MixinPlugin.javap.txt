@@ -1,0 +1,257 @@
+Compiled from "MixinPlugin.java"
+public class com.plumejade.plumesftbcompat.mixin.MixinPlugin implements org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin {
+  private boolean xmodCompatLoaded;
+
+  private boolean ftbQuestsLoaded;
+
+  private boolean ftbQuestsChapterPanelCompat;
+
+  public com.plumejade.plumesftbcompat.mixin.MixinPlugin();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: iconst_0
+       6: putfield      #7                  // Field xmodCompatLoaded:Z
+       9: aload_0
+      10: iconst_0
+      11: putfield      #13                 // Field ftbQuestsLoaded:Z
+      14: aload_0
+      15: iconst_0
+      16: putfield      #16                 // Field ftbQuestsChapterPanelCompat:Z
+      19: return
+
+  public void onLoad(java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #19                 // Method net/neoforged/fml/loading/FMLLoader.getLoadingModList:()Lnet/neoforged/fml/loading/LoadingModList;
+       4: ldc           #25                 // String ftbxmodcompat
+       6: invokevirtual #27                 // Method net/neoforged/fml/loading/LoadingModList.getModFileById:(Ljava/lang/String;)Lnet/neoforged/fml/loading/moddiscovery/ModFileInfo;
+       9: ifnull        16
+      12: iconst_1
+      13: goto          17
+      16: iconst_0
+      17: putfield      #7                  // Field xmodCompatLoaded:Z
+      20: aload_0
+      21: invokestatic  #19                 // Method net/neoforged/fml/loading/FMLLoader.getLoadingModList:()Lnet/neoforged/fml/loading/LoadingModList;
+      24: ldc           #33                 // String ftbquests
+      26: invokevirtual #27                 // Method net/neoforged/fml/loading/LoadingModList.getModFileById:(Ljava/lang/String;)Lnet/neoforged/fml/loading/moddiscovery/ModFileInfo;
+      29: ifnull        36
+      32: iconst_1
+      33: goto          37
+      36: iconst_0
+      37: putfield      #13                 // Field ftbQuestsLoaded:Z
+      40: invokestatic  #19                 // Method net/neoforged/fml/loading/FMLLoader.getLoadingModList:()Lnet/neoforged/fml/loading/LoadingModList;
+      43: invokevirtual #35                 // Method net/neoforged/fml/loading/LoadingModList.getMods:()Ljava/util/List;
+      46: invokeinterface #39,  1           // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+      51: invokedynamic #45,  0             // InvokeDynamic #0:test:()Ljava/util/function/Predicate;
+      56: invokeinterface #49,  2           // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+      61: invokeinterface #55,  1           // InterfaceMethod java/util/stream/Stream.findFirst:()Ljava/util/Optional;
+      66: invokedynamic #59,  0             // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+      71: invokevirtual #63                 // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+      74: ldc           #69                 // String
+      76: invokevirtual #71                 // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+      79: checkcast     #75                 // class java/lang/String
+      82: astore_2
+      83: aload_0
+      84: aload_2
+      85: sipush        2101
+      88: iconst_1
+      89: bipush        36
+      91: invokestatic  #77                 // Method isVersionAtLeast:(Ljava/lang/String;III)Z
+      94: putfield      #16                 // Field ftbQuestsChapterPanelCompat:Z
+      97: aload_0
+      98: getfield      #7                  // Field xmodCompatLoaded:Z
+     101: ifeq          119
+     104: getstatic     #81                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     107: ldc           #87                 // String [{}] FTB XMod Compat detected, quest index & reward lookup mixins will be applied
+     109: ldc           #89                 // String plumes_ftb_compat
+     111: invokeinterface #91,  3           // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;)V
+     116: goto          131
+     119: getstatic     #81                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     122: ldc           #97                 // String [{}] FTB XMod Compat not found, index/lookup mixins disabled (no effect)
+     124: ldc           #89                 // String plumes_ftb_compat
+     126: invokeinterface #99,  3           // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;)V
+     131: getstatic     #81                 // Field com/plumejade/plumesftbcompat/PlumesFTBCompat.LOGGER:Lorg/slf4j/Logger;
+     134: ldc           #102                // String [{}] FTB Quests version [{}], chapter panel animation mixin: {}
+     136: iconst_3
+     137: anewarray     #2                  // class java/lang/Object
+     140: dup
+     141: iconst_0
+     142: ldc           #89                 // String plumes_ftb_compat
+     144: aastore
+     145: dup
+     146: iconst_1
+     147: aload_2
+     148: aastore
+     149: dup
+     150: iconst_2
+     151: aload_0
+     152: getfield      #16                 // Field ftbQuestsChapterPanelCompat:Z
+     155: ifeq          163
+     158: ldc           #104                // String APPLIED
+     160: goto          165
+     163: ldc           #106                // String SKIPPED
+     165: aastore
+     166: invokeinterface #108,  3          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;[Ljava/lang/Object;)V
+     171: return
+
+  private static boolean isVersionAtLeast(java.lang.String, int, int, int);
+    Code:
+       0: aload_0
+       1: ifnull        11
+       4: aload_0
+       5: invokevirtual #111                // Method java/lang/String.isEmpty:()Z
+       8: ifeq          13
+      11: iconst_0
+      12: ireturn
+      13: aload_0
+      14: ldc           #115                // String [.\\-+_]
+      16: invokevirtual #117                // Method java/lang/String.split:(Ljava/lang/String;)[Ljava/lang/String;
+      19: astore        4
+      21: iconst_3
+      22: newarray       int
+      24: dup
+      25: iconst_0
+      26: iload_1
+      27: iastore
+      28: dup
+      29: iconst_1
+      30: iload_2
+      31: iastore
+      32: dup
+      33: iconst_2
+      34: iload_3
+      35: iastore
+      36: astore        5
+      38: iconst_0
+      39: istore        6
+      41: iload         6
+      43: aload         5
+      45: arraylength
+      46: if_icmpge     110
+      49: iload         6
+      51: aload         4
+      53: arraylength
+      54: if_icmpge     75
+      57: aload         4
+      59: iload         6
+      61: aaload
+      62: ldc           #121                // String \\D
+      64: ldc           #69                 // String
+      66: invokevirtual #123                // Method java/lang/String.replaceAll:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      69: invokestatic  #127                // Method java/lang/Integer.parseInt:(Ljava/lang/String;)I
+      72: goto          76
+      75: iconst_0
+      76: istore        7
+      78: iload         7
+      80: aload         5
+      82: iload         6
+      84: iaload
+      85: if_icmpeq     104
+      88: iload         7
+      90: aload         5
+      92: iload         6
+      94: iaload
+      95: if_icmple     102
+      98: iconst_1
+      99: goto          103
+     102: iconst_0
+     103: ireturn
+     104: iinc          6, 1
+     107: goto          41
+     110: iconst_1
+     111: ireturn
+     112: astore        4
+     114: iconst_0
+     115: ireturn
+    Exception table:
+       from    to  target type
+          13   103   112   Class java/lang/NumberFormatException
+         104   111   112   Class java/lang/NumberFormatException
+
+  public java.lang.String getRefMapperConfig();
+    Code:
+       0: aconst_null
+       1: areturn
+
+  public boolean shouldApplyMixin(java.lang.String, java.lang.String);
+    Code:
+       0: aload_2
+       1: ldc           #135                // String .RegisteredSidebarButtonAccessor
+       3: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+       6: ifeq          26
+       9: invokestatic  #19                 // Method net/neoforged/fml/loading/FMLLoader.getLoadingModList:()Lnet/neoforged/fml/loading/LoadingModList;
+      12: ldc           #141                // String ftblibrary
+      14: invokevirtual #27                 // Method net/neoforged/fml/loading/LoadingModList.getModFileById:(Ljava/lang/String;)Lnet/neoforged/fml/loading/moddiscovery/ModFileInfo;
+      17: ifnull        24
+      20: iconst_1
+      21: goto          25
+      24: iconst_0
+      25: ireturn
+      26: aload_2
+      27: ldc           #143                // String .EditObjectMessageMixin
+      29: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      32: ifne          71
+      35: aload_2
+      36: ldc           #145                // String .PlayerInventorySummaryMixin
+      38: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      41: ifne          71
+      44: aload_2
+      45: ldc           #147                // String .ItemTaskMixin
+      47: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      50: ifne          71
+      53: aload_2
+      54: ldc           #149                // String .QuestCompletionContextMixin
+      56: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      59: ifne          71
+      62: aload_2
+      63: ldc           #151                // String .TeamDataMixin
+      65: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      68: ifeq          76
+      71: aload_0
+      72: getfield      #13                 // Field ftbQuestsLoaded:Z
+      75: ireturn
+      76: aload_2
+      77: ldc           #153                // String .ChapterPanelMixin
+      79: invokevirtual #137                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      82: ifeq          90
+      85: aload_0
+      86: getfield      #16                 // Field ftbQuestsChapterPanelCompat:Z
+      89: ireturn
+      90: aload_0
+      91: getfield      #7                  // Field xmodCompatLoaded:Z
+      94: ireturn
+
+  public void acceptTargets(java.util.Set<java.lang.String>, java.util.Set<java.lang.String>);
+    Code:
+       0: return
+
+  public java.util.List<java.lang.String> getMixins();
+    Code:
+       0: aconst_null
+       1: areturn
+
+  public void preApply(java.lang.String, org.objectweb.asm.tree.ClassNode, java.lang.String, org.spongepowered.asm.mixin.extensibility.IMixinInfo);
+    Code:
+       0: return
+
+  public void postApply(java.lang.String, org.objectweb.asm.tree.ClassNode, java.lang.String, org.spongepowered.asm.mixin.extensibility.IMixinInfo);
+    Code:
+       0: return
+
+  private static java.lang.String lambda$onLoad$1(net.neoforged.fml.loading.moddiscovery.ModInfo);
+    Code:
+       0: aload_0
+       1: invokevirtual #155                // Method net/neoforged/fml/loading/moddiscovery/ModInfo.getVersion:()Lorg/apache/maven/artifact/versioning/ArtifactVersion;
+       4: invokeinterface #161,  1          // InterfaceMethod org/apache/maven/artifact/versioning/ArtifactVersion.toString:()Ljava/lang/String;
+       9: areturn
+
+  private static boolean lambda$onLoad$0(net.neoforged.fml.loading.moddiscovery.ModInfo);
+    Code:
+       0: aload_0
+       1: invokevirtual #167                // Method net/neoforged/fml/loading/moddiscovery/ModInfo.getModId:()Ljava/lang/String;
+       4: ldc           #33                 // String ftbquests
+       6: invokevirtual #170                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+       9: ireturn
+}

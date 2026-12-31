@@ -1,0 +1,62 @@
+﻿risk_id,anchor,ok,detail
+R-01,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener#slotChanged,True,class+method present
+R-01,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.mixin.PlayerInventorySummaryMixin#plumesftbcompat$includeRemoteStorages,True,class+method present
+R-01,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.StorageBridges#collectAll,True,class+method present
+R-02,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener#detect,True,class+method present
+R-02,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.PlumesFTBCompat#lambda$new$0,True,class+method present
+R-02,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.BeyondDimensionsBridge#rememberOpenMenu,True,class+method present
+R-03,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.quest.TeamData#markTaskCompleted,True,class+method present
+R-03,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener#detect,True,class+method present
+R-04,beyonddimensions-1.21.1-neoforge-0.7.24.jar::com.wintercogs.beyonddimensions.common.item.NetTerminalItem#createMenu,True,class+method present
+R-04,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.mixin.PlayerInventorySummaryMixin#lambda$plumesftbcompat$includeRemoteStorages$1,True,class+method present
+R-04,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.BeyondDimensionsBridge#getStorages,True,class+method present
+R-05,beyonddimensions-1.21.1-neoforge-0.7.24.jar::com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet#getNetFromId,True,class+method present
+R-05,beyonddimensions-1.21.1-neoforge-0.7.24.jar::com.wintercogs.beyonddimensions.common.item.NetTerminalItem#createMenu,True,class+method present
+R-05,beyonddimensions-1.21.1-neoforge-0.7.24.jar::com.wintercogs.beyonddimensions.common.item.NetedItem#getNet,True,class+method present
+R-05,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.BeyondDimensionsBridge#getStorages,True,class+method present
+R-06,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.PlumesFTBCompat#lambda$new$0,True,class+method present
+R-06,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.BeyondDimensionsBridge#lambda$findStorageFields$1,True,class+method present
+R-06,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.BeyondDimensionsBridge#rememberOpenMenu,True,class+method present
+R-07,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.quest.TeamData#addProgress,True,class+method present
+R-07,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.mixin.ItemTaskMixin#plumesftbcompat$submitOnce,True,class+method present
+R-08,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.mixin.ItemTaskMixin#consumeFromInventory,True,class+method present
+R-08,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge#getCarriers,True,class+method present
+R-08,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:91,True,line 91 of 156
+R-09,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge#collect,True,class+method present
+R-09,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.ItemCapabilityBridge#extractMatching,True,class+method present
+R-10,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.quest.TeamData#markTaskCompleted,True,class+method present
+R-10,ftb-quests-neoforge-2101.1.36.jar::dev.ftb.mods.ftbquests.util.PlayerInventorySummary#build,True,class+method present
+R-10,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.mixin.PlayerInventorySummaryMixin#lambda$plumesftbcompat$includeRemoteStorages$1,True,class+method present
+R-11,beyonddimensions-1.21.1-neoforge-0.7.24.jar::com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet#getPlayers,True,class+method present
+R-11,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:283,True,line 283 of 362
+R-11,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:194,True,line 194 of 526
+R-11,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:302,True,line 302 of 526
+R-12,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:224,True,line 224 of 526
+R-12,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:231,True,line 231 of 526
+R-12,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:237,True,line 237 of 526
+R-13,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:136,True,line 136 of 526
+R-13,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:140,True,line 140 of 526
+R-13,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:463,True,line 463 of 526
+R-14,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:118,True,line 118 of 526
+R-14,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:124,True,line 124 of 526
+R-14,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:56,True,line 56 of 156
+R-14,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:62,True,line 62 of 156
+R-15,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:127,True,line 127 of 156
+R-15,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:60,True,line 60 of 156
+R-15,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:91,True,line 91 of 156
+R-16,src/main/java/com/plumejade/lensouls/gui/ReinforceMenu.java:171,True,line 171 of 251
+R-16,src/main/java/com/plumejade/lensouls/gui/ReinforceMenu.java:192,True,line 192 of 251
+R-16,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:48,True,line 48 of 156
+R-17,src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java:102,True,line 102 of 1640
+R-17,src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java:1480,True,line 1480 of 1640
+R-17,src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java:389,True,line 389 of 1640
+R-17,src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java:98,True,line 98 of 1640
+R-18,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:114,True,line 114 of 362
+R-18,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:149,True,line 149 of 362
+R-18,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:229,True,line 229 of 362
+R-18,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:256,True,line 256 of 362
+R-19,plumes_ftb_compat-1.0.3.jar::com.plumejade.plumesftbcompat.storage.StorageBridges#collectAll,True,class+method present
+R-19,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:256,True,line 256 of 362
+R-19,src/main/java/com/plumejade/lensouls/reinforce/ReinforceInventoryScanner.java:66,True,line 66 of 156
+R-20,src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java:233,True,line 233 of 362
+R-20,src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java:178,True,line 178 of 526

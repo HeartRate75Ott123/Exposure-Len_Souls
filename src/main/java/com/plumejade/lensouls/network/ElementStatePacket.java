@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * S2C：同步实体元素活性（bits 0..3）与元素抑制（bits 4..7）的视觉状态及本次刷新掩码。
  * <ul>
  *   <li>{@code mask}：当前生效的效果位图；</li>
- *   <li>{@code refreshMask}：本次新增/有效刷新的效果位图（客户端用于批准非玩家生物的 5 秒限时展示窗口）。</li>
+ *   <li>{@code refreshMask}：本次新增/有效刷新的效果位图（保留网络格式，燃魂显示只读取当前状态）。</li>
  * </ul>
  */
 public record ElementStatePacket(int entityId, int mask, int refreshMask) implements CustomPacketPayload {
@@ -70,6 +70,6 @@ public record ElementStatePacket(int entityId, int mask, int refreshMask) implem
 
     public static void handle(ElementStatePacket packet, IPayloadContext context) {
         context.enqueueWork(() -> com.plumejade.lensouls.client.fx.ElementAuraRenderer.sync(
-                packet.entityId, packet.mask, packet.refreshMask));
+                packet.entityId, packet.mask));
     }
 }

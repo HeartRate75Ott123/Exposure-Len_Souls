@@ -1,0 +1,101 @@
+Compiled from "CachedTextOverlay.java"
+public class com.plumejade.plumesftbcompat.client.CachedTextOverlay implements dev.ftb.mods.ftblibrary.api.sidebar.ButtonOverlayRender {
+  private final java.util.function.Supplier<java.lang.String> supplier;
+
+  private final long intervalMillis;
+
+  private java.lang.String cachedText;
+
+  private long nextCheck;
+
+  public com.plumejade.plumesftbcompat.client.CachedTextOverlay(java.util.function.Supplier<java.lang.String>, long);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: ldc           #7                  // String
+       7: putfield      #9                  // Field cachedText:Ljava/lang/String;
+      10: aload_0
+      11: aload_1
+      12: putfield      #15                 // Field supplier:Ljava/util/function/Supplier;
+      15: aload_0
+      16: lload_2
+      17: putfield      #19                 // Field intervalMillis:J
+      20: return
+
+  public void render(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.gui.Font, int);
+    Code:
+       0: invokestatic  #23                 // Method net/minecraft/Util.getMillis:()J
+       3: lstore        4
+       5: lload         4
+       7: aload_0
+       8: getfield      #29                 // Field nextCheck:J
+      11: lsub
+      12: lconst_0
+      13: lcmp
+      14: iflt          65
+      17: lload         4
+      19: aload_0
+      20: getfield      #29                 // Field nextCheck:J
+      23: lcmp
+      24: iflt          65
+      27: aload_0
+      28: aload_0
+      29: getfield      #15                 // Field supplier:Ljava/util/function/Supplier;
+      32: invokeinterface #32,  1           // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
+      37: checkcast     #38                 // class java/lang/String
+      40: putfield      #9                  // Field cachedText:Ljava/lang/String;
+      43: goto          54
+      46: astore        6
+      48: aload_0
+      49: ldc           #7                  // String
+      51: putfield      #9                  // Field cachedText:Ljava/lang/String;
+      54: aload_0
+      55: lload         4
+      57: aload_0
+      58: getfield      #19                 // Field intervalMillis:J
+      61: ladd
+      62: putfield      #29                 // Field nextCheck:J
+      65: aload_0
+      66: getfield      #9                  // Field cachedText:Ljava/lang/String;
+      69: invokevirtual #42                 // Method java/lang/String.isEmpty:()Z
+      72: ifne          128
+      75: aload_2
+      76: aload_0
+      77: getfield      #9                  // Field cachedText:Ljava/lang/String;
+      80: invokevirtual #46                 // Method net/minecraft/client/gui/Font.width:(Ljava/lang/String;)I
+      83: istore        6
+      85: getstatic     #52                 // Field dev/ftb/mods/ftblibrary/icon/Color4I.LIGHT_RED:Ldev/ftb/mods/ftblibrary/icon/Color4I;
+      88: aload_1
+      89: iload_3
+      90: iload         6
+      92: isub
+      93: iconst_m1
+      94: iload         6
+      96: iconst_1
+      97: iadd
+      98: bipush        9
+     100: invokevirtual #58                 // Method dev/ftb/mods/ftblibrary/icon/Color4I.draw:(Lnet/minecraft/client/gui/GuiGraphics;IIII)V
+     103: aload_1
+     104: aload_2
+     105: aload_0
+     106: getfield      #9                  // Field cachedText:Ljava/lang/String;
+     109: iload_3
+     110: iload         6
+     112: isub
+     113: iconst_1
+     114: iadd
+     115: iconst_0
+     116: iconst_m1
+     117: invokevirtual #62                 // Method net/minecraft/client/gui/GuiGraphics.drawString:(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)I
+     120: pop
+     121: fconst_1
+     122: fconst_1
+     123: fconst_1
+     124: fconst_1
+     125: invokestatic  #68                 // Method com/mojang/blaze3d/systems/RenderSystem.setShaderColor:(FFFF)V
+     128: return
+    Exception table:
+       from    to  target type
+          27    43    46   Class java/lang/Exception
+}

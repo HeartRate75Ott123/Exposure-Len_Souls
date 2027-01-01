@@ -335,8 +335,208 @@ public final class SurveyUiKit {
     }
 
     public static float approach(float cur, float target, float speed, float dt) {
-        float t = Math.max(0f, Math.min(1f, speed * dt));
-        return cur + (target - cur) * t;
+        if (Math.abs(target - cur) < 0.0005f) return target;
+        float k = 1f - (float) Math.exp(-Math.max(0f, speed) * Math.max(0f, dt));
+        float next = cur + (target - cur) * k;
+        return Math.abs(target - next) < 0.0005f ? target : next;
+    }
+
+    // ===== 阻尼弹簧（支持速度继承与随时打断，帧率无关半隐式欧拉子步进） =====
+
+    public static final class Spring {
+        private float value;
+        private float velocity;
+        private float target;
+        private final float stiffness;
+        private final float damping;
+
+        public Spring(float initial, float stiffness, float damping) {
+            this.value = initial;
+            this.target = initial;
+            this.velocity = 0f;
+            this.stiffness = stiffness;
+            this.damping = damping;
+        }
+
+        /** 游标、滑块、分页胶囊：干脆利落、无多余回摆。 */
+        public static Spring snappy(float initial) {
+            return new Spring(initial, 380f, 36f);
+        }
+
+        /** 面板抬升、卡片浮起、长距离滑移：柔和顺滑。 */
+        public static Spring smooth(float initial) {
+            return new Spring(initial, 260f, 32f);
+        }
+
+        /** 按钮按压回弹、收藏角标轻弹：短促有触感。 */
+        public static Spring tactile(float initial) {
+            return new Spring(initial, 520f, 38f);
+        }
+
+        /** 滚动与顶底橡皮筋回弹。 */
+        public static Spring scroll(float initial) {
+            return new Spring(initial, 220f, 29.5f);
+        }
+
+        public void setTarget(float t) {
+            this.target = t;
+        }
+
+        public void snap(float v) {
+            this.value = v;
+            this.target = v;
+            this.velocity = 0f;
+        }
+
+        public void impulse(float dv) {
+            this.velocity += dv;
+        }
+
+        public float step(float dt) {
+            float rem = Math.max(0f, Math.min(0.05f, dt));
+            while (rem > 0f) {
+                float h = Math.min(0.004f, rem);
+                float acc = stiffness * (target - value) - damping * velocity;
+                velocity += acc * h;
+                value += velocity * h;
+                rem -= h;
+            }
+            if (Math.abs(target - value) < 0.001f && Math.abs(velocity) < 0.01f) {
+                value = target;
+                velocity = 0f;
+            }
+            return value;
+        }
+
+        public float value() {
+            return value;
+        }
+
+        public float target() {
+            return target;
+        }
+
+        public float velocity() {
+            return velocity;
+        }
+
+        public boolean isSettled() {
+            return value == target && velocity == 0f;
+        }
+
+        /** 静止且接近整数时自动对齐整数像素，保证文字锐利不发糊。 */
+        public float displayValue() {
+            float r = Math.round(value);
+            if (isSettled() && Math.abs(value - r) < 0.02f) return r;
+            return value;
+        }
+    }
+
+    // ===== 亚像素变换与平滑控件助手 =====
+
+    public static void withTranslate(GuiGraphics g, float dx, float dy, Runnable draw) {
+        if (Math.abs(dx) < 0.001f && Math.abs(dy) < 0.001f) {
+            draw.run();
+            return;
+        }
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(dx, dy, 0.0f);
+        draw.run();
+        pose.popPose();
+    }
+
+    public static void withScaleAround(GuiGraphics g, float cx, float cy, float scale, Runnable draw) {
+        if (Math.abs(scale - 1.0f) < 0.001f) {
+            draw.run();
+            return;
+        }
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(cx, cy, 0.0f);
+        pose.scale(scale, scale, 1.0f);
+        pose.translate(-cx, -cy, 0.0f);
+        draw.run();
+        pose.popPose();
+    }
+
+    /** 平面动效复选框：平滑底色/描边过渡 + 对勾轻弹缩放。返回总宽度。 */
+    public static int drawCheckboxAnimated(GuiGraphics g, Font font, int x, int y, int h,
+                                           Component label, float checkAnim, float hoverAnim, float alpha) {
+        float c = clamp01(checkAnim);
+        float hv = clamp01(hoverAnim);
+        int boxSize = 10;
+        int by = y + (h - boxSize) / 2;
+
+        int fillCol = lerpColor(MATTE, lerpColor(COBALT, COBALT_HOVER, hv), c);
+        g.fill(x, by, x + boxSize, by + boxSize, withAlpha(fillCol, alpha));
+        if (c < 0.99f) {
+            int outCol = lerpColor(lerpColor(MUTED, COBALT, hv), COBALT, c);
+            g.renderOutline(x, by, boxSize, boxSize, withAlpha(outCol, alpha * (1f - c * 0.5f)));
+        }
+        if (c > 0.05f) {
+            float s = 0.6f + 0.4f * easeOutQuart(c);
+            withScaleAround(g, x + 5f, by + 5f, s, () ->
+                    drawCheck(g, x + 5, by + 5, withAlpha(WHITE, alpha * c)));
+        }
+        int tx = x + boxSize + 5;
+        int textCol = lerpColor(MUTED, INK, Math.max(c, hv));
+        drawTextAlpha(g, font, label, tx, y + (h - 8) / 2, withAlpha(textCol, alpha));
+        return boxSize + 5 + font.width(label);
+    }
+
+    /** 平滑返回锚点：悬停箭头左滑 -2px、方格平滑变色、按下微缩回弹。返回总宽度。 */
+    public static int drawBackAnchorAnimated(GuiGraphics g, Font font, int x, int y, int h,
+                                             Component label, float hoverAnim, float pressAnim,
+                                             float alpha, boolean enabled) {
+        float hv = enabled ? clamp01(hoverAnim) : 0f;
+        float pr = enabled ? clamp01(pressAnim) : 0f;
+        int sqBg = !enabled ? RECESS : lerpColor(INK, COBALT, hv);
+        int arrowCol = !enabled ? SOFT : WHITE;
+        int textCol = !enabled ? SOFT : lerpColor(INK, COBALT, hv);
+
+        float scale = 1f - 0.05f * pr;
+        withScaleAround(g, x + h * 0.5f, y + h * 0.5f, scale, () -> {
+            g.fill(x, y, x + h, y + h, withAlpha(sqBg, alpha));
+            withTranslate(g, -2.0f * hv, 0f, () ->
+                    drawLeftArrow(g, x + h / 2, y + h / 2, withAlpha(arrowCol, alpha)));
+        });
+        int tx = x + h + 8;
+        drawTextAlpha(g, font, label, tx, y + (h - 8) / 2, withAlpha(textCol, alpha));
+        return h + 8 + font.width(label) + 4;
+    }
+
+    /** 自适应平滑滚动条：常态细窄（baseW），悬停/拖动右缘锚定平滑加宽 +2px，支持橡皮筋压缩与亚像素滑块。 */
+    public static void drawScrollbarSmooth(GuiGraphics g, int x, int y, int h, float baseW,
+                                           float hoverAnim, float scroll, float maxScroll,
+                                           float overscroll, float viewportRatio, float alpha) {
+        if (h <= 0 || baseW <= 0f || maxScroll <= 0f) return;
+        float hv = clamp01(hoverAnim);
+        float w = baseW + 2.0f * hv;
+        float rightEdge = x + baseW;
+        int ix = Math.round(rightEdge - w);
+        int iw = Math.max(2, Math.round(w));
+        g.fill(ix, y, ix + iw, y + h, withAlpha(lerpColor(0xFFDDE4EE, HAIRLINE, hv), alpha));
+
+        int baseThumbH = Math.max(16, Math.min(h, Math.round(h * viewportRatio)));
+        float absOver = Math.abs(overscroll);
+        float compress = Math.max(0.65f, 1f - Math.min(1f, absOver / 36f) * 0.25f);
+        int thumbH = Math.max(12, Math.round(baseThumbH * compress));
+        float travel = Math.max(0f, h - thumbH);
+        float thumbFY;
+        if (overscroll < 0f) {
+            thumbFY = y;
+        } else if (overscroll > 0f) {
+            thumbFY = y + travel;
+        } else {
+            float ratio = Math.max(0f, Math.min(1f, scroll / maxScroll));
+            thumbFY = y + ratio * travel;
+        }
+        int baseY = (int) Math.floor(thumbFY);
+        float fracY = thumbFY - baseY;
+        int thumbCol = lerpColor(0xFFA9BCD8, COBALT_HOVER, Math.max(0.35f, hv));
+        withTranslate(g, 0f, fracY, () ->
+                g.fill(ix, baseY, ix + iw, baseY + thumbH, withAlpha(thumbCol, alpha)));
     }
 
     // ===== 平面动效缓动与色彩工具（无渐变、无光晕、无模糊） =====

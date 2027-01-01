@@ -68,6 +68,8 @@ public class LenSouls {
         // 轻出身与教学维度进度附件
         com.plumejade.lensouls.combat.origin.OriginAttachments.register(modEventBus);
         com.plumejade.lensouls.training.TrainingAttachments.register(modEventBus);
+        // 补给测绘（抽卡）保底进度附件
+        com.plumejade.lensouls.gacha.GachaPityAttachments.register(modEventBus);
         ModEntities.register(modEventBus);
         // ---- 季沧癸·海洋族冒险家·扭曲：实体、音效与终焉五指悬庭结构 ----
         com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
@@ -152,7 +154,6 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.handler.SoulSeverHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.ability.handler.CameraLoginHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.PhotographEffectRegistry.class);
-        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.TrophyModifierHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.BossPhotoProjHelper.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.PhotoSpecialEffects.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.PhotoSetEffects.class);
@@ -295,6 +296,7 @@ public class LenSouls {
         com.plumejade.lensouls.training.TrainingManager.clearAll();
         com.plumejade.lensouls.boss.MistHealSoftCapHandler.clearAll();
         com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.clearAll();
+        com.plumejade.lensouls.gacha.GachaPoolLoader.clearAll();
     }
 
     /**
@@ -322,6 +324,7 @@ public class LenSouls {
         event.addListener(new com.plumejade.lensouls.combat.CombatTierLoader());
         event.addListener(new com.plumejade.lensouls.boss.BossToughnessLoader());
         event.addListener(new com.plumejade.lensouls.config.PhotoDefLoader());
+        event.addListener(new com.plumejade.lensouls.gacha.GachaPoolLoader());
     }
 
     /**

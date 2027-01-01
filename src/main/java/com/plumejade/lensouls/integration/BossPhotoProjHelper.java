@@ -108,6 +108,10 @@ public class BossPhotoProjHelper {
      * 一旦某个非标记弹幕（第三方模组的激光/法阵）混进来形成回环，这里会先熔断，
      * 而不是让实体数量指数爆炸后再由韧性检查/网络同步去撞空指针。
      */
+    private static final int TRIGGER_DEDUP_TICKS = 3;
+    private static final double RANGED_BARRAGE_ATK_CAP = 100.0;
+    private static final ThreadLocal<Double> CURRENT_BASE_ATK = new ThreadLocal<>();
+
     private static final int ROLL_WINDOW_TICKS = 10;
     private static final int ROLL_BUDGET = 24;
     /** UUID → [窗口起点 gameTime, 本窗口已用额度]（仅服务端主线程访问） */
@@ -151,7 +155,7 @@ public class BossPhotoProjHelper {
     /** 每次完整挥砍开始调用（由 Player#attack / BetterCombat handleAttackRequest mixin 触发）。
      *  {@code hitTarget} 为本次被攻击的实体（可为 null：空挥/BetterCombat 路径无目标时退化为最近敌人）。 */
     public static void onSwing(ServerPlayer player, Entity hitTarget) {
-        trigger(player, hitTarget, false);
+        trigger(player, hitTarget, false, 0f);
     }
 
     /** 虚与实 SWITCH_SALVO 联动：切入红槽时免费齐射一次弹幕（跳过概率与精力拦截）。 */
@@ -205,11 +209,11 @@ public class BossPhotoProjHelper {
         if (com.plumejade.lensouls.util.PhotoProjMarker.isBarrageDamage(event.getSource())
                 || com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.isInBarrageDamage()) return;
         if (!com.plumejade.lensouls.damage.RangedAttackHelper.isRanged(event.getSource())) return;
-        trigger(player, event.getEntity(), true);
+        trigger(player, event.getEntity(), true, event.getOriginalDamage());
     }
 
     /** 弹幕判定核心：挥击与远程命中共用同一套 3 tick 去重 + 攻速/RPM 归一化触发概率。 */
-    private static void trigger(ServerPlayer player, Entity hitTarget, boolean isRanged) {
+    private static void trigger(ServerPlayer player, Entity hitTarget, boolean isRanged, float triggerRawDamage) {
         // 玩家用 B 键关掉弹幕：B 键开关的唯一收口点。
         // 放在最前面（早于去重与限流），关闭时连掷骰额度都不消耗——否则关着也在烧配额，
         // 重新打开时窗口已经被占满。套装额外弹幕与法师胸针必触发都在 triggerInner 里，
@@ -222,14 +226,14 @@ public class BossPhotoProjHelper {
         long now = player.level().getGameTime();
         // 去重：BetterCombat 命中时会同时走原版 attack 与 handleAttackRequest，3 tick 内只触发一次
         Long last = LAST_SWING.get(player.getUUID());
-        if (last != null && now - last < 3) return;
+        if (last != null && now - last < TRIGGER_DEDUP_TICKS) return;
         // 高频触发保护（熔断）：异常增殖时先掐掉触发，避免实体/网络/韧性检查被灌爆
         if (!consumeRollBudget(player, now)) return;
         LAST_SWING.put(player.getUUID(), now);
 
         IN_TRIGGER.set(true);
         try {
-            triggerInner(player, hitTarget, isRanged);
+            triggerInner(player, hitTarget, isRanged, triggerRawDamage);
         } finally {
             IN_TRIGGER.set(false);
         }
@@ -257,7 +261,7 @@ public class BossPhotoProjHelper {
     }
 
     /** 真正的触发逻辑（已在外层完成重入/去重/限流）。 */
-    private static void triggerInner(ServerPlayer player, Entity hitTarget, boolean isRanged) {
+    private static void triggerInner(ServerPlayer player, Entity hitTarget, boolean isRanged, float triggerRawDamage) {
         LivingEntity target = hitTarget instanceof LivingEntity le ? le : null;
 
         // 「玩家刚打中的目标」：在掷骰之前记录，所以即使这一刀没掷中弹幕概率，
@@ -295,59 +299,69 @@ public class BossPhotoProjHelper {
         boolean hasOvercharge = mutators.contains(com.plumejade.lensouls.barrage.BarrageMutator.OVERCHARGE);
         long now = player.level().getGameTime();
 
-        float procCoeff = com.plumejade.lensouls.combat.ProcCoefficientHelper.compute(player, isRanged);
+        double meleeAtk = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double effectiveAtk = (isRanged && Float.isFinite(triggerRawDamage) && triggerRawDamage > 0f)
+                ? Math.max(meleeAtk, Math.min(triggerRawDamage, RANGED_BARRAGE_ATK_CAP))
+                : meleeAtk;
+
+        float procCoeff = com.plumejade.lensouls.combat.ProcCoefficientHelper.computeForBarrage(player, isRanged, TRIGGER_DEDUP_TICKS);
         int startIdx = Math.floorMod(ROUND_ROBIN_INDEX.getOrDefault(player.getUUID(), 0), candidates.size());
         int fired = 0;
         int n = candidates.size();
-        for (int step = 0; step < n && fired < maxSlots; step++) {
-            String id = candidates.get((startIdx + step) % n);
-            var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
-            var bdef = pd != null ? pd.barrage() : null;
-            Float legacyChance = TRIGGER.get(id);
-            float chance = bdef != null ? bdef.chance() : (legacyChance != null ? legacyChance : 0f);
-            if (chance <= 0f) continue;
+        CURRENT_BASE_ATK.set(effectiveAtk);
+        try {
+            for (int step = 0; step < n && fired < maxSlots; step++) {
+                String id = candidates.get((startIdx + step) % n);
+                var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+                var bdef = pd != null ? pd.barrage() : null;
+                Float legacyChance = TRIGGER.get(id);
+                float chance = bdef != null ? bdef.chance() : (legacyChance != null ? legacyChance : 0f);
+                if (chance <= 0f) continue;
 
-            // 单弹幕独立 ICD
-            int icd = bdef != null ? Math.max(1, bdef.icdTicks()) : 15;
-            String icdKey = player.getUUID() + "|" + id;
-            Long lastFire = PER_BARRAGE_ICD.get(icdKey);
-            if (lastFire != null && now - lastFire < icd && now >= lastFire) continue;
+                // 单弹幕独立 ICD
+                int icd = bdef != null ? Math.max(1, bdef.icdTicks()) : 15;
+                String icdKey = player.getUUID() + "|" + id;
+                Long lastFire = PER_BARRAGE_ICD.get(icdKey);
+                if (lastFire != null && now - lastFire < icd && now >= lastFire) continue;
 
-            float effChance = Math.min(1.0f, chance * procCoeff);
-            if (!broochForce && player.getRandom().nextFloat() >= effChance) continue;
+                float effChance = Math.min(1.0f, chance * procCoeff);
+                if (!broochForce && player.getRandom().nextFloat() >= effChance) continue;
 
-            // 滑翔伞精力闭环（不足硬拦截；模组缺席时放行）
-            float baseCost = bdef != null ? bdef.staminaCost() : 160f;
-            double effCost = baseCost * costMult * ((hasFocus && fired >= 1) ? 0.55 : 1.0);
-            boolean overcharged = false;
-            if (ParagliderStamina.available()) {
-                double cur = ParagliderStamina.current(player);
-                double max = ParagliderStamina.max(player);
-                if (Double.isFinite(cur) && Double.isFinite(max) && max > 0.0) {
-                    if (hasOvercharge && cur / max >= 0.70 && cur >= effCost * 1.5) {
-                        effCost *= 1.5;
-                        overcharged = true;
+                // 滑翔伞精力闭环（不足硬拦截；模组缺席时放行）
+                float baseCost = bdef != null ? bdef.staminaCost() : 160f;
+                double effCost = baseCost * costMult * ((hasFocus && fired >= 1) ? 0.55 : 1.0);
+                boolean overcharged = false;
+                if (ParagliderStamina.available()) {
+                    double cur = ParagliderStamina.current(player);
+                    double max = ParagliderStamina.max(player);
+                    if (Double.isFinite(cur) && Double.isFinite(max) && max > 0.0) {
+                        if (hasOvercharge && cur / max >= 0.70 && cur >= effCost * 1.5) {
+                            effCost *= 1.5;
+                            overcharged = true;
+                        }
+                        if (cur < effCost) {
+                            continue; // 精力不足硬拦截，不发射
+                        }
+                        ParagliderStamina.consume(player, effCost);
                     }
-                    if (cur < effCost) {
-                        continue; // 精力不足硬拦截，不发射
-                    }
-                    ParagliderStamina.consume(player, effCost);
                 }
-            }
 
-            PER_BARRAGE_ICD.put(icdKey, now);
-            if (legacyChance != null) {
-                fireBossSkill(player, id, target);
-                for (int k = 0; k < barrageExtra; k++) {
-                    player.getPersistentData().putFloat("lensouls:barrage_dmg_mult", barrageDmg);
+                PER_BARRAGE_ICD.put(icdKey, now);
+                if (legacyChance != null) {
                     fireBossSkill(player, id, target);
+                    for (int k = 0; k < barrageExtra; k++) {
+                        player.getPersistentData().putFloat("lensouls:barrage_dmg_mult", barrageDmg);
+                        fireBossSkill(player, id, target);
+                    }
+                    if (barrageExtra > 0) player.getPersistentData().remove("lensouls:barrage_dmg_mult");
+                } else if (bdef != null) {
+                    com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.execute(
+                            player, bdef, target, mutators, (float) effCost, overcharged, effectiveAtk);
                 }
-                if (barrageExtra > 0) player.getPersistentData().remove("lensouls:barrage_dmg_mult");
-            } else if (bdef != null) {
-                com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.execute(
-                        player, bdef, target, mutators, (float) effCost, overcharged);
+                fired++;
             }
-            fired++;
+        } finally {
+            CURRENT_BASE_ATK.remove();
         }
         ROUND_ROBIN_INDEX.put(player.getUUID(), (startIdx + 1) % n);
     }
@@ -920,11 +934,17 @@ public class BossPhotoProjHelper {
         markPercentAndSpawn(beam);
     }
 
-    /** 弹幕基础伤害 = 玩家攻击面板（ATTACK_DAMAGE 属性值，已含力量/武器等加成）；受 barrage_dmg 倍率影响 */
+    /** 弹幕基础伤害 = max(近战面板, 远程触发原始伤害[封顶100]) × BARRAGE_DAMAGE 属性 × 套装倍率 */
     private static float playerFinalDamage(ServerPlayer player) {
-        float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        float m = player.getPersistentData().getFloat("lensouls:barrage_dmg_mult");
-        return m > 0 ? base * m : base;
+        Double overrideAtk = CURRENT_BASE_ATK.get();
+        double base = (overrideAtk != null && Double.isFinite(overrideAtk) && overrideAtk > 0.0)
+                ? overrideAtk
+                : player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double barrageAttr = player.getAttributeValue(com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_DAMAGE);
+        if (!Double.isFinite(barrageAttr) || barrageAttr <= 0.0) barrageAttr = 1.0;
+        float setMult = player.getPersistentData().getFloat("lensouls:barrage_dmg_mult");
+        double total = base * barrageAttr * (setMult > 0f ? setMult : 1.0);
+        return (float) Math.max(1.0, total);
     }
 
     /** 光束起点相对眼睛的横向偏移（格）：往玩家右手挪，让相机不再正好压在光束轴上 */

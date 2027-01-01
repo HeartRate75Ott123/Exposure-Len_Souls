@@ -165,7 +165,8 @@ public class PhotographEffectRegistry {
                 "§a挥击/远程命中时 10% 概率在自身周围召唤 3 枚 末影水晶（持续 2 秒）",
                 "§a末影水晶：存在期间每 tick 恢复 0.5% 最大生命（单次合计 20%）",
                 "§a末影水晶无法被破坏，也不会爆炸伤到你或地形",
-                "§a佩戴时免疫 摔落 伤害");
+                "§a佩戴时免疫 摔落 伤害",
+                "§a削韧伤害 +3.0");
         // 幻术师：幻影围攻。刻意与唤魔者零重叠（唤魔者 = 魔法增伤/减伤 + 近战减伤 + 尖牙弹幕）
         potion("minecraft:illusioner", "minecraft:night_vision", 0,
                 "§a挥击/远程命中时 12% 概率在敌人身边召唤 3 只 幻影幻翼（持续 5 秒）",
@@ -319,7 +320,7 @@ public class PhotographEffectRegistry {
         add("legendary_monsters:lava_eater", "§a赋予 火焰免疫 效果", "§c你受到的 冰冻 伤害 +12%");
         add("legendary_monsters:overgrown_colossus", "§a赋予 再生1 效果", "");
         add("legendary_monsters:endersent", "§a你受到的魔法伤害 -12%", "§c近战伤害 -5%");
-        add("legendary_monsters:the_obliterator", "§a你受到的所有来源伤害 -10%", "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光", "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；每段判定造成 等同攻击面板 + 目标最大生命 2% 的伤害");
+        add("legendary_monsters:the_obliterator", "§a你受到的所有来源伤害 -10%", "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光", "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；每段判定造成 等同攻击面板 + 目标最大生命 2% 的伤害", "§a削韧白霸体间隔 -15%");
         add("legendary_monsters:frostbitten_golem", "§a免疫 冰冻 伤害", "§c你受到的 火 伤害 +12%");
         add("legendary_monsters:withered_abomination","§a免疫 凋零 伤害", "§c你受到的治疗量 -10%");
         add("legendary_monsters:skeletosaurus", "§a免疫 箭矢/弹射物 伤害", "");

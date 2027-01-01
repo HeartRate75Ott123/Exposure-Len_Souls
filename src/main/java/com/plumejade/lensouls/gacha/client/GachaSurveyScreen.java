@@ -1,0 +1,1174 @@
+package com.plumejade.lensouls.gacha.client;
+
+import com.plumejade.lensouls.client.ui.SurveyUiKit;
+import com.plumejade.lensouls.client.ui.SurveyUiKit.Spring;
+import com.plumejade.lensouls.client.ui.SurveyUiSounds;
+import com.plumejade.lensouls.gacha.GachaDrawRequestPacket;
+import com.plumejade.lensouls.gacha.GachaDrawResultPacket;
+import com.plumejade.lensouls.gacha.GachaDrawResultPacket.RolledItem;
+import com.plumejade.lensouls.gacha.GachaOpenPacket;
+import com.plumejade.lensouls.gacha.GachaOpenPacket.EntrySnapshot;
+import com.plumejade.lensouls.gacha.GachaOpenPacket.PoolSnapshot;
+import com.plumejade.lensouls.gacha.GachaRarity;
+import com.plumejade.lensouls.item.ModItems;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.NotNull;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * 补给测绘（动态阶段抽卡）界面 —— 白雾测绘风。
+ * <p>
+ * 严格遵循 {@code lensouls-survey-ui} 规范并复用 {@link SurveyUiKit} 与 {@link SurveyUiSounds}：
+ * <ul>
+ *   <li>纯色浅雾底 {@code #F2F5F9}、零渐变、零光晕、零框套框</li>
+ *   <li>左栏无框切池（左→右实心群青扫色 + {@code >>} 位移）</li>
+ *   <li>中栏奖池物品网格（底缘 2px 品级色条 + 惯性滚动 + 细窄平滑滚动条）</li>
+ *   <li>右栏渐进式披露详情 + 史诗/传说双层保底进度条</li>
+ *   <li>三态流转：PREVIEW → ROLLING（Arc-Quest 式横向卷轴减速）→ RESULT（单抽/十连错峰揭晓）</li>
+ * </ul>
+ */
+@OnlyIn(Dist.CLIENT)
+public class GachaSurveyScreen extends Screen {
+
+    private enum Phase { PREVIEW, ROLLING, RESULT }
+
+    private static final float OPEN_MS = 180f;
+    private static final float ROLL_DURATION_MS = 2350f;
+    private static final float RESULT_STAGGER_MS = 45f;
+    private static final int ROLL_STRIP_LEN = 56;
+    private static final int ROLL_TARGET_IDX = 44;
+
+    private static final int PRESS_NONE = 0;
+    private static final int PRESS_SINGLE = 1;
+    private static final int PRESS_TEN = 2;
+    private static final int PRESS_BACK = 3;
+    private static final int PRESS_CLOSE = 4;
+    private static final int PRESS_AGAIN = 5;
+    private static final int PRESS_RETURN = 6;
+
+    private static final class PoolRuntime {
+        final PoolSnapshot snap;
+        int epicPity;
+        int legendaryPity;
+        int totalDraws;
+
+        PoolRuntime(PoolSnapshot snap) {
+            this.snap = snap;
+            this.epicPity = snap.epicPity();
+            this.legendaryPity = snap.legendaryPity();
+            this.totalDraws = snap.totalDraws();
+        }
+    }
+
+    private final int unlockedStage;
+    private int tickets;
+    private final List<PoolRuntime> pools = new ArrayList<>();
+    private final ItemStack ticketIconStack;
+
+    // 状态
+    private Phase phase = Phase.PREVIEW;
+    private int poolIndex = 0;
+    private boolean skipAnim = false;
+    private boolean showLocked = false;
+    private boolean waitingServer = false;
+    private int lastDrawCount = 1;
+    private String selectedEntryId = null;
+    private String hoveredEntryId = null;
+    private String toastText = null;
+    private int toastColor = SurveyUiKit.CRIMSON;
+    private long toastUntilMs = 0L;
+
+    // 动效
+    private final long openMs;
+    private long lastFrameMs;
+    private final float[] poolSweep;
+    private final Spring poolHoverY = Spring.snappy(0f);
+    private float poolHoverAlpha = 0f;
+    private int lastPoolHoverIdx = -1;
+    private boolean poolHoverInit = false;
+
+    private final Map<String, Float> cellHoverMap = new HashMap<>();
+    private float detailAnim = 1f;
+    private String lastDetailId = null;
+    private float gridRefreshAnim = 1f;
+
+    // 惯性滚动
+    private float targetScroll = 0f;
+    private float visualScroll = 0f;
+    private float overscroll = 0f;
+    private float sbHoverAnim = 0f;
+    private boolean sbDragging = false;
+    private double sbGrabOffset = 0;
+
+    // 控件动画
+    private float chkSkipAnim = 0f, chkSkipHover = 0f;
+    private float chkLockAnim = 0f, chkLockHover = 0f;
+    private float singleHover = 0f, tenHover = 0f, backHover = 0f, closeHover = 0f;
+    private float againHover = 0f, returnHover = 0f;
+    private final Spring singlePress = Spring.tactile(0f);
+    private final Spring tenPress = Spring.tactile(0f);
+    private final Spring backPress = Spring.tactile(0f);
+    private final Spring againPress = Spring.tactile(0f);
+    private final Spring returnPress = Spring.tactile(0f);
+    private int pressedControl = PRESS_NONE;
+    private int lastHoverKey = -1;
+
+    // ROLLING 轨道状态
+    private record StripCard(ItemStack stack, GachaRarity rarity, boolean isTarget) {}
+    private final List<StripCard> rollStrip = new ArrayList<>();
+    private long rollStartMs = 0L;
+    private int lastTickCard = -1;
+    private RolledItem featuredResult = null;
+    private List<RolledItem> resultItems = List.of();
+    private long resultStartMs = 0L;
+
+    // 布局参数
+    private int margin, contentW;
+    private int headerY, headerH;
+    private int bodyTop, bodyBottom, bodyH;
+    private int leftX, leftW, sep1X;
+    private int gridX, gridW, sep2X;
+    private int rightX, rightW;
+    private int footerY, footerH;
+    private int chkSkipX, chkSkipW, chkLockX, chkLockW, closeX, closeY;
+    private int backX, backW, singleX, singleW, tenX, tenW, btnY, btnH;
+    private int cellSize, cellGap, cols;
+    private float maxScroll = 0f;
+    private int againX, againW, returnX, returnW, resultBtnY, resultBtnH;
+
+    public GachaSurveyScreen(GachaOpenPacket packet) {
+        super(Component.translatable("gui.lensouls.gacha.title"));
+        this.unlockedStage = Math.max(1, Math.min(5, packet.unlockedStage()));
+        this.tickets = Math.max(0, packet.tickets());
+        for (PoolSnapshot ps : packet.pools()) {
+            this.pools.add(new PoolRuntime(ps));
+        }
+        this.poolSweep = new float[Math.max(1, pools.size())];
+        if (!pools.isEmpty()) this.poolSweep[0] = 1f;
+        this.ticketIconStack = new ItemStack(ModItems.GACHA_TICKET.get());
+        this.openMs = Util.getMillis();
+        this.lastFrameMs = this.openMs;
+        selectDefaultEntry();
+        SurveyUiSounds.playOpen();
+    }
+
+    private PoolRuntime currentPool() {
+        if (pools.isEmpty()) return null;
+        return pools.get(Math.max(0, Math.min(pools.size() - 1, poolIndex)));
+    }
+
+    private List<EntrySnapshot> visibleEntries() {
+        PoolRuntime pr = currentPool();
+        if (pr == null) return List.of();
+        if (showLocked) return pr.snap.entries();
+        List<EntrySnapshot> out = new ArrayList<>();
+        for (EntrySnapshot e : pr.snap.entries()) {
+            if (!e.locked()) out.add(e);
+        }
+        return out;
+    }
+
+    private void selectDefaultEntry() {
+        List<EntrySnapshot> list = visibleEntries();
+        selectedEntryId = list.isEmpty() ? null : list.get(0).id();
+        lastDetailId = selectedEntryId;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.margin = SurveyUiKit.contentMarginX(this.width);
+        this.contentW = SurveyUiKit.contentWidth(this.width);
+
+        this.headerY = 12;
+        this.headerH = 22;
+        this.footerH = 24;
+        this.footerY = this.height - 12 - footerH;
+        this.bodyTop = headerY + headerH + 10;
+        this.bodyBottom = footerY - 12;
+        this.bodyH = Math.max(96, bodyBottom - bodyTop);
+
+        int sepGap = Math.max(12, Math.min(18, contentW / 32));
+        this.leftX = margin;
+        this.leftW = Math.max(78, Math.min(108, Math.round(contentW * 0.175f)));
+        this.sep1X = leftX + leftW + sepGap / 2;
+
+        this.rightW = Math.max(134, Math.min(182, Math.round(contentW * 0.285f)));
+        this.rightX = margin + contentW - rightW;
+        this.sep2X = rightX - sepGap / 2;
+
+        this.gridX = sep1X + sepGap / 2;
+        this.gridW = Math.max(120, (sep2X - sepGap / 2) - gridX);
+
+        this.cellGap = 6;
+        int targetCell = gridW >= 260 ? 36 : 30;
+        this.cols = Math.max(3, (gridW + cellGap) / (targetCell + cellGap));
+        this.cellSize = Math.max(24, Math.min(40, (gridW - (cols - 1) * cellGap - 10) / cols));
+
+        // 顶栏右侧复选框与关闭按钮
+        this.closeY = headerY + 3;
+        this.closeX = margin + contentW - 16;
+        Component lockLabel = Component.translatable("gui.lensouls.gacha.show_locked");
+        Component skipLabel = Component.translatable("gui.lensouls.gacha.skip_anim");
+        this.chkSkipW = 15 + font.width(skipLabel);
+        this.chkSkipX = closeX - 10 - chkSkipW;
+        this.chkLockW = 15 + font.width(lockLabel);
+        this.chkLockX = chkSkipX - 12 - chkLockW;
+
+        // 底栏
+        this.backX = margin;
+        this.backW = footerH + 8 + font.width(Component.translatable("gui.lensouls.gacha.back")) + 4;
+        this.btnH = 22;
+        this.btnY = footerY + 1;
+        this.tenW = Math.max(96, font.width(Component.translatable("gui.lensouls.gacha.draw_ten", 10)) + 24);
+        this.singleW = Math.max(78, font.width(Component.translatable("gui.lensouls.gacha.draw_one", 1)) + 20);
+        this.tenX = margin + contentW - tenW;
+        this.singleX = tenX - 8 - singleW;
+
+        // 结算按钮
+        this.resultBtnH = 22;
+        this.resultBtnY = footerY + 1;
+        this.againW = 104;
+        this.returnW = 92;
+        int totalResBtnW = againW + 10 + returnW;
+        this.returnX = (this.width - totalResBtnW) / 2;
+        this.againX = returnX + returnW + 10;
+
+        recalcScrollBounds();
+    }
+
+    private void recalcScrollBounds() {
+        List<EntrySnapshot> list = visibleEntries();
+        int rows = list.isEmpty() ? 0 : (list.size() + cols - 1) / cols;
+        int totalH = rows * (cellSize + cellGap) - (rows > 0 ? cellGap : 0) + 4;
+        this.maxScroll = Math.max(0f, totalH - bodyH);
+        this.targetScroll = Math.max(0f, Math.min(maxScroll, targetScroll));
+        this.visualScroll = Math.max(0f, Math.min(maxScroll, visualScroll));
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void renderBackground(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // 自定义纯色浅雾底，禁用原版暗色模糊
+    }
+
+    public void onDrawResult(GachaDrawResultPacket packet) {
+        waitingServer = false;
+        this.tickets = Math.max(0, packet.ticketsLeft());
+        for (PoolRuntime pr : pools) {
+            if (pr.snap.id().equals(packet.poolId())) {
+                pr.epicPity = packet.epicPity();
+                pr.legendaryPity = packet.legendaryPity();
+                pr.totalDraws = packet.totalDraws();
+                break;
+            }
+        }
+
+        if (!packet.ok() || packet.results().isEmpty()) {
+            String key = packet.errorKey().isEmpty() ? "message.lensouls.gacha.invalid_request" : packet.errorKey();
+            showToast(Component.translatable(key).getString(), SurveyUiKit.CRIMSON);
+            SurveyUiSounds.playClose();
+            return;
+        }
+
+        this.resultItems = packet.results();
+        this.featuredResult = resultItems.stream()
+                .max(Comparator.comparingInt(RolledItem::rarityOrdinal))
+                .orElse(resultItems.get(0));
+
+        if (skipAnim) {
+            enterResultPhase();
+        } else {
+            buildRollStrip();
+            this.phase = Phase.ROLLING;
+            this.rollStartMs = Util.getMillis();
+            this.lastTickCard = -1;
+            SurveyUiSounds.playSwitch();
+        }
+    }
+
+    private void buildRollStrip() {
+        rollStrip.clear();
+        PoolRuntime pr = currentPool();
+        List<EntrySnapshot> candidates = new ArrayList<>();
+        if (pr != null) {
+            for (EntrySnapshot e : pr.snap.entries()) {
+                if (!e.locked() && e.weight() > 0) candidates.add(e);
+            }
+        }
+        Random rng = new Random();
+        for (int i = 0; i < ROLL_STRIP_LEN; i++) {
+            if (i == ROLL_TARGET_IDX && featuredResult != null) {
+                rollStrip.add(new StripCard(
+                        featuredResult.stack().copyWithCount(1),
+                        GachaRarity.byOrdinalSafe(featuredResult.rarityOrdinal()),
+                        true));
+            } else if (!candidates.isEmpty()) {
+                EntrySnapshot pick = weightedPickPreview(candidates, rng);
+                rollStrip.add(new StripCard(
+                        pick.previewStack(),
+                        GachaRarity.byOrdinalSafe(pick.rarityOrdinal()),
+                        false));
+            } else if (featuredResult != null) {
+                rollStrip.add(new StripCard(
+                        featuredResult.stack().copyWithCount(1),
+                        GachaRarity.byOrdinalSafe(featuredResult.rarityOrdinal()),
+                        false));
+            }
+        }
+    }
+
+    private static EntrySnapshot weightedPickPreview(List<EntrySnapshot> list, Random rng) {
+        int sum = 0;
+        for (EntrySnapshot e : list) sum += Math.max(1, e.weight());
+        int r = rng.nextInt(Math.max(1, sum));
+        for (EntrySnapshot e : list) {
+            int w = Math.max(1, e.weight());
+            if (r < w) return e;
+            r -= w;
+        }
+        return list.get(list.size() - 1);
+    }
+
+    private void enterResultPhase() {
+        this.phase = Phase.RESULT;
+        this.resultStartMs = Util.getMillis();
+        GachaRarity top = featuredResult != null ? GachaRarity.byOrdinalSafe(featuredResult.rarityOrdinal()) : GachaRarity.COMMON;
+        if (top.level() >= GachaRarity.EPIC.level()) {
+            SurveyUiSounds.playConfirm();
+        } else {
+            SurveyUiSounds.playTap();
+        }
+    }
+
+    private void showToast(String text, int color) {
+        this.toastText = text;
+        this.toastColor = color;
+        this.toastUntilMs = Util.getMillis() + 2200L;
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        long now = Util.getMillis();
+        float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
+        lastFrameMs = now;
+        float openT = SurveyUiKit.easeOutQuart((now - openMs) / OPEN_MS);
+
+        SurveyUiKit.fillBackdrop(g, width, height);
+
+        // 边缘极淡星盘装饰弧线（单轴 1px 极淡，无网格无光晕）
+        drawHeader(g, mouseX, mouseY, dt, openT);
+
+        switch (phase) {
+            case PREVIEW -> renderPreview(g, mouseX, mouseY, dt, openT);
+            case ROLLING -> renderRolling(g, now, openT);
+            case RESULT -> renderResult(g, mouseX, mouseY, dt, now, openT);
+        }
+
+        // 顶部提示条（仅出错或系统反馈时出现，互斥简洁）
+        if (toastText != null && now < toastUntilMs) {
+            float fade = Math.min(1f, (toastUntilMs - now) / 350f);
+            int tw = font.width(toastText) + 18;
+            int tx = (width - tw) / 2;
+            int ty = headerY + headerH + 6;
+            g.fill(tx, ty, tx + tw, ty + 16, SurveyUiKit.withAlpha(SurveyUiKit.INK, fade * 0.92f));
+            g.fill(tx, ty, tx + 3, ty + 16, SurveyUiKit.withAlpha(toastColor, fade));
+            SurveyUiKit.drawTextAlpha(g, font, toastText, tx + 9, ty + 4, SurveyUiKit.withAlpha(SurveyUiKit.WHITE, fade));
+        } else if (toastText != null && now >= toastUntilMs) {
+            toastText = null;
+        }
+    }
+
+    private void drawHeader(GuiGraphics g, int mouseX, int mouseY, float dt, float openT) {
+        int lineY = headerY + headerH + 2;
+        int hx = margin;
+        int titleCol = SurveyUiKit.withAlpha(SurveyUiKit.INK, openT);
+        SurveyUiKit.drawScaledStringAlpha(g, font, Component.translatable("gui.lensouls.gacha.title"),
+                hx, headerY + 3, 1.35f, titleCol);
+        int titleW = Math.round(font.width(Component.translatable("gui.lensouls.gacha.title")) * 1.35f);
+
+        // 全屏唯一极淡英文辅助词
+        SurveyUiKit.drawTextAlpha(g, font, "SUPPLY", hx + titleW + 8, headerY + 8,
+                SurveyUiKit.withAlpha(SurveyUiKit.SOFT, openT));
+
+        // 当前阶段读数
+        int stageX = hx + titleW + 8 + font.width("SUPPLY") + 10;
+        String stageTxt = "S" + unlockedStage;
+        int stW = font.width(stageTxt) + 10;
+        g.fill(stageX, headerY + 4, stageX + stW, headerY + 18, SurveyUiKit.withAlpha(SurveyUiKit.INK, openT));
+        SurveyUiKit.drawTextAlpha(g, font, stageTxt, stageX + 5, headerY + 7,
+                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, openT));
+
+        // 签券图标与余额
+        int tkX = stageX + stW + 10;
+        g.renderItem(ticketIconStack, tkX, headerY + 2);
+        String tkTxt = String.valueOf(tickets);
+        SurveyUiKit.drawTextAlpha(g, font, tkTxt, tkX + 18, headerY + 7,
+                SurveyUiKit.withAlpha(tickets > 0 ? SurveyUiKit.INK : SurveyUiKit.CRIMSON, openT));
+
+        // 仅在预览态显示复选框
+        if (phase == Phase.PREVIEW) {
+            boolean hvLock = SurveyUiKit.isOver(mouseX, mouseY, chkLockX, headerY + 1, chkLockW, headerH);
+            boolean hvSkip = SurveyUiKit.isOver(mouseX, mouseY, chkSkipX, headerY + 1, chkSkipW, headerH);
+            chkLockHover = SurveyUiKit.approach(chkLockHover, hvLock ? 1f : 0f, 16f, dt);
+            chkSkipHover = SurveyUiKit.approach(chkSkipHover, hvSkip ? 1f : 0f, 16f, dt);
+            chkLockAnim = SurveyUiKit.approach(chkLockAnim, showLocked ? 1f : 0f, 16f, dt);
+            chkSkipAnim = SurveyUiKit.approach(chkSkipAnim, skipAnim ? 1f : 0f, 16f, dt);
+
+            SurveyUiKit.drawCheckboxAnimated(g, font, chkLockX, headerY + 1, headerH,
+                    Component.translatable("gui.lensouls.gacha.show_locked"), chkLockAnim, chkLockHover, openT);
+            SurveyUiKit.drawCheckboxAnimated(g, font, chkSkipX, headerY + 1, headerH,
+                    Component.translatable("gui.lensouls.gacha.skip_anim"), chkSkipAnim, chkSkipHover, openT);
+        }
+
+        // 关闭按钮
+        boolean hvClose = SurveyUiKit.isOver(mouseX, mouseY, closeX - 2, closeY - 2, 20, 20);
+        closeHover = SurveyUiKit.approach(closeHover, hvClose ? 1f : 0f, 18f, dt);
+        int xCol = SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, closeHover);
+        if (closeHover > 0.05f) {
+            g.fill(closeX - 1, closeY - 1, closeX + 15, closeY + 15,
+                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, closeHover * openT));
+        }
+        SurveyUiKit.drawCloseX(g, closeX + 7, closeY + 7, SurveyUiKit.withAlpha(xCol, openT));
+
+        SurveyUiKit.hLine(g, margin, margin + contentW, lineY, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+    }
+
+    private void renderPreview(GuiGraphics g, int mouseX, int mouseY, float dt, float openT) {
+        PoolRuntime pr = currentPool();
+        if (pr == null) return;
+
+        // 分割线
+        SurveyUiKit.vLine(g, sep1X, bodyTop, bodyBottom, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+        SurveyUiKit.vLine(g, sep2X, bodyTop, bodyBottom, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+
+        // 1. 左栏：无框切池（左→右实心群青扫色 + >>）
+        int rowH = 28;
+        int rowGap = 6;
+        int hovPoolIdx = -1;
+        for (int i = 0; i < pools.size(); i++) {
+            int ry = bodyTop + i * (rowH + rowGap);
+            if (SurveyUiKit.isOver(mouseX, mouseY, leftX, ry, leftW, rowH)) {
+                hovPoolIdx = i;
+            }
+        }
+        if (hovPoolIdx >= 0 && hovPoolIdx != lastPoolHoverIdx) {
+            SurveyUiSounds.playHover(hovPoolIdx * 0.03f);
+            if (!poolHoverInit) {
+                poolHoverY.snap(bodyTop + hovPoolIdx * (rowH + rowGap));
+                poolHoverInit = true;
+            }
+        }
+        lastPoolHoverIdx = hovPoolIdx;
+        if (hovPoolIdx >= 0) {
+            poolHoverY.setTarget(bodyTop + hovPoolIdx * (rowH + rowGap));
+            poolHoverAlpha = SurveyUiKit.approach(poolHoverAlpha, 1f, 18f, dt);
+        } else {
+            poolHoverAlpha = SurveyUiKit.approach(poolHoverAlpha, 0f, 14f, dt);
+        }
+        if (poolHoverAlpha > 0.02f) {
+            float hy = poolHoverY.step(dt);
+            SurveyUiKit.fillChamfer(g, leftX, Math.round(hy), leftW, rowH, 6,
+                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, poolHoverAlpha * openT));
+        }
+
+        for (int i = 0; i < pools.size(); i++) {
+            PoolRuntime item = pools.get(i);
+            int ry = bodyTop + i * (rowH + rowGap);
+            boolean sel = i == poolIndex;
+            boolean hv = i == hovPoolIdx;
+            poolSweep[i] = SurveyUiKit.approach(poolSweep[i], sel ? 1f : 0f, 16f, dt);
+            if (poolSweep[i] > 0.01f) {
+                SurveyUiKit.fillChamferSweep(g, leftX, ry, leftW, rowH, 6, poolSweep[i],
+                        SurveyUiKit.withAlpha(SurveyUiKit.COBALT, openT));
+            }
+            int txtCol = SurveyUiKit.lerpColor(hv ? SurveyUiKit.INK : SurveyUiKit.MUTED, SurveyUiKit.WHITE, poolSweep[i]);
+            String idxStr = String.format(Locale.ROOT, "%02d", i + 1);
+            SurveyUiKit.drawTextAlpha(g, font, idxStr, leftX + 7, ry + 10,
+                    SurveyUiKit.withAlpha(sel ? 0xFFB8CEFC : SurveyUiKit.SOFT, openT));
+            String title = Component.translatable(item.snap.titleKey()).getString();
+            SurveyUiKit.drawTextAlpha(g, font, SurveyUiKit.ellipsize(font, title, leftW - 36),
+                    leftX + 24, ry + 10, SurveyUiKit.withAlpha(txtCol, openT));
+            if (sel || hv) {
+                int shift = Math.round(3f * Math.max(poolSweep[i], hv ? 0.6f : 0f));
+                SurveyUiKit.drawTextAlpha(g, font, ">>", leftX + leftW - 16 + shift, ry + 10,
+                        SurveyUiKit.withAlpha(txtCol, openT * (sel ? 1f : 0.6f)));
+            }
+        }
+
+        // 左栏底部极简池统计
+        int unlockedCount = 0;
+        for (EntrySnapshot e : pr.snap.entries()) if (!e.locked()) unlockedCount++;
+        String poolStat = unlockedCount + " / " + pr.snap.entries().size();
+        SurveyUiKit.drawTextAlpha(g, font, poolStat, leftX + 2, bodyBottom - 10,
+                SurveyUiKit.withAlpha(SurveyUiKit.SOFT, openT));
+
+        // 2. 中栏：奖池物品网格（惯性滚动）
+        List<EntrySnapshot> list = visibleEntries();
+        targetScroll = Math.max(0f, Math.min(maxScroll, targetScroll));
+        if (Math.abs(overscroll) > 0.1f) {
+            overscroll = SurveyUiKit.approach(overscroll, 0f, 16f, dt);
+        } else {
+            overscroll = 0f;
+        }
+        visualScroll = SurveyUiKit.approach(visualScroll, targetScroll, 18f, dt);
+        gridRefreshAnim = SurveyUiKit.approach(gridRefreshAnim, 1f, 12f, dt);
+
+        hoveredEntryId = null;
+        g.enableScissor(gridX, bodyTop, gridX + gridW, bodyBottom);
+        float scrollOff = visualScroll + overscroll;
+        for (int i = 0; i < list.size(); i++) {
+            EntrySnapshot e = list.get(i);
+            int col = i % cols;
+            int row = i / cols;
+            int cx = gridX + col * (cellSize + cellGap);
+            int cy = Math.round(bodyTop + 2 + row * (cellSize + cellGap) - scrollOff);
+            if (cy + cellSize < bodyTop - 4 || cy > bodyBottom + 4) continue;
+
+            boolean hv = SurveyUiKit.isOver(mouseX, mouseY, gridX, bodyTop, gridW, bodyH)
+                    && SurveyUiKit.isOver(mouseX, mouseY, cx, cy, cellSize, cellSize);
+            if (hv) hoveredEntryId = e.id();
+            boolean sel = e.id().equals(selectedEntryId);
+            float hAnim = SurveyUiKit.approach(cellHoverMap.getOrDefault(e.id(), 0f), (hv || sel) ? 1f : 0f, 18f, dt);
+            cellHoverMap.put(e.id(), hAnim);
+
+            GachaRarity rarity = GachaRarity.byOrdinalSafe(e.rarityOrdinal());
+            int bg = e.locked()
+                    ? SurveyUiKit.RECESS
+                    : SurveyUiKit.lerpColor(SurveyUiKit.MATTE, rarity.softBg(), hAnim * 0.55f);
+            float lift = -1.5f * hAnim;
+            int dy = Math.round(cy + lift);
+
+            g.fill(cx, dy, cx + cellSize, dy + cellSize, SurveyUiKit.withAlpha(bg, openT * gridRefreshAnim));
+            // 底部 2px 品级色条（代替繁琐边框）
+            int barCol = e.locked() ? SurveyUiKit.SOFT : rarity.color();
+            g.fill(cx, dy + cellSize - 2, cx + cellSize, dy + cellSize, SurveyUiKit.withAlpha(barCol, openT * gridRefreshAnim));
+            if (sel) {
+                g.renderOutline(cx, dy, cellSize, cellSize, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, openT));
+            } else if (hv) {
+                g.renderOutline(cx, dy, cellSize, cellSize, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+            }
+
+            // 居中渲染真实物品图标
+            int ix = cx + (cellSize - 16) / 2;
+            int iy = dy + (cellSize - 16) / 2 - 1;
+            g.renderItem(e.previewStack(), ix, iy);
+
+            // 未解锁条目右上角极简阶段标识（仅异常态贴标）
+            if (e.locked()) {
+                String tag = "S" + e.minStage();
+                SurveyUiKit.drawScaledStringAlpha(g, font, tag, cx + cellSize - Math.round(font.width(tag) * 0.72f) - 2,
+                        dy + 2, 0.72f, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, openT));
+            } else if (e.maxCount() > 1) {
+                String cnt = e.minCount() == e.maxCount() ? String.valueOf(e.minCount()) : e.maxCount() + "";
+                SurveyUiKit.drawScaledStringAlpha(g, font, cnt, cx + cellSize - Math.round(font.width(cnt) * 0.72f) - 2,
+                        dy + cellSize - 9, 0.72f, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, openT));
+            }
+        }
+        g.disableScissor();
+
+        // 细窄平滑滚动条
+        boolean sbHot = maxScroll > 0f && SurveyUiKit.isOver(mouseX, mouseY, gridX + gridW - 8, bodyTop, 10, bodyH);
+        sbHoverAnim = SurveyUiKit.approach(sbHoverAnim, (sbHot || sbDragging) ? 1f : 0f, 16f, dt);
+        float vpRatio = maxScroll <= 0f ? 1f : (float) bodyH / (bodyH + maxScroll);
+        SurveyUiKit.drawScrollbarSmooth(g, gridX + gridW - 4, bodyTop, bodyH, 3f,
+                sbHoverAnim, visualScroll, maxScroll, overscroll, vpRatio, openT);
+
+        // 3. 右栏：池说明 + 双层保底 + 当前聚焦物品详情（渐进式披露）
+        drawRightDetail(g, pr, list, dt, openT);
+
+        // 4. 底栏：返回锚点 + 单抽 / 十连按钮
+        drawFooterPreview(g, pr, mouseX, mouseY, dt, openT);
+    }
+
+    private void drawRightDetail(GuiGraphics g, PoolRuntime pr, List<EntrySnapshot> list, float dt, float openT) {
+        int rx = rightX;
+        int ry = bodyTop;
+
+        // 池说明
+        String desc = Component.translatable(pr.snap.subtitleKey()).getString();
+        SurveyUiKit.drawTextAlpha(g, font, SurveyUiKit.ellipsize(font, desc, rightW),
+                rx, ry, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, openT));
+        ry += 14;
+
+        // 双层保底读数（干净纯色进度条）
+        if (pr.snap.epicThreshold() > 0) {
+            String epLabel = Component.translatable("gui.lensouls.gacha.pity_epic").getString();
+            String epNum = pr.epicPity + " / " + pr.snap.epicThreshold();
+            SurveyUiKit.drawTextAlpha(g, font, epLabel, rx, ry, SurveyUiKit.withAlpha(SurveyUiKit.INK, openT));
+            SurveyUiKit.drawTextAlpha(g, font, epNum, rx + rightW - font.width(epNum), ry,
+                    SurveyUiKit.withAlpha(GachaRarity.EPIC.color(), openT));
+            ry += 10;
+            SurveyUiKit.drawProgressBar(g, rx, ry, rightW, 3,
+                    (float) pr.epicPity / Math.max(1, pr.snap.epicThreshold()),
+                    SurveyUiKit.HAIRLINE, GachaRarity.EPIC.color());
+            ry += 8;
+        }
+        if (pr.snap.legendaryThreshold() > 0) {
+            String lgLabel = Component.translatable("gui.lensouls.gacha.pity_legendary").getString();
+            String lgNum = pr.legendaryPity + " / " + pr.snap.legendaryThreshold();
+            SurveyUiKit.drawTextAlpha(g, font, lgLabel, rx, ry, SurveyUiKit.withAlpha(SurveyUiKit.INK, openT));
+            SurveyUiKit.drawTextAlpha(g, font, lgNum, rx + rightW - font.width(lgNum), ry,
+                    SurveyUiKit.withAlpha(GachaRarity.LEGENDARY.color(), openT));
+            ry += 10;
+            SurveyUiKit.drawProgressBar(g, rx, ry, rightW, 3,
+                    (float) pr.legendaryPity / Math.max(1, pr.snap.legendaryThreshold()),
+                    SurveyUiKit.HAIRLINE, GachaRarity.LEGENDARY.color());
+            ry += 10;
+        }
+
+        SurveyUiKit.hLine(g, rx, rx + rightW, ry, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+        ry += 10;
+
+        String focusId = hoveredEntryId != null ? hoveredEntryId : selectedEntryId;
+        if (focusId != null && !focusId.equals(lastDetailId)) {
+            lastDetailId = focusId;
+            detailAnim = 0f;
+        }
+        detailAnim = SurveyUiKit.approach(detailAnim, 1f, 16f, dt);
+        EntrySnapshot focus = null;
+        for (EntrySnapshot e : list) {
+            if (e.id().equals(focusId)) {
+                focus = e;
+                break;
+            }
+        }
+        if (focus == null && !list.isEmpty()) focus = list.get(0);
+        if (focus == null) return;
+
+        float da = SurveyUiKit.easeOutCubic(detailAnim) * openT;
+        int dyOffset = Math.round((1f - SurveyUiKit.easeOutCubic(detailAnim)) * 4f);
+        int dy = ry + dyOffset;
+        GachaRarity rarity = GachaRarity.byOrdinalSafe(focus.rarityOrdinal());
+
+        // 图标 + 名称 + 品级
+        g.fill(rx, dy, rx + 26, dy + 26, SurveyUiKit.withAlpha(focus.locked() ? SurveyUiKit.RECESS : rarity.softBg(), da));
+        g.fill(rx, dy + 24, rx + 26, dy + 26, SurveyUiKit.withAlpha(focus.locked() ? SurveyUiKit.SOFT : rarity.color(), da));
+        g.renderItem(focus.previewStack(), rx + 5, dy + 5);
+
+        String itemName = focus.previewStack().getHoverName().getString();
+        SurveyUiKit.drawTextAlpha(g, font, SurveyUiKit.ellipsize(font, itemName, rightW - 33),
+                rx + 32, dy + 3, SurveyUiKit.withAlpha(SurveyUiKit.INK, da));
+        String rarityText = Component.translatable(rarity.langKey()).getString();
+        SurveyUiKit.drawTextAlpha(g, font, rarityText, rx + 32, dy + 15,
+                SurveyUiKit.withAlpha(focus.locked() ? SurveyUiKit.MUTED : rarity.color(), da));
+        dy += 34;
+
+        // 关键数值行（无多余胶囊，纯粹双端对齐）
+        if (focus.locked()) {
+            drawDetailRow(g, rx, dy, rightW,
+                    Component.translatable("gui.lensouls.gacha.status").getString(),
+                    Component.translatable("gui.lensouls.gacha.unlock_at", focus.minStage()).getString(),
+                    SurveyUiKit.CRIMSON, da);
+            dy += 14;
+        } else {
+            String pctStr = String.format(Locale.ROOT, "%.2f%%", focus.chancePct());
+            drawDetailRow(g, rx, dy, rightW,
+                    Component.translatable("gui.lensouls.gacha.rate").getString(),
+                    pctStr, SurveyUiKit.INK, da);
+            dy += 13;
+        }
+
+        String qtyStr = focus.minCount() == focus.maxCount()
+                ? "x" + focus.minCount()
+                : focus.minCount() + " - " + focus.maxCount();
+        drawDetailRow(g, rx, dy, rightW,
+                Component.translatable("gui.lensouls.gacha.quantity").getString(),
+                qtyStr, SurveyUiKit.INK, da);
+        dy += 13;
+
+        String stageRange = focus.minStage() == focus.maxStage()
+                ? "S" + focus.minStage()
+                : "S" + focus.minStage() + " - S" + focus.maxStage();
+        drawDetailRow(g, rx, dy, rightW,
+                Component.translatable("gui.lensouls.gacha.stage_range").getString(),
+                stageRange, SurveyUiKit.MUTED, da);
+        dy += 16;
+
+        // 简要物品 tooltip 摘录（最多 4 行，防文字墙）
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.player != null) {
+            List<Component> lines = focus.previewStack().getTooltipLines(
+                    Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL);
+            int shown = 0;
+            for (int i = 1; i < lines.size() && shown < 4 && dy < bodyBottom - 10; i++) {
+                String line = lines.get(i).getString().trim();
+                if (line.isEmpty()) continue;
+                SurveyUiKit.drawTextAlpha(g, font, SurveyUiKit.ellipsize(font, line, rightW),
+                        rx, dy, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, da));
+                dy += 10;
+                shown++;
+            }
+        }
+    }
+
+    private void drawDetailRow(GuiGraphics g, int x, int y, int w, String k, String v, int valCol, float alpha) {
+        SurveyUiKit.drawTextAlpha(g, font, k, x, y, SurveyUiKit.withAlpha(SurveyUiKit.SOFT, alpha));
+        SurveyUiKit.drawTextAlpha(g, font, v, x + w - font.width(v), y, SurveyUiKit.withAlpha(valCol, alpha));
+    }
+
+    private void drawFooterPreview(GuiGraphics g, PoolRuntime pr, int mouseX, int mouseY, float dt, float openT) {
+        SurveyUiKit.hLine(g, margin, margin + contentW, footerY - 6, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+
+        boolean hvBack = SurveyUiKit.isOver(mouseX, mouseY, backX, footerY, backW, footerH);
+        backHover = SurveyUiKit.approach(backHover, hvBack ? 1f : 0f, 16f, dt);
+        float bp = backPress.step(dt);
+        SurveyUiKit.drawBackAnchorAnimated(g, font, backX, footerY, footerH,
+                Component.translatable("gui.lensouls.gacha.back"), backHover, bp, openT, true);
+
+        boolean canOne = !waitingServer && tickets >= pr.snap.singleCost();
+        boolean canTen = !waitingServer && tickets >= pr.snap.tenCost();
+        boolean oneIsPrimary = !canTen && canOne;
+
+        boolean hvOne = SurveyUiKit.isOver(mouseX, mouseY, singleX, btnY, singleW, btnH);
+        boolean hvTen = SurveyUiKit.isOver(mouseX, mouseY, tenX, btnY, tenW, btnH);
+        singleHover = SurveyUiKit.approach(singleHover, hvOne && canOne ? 1f : 0f, 18f, dt);
+        tenHover = SurveyUiKit.approach(tenHover, hvTen && canTen ? 1f : 0f, 18f, dt);
+        float sp = singlePress.step(dt);
+        float tp = tenPress.step(dt);
+
+        int hoverKey = (hvOne && canOne) ? 1 : ((hvTen && canTen) ? 2 : (hvBack ? 3 : -1));
+        if (hoverKey >= 0 && hoverKey != lastHoverKey) {
+            SurveyUiSounds.playHover(hoverKey * 0.02f);
+        }
+        lastHoverKey = hoverKey;
+
+        drawActionButton(g, singleX, btnY, singleW, btnH,
+                Component.translatable("gui.lensouls.gacha.draw_one", pr.snap.singleCost()).getString(),
+                oneIsPrimary, canOne, singleHover, sp, openT);
+        drawActionButton(g, tenX, btnY, tenW, btnH,
+                Component.translatable("gui.lensouls.gacha.draw_ten", pr.snap.tenCost()).getString(),
+                !oneIsPrimary && canTen, canTen, tenHover, tp, openT);
+    }
+
+    private void drawActionButton(GuiGraphics g, int x, int y, int w, int h,
+                                  String label, boolean primary, boolean enabled,
+                                  float hover, float press, float alpha) {
+        int bg;
+        int fg;
+        int outline = 0;
+        if (!enabled) {
+            bg = SurveyUiKit.RECESS;
+            fg = SurveyUiKit.SOFT;
+        } else if (primary) {
+            bg = SurveyUiKit.lerpColor(SurveyUiKit.COBALT, SurveyUiKit.COBALT_HOVER, hover);
+            fg = SurveyUiKit.WHITE;
+        } else {
+            bg = SurveyUiKit.lerpColor(SurveyUiKit.MATTE, SurveyUiKit.COBALT_SOFT, hover);
+            fg = SurveyUiKit.lerpColor(SurveyUiKit.INK, SurveyUiKit.COBALT, hover);
+            outline = SurveyUiKit.lerpColor(SurveyUiKit.HAIRLINE, SurveyUiKit.COBALT, hover);
+        }
+
+        float scale = 1f - 0.03f * press;
+        int finalOutline = outline;
+        SurveyUiKit.withScaleAround(g, x + w * 0.5f, y + h * 0.5f, scale, () -> {
+            SurveyUiKit.fillChamfer(g, x, y, w, h, 6, SurveyUiKit.withAlpha(bg, alpha));
+            if (finalOutline != 0) {
+                SurveyUiKit.outlineChamfer(g, x, y, w, h, 6, SurveyUiKit.withAlpha(finalOutline, alpha), 1);
+            }
+            int tx = x + (w - font.width(label)) / 2;
+            SurveyUiKit.drawTextAlpha(g, font, label, tx, y + (h - 8) / 2, SurveyUiKit.withAlpha(fg, alpha));
+        });
+    }
+
+    // ===== ROLLING：Arc-Quest 式横向卷轴减速轨道 =====
+
+    private void renderRolling(GuiGraphics g, long now, float openT) {
+        float elapsed = Math.max(0f, now - rollStartMs);
+        float t = Math.min(1f, elapsed / ROLL_DURATION_MS);
+        float eased = 1f - (float) Math.pow(1f - t, 4.0);
+
+        int cardW = 54;
+        int cardH = 68;
+        int cardGap = 6;
+        int stride = cardW + cardGap;
+        int cx = width / 2;
+        int cy = height / 2;
+        int trackTop = cy - 48;
+        int trackH = 96;
+
+        // 纯色浅轨道底与上下 1px 细线
+        g.fill(margin, trackTop, margin + contentW, trackTop + trackH, SurveyUiKit.MATTE);
+        SurveyUiKit.hLine(g, margin, margin + contentW, trackTop, SurveyUiKit.HAIRLINE);
+        SurveyUiKit.hLine(g, margin, margin + contentW, trackTop + trackH, SurveyUiKit.HAIRLINE);
+
+        double startScroll = -cx + cardW / 2.0;
+        double stopScroll = ROLL_TARGET_IDX * stride - cx + cardW / 2.0;
+        double scrollX = startScroll + (stopScroll - startScroll) * eased;
+
+        int currentIdx = (int) Math.floor((scrollX + cx) / stride);
+        if (currentIdx != lastTickCard && t < 0.995f && currentIdx >= 0) {
+            lastTickCard = currentIdx;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc != null && mc.getSoundManager() != null) {
+                float pitch = 1.25f - 0.42f * t;
+                float vol = 0.22f + 0.14f * t;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, vol));
+            }
+        }
+
+        g.enableScissor(margin, trackTop + 1, margin + contentW, trackTop + trackH);
+        for (int i = 0; i < rollStrip.size(); i++) {
+            StripCard card = rollStrip.get(i);
+            double drawX = i * stride - scrollX;
+            if (drawX + cardW < margin - 8 || drawX > margin + contentW + 8) continue;
+
+            float distCenter = (float) Math.abs((drawX + cardW * 0.5) - cx);
+            float pop = Math.max(0f, 1f - distCenter / (cardW * 1.4f));
+            float scale = 1f + pop * 0.08f;
+            int ix = (int) Math.round(drawX);
+            int iy = cy - cardH / 2;
+
+            SurveyUiKit.withScaleAround(g, (float) (drawX + cardW * 0.5), cy, scale, () -> {
+                SurveyUiKit.fillChamfer(g, ix, iy, cardW, cardH, 6, card.rarity().softBg());
+                g.fill(ix, iy + cardH - 3, ix + cardW, iy + cardH, card.rarity().color());
+                if (pop > 0.6f || card.rarity().level() >= GachaRarity.EPIC.level()) {
+                    SurveyUiKit.outlineChamfer(g, ix, iy, cardW, cardH, 6, card.rarity().color(), 1);
+                }
+                SurveyUiKit.withScaleAround(g, ix + cardW * 0.5f, iy + 27f, 1.45f, () ->
+                        g.renderItem(card.stack(), ix + (cardW - 16) / 2, iy + 19));
+                String name = SurveyUiKit.ellipsize(font, card.stack().getHoverName().getString(), cardW - 6);
+                SurveyUiKit.drawScaledStringAlpha(g, font, name,
+                        ix + (cardW - Math.round(font.width(name) * 0.72f)) / 2, iy + 50,
+                        0.72f, SurveyUiKit.INK);
+            });
+        }
+        g.disableScissor();
+
+        // 中轴群青校准指针
+        SurveyUiKit.vLine(g, cx, trackTop - 8, trackTop + trackH + 8, SurveyUiKit.COBALT);
+        g.fill(cx - 3, trackTop - 8, cx + 4, trackTop - 4, SurveyUiKit.COBALT);
+        g.fill(cx - 3, trackTop + trackH + 4, cx + 4, trackTop + trackH + 8, SurveyUiKit.COBALT);
+
+        String hint = Component.translatable("gui.lensouls.gacha.roll_skip_hint").getString();
+        SurveyUiKit.drawTextAlpha(g, font, hint, (width - font.width(hint)) / 2, trackTop + trackH + 18,
+                SurveyUiKit.withAlpha(SurveyUiKit.SOFT, openT));
+
+        if (elapsed >= ROLL_DURATION_MS + 420f) {
+            enterResultPhase();
+        }
+    }
+
+    // ===== RESULT：单抽居中 / 十连 2×5 错峰弹入 =====
+
+    private void renderResult(GuiGraphics g, int mouseX, int mouseY, float dt, long now, float openT) {
+        float elapsed = Math.max(0f, now - resultStartMs);
+
+        if (resultItems.size() == 1) {
+            RolledItem r = resultItems.get(0);
+            float p = SurveyUiKit.easeOutQuart(Math.min(1f, elapsed / 220f));
+            float scale = 0.88f + 0.12f * p;
+            int cw = 132;
+            int ch = 128;
+            int cx = (width - cw) / 2;
+            int cy = (height - ch) / 2 - 8;
+            GachaRarity rarity = GachaRarity.byOrdinalSafe(r.rarityOrdinal());
+
+            SurveyUiKit.withScaleAround(g, cx + cw * 0.5f, cy + ch * 0.5f, scale, () -> {
+                SurveyUiKit.fillChamfer(g, cx, cy, cw, ch, 12, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, p));
+                SurveyUiKit.outlineChamfer(g, cx, cy, cw, ch, 12, SurveyUiKit.withAlpha(rarity.color(), p), 2);
+                if (rarity.level() >= GachaRarity.EPIC.level()) {
+                    SurveyUiKit.fillTopRightTriangle(g, cx + cw, cy, 16, SurveyUiKit.withAlpha(rarity.color(), p));
+                }
+                g.fill(cx, cy + ch - 4, cx + cw, cy + ch, SurveyUiKit.withAlpha(rarity.color(), p));
+
+                SurveyUiKit.withScaleAround(g, cx + cw * 0.5f, cy + 44f, 2.0f, () ->
+                        g.renderItem(r.stack(), cx + (cw - 16) / 2, cy + 36));
+
+                String name = SurveyUiKit.ellipsize(font, r.stack().getHoverName().getString(), cw - 16);
+                SurveyUiKit.drawTextAlpha(g, font, name, cx + (cw - font.width(name)) / 2, cy + 78,
+                        SurveyUiKit.withAlpha(SurveyUiKit.INK, p));
+                String sub = Component.translatable(rarity.langKey()).getString() + "  x" + r.count();
+                SurveyUiKit.drawTextAlpha(g, font, sub, cx + (cw - font.width(sub)) / 2, cy + 93,
+                        SurveyUiKit.withAlpha(rarity.color(), p));
+
+                if (r.pityKind() > 0) {
+                    String pityKey = r.pityKind() == 2
+                            ? "gui.lensouls.gacha.pity_hit_legendary"
+                            : "gui.lensouls.gacha.pity_hit_epic";
+                    String pt = Component.translatable(pityKey).getString();
+                    SurveyUiKit.drawTextAlpha(g, font, pt, cx + (cw - font.width(pt)) / 2, cy + 109,
+                            SurveyUiKit.withAlpha(SurveyUiKit.GOLD, p));
+                }
+            });
+        } else {
+            // 2×5 十连结算阵列
+            int rCols = 5;
+            int gap = 8;
+            int cw = Math.max(58, Math.min(78, (contentW - gap * (rCols - 1)) / rCols));
+            int ch = 76;
+            int totalW = rCols * cw + (rCols - 1) * gap;
+            int totalH = 2 * ch + gap;
+            int startX = (width - totalW) / 2;
+            int startY = (height - totalH) / 2 - 8;
+
+            for (int i = 0; i < resultItems.size(); i++) {
+                RolledItem r = resultItems.get(i);
+                int col = i % rCols;
+                int row = i / rCols;
+                int cx = startX + col * (cw + gap);
+                int cy = startY + row * (ch + gap);
+
+                float local = (elapsed - i * RESULT_STAGGER_MS) / 180f;
+                if (local <= 0f) continue;
+                float p = SurveyUiKit.easeOutQuart(Math.min(1f, local));
+                float dy = (1f - p) * 8f;
+                GachaRarity rarity = GachaRarity.byOrdinalSafe(r.rarityOrdinal());
+
+                SurveyUiKit.withTranslate(g, 0f, dy, () -> {
+                    SurveyUiKit.fillChamfer(g, cx, cy, cw, ch, 7,
+                            SurveyUiKit.withAlpha(rarity.level() >= GachaRarity.EPIC.level() ? rarity.softBg() : SurveyUiKit.MATTE, p));
+                    g.fill(cx, cy + ch - 3, cx + cw, cy + ch, SurveyUiKit.withAlpha(rarity.color(), p));
+                    if (rarity.level() >= GachaRarity.EPIC.level()) {
+                        SurveyUiKit.outlineChamfer(g, cx, cy, cw, ch, 7, SurveyUiKit.withAlpha(rarity.color(), p), 1);
+                        SurveyUiKit.fillTopRightTriangle(g, cx + cw, cy, 10, SurveyUiKit.withAlpha(rarity.color(), p));
+                    }
+                    SurveyUiKit.withScaleAround(g, cx + cw * 0.5f, cy + 27f, 1.3f, () ->
+                            g.renderItem(r.stack(), cx + (cw - 16) / 2, cy + 19));
+                    String name = SurveyUiKit.ellipsize(font, r.stack().getHoverName().getString(), cw - 8);
+                    SurveyUiKit.drawScaledStringAlpha(g, font, name,
+                            cx + (cw - Math.round(font.width(name) * 0.72f)) / 2, cy + 48,
+                            0.72f, SurveyUiKit.withAlpha(SurveyUiKit.INK, p));
+                    String cnt = r.pityKind() > 0
+                            ? Component.translatable("gui.lensouls.gacha.pity_tag").getString() + " x" + r.count()
+                            : "x" + r.count();
+                    SurveyUiKit.drawScaledStringAlpha(g, font, cnt,
+                            cx + (cw - Math.round(font.width(cnt) * 0.72f)) / 2, cy + 60,
+                            0.72f, SurveyUiKit.withAlpha(rarity.color(), p));
+                });
+            }
+        }
+
+        // 结算底部按钮
+        SurveyUiKit.hLine(g, margin, margin + contentW, footerY - 6, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openT));
+        PoolRuntime pr = currentPool();
+        int needCost = pr == null ? 1 : (lastDrawCount == 10 ? pr.snap.tenCost() : pr.snap.singleCost());
+        boolean canAgain = pr != null && !waitingServer && tickets >= needCost;
+
+        boolean hvRet = SurveyUiKit.isOver(mouseX, mouseY, returnX, resultBtnY, returnW, resultBtnH);
+        boolean hvAg = SurveyUiKit.isOver(mouseX, mouseY, againX, resultBtnY, againW, resultBtnH);
+        returnHover = SurveyUiKit.approach(returnHover, hvRet ? 1f : 0f, 18f, dt);
+        againHover = SurveyUiKit.approach(againHover, hvAg && canAgain ? 1f : 0f, 18f, dt);
+        float rp = returnPress.step(dt);
+        float ap = againPress.step(dt);
+
+        drawActionButton(g, returnX, resultBtnY, returnW, resultBtnH,
+                Component.translatable("gui.lensouls.gacha.return_pool").getString(),
+                false, true, returnHover, rp, openT);
+        drawActionButton(g, againX, resultBtnY, againW, resultBtnH,
+                Component.translatable("gui.lensouls.gacha.draw_again", lastDrawCount).getString(),
+                canAgain, canAgain, againHover, ap, openT);
+    }
+
+    // ===== 输入交互 =====
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+
+        if (SurveyUiKit.isOver(mouseX, mouseY, closeX - 2, closeY - 2, 20, 20)) {
+            pressedControl = PRESS_CLOSE;
+            SurveyUiSounds.playClose();
+            onClose();
+            return true;
+        }
+
+        if (phase == Phase.ROLLING) {
+            enterResultPhase();
+            return true;
+        }
+
+        if (phase == Phase.RESULT) {
+            if (SurveyUiKit.isOver(mouseX, mouseY, returnX, resultBtnY, returnW, resultBtnH)) {
+                pressedControl = PRESS_RETURN;
+                returnPress.impulse(12f);
+                SurveyUiSounds.playTap();
+                phase = Phase.PREVIEW;
+                return true;
+            }
+            if (SurveyUiKit.isOver(mouseX, mouseY, againX, resultBtnY, againW, resultBtnH)) {
+                pressedControl = PRESS_AGAIN;
+                againPress.impulse(12f);
+                requestDraw(lastDrawCount);
+                return true;
+            }
+            return true;
+        }
+
+        // PREVIEW 交互
+        if (SurveyUiKit.isOver(mouseX, mouseY, backX, footerY, backW, footerH)) {
+            pressedControl = PRESS_BACK;
+            backPress.impulse(12f);
+            SurveyUiSounds.playClose();
+            onClose();
+            return true;
+        }
+
+        if (SurveyUiKit.isOver(mouseX, mouseY, chkLockX, headerY + 1, chkLockW, headerH)) {
+            showLocked = !showLocked;
+            recalcScrollBounds();
+            selectDefaultEntry();
+            gridRefreshAnim = 0f;
+            SurveyUiSounds.playToggle(showLocked);
+            return true;
+        }
+
+        if (SurveyUiKit.isOver(mouseX, mouseY, chkSkipX, headerY + 1, chkSkipW, headerH)) {
+            skipAnim = !skipAnim;
+            SurveyUiSounds.playToggle(skipAnim);
+            return true;
+        }
+
+        // 切池
+        int rowH = 28;
+        int rowGap = 6;
+        for (int i = 0; i < pools.size(); i++) {
+            int ry = bodyTop + i * (rowH + rowGap);
+            if (SurveyUiKit.isOver(mouseX, mouseY, leftX, ry, leftW, rowH)) {
+                if (poolIndex != i) {
+                    poolIndex = i;
+                    targetScroll = 0f;
+                    visualScroll = 0f;
+                    recalcScrollBounds();
+                    selectDefaultEntry();
+                    gridRefreshAnim = 0f;
+                    SurveyUiSounds.playSwitch();
+                }
+                return true;
+            }
+        }
+
+        // 滚动条拖拽
+        if (maxScroll > 0f && SurveyUiKit.isOver(mouseX, mouseY, gridX + gridW - 8, bodyTop, 10, bodyH)) {
+            sbDragging = true;
+            float vpRatio = (float) bodyH / (bodyH + maxScroll);
+            int thumbH = Math.max(16, Math.min(bodyH, Math.round(bodyH * vpRatio)));
+            int travel = Math.max(1, bodyH - thumbH);
+            float thumbY = bodyTop + (visualScroll / maxScroll) * travel;
+            sbGrabOffset = (mouseY >= thumbY && mouseY <= thumbY + thumbH) ? (mouseY - thumbY) : thumbH * 0.5;
+            return true;
+        }
+
+        // 网格点选
+        if (hoveredEntryId != null) {
+            selectedEntryId = hoveredEntryId;
+            SurveyUiSounds.playTap();
+            return true;
+        }
+
+        if (SurveyUiKit.isOver(mouseX, mouseY, singleX, btnY, singleW, btnH)) {
+            pressedControl = PRESS_SINGLE;
+            singlePress.impulse(12f);
+            requestDraw(1);
+            return true;
+        }
+        if (SurveyUiKit.isOver(mouseX, mouseY, tenX, btnY, tenW, btnH)) {
+            pressedControl = PRESS_TEN;
+            tenPress.impulse(12f);
+            requestDraw(10);
+            return true;
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void requestDraw(int count) {
+        PoolRuntime pr = currentPool();
+        if (pr == null || waitingServer) return;
+        int cost = count == 10 ? pr.snap.tenCost() : pr.snap.singleCost();
+        if (tickets < cost) {
+            showToast(Component.translatable("message.lensouls.gacha.not_enough_tickets").getString(), SurveyUiKit.CRIMSON);
+            SurveyUiSounds.playClose();
+            return;
+        }
+        waitingServer = true;
+        lastDrawCount = count;
+        SurveyUiSounds.playConfirm();
+        PacketDistributor.sendToServer(new GachaDrawRequestPacket(pr.snap.id(), count));
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (sbDragging && maxScroll > 0f) {
+            float vpRatio = (float) bodyH / (bodyH + maxScroll);
+            int thumbH = Math.max(16, Math.min(bodyH, Math.round(bodyH * vpRatio)));
+            int travel = Math.max(1, bodyH - thumbH);
+            float ratio = (float) ((mouseY - bodyTop - sbGrabOffset) / travel);
+            targetScroll = Math.max(0f, Math.min(maxScroll, ratio * maxScroll));
+            visualScroll = targetScroll;
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        sbDragging = false;
+        pressedControl = PRESS_NONE;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (phase != Phase.PREVIEW || maxScroll <= 0f) return false;
+        float delta = (float) (-scrollY * 26.0);
+        float next = targetScroll + delta;
+        if (next < 0f) {
+            overscroll = Math.max(-22f, overscroll + next * 0.35f);
+            targetScroll = 0f;
+        } else if (next > maxScroll) {
+            overscroll = Math.min(22f, overscroll + (next - maxScroll) * 0.35f);
+            targetScroll = maxScroll;
+        } else {
+            targetScroll = next;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (phase == Phase.ROLLING && (keyCode == GLFW.GLFW_KEY_SPACE || keyCode == GLFW.GLFW_KEY_ENTER)) {
+            enterResultPhase();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (phase == Phase.RESULT) {
+                phase = Phase.PREVIEW;
+                SurveyUiSounds.playTap();
+                return true;
+            }
+            if (phase == Phase.ROLLING) {
+                enterResultPhase();
+                return true;
+            }
+            SurveyUiSounds.playClose();
+            onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+}

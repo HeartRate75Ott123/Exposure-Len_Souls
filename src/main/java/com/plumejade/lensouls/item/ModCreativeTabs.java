@@ -122,6 +122,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.HEART_OF_STONE.get());
                         output.accept(ModItems.PHANTOM_CORE.get());
                         output.accept(ModItems.PHANTOM_REMNANT.get());
+                        output.accept(ModItems.GACHA_TICKET.get());
 
                         // 摄魂术附魔书（通过参数查找注册表避免闪退）
                         var enchants = params.holders()

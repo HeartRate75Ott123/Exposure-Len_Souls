@@ -1,0 +1,15 @@
+{
+  "icon": "lensouls:textures/gui/gacha_sidebar_icon.png",
+  "sort_index": 576,
+  "click": [
+    "command:/lensouls gacha"
+  ],
+  "required_server_mods": [
+    "lensouls"
+  ],
+  "tooltip": [
+    {
+      "translate": "sidebar_button.lensouls.gacha"
+    }
+  ]
+}

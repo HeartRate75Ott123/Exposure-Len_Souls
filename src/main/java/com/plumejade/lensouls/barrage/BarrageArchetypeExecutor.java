@@ -114,10 +114,18 @@ public final class BarrageArchetypeExecutor {
     public static void execute(ServerPlayer player, PhotoDefLoader.BarrageDef def,
                                @Nullable LivingEntity target, Set<BarrageMutator> mutators,
                                float paidStamina, boolean overcharged) {
+        execute(player, def, target, mutators, paidStamina, overcharged, -1.0);
+    }
+
+    public static void execute(ServerPlayer player, PhotoDefLoader.BarrageDef def,
+                               @Nullable LivingEntity target, Set<BarrageMutator> mutators,
+                               float paidStamina, boolean overcharged, double baseAtkOverride) {
         if (!(player.level() instanceof ServerLevel level)) return;
         if (BOLTS.size() + STRIKES.size() + ORBITALS.size() > MAX_ACTIVE_OBJECTS) return;
 
-        double atk = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double atk = (Double.isFinite(baseAtkOverride) && baseAtkOverride > 0.0)
+                ? baseAtkOverride
+                : player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double barrageMult = player.getAttributeValue(ModAttributes.BARRAGE_DAMAGE);
         float baseDmg = (float) Math.max(1.0, atk * def.damageMult() * barrageMult);
         if (overcharged) baseDmg *= 1.5f;
@@ -449,7 +457,7 @@ public final class BarrageArchetypeExecutor {
                 Long last = FROSTFIRE_ICD.get(target.getUUID());
                 if (last == null || now - last >= 40L || now < last) {
                     FROSTFIRE_ICD.put(target.getUUID(), now);
-                    float fusionDmg = (float) (owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8);
+                    float fusionDmg = (float) Math.max(owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8, dmg * 0.8);
                     IN_BARRAGE_DAMAGE.set(true);
                     try {
                         target.hurt(owner.damageSources().indirectMagic(owner, owner), fusionDmg);

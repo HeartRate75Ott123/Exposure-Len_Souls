@@ -191,7 +191,7 @@ public final class PhotoGalleryCatalog {
         String s = raw.toLowerCase(Locale.ROOT);
         if (s.contains("栏位") || s.contains("slot")) out.add(Archetype.SLOT_EXPANSION);
         if (s.contains("韧性") || s.contains("削韧") || s.contains("破韧")
-                || s.contains("破绽") || s.contains("失衡")
+                || s.contains("破绽") || s.contains("失衡") || s.contains("白霸体")
                 || s.contains("stagger") || s.contains("shatter")) {
             out.add(Archetype.TOUGHNESS);
         }

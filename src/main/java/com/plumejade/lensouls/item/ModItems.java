@@ -254,6 +254,10 @@ ITEMS.register("feather_zeroforge", () -> new FeatherCurseItem(com.plumejade.len
     public static final DeferredItem<PhantomRemnantItem> PHANTOM_REMNANT =
             ITEMS.register("phantom_remnant", () -> new PhantomRemnantItem(new Item.Properties()));
 
+    // ---- 测绘签券（补给测绘抽卡通货，可堆叠 64，右键打开抽卡界面） ----
+    public static final DeferredItem<Item> GACHA_TICKET = ITEMS.register("gacha_ticket",
+            () -> new com.plumejade.lensouls.gacha.GachaTicketItem(new Item.Properties().stacksTo(64)));
+
     // ---- 子弹物品（仅用于渲染弹射物模型） ----
     public static final DeferredItem<Item> OVERWORLD_BULLET = ITEMS.register("overworld_bullet",
             () -> new Item(new Item.Properties()));

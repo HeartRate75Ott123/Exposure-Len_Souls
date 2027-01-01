@@ -1,0 +1,53 @@
+{
+  "id": "ores",
+  "order": 2,
+  "title_key": "gui.lensouls.gacha.pool.ores",
+  "subtitle_key": "gui.lensouls.gacha.pool.ores.desc",
+  "cost": 1,
+  "ten_cost": 10,
+  "pity": {
+    "epic_threshold": 10,
+    "legendary_threshold": 30
+  },
+  "entries": [
+    { "id": "ore_iron", "item": "minecraft:iron_ingot", "min_count": 8, "max_count": 16, "min_stage": 1, "max_stage": 3, "weight": 55, "stage_weights": { "2": 22, "3": 6 } },
+    { "id": "ore_gold", "item": "minecraft:gold_ingot", "min_count": 6, "max_count": 12, "min_stage": 1, "max_stage": 4, "weight": 48, "stage_weights": { "2": 24, "3": 10, "4": 6 } },
+    { "id": "ore_lapis", "item": "minecraft:lapis_lazuli", "min_count": 12, "max_count": 24, "min_stage": 1, "max_stage": 4, "weight": 45, "stage_weights": { "2": 22, "3": 10, "4": 6 } },
+    { "id": "ore_redstone", "item": "minecraft:redstone", "min_count": 16, "max_count": 32, "min_stage": 1, "max_stage": 3, "weight": 45, "stage_weights": { "2": 20, "3": 8 } },
+    { "id": "ore_emerald", "item": "minecraft:emerald", "min_count": 6, "max_count": 12, "min_stage": 1, "max_stage": 5, "weight": 38, "stage_weights": { "2": 26, "3": 16, "4": 10 } },
+    { "id": "ore_amethyst", "item": "minecraft:amethyst_shard", "min_count": 8, "max_count": 16, "min_stage": 1, "max_stage": 3, "weight": 38, "stage_weights": { "2": 18, "3": 8 } },
+    { "id": "ore_diamond_s1", "item": "minecraft:diamond", "min_count": 2, "max_count": 4, "min_stage": 1, "max_stage": 1, "weight": 18, "rarity": "rare" },
+    { "id": "ore_soul_fire", "item": "lensouls:fire_soul", "min_count": 1, "max_count": 1, "min_stage": 1, "max_stage": 4, "weight": 8, "stage_weights": { "2": 10, "3": 6 }, "rarity": "epic" },
+    { "id": "ore_soul_water", "item": "lensouls:water_soul", "min_count": 1, "max_count": 1, "min_stage": 1, "max_stage": 4, "weight": 8, "stage_weights": { "2": 10, "3": 6 }, "rarity": "epic" },
+    { "id": "ore_soul_earth", "item": "lensouls:earth_soul", "min_count": 1, "max_count": 1, "min_stage": 1, "max_stage": 4, "weight": 8, "stage_weights": { "2": 10, "3": 6 }, "rarity": "epic" },
+    { "id": "ore_soul_ender", "item": "lensouls:ender_soul", "min_count": 1, "max_count": 1, "min_stage": 1, "max_stage": 4, "weight": 8, "stage_weights": { "2": 10, "3": 6 }, "rarity": "epic" },
+
+    { "id": "ore_diamond_s2", "item": "minecraft:diamond", "min_count": 4, "max_count": 8, "min_stage": 2, "max_stage": 5, "weight": 26, "stage_weights": { "3": 18, "4": 12 } },
+    { "id": "ore_ancient_debris", "item": "minecraft:ancient_debris", "min_count": 1, "max_count": 2, "min_stage": 2, "max_stage": 5, "weight": 12, "stage_weights": { "3": 16, "4": 12 }, "rarity": "rare" },
+    { "id": "ore_quartz", "item": "minecraft:quartz", "min_count": 16, "max_count": 32, "min_stage": 2, "max_stage": 4, "weight": 30, "stage_weights": { "3": 12, "4": 6 } },
+    { "id": "ore_es_aethersent", "item": "eternal_starlight:aethersent_ingot", "min_count": 2, "max_count": 4, "min_stage": 2, "max_stage": 5, "weight": 18, "stage_weights": { "3": 14, "4": 10 } },
+    { "id": "ore_es_amaramber", "item": "eternal_starlight:amaramber_ingot", "min_count": 3, "max_count": 6, "min_stage": 2, "max_stage": 4, "weight": 22, "stage_weights": { "3": 14, "4": 8 } },
+    { "id": "ore_es_starlit_diamond", "item": "eternal_starlight:starlit_diamond", "min_count": 2, "max_count": 4, "min_stage": 2, "max_stage": 5, "weight": 12, "stage_weights": { "3": 14, "4": 10 }, "rarity": "epic" },
+    { "id": "ore_rad_sedisilver", "item": "radiation_zone_reborn:sedisilver_ingot", "min_count": 2, "max_count": 4, "min_stage": 2, "max_stage": 5, "weight": 18, "stage_weights": { "3": 14, "4": 10 } },
+    { "id": "ore_rad_giantrock", "item": "radiation_zone_reborn:giantrock_ingot", "min_count": 2, "max_count": 4, "min_stage": 2, "max_stage": 5, "weight": 18, "stage_weights": { "3": 14, "4": 10 } },
+    { "id": "ore_rad_crystal", "item": "radiation_zone_reborn:radiance_crystal", "min_count": 2, "max_count": 4, "min_stage": 2, "max_stage": 5, "weight": 12, "stage_weights": { "3": 14, "4": 10 }, "rarity": "epic" },
+    { "id": "ore_copy_soul", "item": "lensouls:copy_soul", "min_count": 4, "max_count": 8, "min_stage": 2, "max_stage": 5, "weight": 18, "stage_weights": { "3": 20, "4": 22 }, "rarity": "rare" },
+
+    { "id": "ore_netherite", "item": "minecraft:netherite_ingot", "min_count": 1, "max_count": 2, "min_stage": 3, "max_stage": 5, "weight": 12, "stage_weights": { "4": 14 }, "rarity": "epic" },
+    { "id": "ore_l2_totemic", "item": "l2complements:totemic_gold_ingot", "min_count": 2, "max_count": 4, "min_stage": 3, "max_stage": 5, "weight": 18, "stage_weights": { "4": 14 } },
+    { "id": "ore_l2_poseidite", "item": "l2complements:poseidite_ingot", "min_count": 2, "max_count": 4, "min_stage": 3, "max_stage": 5, "weight": 16, "stage_weights": { "4": 14 } },
+    { "id": "ore_l2_shulkerate", "item": "l2complements:shulkerate_ingot", "min_count": 2, "max_count": 3, "min_stage": 3, "max_stage": 5, "weight": 12, "stage_weights": { "4": 14 }, "rarity": "epic" },
+    { "id": "ore_l2_sculkium", "item": "l2complements:sculkium_ingot", "min_count": 1, "max_count": 2, "min_stage": 3, "max_stage": 5, "weight": 8, "stage_weights": { "4": 10 }, "rarity": "legendary" },
+    { "id": "ore_cat_black_steel", "item": "cataclysm:black_steel_ingot", "min_count": 2, "max_count": 4, "min_stage": 3, "max_stage": 5, "weight": 18, "stage_weights": { "4": 12 } },
+    { "id": "ore_cat_ancient_metal", "item": "cataclysm:ancient_metal_ingot", "min_count": 2, "max_count": 4, "min_stage": 3, "max_stage": 5, "weight": 16, "stage_weights": { "4": 12 } },
+    { "id": "ore_cat_ignitium", "item": "cataclysm:ignitium_ingot", "min_count": 1, "max_count": 2, "min_stage": 3, "max_stage": 5, "weight": 6, "stage_weights": { "4": 9 }, "rarity": "legendary" },
+    { "id": "ore_cat_cursium", "item": "cataclysm:cursium_ingot", "min_count": 1, "max_count": 2, "min_stage": 3, "max_stage": 5, "weight": 6, "stage_weights": { "4": 9 }, "rarity": "legendary" },
+    { "id": "ore_conf_hallowed", "item": "confluence:hallowed_ingot", "min_count": 2, "max_count": 4, "min_stage": 3, "max_stage": 5, "weight": 14, "stage_weights": { "4": 12 }, "rarity": "rare" },
+
+    { "id": "ore_l2_eternium", "item": "l2complements:eternium_ingot", "min_count": 1, "max_count": 2, "min_stage": 4, "max_stage": 5, "weight": 4, "rarity": "legendary" },
+    { "id": "ore_l2_space_shard", "item": "l2complements:space_shard", "min_count": 1, "max_count": 2, "min_stage": 4, "max_stage": 5, "weight": 5, "rarity": "legendary" },
+    { "id": "ore_cat_witherite", "item": "cataclysm:witherite_ingot", "min_count": 1, "max_count": 2, "min_stage": 4, "max_stage": 5, "weight": 5, "rarity": "legendary" },
+    { "id": "ore_cat_enderite", "item": "cataclysm:enderite_ingot", "min_count": 1, "max_count": 2, "min_stage": 4, "max_stage": 5, "weight": 5, "rarity": "legendary" },
+    { "id": "ore_crystal_forging", "item": "kubejs:crystal_forging_material", "min_count": 1, "max_count": 1, "min_stage": 4, "max_stage": 5, "weight": 2, "rarity": "legendary" }
+  ]
+}

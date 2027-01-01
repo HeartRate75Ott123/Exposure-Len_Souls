@@ -1018,7 +1018,8 @@
   "lensouls:wen_jing": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【Wen Jing】环绕星环",
-      "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害"
+      "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害",
+      "§a削韧白霸体间隔 -12%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1027,6 +1028,11 @@
       {
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_interval_mult",
+        "amount": -0.12,
         "op": "multiply_base"
       }
     ],
@@ -1086,7 +1092,8 @@
   "minecraft:warden": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【Warden】贯穿射线",
-      "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害"
+      "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害",
+      "§a削韧伤害 +2.0"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1096,6 +1103,11 @@
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_hits_bonus",
+        "amount": 2.0,
+        "op": "add"
       }
     ],
     "immunities": [],
@@ -1880,12 +1892,19 @@
   "twilightforest:hydra": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【Hydra】扇形弹幕",
-      "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害"
+      "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害",
+      "§a破韧定身时长 +10%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
     "potions": [],
-    "attributes": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_stun_bonus",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
     "immunities": [],
     "damage_taken": [],
     "melee_bonus": 1.0,
@@ -2066,12 +2085,19 @@
   "twilightforest:snow_queen": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【Snow Queen】扇形弹幕",
-      "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
+      "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害",
+      "§a削韧伤害 +1.0"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
     "potions": [],
-    "attributes": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_hits_bonus",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ],
     "immunities": [],
     "damage_taken": [],
     "melee_bonus": 1.0,
@@ -2097,12 +2123,19 @@
   "twilightforest:ur_ghast": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【Ur Ghast】天坠轰击",
-      "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害"
+      "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害",
+      "§a削韧白霸体间隔 -8%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
     "potions": [],
-    "attributes": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_interval_mult",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
     "immunities": [],
     "damage_taken": [],
     "melee_bonus": 1.0,

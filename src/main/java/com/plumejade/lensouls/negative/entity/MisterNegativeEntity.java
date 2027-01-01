@@ -10,14 +10,22 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * 底片先生战斗本体（Batch 0 骨架，占位模型）。
+ * 底片先生战斗本体，使用卷发版持剑模型。
  * <p>
- * 正式重制人形模型就绪后再接入 GeckoLib GeoEntity 与全套动作剪辑。
  * 阶段与遭遇状态同步字段均为本实体自有 {@link SynchedEntityData} 槽位，不修改原版实体。
  */
-public class MisterNegativeEntity extends Monster {
+public class MisterNegativeEntity extends Monster implements GeoEntity {
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private final AnimatableInstanceCache animCache = GeckoLibUtil.createInstanceCache(this);
 
     public enum Phase {
         PHASE_1_AFTERIMAGE,
@@ -87,6 +95,16 @@ public class MisterNegativeEntity extends Monster {
     public MisterNegativeEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 0;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animCache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "body", 0, state -> state.setAndContinue(IDLE)));
     }
 
     public static AttributeSupplier.Builder createAttributes() {

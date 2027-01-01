@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * 底片先生客户端事件与渲染器总入口（Batch 0）。
+ * 底片先生客户端事件与渲染器总入口。
  */
 @OnlyIn(Dist.CLIENT)
 public final class NegativeClientEvents {
@@ -25,7 +25,7 @@ public final class NegativeClientEvents {
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(NegativeEntities.MISTER_NEGATIVE.get(),
-                MisterNegativePlaceholderRenderer::new);
+                MisterNegativeRenderer::new);
     }
 
     public static void reset() {

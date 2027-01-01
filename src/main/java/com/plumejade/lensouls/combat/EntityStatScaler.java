@@ -2,9 +2,16 @@ package com.plumejade.lensouls.combat;
 
 import com.plumejade.lensouls.Config;
 import com.plumejade.lensouls.entity.PhantomDamageHandler;
+import com.plumejade.lensouls.ncorp.labyrinth.LabyrinthGuideEntity;
+import com.plumejade.lensouls.training.TrainingDimension;
+import com.plumejade.lensouls.util.AllyFilter;
+import com.plumejade.lensouls.wenjing.mirage.MirageGuide;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -41,6 +48,11 @@ public final class EntityStatScaler {
         if (living instanceof Player) return;
         if (living instanceof TamableAnimal tamed && tamed.isTame()) return;
         if (PhantomDamageHandler.isPhantomEntity(living)) return;
+        if (TrainingDimension.in(living.level())) return;
+        if (living.getPersistentData().getBoolean(TrainingDimension.NBT_TRAINING_DUMMY)) return;
+        if (AllyFilter.isFriendlyUnit(living)) return;
+        if (living instanceof ArmorStand || living instanceof AbstractVillager || living instanceof Npc) return;
+        if (living instanceof LabyrinthGuideEntity || living instanceof MirageGuide) return;
 
         var data = living.getPersistentData();
         if (data.getInt(SCALED_TAG) >= SCALED_VERSION) return;

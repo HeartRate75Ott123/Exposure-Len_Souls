@@ -759,7 +759,8 @@
     "lines": [
       "§a挥击/远程命中时 13% 概率释放【血肉墙】贯穿射线",
       "§a贯穿射线：消耗 195 精力，造成 1.35× 攻击面板的火属性非物理伤害",
-      "§a护甲穿透 +12%，最大生命 +4，火焰伤害减半"
+      "§a护甲穿透 +12%，最大生命 +4，火焰伤害减半",
+      "§a破韧定身时长 +12%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -774,6 +775,11 @@
         "attr": "minecraft:generic.max_health",
         "amount": 4.0,
         "op": "add"
+      },
+      {
+        "attr": "lensouls:toughness_stun_bonus",
+        "amount": 0.12,
+        "op": "multiply_base"
       }
     ],
     "immunities": [],
@@ -807,7 +813,8 @@
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【神明吞噬者】滞留域场",
       "§a滞留域场：消耗 280 精力，造成 1.85× 攻击面板的末影属性非物理伤害",
-      "§a终局弹幕：并发上限 +1、韧性穿透 +18%、持续伤害 +20%"
+      "§a终局弹幕：并发上限 +1、韧性穿透 +18%、持续伤害 +20%",
+      "§a破韧定身时长 +18%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -831,6 +838,11 @@
       {
         "attr": "lensouls:barrage_damage",
         "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_stun_bonus",
+        "amount": 0.18,
         "op": "multiply_base"
       }
     ],
@@ -865,7 +877,8 @@
     "lines": [
       "§a挥击/远程命中时 13% 概率释放【构思者·德维瑟】天坠轰击",
       "§a天坠轰击：消耗 230 精力，造成 1.55× 攻击面板的末影属性非物理伤害",
-      "§a切换技冷却 -15%，韧性穿透 +12%，全减伤 10%"
+      "§a切换技冷却 -15%，韧性穿透 +12%，全减伤 10%",
+      "§a破韧定身时长 +15%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -884,6 +897,11 @@
       {
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_stun_bonus",
+        "amount": 0.15,
         "op": "multiply_base"
       }
     ],
@@ -966,7 +984,8 @@
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【阿撒泻勒】滞留域场",
       "§a滞留域场：消耗 180 精力，造成 1.20× 攻击面板的火属性非物理伤害",
-      "§a镜魂幻灵伤害 +15%，持续伤害 +10%"
+      "§a镜魂幻灵伤害 +15%，持续伤害 +10%",
+      "§a削韧白霸体间隔 -10%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -980,6 +999,11 @@
       {
         "attr": "lensouls:dot_damage",
         "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_interval_mult",
+        "amount": -0.1,
         "op": "multiply_base"
       }
     ],
@@ -1153,7 +1177,8 @@
     "lines": [
       "§a挥击/远程命中时 13% 概率释放【荒原暴君】裂地冲击波",
       "§a裂地冲击波：消耗 190 精力，造成 1.35× 攻击面板的火属性非物理伤害",
-      "§a近战伤害 +6%，弹幕伤害 +10%，移速 -6%"
+      "§a近战伤害 +6%，弹幕伤害 +10%，移速 -6%",
+      "§a削韧伤害 +1.5"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1173,6 +1198,11 @@
         "attr": "minecraft:generic.movement_speed",
         "amount": -0.06,
         "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:toughness_hits_bonus",
+        "amount": 1.5,
+        "op": "add"
       }
     ],
     "immunities": [],

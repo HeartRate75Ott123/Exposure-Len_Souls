@@ -548,5 +548,21 @@ public class PacketHandler {
                 com.plumejade.lensouls.negative.economy.NegativeEnergySyncPacket.STREAM_CODEC,
                 com.plumejade.lensouls.negative.economy.NegativeEnergySyncPacket::handle
         );
+        // ---- 补给测绘（抽卡系统）S2C / C2S ----
+        registrar.playToClient(
+                com.plumejade.lensouls.gacha.GachaOpenPacket.TYPE,
+                com.plumejade.lensouls.gacha.GachaOpenPacket.STREAM_CODEC,
+                com.plumejade.lensouls.gacha.GachaOpenPacket::handle
+        );
+        registrar.playToServer(
+                com.plumejade.lensouls.gacha.GachaDrawRequestPacket.TYPE,
+                com.plumejade.lensouls.gacha.GachaDrawRequestPacket.STREAM_CODEC,
+                com.plumejade.lensouls.gacha.GachaDrawRequestPacket::handle
+        );
+        registrar.playToClient(
+                com.plumejade.lensouls.gacha.GachaDrawResultPacket.TYPE,
+                com.plumejade.lensouls.gacha.GachaDrawResultPacket.STREAM_CODEC,
+                com.plumejade.lensouls.gacha.GachaDrawResultPacket::handle
+        );
     }
 }

@@ -1,6 +1,9 @@
 package com.plumejade.lensouls.client.photogallery;
 
 import com.plumejade.lensouls.client.ui.SurveyUiKit;
+import com.plumejade.lensouls.client.ui.SurveyUiKit.Spring;
+import com.plumejade.lensouls.client.ui.SurveyUiSounds;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -8,25 +11,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * 「快捷功能」弹出列表（点右上角按钮展开，三行）。
- *
- * <h2>三行</h2>
- * <ol>
- *   <li>清空当前装备的全部照片饰品；</li>
- *   <li>剔除重复的照片饰品；</li>
- *   <li>点击规则切换行 —— 文案本身就是状态：<br>
- *       {@code 当前：点击网格槽位时发放照片到物品栏（点击更改规则）} ⇄
- *       {@code 当前：点击网格槽位时直接装备（点击更改规则）}</li>
- * </ol>
- * 第 2 行的用户可见文案**不得**出现「同种生物多张 / 开发设置的局限」之类字眼（用户明确要求）；
- * 真实原因写在 {@code PhotoGallerySettlement#dedupe} 的注释里。
+ * 「快捷功能」弹出列表（顶边锚定裁剪展开 + 淡入 + 悬停高亮条连续滑移 + 微音效）。
  */
 public final class PhotoGalleryShortcutPanel {
 
-    /** 行高亮相对底板的左右/上下内缩（同补全弹窗，避免 SDF 抗锯齿溢到 1px 描边上） */
-    private static final int ROW_INSET_X = 3;
-    private static final int ROW_INSET_Y = 2;
-    /** 底板**上方**额外外扩的像素：只放大底板矩形，三行内容与行高亮位置一律不动 */
+    /** 底板上方额外外扩的像素：只放大底板矩形，三行内容与行高亮位置一律不动 */
     private static final int PANEL_EXTEND_TOP = 2;
 
     public static final int ROW_CLEAR = 0;
@@ -37,10 +26,15 @@ public final class PhotoGalleryShortcutPanel {
     private final int y;
     private final int width;
     private final int rowHeight;
-    /** 圆角半径（由界面按 k 传入，与其它模块统一） */
     private final int radius;
 
     private boolean open;
+    private float openAnim = 0f;
+    private final Spring hoverRowY = Spring.snappy(0f);
+    private float hoverRowAlpha = 0f;
+    private int lastHoveredRow = -1;
+    private boolean hoverInit = false;
+    private long lastFrameMs = 0L;
 
     public PhotoGalleryShortcutPanel(int x, int y, int width, int rowHeight, int radius) {
         this.x = x;
@@ -54,12 +48,19 @@ public final class PhotoGalleryShortcutPanel {
         return open;
     }
 
+    public float openAnim() {
+        return openAnim;
+    }
+
     public void toggle() {
         open = !open;
+        SurveyUiSounds.playToggle(open);
     }
 
     public void close() {
-        open = false;
+        if (open) {
+            open = false;
+        }
     }
 
     public int height() {
@@ -67,7 +68,6 @@ public final class PhotoGalleryShortcutPanel {
     }
 
     public boolean isOver(double mouseX, double mouseY) {
-        // 命中区与底板一致（含上方外扩的 2px），免得那一条点穿到下面的控件
         return open && mouseX >= x && mouseX < x + width
                 && mouseY >= y - PANEL_EXTEND_TOP && mouseY < y + height();
     }
@@ -78,36 +78,75 @@ public final class PhotoGalleryShortcutPanel {
         return row >= 0 && row < 3 ? row : -1;
     }
 
-    /**
-     * 渲染列表。文案由上到下依次为「清空 / 去重 / 规则行」。
-     *
-     * @param ruleLabel 规则行的当前文案（由界面按菜单里的规则生成）
-     */
     public void render(GuiGraphics graphics, int mouseX, int mouseY, Component ruleLabel) {
-        if (!open) return;
-        // 白雾测绘平面不透明底板（零毛玻璃、零渐变）
-        graphics.fill(x, y - PANEL_EXTEND_TOP, x + width, y + height(), SurveyUiKit.MATTE);
-        graphics.renderOutline(x, y - PANEL_EXTEND_TOP, width, height() + PANEL_EXTEND_TOP, SurveyUiKit.INK);
+        long now = Util.getMillis();
+        float dt = lastFrameMs == 0L ? 0.016f : Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
+        lastFrameMs = now;
+
+        float target = open ? 1f : 0f;
+        openAnim = SurveyUiKit.approach(openAnim, target, open ? 20f : 24f, dt);
+        if (!open && openAnim <= 0.02f) {
+            openAnim = 0f;
+            lastHoveredRow = -1;
+            hoverRowAlpha = 0f;
+            return;
+        }
+
+        float ease = SurveyUiKit.easeOutCubic(openAnim);
+        int topY = y - PANEL_EXTEND_TOP;
+        int totalH = height() + PANEL_EXTEND_TOP;
+        int clipH = Math.max(1, Math.round(totalH * ease));
+
+        int hovered = open ? rowAt(mouseX, mouseY) : -1;
+        if (hovered != lastHoveredRow) {
+            if (hovered >= 0) SurveyUiSounds.playHover(-0.02f + hovered * 0.02f);
+            lastHoveredRow = hovered;
+        }
+        if (hovered >= 0) {
+            float targetY = y + hovered * rowHeight + 1;
+            if (!hoverInit || hoverRowAlpha < 0.05f) {
+                hoverRowY.snap(targetY);
+                hoverInit = true;
+            } else {
+                hoverRowY.setTarget(targetY);
+            }
+        }
+        hoverRowY.step(dt);
+        hoverRowAlpha = SurveyUiKit.approach(hoverRowAlpha, hovered >= 0 ? 1f : 0f, 18f, dt);
+
+        graphics.enableScissor(x, topY, x + width, topY + clipH);
+        graphics.fill(x, topY, x + width, topY + totalH, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, ease));
+        graphics.renderOutline(x, topY, width, totalH, SurveyUiKit.withAlpha(SurveyUiKit.INK, ease));
+
+        // 连续滑移的群青高亮条
+        if (hoverRowAlpha > 0.01f) {
+            float hy = hoverRowY.displayValue();
+            int baseY = (int) Math.floor(hy);
+            float frac = hy - baseY;
+            SurveyUiKit.withTranslate(graphics, 0f, frac, () ->
+                    graphics.fill(x + 1, baseY, x + width - 1, baseY + rowHeight - 2,
+                            SurveyUiKit.withAlpha(SurveyUiKit.COBALT, ease * hoverRowAlpha)));
+        }
 
         List<Component> rows = List.of(
                 Component.translatable("gui.lensouls.photos.shortcut.clear"),
                 Component.translatable("gui.lensouls.photos.shortcut.dedupe"),
                 ruleLabel);
 
-        int hovered = rowAt(mouseX, mouseY);
         for (int i = 0; i < rows.size(); i++) {
             int rowY = y + i * rowHeight;
-            boolean isHov = i == hovered;
-            if (isHov) {
-                graphics.fill(x + 1, rowY + 1, x + width - 1, rowY + rowHeight - 1, SurveyUiKit.COBALT);
-            }
-            int textColor = isHov ? SurveyUiKit.WHITE : (i == ROW_RULE ? SurveyUiKit.COBALT : SurveyUiKit.INK);
-            drawFitted(graphics, rows.get(i), x + 8, rowY + (rowHeight - 8) / 2, textColor);
+            boolean isHov = (i == hovered) && hoverRowAlpha > 0.35f;
+            float mix = (i == hovered) ? hoverRowAlpha : 0f;
+            int baseCol = (i == ROW_RULE) ? SurveyUiKit.COBALT : SurveyUiKit.INK;
+            int textColor = SurveyUiKit.lerpColor(baseCol, SurveyUiKit.WHITE, isHov ? mix : 0f);
+            drawFitted(graphics, rows.get(i), x + 8, rowY + (rowHeight - 8) / 2,
+                    SurveyUiKit.withAlpha(textColor, ease));
         }
+        graphics.disableScissor();
     }
 
-    /** 单行文本，超出列表宽度时等比缩字号（下限 0.55）—— 小窗口下规则行也不会溢出面板 */
     private void drawFitted(GuiGraphics graphics, Component text, int textX, int textY, int color) {
+        if (((color >>> 24) & 0xFF) < 8) return;
         var font = Minecraft.getInstance().font;
         String s = text.getString();
         int textWidth = font.width(s);
@@ -126,18 +165,18 @@ public final class PhotoGalleryShortcutPanel {
         pose.popPose();
     }
 
-    /**
-     * @param onRow 命中的行回调
-     * @return true = 事件被列表消费（不再往网格/面板分发）
-     */
     public boolean mouseClicked(double mouseX, double mouseY, java.util.function.IntConsumer onRow) {
         if (!open) return false;
         int row = rowAt(mouseX, mouseY);
         if (row < 0) {
-            // 落在底板的外扩条里：算消费（不触发任何行），避免点穿到下面的控件
             return isOver(mouseX, mouseY);
         }
-        if (row != ROW_RULE) open = false;
+        if (row == ROW_RULE) {
+            SurveyUiSounds.playTap();
+        } else {
+            SurveyUiSounds.playConfirm();
+            open = false;
+        }
         onRow.accept(row);
         return true;
     }

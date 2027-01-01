@@ -60,6 +60,15 @@ public class ModAttributes {
     /** 非物理韧性穿透（0..0.85，按比例忽视目标韧性） */
     public static final DeferredHolder<Attribute, Attribute> TOUGHNESS_PEN =
             register("toughness_pen", 0.0, 0.0, 0.85);
+    /** 单次削韧伤害加成（无玩法硬上限，主要由 4 张核心 BOSS 照片提供，加算到削韧点数） */
+    public static final DeferredHolder<Attribute, Attribute> TOUGHNESS_HITS_BONUS =
+            register("toughness_hits_bonus", 0.0, -10.0, 100.0);
+    /** 破韧定身时长倍率（基础 1.0，无玩法硬上限，主要由 4 张核心 BOSS 照片提供） */
+    public static final DeferredHolder<Attribute, Attribute> TOUGHNESS_STUN_BONUS =
+            register("toughness_stun_bonus", 1.0, 0.1, 10.0);
+    /** 削韧白霸体间隔倍率（基础 1.0，越小越短，主要由 4 张核心 BOSS 照片提供） */
+    public static final DeferredHolder<Attribute, Attribute> TOUGHNESS_INTERVAL_MULT =
+            register("toughness_interval_mult", 1.0, 0.1, 5.0);
     /** 单次攻击最大弹幕并发数（默认 1，上限 6） */
     public static final DeferredHolder<Attribute, Attribute> BARRAGE_SLOTS =
             register("barrage_slots", 1.0, 1.0, 6.0);

@@ -71,7 +71,7 @@ public class LenSoulsClient {
         com.plumejade.lensouls.wenjing.client.WenJingClientEvents.init(modEventBus);
         // ---- N公司2级员工：「镜像迷宫」客户端 + 故障血条着色器 ----
         com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.init(modEventBus);
-        // ---- 底片先生：暗力维度雾效、占位实体渲染与背包左下角负能量 HUD（Batch 0）----
+        // ---- 底片先生：暗力维度雾效、持剑人形渲染与背包左下角负能量 HUD ----
         com.plumejade.lensouls.negative.client.NegativeClientEvents.init(modEventBus);
         modEventBus.addListener(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay::registerShader);
         modEventBus.addListener(LenSoulsClient::registerLayerDefinitions);

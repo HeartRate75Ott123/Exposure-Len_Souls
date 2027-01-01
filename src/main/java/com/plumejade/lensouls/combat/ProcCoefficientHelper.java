@@ -25,6 +25,7 @@ public final class ProcCoefficientHelper {
 
     private static final Map<ResourceLocation, Integer> RPM_CACHE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_RANGED_HIT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_BARRAGE_RANGED_HIT = new ConcurrentHashMap<>();
 
     private static volatile boolean taczChecked = false;
     private static Method timelessGetCommonIndex = null;
@@ -55,6 +56,41 @@ public final class ProcCoefficientHelper {
         long dt = now - prev;
         if (dt < 8L) {
             return Mth.clamp(dt / 12.5f, 0.18f, 1.25f);
+        }
+        return Mth.clamp(dt / 12.5f, 0.65f, 1.25f);
+    }
+
+    /**
+     * 弹幕触发专用的攻速 / TaCZ 射速（RPM）归一化系数。
+     * <p>
+     * 弹幕触发入口外层有 {@code dedupTicks} 去重限频（例如 3 tick ⇒ 最高 400 RPM）；
+     * 对高射速枪按 {@code min(rpm, 1200 / dedupTicks)} 折算，避免「先去重砍频率、再按满射速砍概率」的双重削弱。
+     */
+    public static float computeForBarrage(ServerPlayer player, boolean isRanged, int dedupTicks) {
+        if (player == null) return 1.0f;
+        if (!isRanged) {
+            double aspd = player.getAttributeValue(Attributes.ATTACK_SPEED);
+            if (!Double.isFinite(aspd) || aspd <= 0.05) aspd = BASE_ATTACK_SPEED;
+            return Mth.clamp((float) (BASE_ATTACK_SPEED / Math.max(0.2, aspd)), 0.20f, 1.80f);
+        }
+
+        ItemStack mainHand = player.getMainHandItem();
+        ResourceLocation gunId = ItemElementActivityLoader.resolveGunId(mainHand);
+        if (gunId != null) {
+            int rpm = lookupTaczRpm(gunId);
+            if (rpm > 0) {
+                double effRpm = dedupTicks > 0 ? Math.min(rpm, 1200.0 / dedupTicks) : rpm;
+                return Mth.clamp((float) (BASE_RPM / Math.max(1.0, effRpm)), 0.20f, 1.50f);
+            }
+        }
+
+        // 非 TaCZ 远程（弓/弩/次元枪等）：独立记录，避免与 PhotoSetEffects 互相覆盖时间戳
+        long now = player.level().getGameTime();
+        Long prev = LAST_BARRAGE_RANGED_HIT.put(player.getUUID(), now);
+        if (prev == null || now <= prev) return 1.0f;
+        long dt = Math.max(Math.max(1L, dedupTicks), now - prev);
+        if (dt < 8L) {
+            return Mth.clamp(dt / 12.5f, 0.20f, 1.25f);
         }
         return Mth.clamp(dt / 12.5f, 0.65f, 1.25f);
     }
@@ -119,5 +155,6 @@ public final class ProcCoefficientHelper {
 
     public static void clearAll() {
         LAST_RANGED_HIT.clear();
+        LAST_BARRAGE_RANGED_HIT.clear();
     }
 }

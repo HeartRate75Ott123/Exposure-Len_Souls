@@ -1108,5 +1108,69 @@
         "volume": 1.6
       }
     ]
+  },
+  "ui.survey.hover": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/hover",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.tap": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/tap",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.confirm": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/confirm",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.toggle_on": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/toggle_on",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.toggle_off": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/toggle_off",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.switch": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/switch",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.open": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/open",
+        "stream": false
+      }
+    ]
+  },
+  "ui.survey.close": {
+    "sounds": [
+      {
+        "name": "lensouls:ui/close",
+        "stream": false
+      }
+    ]
   }
 }

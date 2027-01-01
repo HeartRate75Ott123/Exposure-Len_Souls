@@ -133,6 +133,40 @@ public class ModSounds {
             SOUNDS.register("level2_staff.jump", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "level2_staff.jump")));
 
+    // ========== 白雾测绘 UI 交互微音效（Wyzowl SFX Kit） ==========
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_HOVER =
+            SOUNDS.register("ui.survey.hover", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.hover")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_TAP =
+            SOUNDS.register("ui.survey.tap", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.tap")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_CONFIRM =
+            SOUNDS.register("ui.survey.confirm", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.confirm")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_TOGGLE_ON =
+            SOUNDS.register("ui.survey.toggle_on", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.toggle_on")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_TOGGLE_OFF =
+            SOUNDS.register("ui.survey.toggle_off", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.toggle_off")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_SWITCH =
+            SOUNDS.register("ui.survey.switch", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.switch")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_OPEN =
+            SOUNDS.register("ui.survey.open", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.open")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UI_SURVEY_CLOSE =
+            SOUNDS.register("ui.survey.close", () -> SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.close")));
+
     public static void register(IEventBus modEventBus) {
         SOUNDS.register(modEventBus);
     }

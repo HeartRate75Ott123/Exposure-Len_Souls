@@ -82,6 +82,37 @@ public class LensoulsCommand {
         dispatcher.register(Commands.literal("lensouls")
                 // 玩家功能：无门槛
                 .then(Commands.literal("photos").executes(ctx -> openPhotoGallery(ctx)))
+                .then(Commands.literal("gacha")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            com.plumejade.lensouls.gacha.GachaService.openScreen(player);
+                            return 1;
+                        })
+                        .then(Commands.literal("debug").requires(OP).executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            int stage = com.plumejade.lensouls.combat.TierSuppressionHandler.unlockedStage(player);
+                            int tickets = com.plumejade.lensouls.gacha.GachaService.countTickets(player);
+                            StringBuilder sb = new StringBuilder();
+                            sb.append("§b[补给测绘] 阶段=S").append(stage).append(" 签券=").append(tickets);
+                            for (var pool : com.plumejade.lensouls.gacha.GachaPoolLoader.getAllPools()) {
+                                var evaluated = com.plumejade.lensouls.gacha.GachaService.evaluatePool(pool, stage, player.registryAccess());
+                                long unlocked = evaluated.stream().filter(e -> !e.locked()).count();
+                                var pity = com.plumejade.lensouls.gacha.GachaPityAttachments.get(player, pool.id());
+                                sb.append("\n§7- ").append(pool.id()).append(": 可抽 ").append(unlocked)
+                                        .append("/").append(evaluated.size())
+                                        .append(" | 史诗 ").append(pity.epic()).append("/").append(pool.epicPityThreshold())
+                                        .append(" | 传说 ").append(pity.legendary()).append("/").append(pool.legendaryPityThreshold())
+                                        .append(" | 总抽 ").append(pity.total());
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("reset_pity").requires(OP).executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            com.plumejade.lensouls.gacha.GachaPityAttachments.resetAll(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal("§a已重置当前玩家全部奖池保底计数"), false);
+                            return 1;
+                        })))
                 // 装备套装原生空模块只读调试（OP）
                 .then(Commands.literal("equipset").requires(OP)
                         .then(Commands.literal("debug").executes(ctx -> {

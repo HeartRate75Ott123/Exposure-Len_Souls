@@ -294,6 +294,8 @@ public class PhotoSpecialEffects {
 
     static {
         // ── Boss 被动属性 ──
+        attr("minecraft:ender_dragon", ModAttributes.TOUGHNESS_HITS_BONUS.value(), "ed_tough_hits", 3.0, AttributeModifier.Operation.ADD_VALUE);
+        attr("legendary_monsters:the_obliterator", ModAttributes.TOUGHNESS_INTERVAL_MULT.value(), "oblit_tough_inv", -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:ender_guardian", Attributes.MOVEMENT_SPEED.value(), "eg_speed", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:ender_guardian", Attributes.BLOCK_INTERACTION_RANGE.value(), "eg_block", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:ender_guardian", Attributes.ENTITY_INTERACTION_RANGE.value(), "eg_entity", 0.5, AttributeModifier.Operation.ADD_VALUE);
@@ -1466,7 +1468,10 @@ public class PhotoSpecialEffects {
             Map.entry("sneaking_speed", "潜速"),
             Map.entry("burning_time", "点燃时长"),
             Map.entry("hit_chance", "命中"),
-            Map.entry("dodge_chance", "闪避")
+            Map.entry("dodge_chance", "闪避"),
+            Map.entry("toughness_hits_bonus", "削韧 破韧 韧性伤害"),
+            Map.entry("toughness_stun_bonus", "定身 破韧定身 破刹时长"),
+            Map.entry("toughness_interval_mult", "白霸体 削韧间隔")
     );
 
     private static String aliasOf(Attribute attribute) {

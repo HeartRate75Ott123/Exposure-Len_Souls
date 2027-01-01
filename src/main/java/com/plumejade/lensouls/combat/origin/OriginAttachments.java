@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -44,8 +45,15 @@ public final class OriginAttachments {
 
     private static final ResourceLocation MOD_RONIN_ATK = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_ronin_atk");
     private static final ResourceLocation MOD_RONIN_SPD = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_ronin_spd");
+    private static final ResourceLocation MOD_RONIN_DODGE = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_ronin_dodge");
     private static final ResourceLocation MOD_MECHA_ARMOR = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_mecha_armor");
+    private static final ResourceLocation MOD_MECHA_TOUGHNESS = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_mecha_toughness");
+    private static final ResourceLocation MOD_MECHA_ARMOR_PEN = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_mecha_armor_pen");
+    private static final ResourceLocation MOD_MECHA_KB_RES = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_mecha_kb_res");
+    // 旧版机兵修饰符 ID，仅用于在登录/重生/切出身时清理旧档残留
     private static final ResourceLocation MOD_MECHA_BARRAGE = ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "origin_mecha_barrage");
+
+    public static final float MECHA_RANGED_DAMAGE_MULT = 1.15f;
 
     private OriginAttachments() {}
 
@@ -76,15 +84,38 @@ public final class OriginAttachments {
     public static void applyBonuses(ServerPlayer player, PlayerOrigin origin) {
         removeMod(player, Attributes.ATTACK_DAMAGE, MOD_RONIN_ATK);
         removeMod(player, Attributes.MOVEMENT_SPEED, MOD_RONIN_SPD);
+        removeMod(player, ModAttributes.DODGE_CHANCE, MOD_RONIN_DODGE);
         removeMod(player, Attributes.ARMOR, MOD_MECHA_ARMOR);
+        removeMod(player, Attributes.ARMOR_TOUGHNESS, MOD_MECHA_TOUGHNESS);
+        removeMod(player, ModAttributes.ARMOR_PEN, MOD_MECHA_ARMOR_PEN);
+        removeMod(player, Attributes.KNOCKBACK_RESISTANCE, MOD_MECHA_KB_RES);
         removeMod(player, ModAttributes.BARRAGE_DAMAGE, MOD_MECHA_BARRAGE);
 
         if (origin == PlayerOrigin.RONIN) {
-            addMod(player, Attributes.ATTACK_DAMAGE, MOD_RONIN_ATK, 1.5, AttributeModifier.Operation.ADD_VALUE);
-            addMod(player, Attributes.MOVEMENT_SPEED, MOD_RONIN_SPD, 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            addMod(player, Attributes.ATTACK_DAMAGE, MOD_RONIN_ATK, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            addMod(player, Attributes.MOVEMENT_SPEED, MOD_RONIN_SPD, 0.12, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            addMod(player, ModAttributes.DODGE_CHANCE, MOD_RONIN_DODGE, 0.05, AttributeModifier.Operation.ADD_VALUE);
         } else if (origin == PlayerOrigin.MECHA) {
-            addMod(player, Attributes.ARMOR, MOD_MECHA_ARMOR, 2.0, AttributeModifier.Operation.ADD_VALUE);
-            addMod(player, ModAttributes.BARRAGE_DAMAGE, MOD_MECHA_BARRAGE, 0.08, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            addMod(player, Attributes.ARMOR, MOD_MECHA_ARMOR, 6.0, AttributeModifier.Operation.ADD_VALUE);
+            addMod(player, Attributes.ARMOR_TOUGHNESS, MOD_MECHA_TOUGHNESS, 4.0, AttributeModifier.Operation.ADD_VALUE);
+            addMod(player, ModAttributes.ARMOR_PEN, MOD_MECHA_ARMOR_PEN, 0.15, AttributeModifier.Operation.ADD_VALUE);
+            addMod(player, Attributes.KNOCKBACK_RESISTANCE, MOD_MECHA_KB_RES, 0.30, AttributeModifier.Operation.ADD_VALUE);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
+        if (event.getEntity().level().isClientSide()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (event.getEntity() == player) return;
+        if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomSource(event.getSource().getDirectEntity())) return;
+        if (com.plumejade.lensouls.util.PhotoProjMarker.isBarrageDamage(event.getSource())
+                || com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.isInBarrageDamage()) return;
+        if (get(player) != PlayerOrigin.MECHA) return;
+        if (!com.plumejade.lensouls.damage.RangedAttackHelper.isRanged(event.getSource())) return;
+        float dmg = event.getNewDamage();
+        if (dmg > 0f) {
+            event.setNewDamage(dmg * MECHA_RANGED_DAMAGE_MULT);
         }
     }
 

@@ -1,6 +1,8 @@
 package com.plumejade.lensouls.training.client;
 
 import com.plumejade.lensouls.client.ui.SurveyUiKit;
+import com.plumejade.lensouls.client.ui.SurveyUiKit.Spring;
+import com.plumejade.lensouls.client.ui.SurveyUiSounds;
 import com.plumejade.lensouls.training.TrainingActionPacket;
 import com.plumejade.lensouls.training.TrainingDimension.TrainingModule;
 import net.minecraft.Util;
@@ -16,8 +18,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * 教学维度轻量弹窗（进场要点卡 / 过关结算卡）。
  * <p>
- * 严格遵循「白雾测绘」反 AI 味规范：纯色平涂、单右下切角、零框套框、零状态胶囊汤、零渐变光晕，
- * 全套开闭淡入淡出与错峰落位动画均可随时打断，绝不拖住玩家操作。
+ * 白雾测绘风：纯色平涂、单右下切角、微缩浮起弹簧开闭、复选框与按钮平滑微弹、微音效。
  */
 @OnlyIn(Dist.CLIENT)
 public class TrainingPopupScreen extends Screen {
@@ -28,8 +29,15 @@ public class TrainingPopupScreen extends Screen {
     }
 
     private static final float OPEN_DURATION_MS = 220f;
-    private static final float CLOSE_DURATION_MS = 150f;
+    private static final float CLOSE_DURATION_MS = 145f;
     private static final float SWEEP_DURATION_MS = 240f;
+
+    private static final int PRESS_NONE = 0;
+    private static final int PRESS_CTA = 1;
+    private static final int PRESS_SEC_A = 2;
+    private static final int PRESS_SEC_B = 3;
+    private static final int PRESS_BACK = 4;
+    private static final int PRESS_CLOSE = 5;
 
     private final Mode mode;
     private final TrainingModule module;
@@ -46,6 +54,18 @@ public class TrainingPopupScreen extends Screen {
     private float secHoverA = 0f;
     private float secHoverB = 0f;
     private float backHover = 0f;
+    private float closeHover = 0f;
+    private float chkHover = 0f;
+    private float chkAnim;
+
+    private final Spring ctaPress = Spring.tactile(0f);
+    private final Spring secPressA = Spring.tactile(0f);
+    private final Spring secPressB = Spring.tactile(0f);
+    private final Spring backPress = Spring.tactile(0f);
+    private final Spring closePress = Spring.tactile(0f);
+    private final Spring completePop = Spring.tactile(1.0f);
+    private boolean completePopped = false;
+    private int pressedControl = PRESS_NONE;
 
     // 布局参数
     private int cardW, cardH, cardX, cardY;
@@ -64,8 +84,10 @@ public class TrainingPopupScreen extends Screen {
         this.module = TrainingModule.byIndex(moduleIndex);
         this.completedMask = completedMask;
         this.suppressBriefing = suppressBriefing;
+        this.chkAnim = suppressBriefing ? 1f : 0f;
         this.openMs = Util.getMillis();
         this.lastFrameMs = this.openMs;
+        SurveyUiSounds.playOpen();
     }
 
     @Override
@@ -131,15 +153,17 @@ public class TrainingPopupScreen extends Screen {
         }
     }
 
-    private void startClose(Runnable afterClose) {
+    private void startClose(Runnable afterClose, boolean silentClose) {
         if (closing) {
-            // 二次触发：立刻跳过收尾动画并执行，绝不锁住玩家
             finishCloseNow(afterClose != null ? afterClose : pendingAfterClose);
             return;
         }
         this.closing = true;
         this.closeStartMs = Util.getMillis();
         this.pendingAfterClose = afterClose;
+        if (!silentClose) {
+            SurveyUiSounds.playClose();
+        }
     }
 
     private void finishCloseNow(Runnable after) {
@@ -153,7 +177,7 @@ public class TrainingPopupScreen extends Screen {
 
     @Override
     public void onClose() {
-        startClose(null);
+        startClose(null, false);
     }
 
     @Override
@@ -167,43 +191,78 @@ public class TrainingPopupScreen extends Screen {
         float sweepEase = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs) / SWEEP_DURATION_MS));
 
         float alpha = openEase;
-        float slideY = (1f - openEase) * 10f;
+        float slideY = (1f - openEase) * 8f;
+        float cardScale = 0.975f + 0.025f * openEase;
 
         if (closing) {
             float closeT = SurveyUiKit.clamp01((now - closeStartMs) / CLOSE_DURATION_MS);
             float closeEase = SurveyUiKit.easeOutCubic(closeT);
             alpha = (1f - closeEase) * openEase;
             slideY = closeEase * 6f;
+            cardScale = 1f - 0.02f * closeEase;
             if (closeT >= 1f) {
                 finishCloseNow(pendingAfterClose);
                 return;
             }
         }
 
-        // 平滑按钮悬停态
+        // 推进平滑悬停与按压弹簧
         boolean hovCta = !closing && SurveyUiKit.isOver(mouseX, mouseY, ctaX, ctaY, ctaW, ctaH);
-        ctaHover = SurveyUiKit.approach(ctaHover, hovCta ? 1f : 0f, 14f, dt);
+        boolean hovClose = !closing && SurveyUiKit.isOver(mouseX, mouseY, closeX, closeY, closeSize, closeSize);
+        ctaHover = SurveyUiKit.approach(ctaHover, hovCta ? 1f : 0f, 15f, dt);
+        closeHover = SurveyUiKit.approach(closeHover, hovClose ? 1f : 0f, 15f, dt);
+        ctaPress.setTarget(pressedControl == PRESS_CTA ? 1f : 0f);
+        closePress.setTarget(pressedControl == PRESS_CLOSE ? 1f : 0f);
+        secPressA.setTarget(pressedControl == PRESS_SEC_A ? 1f : 0f);
+        secPressB.setTarget(pressedControl == PRESS_SEC_B ? 1f : 0f);
+        backPress.setTarget(pressedControl == PRESS_BACK ? 1f : 0f);
+        ctaPress.step(dt);
+        closePress.step(dt);
+        secPressA.step(dt);
+        secPressB.step(dt);
+        backPress.step(dt);
 
         if (mode == Mode.BRIEFING) {
             boolean hovReset = !closing && SurveyUiKit.isOver(mouseX, mouseY, resetX, resetY, resetW, resetH);
-            secHoverA = SurveyUiKit.approach(secHoverA, hovReset ? 1f : 0f, 14f, dt);
+            boolean hovChk = !closing && SurveyUiKit.isOver(mouseX, mouseY, chkX, chkY, chkW, chkH);
+            secHoverA = SurveyUiKit.approach(secHoverA, hovReset ? 1f : 0f, 15f, dt);
+            chkHover = SurveyUiKit.approach(chkHover, hovChk ? 1f : 0f, 15f, dt);
+            chkAnim = SurveyUiKit.approach(chkAnim, suppressBriefing ? 1f : 0f, 18f, dt);
         } else {
             boolean hovBack = !closing && SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH);
             boolean hovRep = !closing && SurveyUiKit.isOver(mouseX, mouseY, replayX, replayY, replayW, replayH);
             boolean hovCat = !closing && SurveyUiKit.isOver(mouseX, mouseY, catalogX, catalogY, catalogW, catalogH);
-            backHover = SurveyUiKit.approach(backHover, hovBack ? 1f : 0f, 14f, dt);
-            secHoverA = SurveyUiKit.approach(secHoverA, hovRep ? 1f : 0f, 14f, dt);
-            secHoverB = SurveyUiKit.approach(secHoverB, hovCat ? 1f : 0f, 14f, dt);
+            backHover = SurveyUiKit.approach(backHover, hovBack ? 1f : 0f, 15f, dt);
+            secHoverA = SurveyUiKit.approach(secHoverA, hovRep ? 1f : 0f, 15f, dt);
+            secHoverB = SurveyUiKit.approach(secHoverB, hovCat ? 1f : 0f, 15f, dt);
+
+            // 结算节点在翠绿轨道抵达时轻弹（1.12 -> 1.0）
+            float arriveMs = 70f + 260f * (module.index / 7.0f);
+            if (!completePopped && (now - openMs) >= arriveMs) {
+                completePopped = true;
+                completePop.snap(1.12f);
+                completePop.setTarget(1.0f);
+            }
+            completePop.step(dt);
         }
 
         // 安静冷灰平涂遮罩
         SurveyUiKit.fillMistScrim(g, this.width, this.height, alpha);
 
-        int dy = Math.round(slideY);
-        int cy = cardY + dy;
+        float finalAlpha = alpha;
+        float finalCardScale = cardScale;
+        float cx = cardX + cardW * 0.5f;
+        float cy = cardY + cardH * 0.5f;
+        SurveyUiKit.withTranslate(g, 0f, slideY, () ->
+                SurveyUiKit.withScaleAround(g, cx, cy, finalCardScale, () ->
+                        renderCard(g, now, finalAlpha, sweepEase)));
+    }
+
+    private void renderCard(GuiGraphics g, long now, float alpha, float sweepEase) {
+        int cy = cardY;
         int accent = (mode == Mode.COMPLETE) ? SurveyUiKit.EMERALD : SurveyUiKit.COBALT;
 
-        // 单张平涂切角主卡片（零框套框、零阴影光晕）
+        // 单张平涂切角主卡片
         SurveyUiKit.fillChamfer(g, cardX, cy, cardW, cardH, 12, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, alpha));
         SurveyUiKit.outlineChamfer(g, cardX, cy, cardW, cardH, 12, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha), 1);
 
@@ -241,102 +300,100 @@ public class TrainingPopupScreen extends Screen {
                     SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
         }
 
-        boolean hovClose = !closing && SurveyUiKit.isOver(mouseX, mouseY, closeX, closeY, closeSize, closeSize);
-        if (hovClose) {
-            g.fill(closeX, closeY + dy, closeX + closeSize, closeY + dy + closeSize,
-                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha));
-        }
-        SurveyUiKit.drawCloseX(g, closeX + closeSize / 2, closeY + dy + closeSize / 2,
-                SurveyUiKit.withAlpha(hovClose ? SurveyUiKit.INK : SurveyUiKit.MUTED, alpha));
+        float cScale = 1f - 0.06f * closePress.value();
+        SurveyUiKit.withScaleAround(g, closeX + closeSize * 0.5f, closeY + closeSize * 0.5f, cScale, () -> {
+            if (closeHover > 0.02f) {
+                g.fill(closeX, closeY, closeX + closeSize, closeY + closeSize,
+                        SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * closeHover));
+            }
+            SurveyUiKit.drawCloseX(g, closeX + closeSize / 2, closeY + closeSize / 2,
+                    SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, closeHover), alpha));
+        });
 
-        // 细分割线
         SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, cy + 38, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
 
         if (mode == Mode.BRIEFING) {
-            renderBriefingBody(g, now, cy, dy, alpha, mouseX, mouseY);
+            renderBriefingBody(g, now, cy, alpha);
         } else {
-            renderCompleteBody(g, now, cy, dy, alpha, mouseX, mouseY);
+            renderCompleteBody(g, now, cy, alpha);
         }
     }
 
-    private void renderBriefingBody(GuiGraphics g, long now, int cy, int dy, float alpha, int mouseX, int mouseY) {
+    private void renderBriefingBody(GuiGraphics g, long now, int cy, float alpha) {
         int contentX = cardX + 14;
         int contentW = cardW - 28;
 
-        // 1 句核心原理（错峰淡入）
         float sumA = alpha * SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 30f) / 180f));
         Component summary = Component.translatable("training.lensouls.brief." + module.key + ".summary");
         int y = cy + 48;
         for (var line : this.font.split(summary, contentW)) {
-            if (((SurveyUiKit.withAlpha(SurveyUiKit.INK, sumA) >>> 24) & 0xFF) >= 8) {
-                g.drawString(this.font, line, contentX, y, SurveyUiKit.withAlpha(SurveyUiKit.INK, sumA), false);
+            int col = SurveyUiKit.withAlpha(SurveyUiKit.INK, sumA);
+            if (((col >>> 24) & 0xFF) >= 8) {
+                g.drawString(this.font, line, contentX, y, col, false);
             }
             y += 11;
         }
 
-        // 2–3 步编号实操行（无内框，只用间距与 1px 淡线）
         y = Math.max(y + 6, cy + 74);
         int steps = Math.min(3, module.totalSteps);
         for (int i = 0; i < steps; i++) {
             float delay = 65f + i * 38f;
             float rowT = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - delay) / 180f));
             float rowA = alpha * rowT;
-            int rx = contentX + Math.round((1f - rowT) * 6f);
+            float rxShift = (1f - rowT) * 6f;
+            int rowY = y;
+            int finalI = i;
             String stepNum = String.format("%02d", i + 1);
-            SurveyUiKit.drawTextAlpha(g, this.font, stepNum, rx, y, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, rowA));
             Component stepText = Component.translatable("training.lensouls.brief." + module.key + ".step" + i);
-            int ty = y;
-            for (var line : this.font.split(stepText, contentW - 24)) {
-                if (((SurveyUiKit.withAlpha(SurveyUiKit.MUTED, rowA) >>> 24) & 0xFF) >= 8) {
-                    g.drawString(this.font, line, rx + 22, ty, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, rowA), false);
+            int wrappedCount = this.font.split(stepText, contentW - 24).size();
+            SurveyUiKit.withTranslate(g, rxShift, 0f, () -> {
+                SurveyUiKit.drawTextAlpha(g, this.font, stepNum, contentX, rowY,
+                        SurveyUiKit.withAlpha(SurveyUiKit.COBALT, rowA));
+                int ty = rowY;
+                for (var line : this.font.split(stepText, contentW - 24)) {
+                    int col = SurveyUiKit.withAlpha(SurveyUiKit.MUTED, rowA);
+                    if (((col >>> 24) & 0xFF) >= 8) {
+                        g.drawString(this.font, line, contentX + 22, ty, col, false);
+                    }
+                    ty += 10;
                 }
-                ty += 10;
-            }
-            y = Math.max(y + 18, ty + 6);
-            if (i < steps - 1 && y < footerY + dy - 16) {
+            });
+            y = Math.max(y + 18, y + wrappedCount * 10 + 6);
+            if (finalI < steps - 1 && y < footerY - 16) {
                 SurveyUiKit.hLine(g, contentX, contentX + contentW, y - 3, SurveyUiKit.withAlpha(SurveyUiKit.RECESS, rowA));
             }
         }
 
-        // 底栏分割线
-        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, footerY + dy - 8,
+        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, footerY - 8,
                 SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
 
-        // 左侧「不再自动弹出」复选框
-        boolean hovChk = !closing && SurveyUiKit.isOver(mouseX, mouseY, chkX, chkY, chkW, chkH);
-        int boxCol = suppressBriefing ? SurveyUiKit.COBALT : (hovChk ? SurveyUiKit.COBALT : SurveyUiKit.MUTED);
-        int by = chkY + dy + (chkH - 10) / 2;
-        if (suppressBriefing) {
-            g.fill(chkX, by, chkX + 10, by + 10, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, alpha));
-            SurveyUiKit.drawCheck(g, chkX + 5, by + 5, SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
-        } else {
-            g.fill(chkX, by, chkX + 10, by + 10, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, alpha));
-            g.renderOutline(chkX, by, 10, 10, SurveyUiKit.withAlpha(boxCol, alpha));
-        }
-        SurveyUiKit.drawTextAlpha(g, this.font, Component.translatable("training.lensouls.brief.no_auto"),
-                chkX + 15, chkY + dy + 5,
-                SurveyUiKit.withAlpha((suppressBriefing || hovChk) ? SurveyUiKit.INK : SurveyUiKit.MUTED, alpha));
+        SurveyUiKit.drawCheckboxAnimated(g, this.font, chkX, chkY, chkH,
+                Component.translatable("training.lensouls.brief.no_auto"), chkAnim, chkHover, alpha);
 
-        // 中部轻量按钮「重置靶桩」
         Component resetLbl = Component.translatable("button.lensouls.training.reset_dummy");
-        if (secHoverA > 0.02f) {
-            g.fill(resetX, resetY + dy, resetX + resetW, resetY + dy + resetH,
-                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverA));
-        }
-        SurveyUiKit.drawTextAlpha(g, this.font, resetLbl,
-                resetX + (resetW - this.font.width(resetLbl)) / 2, resetY + dy + 5,
-                SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverA), alpha));
+        SurveyUiKit.withScaleAround(g, resetX + resetW * 0.5f, resetY + resetH * 0.5f,
+                1f - 0.03f * secPressA.value(), () -> {
+                    if (secHoverA > 0.02f) {
+                        g.fill(resetX, resetY, resetX + resetW, resetY + resetH,
+                                SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverA));
+                    }
+                    SurveyUiKit.drawTextAlpha(g, this.font, resetLbl,
+                            resetX + (resetW - this.font.width(resetLbl)) / 2, resetY + 5,
+                            SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverA), alpha));
+                });
 
-        // 右侧唯一群青主 CTA「开始演练」
         int ctaBg = SurveyUiKit.lerpColor(SurveyUiKit.COBALT, SurveyUiKit.COBALT_HOVER, ctaHover);
-        SurveyUiKit.fillChamfer(g, ctaX, ctaY + dy, ctaW, ctaH, 6, SurveyUiKit.withAlpha(ctaBg, alpha));
-        Component ctaLbl = Component.translatable("button.lensouls.training.start");
-        SurveyUiKit.drawTextAlpha(g, this.font, ctaLbl,
-                ctaX + (ctaW - this.font.width(ctaLbl)) / 2, ctaY + dy + (ctaH - 8) / 2,
-                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+        SurveyUiKit.withScaleAround(g, ctaX + ctaW * 0.5f, ctaY + ctaH * 0.5f,
+                1f - 0.03f * ctaPress.value(), () -> {
+                    SurveyUiKit.fillChamfer(g, ctaX, ctaY, ctaW, ctaH, 6, SurveyUiKit.withAlpha(ctaBg, alpha));
+                    Component ctaLbl = Component.translatable("button.lensouls.training.start");
+                    SurveyUiKit.drawTextAlpha(g, this.font, ctaLbl,
+                            ctaX + (ctaW - this.font.width(ctaLbl)) / 2, ctaY + (ctaH - 8) / 2,
+                            SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+                });
     }
 
-    private void renderCompleteBody(GuiGraphics g, long now, int cy, int dy, float alpha, int mouseX, int mouseY) {
+    private void renderCompleteBody(GuiGraphics g, long now, int cy, float alpha) {
         int contentX = cardX + 14;
         int contentW = cardW - 28;
 
@@ -345,24 +402,24 @@ public class TrainingPopupScreen extends Screen {
             if ((completedMask & (1 << m.index)) != 0 || m.index == module.index) completedCount++;
         }
 
-        // 简短结算说明
         float sumA = alpha * SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 30f) / 180f));
         Component summary = Component.translatable("training.lensouls.complete.summary", completedCount, 8);
         SurveyUiKit.drawTextAlpha(g, this.font, summary, contentX, cy + 52,
                 SurveyUiKit.withAlpha(SurveyUiKit.INK, sumA));
 
-        // 8 节点横向极简进度条（无框套框）
+        // 8 节点横向进度条 + 抵达轻弹
         int railY = cy + 92;
         int railX1 = contentX + 12;
         int railX2 = contentX + contentW - 12;
         float railT = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 70f) / 260f));
+        int revealX = railX1 + Math.round((railX2 - railX1) * railT);
         g.fill(railX1, railY - 1, railX2, railY + 1, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
         for (int i = 0; i < 7; i++) {
             int nx1 = railX1 + Math.round((railX2 - railX1) * (i / 7.0f));
             int nx2 = railX1 + Math.round((railX2 - railX1) * ((i + 1) / 7.0f));
             boolean done = (completedMask & (1 << i)) != 0 || i == module.index;
-            if (done) {
-                g.fill(nx1, railY - 1, nx1 + Math.round((nx2 - nx1) * railT), railY + 1,
+            if (done && nx1 < revealX) {
+                g.fill(nx1, railY - 1, Math.min(nx2, revealX), railY + 1,
                         SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
             }
         }
@@ -376,10 +433,13 @@ public class TrainingPopupScreen extends Screen {
             int bx = cx - w / 2;
             int by = railY - h / 2;
             if (isCurrent) {
-                SurveyUiKit.fillChamfer(g, bx, by, w, h, 4, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
-                SurveyUiKit.drawCrimsonPip(g, bx + w - 4, by + 2, 2);
-                SurveyUiKit.drawTextAlpha(g, this.font, num, cx - this.font.width(num) / 2, railY - 4,
-                        SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+                float popScale = completePop.value();
+                SurveyUiKit.withScaleAround(g, cx, railY, popScale, () -> {
+                    SurveyUiKit.fillChamfer(g, bx, by, w, h, 4, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
+                    SurveyUiKit.drawCrimsonPip(g, bx + w - 4, by + 2, 2);
+                    SurveyUiKit.drawTextAlpha(g, this.font, num, cx - this.font.width(num) / 2, railY - 4,
+                            SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+                });
             } else {
                 g.fill(bx, by, bx + w, by + h,
                         SurveyUiKit.withAlpha(done ? SurveyUiKit.EMERALD : SurveyUiKit.MATTE, alpha));
@@ -389,7 +449,6 @@ public class TrainingPopupScreen extends Screen {
             }
         }
 
-        // 下一关预告一行（若有）
         boolean hasNext = module.index < TrainingModule.values().length - 1;
         if (hasNext) {
             TrainingModule next = TrainingModule.byIndex(module.index + 1);
@@ -399,55 +458,57 @@ public class TrainingPopupScreen extends Screen {
                     SurveyUiKit.withAlpha(SurveyUiKit.MUTED, sumA));
         }
 
-        // 底栏分割线
-        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, footerY + dy - 8,
+        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, footerY - 8,
                 SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
 
-        // 左下「[←] 返回原处」锚点
-        int sqBg = SurveyUiKit.lerpColor(SurveyUiKit.INK, SurveyUiKit.COBALT, backHover);
-        g.fill(backX, backY + dy, backX + backH, backY + dy + backH, SurveyUiKit.withAlpha(sqBg, alpha));
-        SurveyUiKit.drawLeftArrow(g, backX + backH / 2, backY + dy + backH / 2,
-                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
-        SurveyUiKit.drawTextAlpha(g, this.font, Component.translatable("button.lensouls.training.return"),
-                backX + backH + 8, backY + dy + 5,
-                SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.INK, SurveyUiKit.COBALT, backHover), alpha));
+        SurveyUiKit.drawBackAnchorAnimated(g, this.font, backX, backY, backH,
+                Component.translatable("button.lensouls.training.return"),
+                backHover, backPress.value(), alpha, true);
 
-        // 中部轻量按钮「再练一次」「打开目录」
-        if (secHoverA > 0.02f) {
-            g.fill(replayX, replayY + dy, replayX + replayW, replayY + dy + replayH,
-                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverA));
-        }
         Component repLbl = Component.translatable("button.lensouls.training.replay");
-        SurveyUiKit.drawTextAlpha(g, this.font, repLbl,
-                replayX + (replayW - this.font.width(repLbl)) / 2, replayY + dy + 5,
-                SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverA), alpha));
+        SurveyUiKit.withScaleAround(g, replayX + replayW * 0.5f, replayY + replayH * 0.5f,
+                1f - 0.03f * secPressA.value(), () -> {
+                    if (secHoverA > 0.02f) {
+                        g.fill(replayX, replayY, replayX + replayW, replayY + replayH,
+                                SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverA));
+                    }
+                    SurveyUiKit.drawTextAlpha(g, this.font, repLbl,
+                            replayX + (replayW - this.font.width(repLbl)) / 2, replayY + 5,
+                            SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverA), alpha));
+                });
 
-        if (secHoverB > 0.02f) {
-            g.fill(catalogX, catalogY + dy, catalogX + catalogW, catalogY + dy + catalogH,
-                    SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverB));
-        }
         Component catLbl = Component.translatable("button.lensouls.training.open_catalog");
-        SurveyUiKit.drawTextAlpha(g, this.font, catLbl,
-                catalogX + (catalogW - this.font.width(catLbl)) / 2, catalogY + dy + 5,
-                SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverB), alpha));
+        SurveyUiKit.withScaleAround(g, catalogX + catalogW * 0.5f, catalogY + catalogH * 0.5f,
+                1f - 0.03f * secPressB.value(), () -> {
+                    if (secHoverB > 0.02f) {
+                        g.fill(catalogX, catalogY, catalogX + catalogW, catalogY + catalogH,
+                                SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha * secHoverB));
+                    }
+                    SurveyUiKit.drawTextAlpha(g, this.font, catLbl,
+                            catalogX + (catalogW - this.font.width(catLbl)) / 2, catalogY + 5,
+                            SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, secHoverB), alpha));
+                });
 
-        // 右侧唯一群青主 CTA
         int ctaBg = SurveyUiKit.lerpColor(SurveyUiKit.COBALT, SurveyUiKit.COBALT_HOVER, ctaHover);
-        SurveyUiKit.fillChamfer(g, ctaX, ctaY + dy, ctaW, ctaH, 6, SurveyUiKit.withAlpha(ctaBg, alpha));
-        String ctaText = SurveyUiKit.ellipsize(this.font,
-                (hasNext
-                        ? Component.translatable("button.lensouls.training.next_module",
-                                Component.translatable(TrainingModule.byIndex(module.index + 1).titleKey()))
-                        : Component.translatable("button.lensouls.training.return")).getString(),
-                ctaW - 12);
-        SurveyUiKit.drawTextAlpha(g, this.font, ctaText,
-                ctaX + (ctaW - this.font.width(ctaText)) / 2, ctaY + dy + (ctaH - 8) / 2,
-                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+        SurveyUiKit.withScaleAround(g, ctaX + ctaW * 0.5f, ctaY + ctaH * 0.5f,
+                1f - 0.03f * ctaPress.value(), () -> {
+                    SurveyUiKit.fillChamfer(g, ctaX, ctaY, ctaW, ctaH, 6, SurveyUiKit.withAlpha(ctaBg, alpha));
+                    String ctaText = SurveyUiKit.ellipsize(this.font,
+                            (hasNext
+                                    ? Component.translatable("button.lensouls.training.next_module",
+                                            Component.translatable(TrainingModule.byIndex(module.index + 1).titleKey()))
+                                    : Component.translatable("button.lensouls.training.return")).getString(),
+                            ctaW - 12);
+                    SurveyUiKit.drawTextAlpha(g, this.font, ctaText,
+                            ctaX + (ctaW - this.font.width(ctaText)) / 2, ctaY + (ctaH - 8) / 2,
+                            SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+                });
     }
 
     private void confirmPrimary() {
+        SurveyUiSounds.playConfirm();
         if (mode == Mode.BRIEFING) {
-            startClose(null);
+            startClose(null, true);
         } else {
             finishCloseNow(() -> PacketDistributor.sendToServer(
                     new TrainingActionPacket(TrainingActionPacket.ACTION_NEXT_MODULE, module.index)));
@@ -458,54 +519,76 @@ public class TrainingPopupScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         if (SurveyUiKit.isOver(mouseX, mouseY, closeX, closeY, closeSize, closeSize)) {
-            startClose(null);
+            pressedControl = PRESS_CLOSE;
+            closePress.impulse(4.5f);
+            startClose(null, false);
             return true;
         }
         if (SurveyUiKit.isOver(mouseX, mouseY, ctaX, ctaY, ctaW, ctaH)) {
+            pressedControl = PRESS_CTA;
+            ctaPress.impulse(5.0f);
             confirmPrimary();
             return true;
         }
         if (mode == Mode.BRIEFING) {
             if (SurveyUiKit.isOver(mouseX, mouseY, chkX, chkY, chkW, chkH)) {
                 suppressBriefing = !suppressBriefing;
+                SurveyUiSounds.playToggle(suppressBriefing);
                 TrainingHudOverlay.setSuppressBriefingLocal(suppressBriefing);
                 PacketDistributor.sendToServer(new TrainingActionPacket(
                         TrainingActionPacket.ACTION_SET_SUPPRESS_BRIEFING, suppressBriefing ? 1 : 0));
                 return true;
             }
             if (SurveyUiKit.isOver(mouseX, mouseY, resetX, resetY, resetW, resetH)) {
+                pressedControl = PRESS_SEC_A;
+                secPressA.impulse(4.5f);
+                SurveyUiSounds.playConfirm();
                 finishCloseNow(() -> PacketDistributor.sendToServer(
                         new TrainingActionPacket(TrainingActionPacket.ACTION_RESET_DUMMY, 0)));
                 return true;
             }
         } else {
             if (SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH)) {
+                pressedControl = PRESS_BACK;
+                backPress.impulse(4.5f);
+                SurveyUiSounds.playConfirm();
                 finishCloseNow(() -> PacketDistributor.sendToServer(
                         new TrainingActionPacket(TrainingActionPacket.ACTION_RETURN_ORIGIN, 0)));
                 return true;
             }
             if (SurveyUiKit.isOver(mouseX, mouseY, replayX, replayY, replayW, replayH)) {
+                pressedControl = PRESS_SEC_A;
+                secPressA.impulse(4.5f);
+                SurveyUiSounds.playConfirm();
                 finishCloseNow(() -> PacketDistributor.sendToServer(
                         new TrainingActionPacket(TrainingActionPacket.ACTION_REPLAY_MODULE, module.index)));
                 return true;
             }
             if (SurveyUiKit.isOver(mouseX, mouseY, catalogX, catalogY, catalogW, catalogH)) {
+                pressedControl = PRESS_SEC_B;
+                secPressB.impulse(4.5f);
+                SurveyUiSounds.playConfirm();
                 finishCloseNow(() -> PacketDistributor.sendToServer(
                         new TrainingActionPacket(TrainingActionPacket.ACTION_OPEN_CATALOG, 0)));
                 return true;
             }
         }
-        // 点击卡片外区域轻轻关闭
         if (!SurveyUiKit.isOver(mouseX, mouseY, cardX, cardY, cardW, cardH)) {
-            startClose(null);
+            startClose(null, false);
         }
         return true;
     }
 
     @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        pressedControl = PRESS_NONE;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            startClose(null);
+            startClose(null, false);
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) {

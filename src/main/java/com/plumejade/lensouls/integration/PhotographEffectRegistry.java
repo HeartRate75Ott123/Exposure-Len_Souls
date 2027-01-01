@@ -486,12 +486,26 @@ public class PhotographEffectRegistry {
 
     /** 应用该照片的常驻药水 + 元素活性灌注（等级与数据包匹配）。由 PhotoSpecialEffects 每 tick 调用。 */
     public static void applyEffects(LivingEntity player, String entityId) {
-        List<PotionEntry> pots = POTIONS.get(entityId);
-        if (pots != null) {
-            for (PotionEntry p : pots) {
-                var inst = player.getEffect(p.effect());
-                if (inst == null || inst.getDuration() < 100) {
-                    player.addEffect(new MobEffectInstance(p.effect(), 300, p.amplifier(), false, false, true));
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        if (pd != null && !pd.potions().isEmpty()) {
+            for (var p : pd.potions()) {
+                var rl = ResourceLocation.tryParse(p.effectId());
+                if (rl == null) continue;
+                BuiltInRegistries.MOB_EFFECT.getHolder(rl).ifPresent(h -> {
+                    var inst = player.getEffect(h);
+                    if (inst == null || inst.getDuration() < 100) {
+                        player.addEffect(new MobEffectInstance(h, 300, p.amplifier(), false, false, true));
+                    }
+                });
+            }
+        } else {
+            List<PotionEntry> pots = POTIONS.get(entityId);
+            if (pots != null) {
+                for (PotionEntry p : pots) {
+                    var inst = player.getEffect(p.effect());
+                    if (inst == null || inst.getDuration() < 100) {
+                        player.addEffect(new MobEffectInstance(p.effect(), 300, p.amplifier(), false, false, true));
+                    }
                 }
             }
         }
@@ -632,23 +646,25 @@ public class PhotographEffectRegistry {
     }
 
     public static boolean hasEffect(String entityId) {
-        return entityId != null && (DESCRIPTIONS.containsKey(entityId) || POTIONS.containsKey(entityId));
+        if (entityId == null) return false;
+        return com.plumejade.lensouls.config.PhotoDefLoader.get(entityId) != null
+                || DESCRIPTIONS.containsKey(entityId)
+                || POTIONS.containsKey(entityId);
     }
 
     public static Set<String> getAllEntityIds() {
         Set<String> s = new HashSet<>(DESCRIPTIONS.keySet());
         s.addAll(POTIONS.keySet());
+        s.addAll(com.plumejade.lensouls.config.PhotoDefLoader.allIds());
         return s;
     }
 
     /**
      * 该照片的有效描述行数（非空行）。
-     * <p>
-     * 供命中率分档使用：描述行数是「功能性强度」的现成代理指标——
-     * 0 行 ≈ 无功能、1 行 ≈ 单一被动、2 行及以上 ≈ 强功能。
      */
     public static int meaningfulLineCount(String entityId) {
-        List<String> lines = DESCRIPTIONS.get(entityId);
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        List<String> lines = pd != null && !pd.lines().isEmpty() ? pd.lines() : DESCRIPTIONS.get(entityId);
         int count = 0;
         if (lines != null) {
             for (String line : lines) {
@@ -668,7 +684,8 @@ public class PhotographEffectRegistry {
      * 不要图省事去反射 DESCRIPTIONS，也不要在图鉴里另抄一份文案（那就成了第二真值）。
      */
     public static String descriptionText(String entityId) {
-        List<String> lines = DESCRIPTIONS.get(entityId);
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        List<String> lines = pd != null && !pd.lines().isEmpty() ? pd.lines() : DESCRIPTIONS.get(entityId);
         if (lines == null || lines.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
         for (String line : lines) {
@@ -695,7 +712,8 @@ public class PhotographEffectRegistry {
 
         PhotoSetRegistry.appendTooltip(event, entityId);
 
-        List<String> lines = DESCRIPTIONS.get(entityId);
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        List<String> lines = pd != null && !pd.lines().isEmpty() ? pd.lines() : DESCRIPTIONS.get(entityId);
         String staticText = lines != null ? String.join("", lines) : "";
         List<Component> attrLines = PhotoSpecialEffects.describeAttributes(entityId, staticText);
 

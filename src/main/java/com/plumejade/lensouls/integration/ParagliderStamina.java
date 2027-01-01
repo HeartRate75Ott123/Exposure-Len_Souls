@@ -74,6 +74,47 @@ public final class ParagliderStamina {
         }
     }
 
+    /** 当前精力值；模组缺席返回 {@link Double#NaN}。 */
+    public static double current(Player player) {
+        if (player == null || !available()) return Double.NaN;
+        try {
+            Object stamina = apiGet.invoke(null, player);
+            return stamina == null ? Double.NaN : (Double) apiStamina.invoke(stamina);
+        } catch (Throwable ignored) {
+            return Double.NaN;
+        }
+    }
+
+    /** 最大精力值；模组缺席返回 {@link Double#NaN}。 */
+    public static double max(Player player) {
+        if (player == null || !available()) return Double.NaN;
+        try {
+            Object stamina = apiGet.invoke(null, player);
+            return stamina == null ? Double.NaN : (Double) apiMax.invoke(stamina);
+        } catch (Throwable ignored) {
+            return Double.NaN;
+        }
+    }
+
+    /** 恢复精力（受 {@code maxStamina + extraMax} 限制）。 */
+    public static double restore(Player player, double amount, double extraMax) {
+        if (player == null || amount <= 0.0 || !available()) return 0.0;
+        try {
+            Object stamina = apiGet.invoke(null, player);
+            if (stamina == null) return 0.0;
+            double cur = (Double) apiStamina.invoke(stamina);
+            double max = Math.max(0.0, (Double) apiMax.invoke(stamina) + extraMax);
+            double after = Math.min(max, cur + amount);
+            if (after > cur) {
+                apiSet.invoke(stamina, after);
+                return after - cur;
+            }
+            return 0.0;
+        } catch (Throwable ignored) {
+            return 0.0;
+        }
+    }
+
     private static void resolve() {
         if (loaded != null) return;
         synchronized (ParagliderStamina.class) {

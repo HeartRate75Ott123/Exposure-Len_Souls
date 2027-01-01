@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:cherry_grove",
+    "minecraft:mushroom_fields",
+    "minecraft:badlands",
+    "minecraft:ice_spikes",
+    "minecraft:deep_dark"
+  ]
+}

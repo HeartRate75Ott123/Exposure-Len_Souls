@@ -65,6 +65,9 @@ public class LenSouls {
         com.plumejade.lensouls.photogallery.PhotoGalleryAttachments.register(modEventBus);
         // 一切唯心玩家附件（默认休眠，关闭时不主动写入存档）
         com.plumejade.lensouls.mindworld.MindWorldAttachments.register(modEventBus);
+        // 轻出身与教学维度进度附件
+        com.plumejade.lensouls.combat.origin.OriginAttachments.register(modEventBus);
+        com.plumejade.lensouls.training.TrainingAttachments.register(modEventBus);
         ModEntities.register(modEventBus);
         // ---- 季沧癸·海洋族冒险家·扭曲：实体、音效与终焉五指悬庭结构 ----
         com.plumejade.lensouls.jicanggui.registry.JicangguiEntities.register(modEventBus);
@@ -76,6 +79,9 @@ public class LenSouls {
         com.plumejade.lensouls.wenjing.mirage.Mirage.register(modEventBus);
         // ---- N公司2级员工：「镜像迷宫」维度与引导体 ----
         com.plumejade.lensouls.ncorp.labyrinth.Labyrinth.register(modEventBus);
+        // ---- 底片先生：负能量个人货币与实体骨架（Batch 0）----
+        com.plumejade.lensouls.negative.economy.NegativeEnergyAttachments.register(modEventBus);
+        com.plumejade.lensouls.negative.registry.NegativeEntities.register(modEventBus);
         com.plumejade.lensouls.recipe.DimensionalGunRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.CopySoulRecipes.register(modEventBus);
         com.plumejade.lensouls.recipe.PotionGlassPaneRecipes.register(modEventBus);
@@ -92,9 +98,24 @@ public class LenSouls {
         modEventBus.addListener(this::registerConditions);
 
         NeoForge.EVENT_BUS.register(this);
+        // 双抗公式必须先于 DamageHandler 注册（同为 HIGHEST）：先撤销原版护甲，再套用双向双曲双抗
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.DualDefenseHandler.class);
         NeoForge.EVENT_BUS.register(DamageHandler.class);
         NeoForge.EVENT_BUS.register(PhotoDamageHandler.class);
         NeoForge.EVENT_BUS.register(ArmorPenHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.EntityStatScaler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.TierSuppressionHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.origin.OriginAttachments.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.origin.OriginCommands.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.xuyushi.XuYuShiHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.xuyushi.XuYuShiTooltipHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.TrainingManager.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.TrainingCommands.class);
+        com.plumejade.lensouls.training.TrainingManager.initHooks();
+        com.plumejade.lensouls.negative.economy.NegativeEnergyAttachments.registerEvents();
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.boss.MistHealSoftCapHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.HitChanceHandler.class);
         NeoForge.EVENT_BUS.register(EnchantmentRemovalListener.class);
         NeoForge.EVENT_BUS.register(VillagerTradeHandler.class);
@@ -108,6 +129,13 @@ public class LenSouls {
         // ---- 能力系统 ----
         NeoForge.EVENT_BUS.register(AbilityManager.class);
         NeoForge.EVENT_BUS.register(PhotoInjectionHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.KingCommission.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.VillageMapService.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.FlowWorldData.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.FlowCommands.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.MainlineProgressionHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.ProgressionGateHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.mindworld.MindWorldRuntime.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.FilterPhotoHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.FilterDamageHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.FilterTickHandler.class);
@@ -128,6 +156,8 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.BossPhotoProjHelper.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.PhotoSpecialEffects.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.PhotoSetEffects.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.GytrinketPhotoHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.integration.ReflectiveShieldCompat.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.SuppressHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.IgnisBrandHandler.class);
         // ---- 石之心（单次受伤上限 25% 最大生命，受到伤害 +17%） ----
@@ -257,6 +287,14 @@ public class LenSouls {
         com.plumejade.lensouls.mindworld.MindWorldManager.clearAll();
         com.plumejade.lensouls.handler.CopySoulSealHandler.clearAll();
         com.plumejade.lensouls.reinforce.BeyondDimensionsCompat.clearReentryGuards();
+        com.plumejade.lensouls.combat.TierSuppressionHandler.clearAll();
+        com.plumejade.lensouls.combat.CounterRiposteTracker.clearAll();
+        com.plumejade.lensouls.combat.ProcCoefficientHelper.clearAll();
+        com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.clearAll();
+        com.plumejade.lensouls.combat.xuyushi.XuYuShiHandler.clearAll();
+        com.plumejade.lensouls.training.TrainingManager.clearAll();
+        com.plumejade.lensouls.boss.MistHealSoftCapHandler.clearAll();
+        com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.clearAll();
     }
 
     /**
@@ -266,6 +304,7 @@ public class LenSouls {
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new DataPackLoader());
         event.addListener(new com.plumejade.lensouls.config.ItemElementActivityLoader());
+        event.addListener(new com.plumejade.lensouls.config.ArmorElementDefenseLoader());
         event.addListener(new com.plumejade.lensouls.config.DamageTypeElementLoader());
         event.addListener(new com.plumejade.lensouls.config.AttackerElementLoader());
         event.addListener(new com.plumejade.lensouls.config.BossEntityLoader());
@@ -280,6 +319,9 @@ public class LenSouls {
         event.addListener(new com.plumejade.lensouls.equipset.EquipmentSetLoader());
         // 一切唯心结构分类加载器（默认关闭，正式规则目录为空）
         event.addListener(new com.plumejade.lensouls.mindworld.MindWorldStructureLoader());
+        event.addListener(new com.plumejade.lensouls.combat.CombatTierLoader());
+        event.addListener(new com.plumejade.lensouls.boss.BossToughnessLoader());
+        event.addListener(new com.plumejade.lensouls.config.PhotoDefLoader());
     }
 
     /**

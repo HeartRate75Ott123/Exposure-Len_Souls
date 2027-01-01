@@ -20,7 +20,7 @@ public class AcquisitionHandler {
 
     static {
         for (BossPhantomType type : BossPhantomType.values()) {
-            BOSS_ENTITY_IDS.add(type.getModId() + ":" + type.getEntityRegistryName());
+            BOSS_ENTITY_IDS.add(type.getEntityTypeId().toString());
         }
     }
 
@@ -83,17 +83,9 @@ public class AcquisitionHandler {
         var entity = event.getEntity();
         String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
 
-        // 查找匹配的 BOSS 类型
-        BossPhantomType bossType = null;
-        for (BossPhantomType type : BossPhantomType.values()) {
-            String bossId = type.getModId() + ":" + type.getEntityRegistryName();
-            if (bossId.equals(entityId) && type.isModLoaded()) {
-                bossType = type;
-                break;
-            }
-        }
-
-        if (bossType == null) return;
+        // 查找匹配的 BOSS 类型（O(1) 映射）
+        BossPhantomType bossType = BossPhantomType.fromEntityId(entityId);
+        if (bossType == null || !bossType.isModLoaded()) return;
 
         // ---- BOSS 镜魂（必定掉落） ----
         if (Config.ENABLE_BOSS_SOUL_DROP.get()) {
@@ -118,20 +110,7 @@ public class AcquisitionHandler {
 
     /** 根据 BOSS 类型返回对应的镜魂物品 */
     private static ItemStack getBossSoulStack(BossPhantomType type) {
-        return switch (type) {
-            case IGNIS -> new ItemStack(ModItems.IGNIS_SOUL.get());
-            case CLOUD_GOLEM -> new ItemStack(ModItems.CLOUD_GOLEM_SOUL.get());
-            case POSSESSED_PALADIN -> new ItemStack(ModItems.POSSESSED_PALADIN_SOUL.get());
-            case OBLITERATOR -> new ItemStack(ModItems.OBLITERATOR_SOUL.get());
-            case ENDER_GUARDIAN -> new ItemStack(ModItems.ENDER_GUARDIAN_SOUL.get());
-            case NETHERITE_MONSTROSITY -> new ItemStack(ModItems.NETHERITE_MONSTROSITY_SOUL.get());
-            case HYDRA -> new ItemStack(ModItems.HYDRA_SOUL.get());
-            case KNIGHT_PHANTOM -> new ItemStack(ModItems.KNIGHT_PHANTOM_SOUL.get());
-            case ALPHA_YETI -> new ItemStack(ModItems.ALPHA_YETI_SOUL.get());
-            case NAGA -> new ItemStack(ModItems.NAGA_SOUL.get());
-            case LAVA_EATER -> new ItemStack(ModItems.LAVA_EATER_SOUL.get());
-            case THE_LEVIATHAN -> new ItemStack(ModItems.THE_LEVIATHAN_SOUL.get());
-            case SCYLLA -> new ItemStack(ModItems.SCYLLA_SOUL.get());
-        };
+        var itemHolder = ModItems.BOSS_SOULS.get(type);
+        return itemHolder != null ? new ItemStack(itemHolder.get()) : ItemStack.EMPTY;
     }
 }

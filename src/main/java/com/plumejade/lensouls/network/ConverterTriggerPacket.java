@@ -122,13 +122,18 @@ public class ConverterTriggerPacket implements CustomPacketPayload {
                 }
                 if (onCooldown) continue;
 
-                // ---- BOSS 镜魂：已有活跃幻灵时跳过，不进冷却 ----
+                // ---- BOSS 镜魂：检查并发上限，达上限跳过且不进冷却 ----
                 var element = soulItem.getElement();
                 String descId = soulStack.getDescriptionId();
                 BossPhantomType phantomType = BossPhantomType.fromDescriptionId(descId);
+                if (phantomType != null && phantomType.isModLoaded() && player instanceof ServerPlayer sp
+                        && !BossPhantomManager.getInstance().canSummonAnother(sp)) {
+                    phantomActiveSkipped = true;
+                    continue;
+                }
 
                 // ---- 启动冷却（独立于效果，低级启用后也进入冷却） ----
-                int itemCooldownTicks = soulItem.getCooldownTicks();
+                int itemCooldownTicks = soulItem.getCooldownTicks(player);
                 timer.start(playerId, cooldownId, itemCooldownTicks);
                 long endTime = player.level().getGameTime() + itemCooldownTicks;
                 CompoundTag cdEntry = new CompoundTag();

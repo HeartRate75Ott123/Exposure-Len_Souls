@@ -160,6 +160,36 @@ public final class MirageArt {
     private BufferBuilder buffer;
     private boolean reflected;
 
+    // An isolated figure needs no story state, stage lighting or camera cues.
+    private MirageArt(Vec3 localEye, double seconds) {
+        eye = localEye;
+        px = pz = dark = freezeCue = 0;
+        mesh = new MirageMesh(this::vertex, seconds, localEye);
+    }
+
+    /** Draw the plain wide-arm memory figure, with the wash anchored at its feet. */
+    public static void drawInkFigure(Vec3 localEye, double seconds, Matrix4f body, int pigment,
+                                     float headYaw, float pitch, float stride, float swing) {
+        MirageArt art = new MirageArt(localEye, seconds);
+        uniform("MirageEye", localEye.x, localEye.y, localEye.z, seconds);
+        int previousFace = GL11.glGetInteger(GL11.GL_CULL_FACE_MODE);
+        try {
+            if (shader != null) {
+                GL11.glCullFace(GL11.GL_FRONT);
+                art.mesh.mode = OUTLINE;
+                art.mesh.extrude = 0.015;
+                art.mesh.plainFigure(body, pigment, headYaw, pitch, stride, swing);
+                art.flush();
+            }
+            GL11.glCullFace(GL11.GL_BACK);
+            art.mesh.mode = INK;
+            art.mesh.plainFigure(body, pigment, headYaw, pitch, stride, swing);
+            art.flush();
+        } finally {
+            GL11.glCullFace(previousFace);
+        }
+    }
+
     private MirageArt(RenderLevelStageEvent event) {
         eye = event.getCamera().getPosition().subtract(x(), FLOOR, 0);
         var p = mc().player.getPosition(event.getPartialTick().getGameTimeDeltaPartialTick(true));

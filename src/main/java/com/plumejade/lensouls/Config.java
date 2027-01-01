@@ -284,5 +284,34 @@ public class Config {
 
     static { BUILDER.pop(); }
 
+    // ==================== 阶段平衡、双抗与浓雾软 DPS 锁 ====================
+    static { BUILDER.push("balance"); }
+
+    public static final ModConfigSpec.BooleanValue DUAL_DEFENSE_ENABLED = BUILDER
+            .comment("Enable bidirectional hyperbolic dual-defense (Armor = physical, Toughness = non-physical).")
+            .define("dualDefenseEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue ARMOR_CURVE_K = BUILDER
+            .comment("Hyperbolic physical armor constant K_A: reduction = effArmor / (effArmor + K_A).")
+            .defineInRange("armorCurveK", 40.0, 5.0, 200.0);
+
+    public static final ModConfigSpec.DoubleValue TOUGHNESS_CURVE_K = BUILDER
+            .comment("Hyperbolic non-physical toughness constant K_T: reduction = effToughness / (effToughness + K_T).")
+            .defineInRange("toughnessCurveK", 30.0, 5.0, 200.0);
+
+    public static final ModConfigSpec.BooleanValue TIER_SUPPRESSION_ENABLED = BUILDER
+            .comment("Enable anti-sequence-breaking tier suppression against mobs/bosses above player's unlocked stage.")
+            .define("tierSuppressionEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue ENTITY_TIER_SCALING_ENABLED = BUILDER
+            .comment("Scale late-game non-critter mobs and bosses up to their stage×role baseline floors.")
+            .define("entityTierScalingEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue MIST_SOFT_DPS_LOCK_ENABLED = BUILDER
+            .comment("Enable dynamic Mist Healing (lensouls:boss_heal) soft DPS lock on bosses.")
+            .define("mistSoftDpsLockEnabled", true);
+
+    static { BUILDER.pop(); }
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

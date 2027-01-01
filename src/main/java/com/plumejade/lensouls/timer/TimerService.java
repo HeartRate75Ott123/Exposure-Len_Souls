@@ -91,6 +91,29 @@ public class TimerService {
     }
 
     /**
+     * 缩减玩家所有以指定前缀开头的活跃计时器（到期立即移除）。
+     */
+    public void reducePrefix(UUID playerUuid, String prefix, long reduceTicks) {
+        if (reduceTicks <= 0) return;
+        Map<String, Long> timers = playerTimers.get(playerUuid);
+        if (timers == null || timers.isEmpty()) return;
+        Iterator<Map.Entry<String, Long>> it = timers.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Long> e = it.next();
+            if (!e.getKey().startsWith(prefix)) continue;
+            long next = e.getValue() - reduceTicks;
+            if (next <= currentTick) {
+                it.remove();
+            } else {
+                e.setValue(next);
+            }
+        }
+        if (timers.isEmpty()) {
+            playerTimers.remove(playerUuid);
+        }
+    }
+
+    /**
      * 清除指定玩家的所有计时器。
      */
     public void clearPlayer(UUID playerUuid) {

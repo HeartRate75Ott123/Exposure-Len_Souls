@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>底片先生 · 离线对照图册</title>
+<style>
+:root{color-scheme:dark;--bg:#101416;--panel:#151b1e;--card:#171e20;--line:#384143;--ink:#e2e7e0;--muted:#9fb0b2;--gold:#f0c57d;--blue:#96d7d6;--warn:#e69b78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+body.gray-mode .viz-img{filter:grayscale(1) contrast(1.04)}
+header{max-width:1440px;margin:auto;padding:20px 3vw 10px}
+header small{color:var(--blue);letter-spacing:.1em;font-size:12px}
+header h1{margin:6px 0 6px;font:600 clamp(24px,3.2vw,36px) serif;letter-spacing:.06em}
+header p{margin:0;color:var(--muted);max-width:920px}
+nav.topbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 3vw;background:#1a2022f2;backdrop-filter:blur(6px);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+button,a.btn,input[type=search],select{font:inherit;color:var(--ink);background:#232c2f;border:1px solid #4e5a5c;border-radius:5px;padding:5px 11px;cursor:pointer;text-decoration:none;line-height:1.35}
+button:hover,a.btn:hover{border-color:var(--gold);color:var(--gold)}
+button.active{background:var(--gold);color:#121514;border-color:var(--gold);font-weight:600}
+button.small,a.small{padding:3px 8px;font-size:12px}
+label.toggle{display:inline-flex;gap:5px;align-items:center;padding:4px 9px;border:1px solid #4e5a5c;border-radius:5px;background:#1f272a;cursor:pointer;font-size:13px;user-select:none}
+label.toggle input{accent-color:var(--gold)}
+.wrap{max-width:1440px;margin:auto;padding:14px 3vw 48px}
+#compareStage{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:16px}
+#compareStage.collapsed .stage-grid{display:none}
+.stage-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#compareStage.collapsed .stage-head{margin-bottom:0}
+.stage-head strong{color:var(--gold);letter-spacing:.04em}
+.stage-head span{color:var(--muted);font-size:12px;margin-right:auto}
+.stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{background:#0c1012;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.slot-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#192023;border-bottom:1px solid var(--line);font-size:12px}
+.slot-bar b{color:var(--gold)}
+.slot-bar.right b{color:var(--blue)}
+.slot-bar .slot-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-view{position:relative;aspect-ratio:16/9;background:#080b0c;display:flex;align-items:center;justify-content:center;cursor:zoom-in;overflow:hidden}
+.slot-view img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.slot-empty{color:#6f8082;font-size:13px;padding:24px;text-align:center}
+.slot-meta{padding:8px 10px;font-size:12px;color:var(--muted);border-top:1px solid #262e30}
+.slot-meta code{color:var(--blue);font:11px Consolas,monospace;word-break:break-all}
+.slot-meta .note{color:var(--ink);margin-top:3px}
+.panel{display:none}
+.panel.active{display:block}
+h2{font-size:18px;margin:20px 0 10px;color:var(--gold);border-left:3px solid var(--gold);padding-left:10px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+.moves-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,410px),1fr));gap:12px}
+.move-card{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.move-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.move-id{font:700 15px Consolas,monospace;color:#121514;background:var(--gold);padding:1px 7px;border-radius:4px}
+.move-id.b{background:var(--blue)}
+.move-id.x{background:#c5d1d2}
+.move-name{font-size:16px;font-weight:700}
+.move-cd{font:12px Consolas,monospace;color:var(--muted);margin-left:auto}
+.move-dl{display:grid;grid-template-columns:46px 1fr;gap:3px 8px;margin:0;font-size:12.5px}
+.move-dl dt{color:var(--blue);font-weight:600}
+.move-dl dd{margin:0;color:var(--ink)}
+.move-dl dd.snd{color:var(--gold);font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}
+.asset-links{display:flex;gap:6px;flex-wrap:wrap}
+.thumb-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.mini-frame{flex:0 0 112px;background:#0e1214;border:1px solid var(--line);border-radius:5px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.mini-frame:hover{border-color:var(--gold)}
+.mini-frame img{width:112px;height:63px;object-fit:cover;display:block}
+.mini-frame .cap{padding:3px 5px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.mini-frame .cap b{color:var(--gold);font-family:Consolas,monospace}
+.mini-frame .cap span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-frame .acts{display:flex;border-top:1px solid #262e30}
+.mini-frame .acts button{flex:1;border:0;border-radius:0;padding:2px 0;font-size:10.5px;background:#1a2225}
+.mini-frame .acts button:first-child{border-right:1px solid #262e30}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.asset-card{background:var(--card);border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;flex-direction:column}
+.asset-card .media{aspect-ratio:16/9;background:#0c1012;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;border-bottom:1px solid var(--line)}
+.asset-card .media img{width:100%;height:100%;object-fit:contain;display:block}
+.asset-card .body{padding:11px;display:flex;flex-direction:column;gap:6px;flex:1}
+.asset-card .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#263236;color:var(--blue);margin-right:6px}
+.asset-card .badge.warn{background:#3a2820;color:var(--warn)}
+.asset-card .note{font-size:12.5px;color:var(--muted);margin:0}
+.asset-card .row{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+table.spec{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+table.spec th,table.spec td{padding:8px 10px;border-bottom:1px solid #283133;text-align:left;vertical-align:top}
+table.spec th{background:#1d2528;color:var(--gold);font-weight:600}
+table.spec tr:last-child td{border-bottom:0}
+table.spec code{font:12px Consolas,monospace;color:var(--blue)}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filter-bar input[type=search]{flex:1;min-width:200px;cursor:text}
+.frames-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:10px}
+.frame-card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.frame-card .pic{aspect-ratio:16/9;background:#090d0e;cursor:pointer;overflow:hidden}
+.frame-card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.frame-card .info{padding:8px 9px;display:flex;flex-direction:column;gap:4px;flex:1}
+.frame-card .top{display:flex;gap:6px;align-items:center;font-size:12px}
+.frame-card .fid{font:700 12px Consolas,monospace;color:var(--gold)}
+.frame-card .tc{font:11px Consolas,monospace;color:var(--muted)}
+.frame-card .ch{margin-left:auto;font-size:11px;color:var(--blue)}
+.frame-card .note{font-size:12.5px;color:var(--ink);margin:0}
+.frame-card .btns{display:flex;gap:5px;margin-top:auto;padding-top:4px}
+.frame-card .btns button{flex:1;font-size:11.5px;padding:3px 6px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
+.swatch{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.swatch .chip{height:58px}
+.swatch .txt{padding:8px 10px;font-size:12.5px}
+.swatch code{color:var(--blue);font-family:Consolas,monospace}
+.style-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px}
+.style-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.style-card h3{margin:0 0 6px;font-size:14.5px;color:var(--gold)}
+.style-card.muted h3{color:var(--blue)}
+.style-card p{margin:0;font-size:13px;color:var(--muted)}
+#lightbox{position:fixed;inset:0;z-index:100;background:#070a0be8;display:none;flex-direction:column;padding:16px}
+#lightbox.open{display:flex}
+.lb-bar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.lb-bar strong{color:var(--gold)}
+.lb-bar span{color:var(--muted);font-size:13px;margin-right:auto}
+.lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;cursor:zoom-out}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain}
+.lb-stage.actual img{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:780px){.stage-grid{grid-template-columns:1fr}.move-dl{grid-template-columns:42px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <small>LEN SOULS &nbsp;/&nbsp; SIDE B &nbsp;/&nbsp; 离线对照图册</small>
+  <h1>底片先生 · 离线方案图册</h1>
+  <p>纯本地运行（<code>file://</code> 直开）。可从任意招式卡直接展开原片帧、动作板与 SVG 施工图，把一张图钉到左侧参考槽，右侧逐帧对照起手、锁向、触地与消散。打开顶部「灰度对照」可检查静音灰度下能否靠形状认招。</p>
+</header>
+
+<nav class="topbar">
+  <div class="tabs" id="tabBar">
+    <button data-tab="moves" class="active">招式与演出</button>
+    <button data-tab="assets">图纸与动作板</button>
+    <button data-tab="frames">原片 101 帧</button>
+    <button data-tab="shader">着色器样式对照</button>
+  </div>
+  <label class="toggle"><input type="checkbox" id="grayToggle">灰度对照</label>
+  <button id="toggleCompare">折叠对比台</button>
+  <button id="clearPins">清空固定</button>
+  <a class="btn" href="../../../底片先生/声音选材/index.html">听音台</a>
+  <a class="btn" href="README.md">方案总览</a>
+</nav>
+
+<main class="wrap">
+  <section id="compareStage">
+    <div class="stage-head">
+      <strong>固定对比台</strong>
+      <span id="compareStatus">左槽固定参考 · 右槽跟随浏览（点击缩略图载入右槽，点「钉左」锁到左侧）</span>
+      <button class="small" id="swapBtn">左右互换</button>
+    </div>
+    <div class="stage-grid">
+      <div class="slot">
+        <div class="slot-bar">
+          <b>左侧固定</b>
+          <span class="slot-title" id="leftTitle">未选择</span>
+          <button class="small" id="leftZoom">原图</button>
+        </div>
+        <div class="slot-view" id="leftView"><div class="slot-empty">在下方任意卡片点击「钉到左侧」固定参考图</div></div>
+        <div class="slot-meta" id="leftMeta">编号 · 时间码 · 对照要点</div>
+      </div>
+      <div class="slot">
+        <div class="slot-bar right">
+          <b>右侧对照</b>
+          <span class="slot-title" id="rightTitle">未选择</span>
+          <button class="small" id="rightPin">钉到左侧</button>
+          <button class="small" id="rightZoom">原图</button>
+        </div>
+        <div class="slot-view" id="rightView"><div class="slot-empty">点击任意缩略图、动作板或图纸载入右侧对照</div></div>
+        <div class="slot-meta" id="rightMeta">编号 · 时间码 · 对照要点</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel active" id="panel-moves">
+    <p class="hint">时间统一使用本案战斗 tick（20t = 1 秒，与片源 30fps 独立）。招式帧条支持横向滚动，点缩略图即进右槽对照，点「钉左」锁为参考。</p>
+    <div id="movesContainer"></div>
+  </section>
+
+  <section class="panel" id="panel-assets">
+    <h2>施工图纸、动作板与净版正式模型</h2>
+    <p class="hint">注意：人形建模计划后续重制，现阶段暂不直接搓正式动画；<code>动作板/A1.png</code>、<code>A2.png</code>、<code>B3.png</code> 与旧净版仅作招式节奏参考。膝关节 <code>shin_r/l</code> 前移枢轴与 <code>loc_contact</code> 接地定位列为未来重制人形模型的绑定红线。</p>
+    <div class="asset-grid" id="assetGrid"></div>
+    <h2>三站九个调查镜头锚点（01 / 02 对照）</h2>
+    <div style="overflow-x:auto"><table class="spec" id="invTable"></table></div>
+    <h2>调查参考原片（M 序列）</h2>
+    <div class="frames-grid" id="surveyFrames"></div>
+  </section>
+
+  <section class="panel" id="panel-frames">
+    <div class="filter-bar">
+      <div id="chapterBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <input type="search" id="frameSearch" placeholder="搜索索引、时间码或对照要点（如 竖浪 / 巨面 / T09）">
+      <span id="frameCount" style="color:var(--muted);font-size:12px"></span>
+    </div>
+    <div class="frames-grid" id="allFramesGrid"></div>
+  </section>
+
+  <section class="panel" id="panel-shader">
+    <h2>视觉口径：银盐白锋 vs 局部翻相 vs 纯黑剪影</h2>
+    <div class="style-cards">
+      <div class="style-card">
+        <h3>选用 · 银盐白锋</h3>
+        <p>角色白衣、锋头亮边、灰青余烬分占三档亮度（对照 A07 / B10 / T10）。静音、灰度下仍能靠形状和动势认招。</p>
+      </div>
+      <div class="style-card muted">
+        <h3>局部翻相</h3>
+        <p>仅用于相纸、面孔与门缘的局部明暗交换（对照 M02 / T07）。禁止战斗期间全屏反复翻白，避免遮挡 HUD 与贴脸目标。</p>
+      </div>
+      <div class="style-card muted">
+        <h3>纯黑剪影</h3>
+        <p>留给支援影（对照 T16），只有出手的影亮双眼。不能代替巨面主材质，防止动作重叠时无法读招。</p>
+      </div>
+    </div>
+    <div class="swatches" id="swatchGrid"></div>
+    <h2>五条专属核心着色器通道</h2>
+    <div style="overflow-x:auto"><table class="spec" id="shaderTable"></table></div>
+    <h2>样式对照原帧（建议开启顶部「灰度对照」检验）</h2>
+    <div class="frames-grid" id="shaderFrames"></div>
+  </section>
+</main>
+
+<div id="lightbox">
+  <div class="lb-bar">
+    <strong id="lbTitle">预览</strong>
+    <span id="lbMeta"></span>
+    <button class="small" id="lbActual">原始尺寸</button>
+    <button class="small" id="lbClose">关闭 (Esc)</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" class="viz-img" alt=""></div>
+</div>
+
+<script id="atlas-data" type="application/json">{"frames":[{"id":"M01","chapter":"镜侧与调查","tc":"01:14:09","frame":2229,"pts":74.303,"note":"贴身压制｜黑刃咬入冷白裂口","file":"原片/M01.webp"},{"id":"M02","chapter":"镜侧与调查","tc":"01:16:12","frame":2292,"pts":76.403,"note":"瞬间负像｜只借边界翻相，舍去闪屏","file":"原片/M02.webp"},{"id":"M03","chapter":"镜侧与调查","tc":"01:16:27","frame":2307,"pts":76.903,"note":"扰动｜轮廓横向错位","file":"原片/M03.webp"},{"id":"M04","chapter":"镜侧与调查","tc":"01:19:12","frame":2382,"pts":79.403,"note":"亮门｜暗场里唯一的方向","file":"原片/M04.webp"},{"id":"M05","chapter":"镜侧与调查","tc":"01:22:21","frame":2481,"pts":82.703,"note":"纸海｜密度集中在前方","file":"原片/M05.webp"},{"id":"M06","chapter":"镜侧与调查","tc":"01:26:00","frame":2580,"pts":86.003,"note":"地面｜格栅在黑场保留尺度","file":"原片/M06.webp"},{"id":"M07","chapter":"镜侧与调查","tc":"01:38:00","frame":2940,"pts":98.003,"note":"翻面前｜薄框侧缘是明线","file":"原片/M07.webp"},{"id":"M08","chapter":"镜侧与调查","tc":"01:40:12","frame":3012,"pts":100.403,"note":"合影｜两人倒置，前后景分离","file":"原片/M08.webp"},{"id":"M09","chapter":"镜侧与调查","tc":"01:44:27","frame":3147,"pts":104.903,"note":"正面｜指尖与相框留缝","file":"原片/M09.webp"},{"id":"M10","chapter":"镜侧与调查","tc":"01:47:09","frame":3219,"pts":107.303,"note":"触后｜先退远再碎开","file":"原片/M10.webp"},{"id":"M11","chapter":"镜侧与调查","tc":"01:48:24","frame":3264,"pts":108.803,"note":"回到亮区｜地面先显","file":"原片/M11.webp"},{"id":"L01","chapter":"人与刀","tc":"02:29:29","frame":4499,"pts":149.97,"note":"双手沿刀｜握点隔开，刃尖向下","file":"原片/L01.webp"},{"id":"L02","chapter":"人与刀","tc":"02:34:23","frame":4643,"pts":154.77,"note":"刃口｜薄亮线压住厚墨团","file":"原片/L02.webp"},{"id":"L03","chapter":"人与刀","tc":"02:36:17","frame":4697,"pts":156.57,"note":"胸前蓄势｜白衣有明暗面","file":"原片/L03.webp"},{"id":"L04","chapter":"人与刀","tc":"02:40:14","frame":4814,"pts":160.47,"note":"横持｜肘肩与刀形成三角","file":"原片/L04.webp"},{"id":"L05","chapter":"人与刀","tc":"02:42:08","frame":4868,"pts":162.27,"note":"过顶｜空手向外平衡","file":"原片/L05.webp"},{"id":"L06","chapter":"人与刀","tc":"02:45:26","frame":4976,"pts":165.87,"note":"拧身｜头先回看，腰还未正","file":"原片/L06.webp"},{"id":"L07","chapter":"人与刀","tc":"03:04:00","frame":5520,"pts":184.003,"note":"对峙｜白西装、黑领带、垂手","file":"原片/L07.webp"},{"id":"L08","chapter":"人与刀","tc":"03:08:13","frame":5653,"pts":188.436,"note":"眼窝｜眉与瞳分离","file":"原片/L08.webp"},{"id":"L09","chapter":"人与刀","tc":"03:09:28","frame":5698,"pts":189.936,"note":"起爆｜掌前小亮心","file":"原片/L09.webp"},{"id":"L10","chapter":"人与刀","tc":"03:12:10","frame":5770,"pts":192.336,"note":"穿透｜碎片沿同一方向拉长","file":"原片/L10.webp"},{"id":"L11","chapter":"人与刀","tc":"03:17:13","frame":5923,"pts":197.436,"note":"扑落前｜抬膝、收肘","file":"原片/L11.webp"},{"id":"L12","chapter":"人与刀","tc":"03:18:19","frame":5959,"pts":198.636,"note":"俯视｜左掌打开压住画面","file":"原片/L12.webp"},{"id":"L13","chapter":"人与刀","tc":"03:20:22","frame":6022,"pts":200.736,"note":"落点｜尘先贴地后抬高","file":"原片/L13.webp"},{"id":"L14","chapter":"人与刀","tc":"03:24:01","frame":6121,"pts":204.036,"note":"交权前｜远端人影与白痕","file":"原片/L14.webp"},{"id":"A01","chapter":"暗室交锋","tc":"03:24:28","frame":6148,"pts":204.936,"note":"竖光｜从刃尖立起","file":"原片/A01.webp"},{"id":"A02","chapter":"暗室交锋","tc":"03:25:16","frame":6166,"pts":205.536,"note":"破地｜喷口和地缝相连","file":"原片/A02.webp"},{"id":"A03","chapter":"暗室交锋","tc":"03:26:04","frame":6184,"pts":206.136,"note":"退锋｜远端浪还在走，本体已直立","file":"原片/A03.webp"},{"id":"A04","chapter":"暗室交锋","tc":"03:38:18","frame":6558,"pts":218.603,"note":"近身｜脚距拉开，刀在侧面","file":"原片/A04.webp"},{"id":"A05","chapter":"暗室交锋","tc":"03:40:03","frame":6603,"pts":220.103,"note":"前压｜重心越过前脚","file":"原片/A05.webp"},{"id":"A06","chapter":"暗室交锋","tc":"04:07:23","frame":7433,"pts":247.77,"note":"拒近｜掌前小闪，黑尾后出","file":"原片/A06.webp"},{"id":"A07","chapter":"暗室交锋","tc":"04:12:26","frame":7586,"pts":252.87,"note":"竖浪｜亮足、墨脊、断续边缘","file":"原片/A07.webp"},{"id":"A08","chapter":"暗室交锋","tc":"04:13:14","frame":7604,"pts":253.47,"note":"拖痕｜黑块与银线速度分层","file":"原片/A08.webp"},{"id":"A09","chapter":"暗室交锋","tc":"04:15:08","frame":7658,"pts":255.27,"note":"星芒｜过亮反例，保留方向就够","file":"原片/A09.webp"},{"id":"A10","chapter":"暗室交锋","tc":"04:20:00","frame":7800,"pts":260.003,"note":"抬掌｜手指先张，肘留在肩后","file":"原片/A10.webp"},{"id":"A11","chapter":"暗室交锋","tc":"04:22:00","frame":7860,"pts":262.003,"note":"掌心聚亮｜手背仍有轮廓","file":"原片/A11.webp"},{"id":"A12","chapter":"暗室交锋","tc":"04:37:13","frame":8323,"pts":277.436,"note":"预兆｜短竖线立在身前","file":"原片/A12.webp"},{"id":"A13","chapter":"暗室交锋","tc":"04:38:01","frame":8341,"pts":278.036,"note":"接触｜墨片在刃线两侧翻滚","file":"原片/A13.webp"},{"id":"A14","chapter":"暗室交锋","tc":"04:39:16","frame":8386,"pts":279.536,"note":"余波｜后脚旁有亮核","file":"原片/A14.webp"},{"id":"A15","chapter":"暗室交锋","tc":"04:47:01","frame":8611,"pts":287.036,"note":"劈前｜竖直举刀与纵光同向","file":"原片/A15.webp"},{"id":"A16","chapter":"暗室交锋","tc":"04:47:19","frame":8629,"pts":287.636,"note":"浪起｜前缘切断地板接缝","file":"原片/A16.webp"},{"id":"A17","chapter":"暗室交锋","tc":"04:48:16","frame":8656,"pts":288.536,"note":"浪过｜人物与移动锋分离","file":"原片/A17.webp"},{"id":"A18","chapter":"暗室交锋","tc":"05:02:12","frame":9072,"pts":302.403,"note":"近爆｜灰白从腹前向地面压","file":"原片/A18.webp"},{"id":"T01","chapter":"换相","tc":"05:30:23","frame":9923,"pts":330.77,"note":"失衡｜右手拖刀，前脚救步","file":"原片/T01.webp"},{"id":"T02","chapter":"换相","tc":"05:31:20","frame":9950,"pts":331.67,"note":"弓身｜刀尖接近地面","file":"原片/T02.webp"},{"id":"T03","chapter":"换相","tc":"05:33:23","frame":10013,"pts":333.77,"note":"捂脸｜左肘高，右臂下垂","file":"原片/T03.webp"},{"id":"T04","chapter":"换相","tc":"05:35:17","frame":10067,"pts":335.57,"note":"折叠｜手腕与额头贴合","file":"原片/T04.webp"},{"id":"T05","chapter":"换相","tc":"05:40:02","frame":10202,"pts":340.07,"note":"单膝｜两肩重新拉平","file":"原片/T05.webp"},{"id":"T06","chapter":"换相","tc":"05:41:17","frame":10247,"pts":341.57,"note":"起身｜暗色人像回看","file":"原片/T06.webp"},{"id":"T07","chapter":"换相","tc":"05:41:26","frame":10256,"pts":341.87,"note":"翻相｜仅取黑白分界","file":"原片/T07.webp"},{"id":"T08","chapter":"换相","tc":"05:43:11","frame":10301,"pts":343.37,"note":"显影｜胸口先出现一小人","file":"原片/T08.webp"},{"id":"T09","chapter":"换相","tc":"05:44:08","frame":10328,"pts":344.27,"note":"巨面｜角、眼、牙三层","file":"原片/T09.webp"},{"id":"T10","chapter":"换相","tc":"05:45:15","frame":10365,"pts":345.503,"note":"尺度｜人悬在下颌前","file":"原片/T10.webp"},{"id":"T11","chapter":"换相","tc":"05:48:25","frame":10465,"pts":348.836,"note":"张臂｜人和面错开半个头","file":"原片/T11.webp"},{"id":"T12","chapter":"换相","tc":"05:50:26","frame":10526,"pts":350.87,"note":"远景｜腾空碎片衬出全高","file":"原片/T12.webp"},{"id":"T13","chapter":"换相","tc":"05:53:08","frame":10598,"pts":353.27,"note":"俯冲前｜头低于肩","file":"原片/T13.webp"},{"id":"T14","chapter":"换相","tc":"05:55:20","frame":10670,"pts":355.67,"note":"砸地｜手指先碰地","file":"原片/T14.webp"},{"id":"T15","chapter":"换相","tc":"05:56:26","frame":10706,"pts":356.87,"note":"影落｜黑影前，白人后","file":"原片/T15.webp"},{"id":"T16","chapter":"换相","tc":"05:58:29","frame":10769,"pts":358.97,"note":"起影｜两点白眼压在黑体上","file":"原片/T16.webp"},{"id":"T17","chapter":"换相","tc":"06:00:14","frame":10814,"pts":360.47,"note":"回刀｜刀搭肩，尖端拖亮丝","file":"原片/T17.webp"},{"id":"T18","chapter":"换相","tc":"06:01:29","frame":10859,"pts":361.97,"note":"复战｜远景柱、侧影、本体","file":"原片/T18.webp"},{"id":"B01","chapter":"暗力战场","tc":"06:04:02","frame":10922,"pts":364.07,"note":"战场｜留空地平线与方向标","file":"原片/B01.webp"},{"id":"B02","chapter":"暗力战场","tc":"06:10:04","frame":11104,"pts":370.136,"note":"群影｜以实心黑体区分本体","file":"原片/B02.webp"},{"id":"B03","chapter":"暗力战场","tc":"06:39:24","frame":11994,"pts":399.803,"note":"横臂｜巨手先横出画面","file":"原片/B03.webp"},{"id":"B04","chapter":"暗力战场","tc":"06:40:21","frame":12021,"pts":400.703,"note":"俯身｜肩往下送，肘贴地","file":"原片/B04.webp"},{"id":"B05","chapter":"暗力战场","tc":"06:41:27","frame":12057,"pts":401.903,"note":"离心｜亮边先出近圈","file":"原片/B05.webp"},{"id":"B06","chapter":"暗力战场","tc":"06:43:03","frame":12093,"pts":403.103,"note":"扩环｜中部空、外沿破碎","file":"原片/B06.webp"},{"id":"B07","chapter":"暗力战场","tc":"06:44:18","frame":12138,"pts":404.603,"note":"收回｜大体积塌成小黑团","file":"原片/B07.webp"},{"id":"B08","chapter":"暗力战场","tc":"06:55:11","frame":12461,"pts":415.37,"note":"蓄势｜巨面正对玩家，肩高抬起","file":"原片/B08.webp"},{"id":"B09","chapter":"暗力战场","tc":"06:57:23","frame":12533,"pts":417.77,"note":"双道｜巨手落地后并行离开","file":"原片/B09.webp"},{"id":"B10","chapter":"暗力战场","tc":"06:59:08","frame":12578,"pts":419.27,"note":"成沟｜两条白边夹出暗道","file":"原片/B10.webp"},{"id":"B11","chapter":"暗力战场","tc":"07:00:14","frame":12614,"pts":420.47,"note":"经过｜远处本体重新显露","file":"原片/B11.webp"},{"id":"B12","chapter":"暗力战场","tc":"07:04:02","frame":12722,"pts":424.07,"note":"拍散｜亮片封住近景的反例","file":"原片/B12.webp"},{"id":"B13","chapter":"暗力战场","tc":"07:16:07","frame":13087,"pts":436.236,"note":"侧蓄｜巨面低头，臂收在侧","file":"原片/B13.webp"},{"id":"B14","chapter":"暗力战场","tc":"07:17:04","frame":13114,"pts":437.136,"note":"掠扫｜长臂铺出横线","file":"原片/B14.webp"},{"id":"B15","chapter":"暗力战场","tc":"07:19:25","frame":13195,"pts":439.836,"note":"扫尾｜环浪越过前景","file":"原片/B15.webp"},{"id":"B16","chapter":"暗力战场","tc":"07:30:12","frame":13512,"pts":450.403,"note":"持刀｜顶端一束窄光","file":"原片/B16.webp"},{"id":"B17","chapter":"暗力战场","tc":"07:31:09","frame":13539,"pts":451.303,"note":"下压｜刃尖落在浪根","file":"原片/B17.webp"},{"id":"B18","chapter":"暗力战场","tc":"07:33:03","frame":13593,"pts":453.103,"note":"横光｜横线压在持刀高度","file":"原片/B18.webp"},{"id":"B19","chapter":"暗力战场","tc":"07:34:27","frame":13647,"pts":454.903,"note":"交叉｜第二条轴线出现在本体前","file":"原片/B19.webp"},{"id":"B20","chapter":"暗力战场","tc":"07:35:24","frame":13674,"pts":455.803,"note":"错峰｜低浪铺开，高浪将至","file":"原片/B20.webp"},{"id":"B21","chapter":"暗力战场","tc":"07:41:17","frame":13847,"pts":461.57,"note":"走后｜亮痕指回攻击源","file":"原片/B21.webp"},{"id":"B22","chapter":"暗力战场","tc":"07:53:20","frame":14210,"pts":473.67,"note":"拔高｜巨体拉成狭长立柱","file":"原片/B22.webp"},{"id":"B23","chapter":"暗力战场","tc":"07:56:11","frame":14291,"pts":476.37,"note":"扑地｜双肩低于头顶","file":"原片/B23.webp"},{"id":"B24","chapter":"暗力战场","tc":"08:21:19","frame":15049,"pts":501.636,"note":"抡臂｜肩先旋，腕在最外","file":"原片/B24.webp"},{"id":"B25","chapter":"暗力战场","tc":"08:25:25","frame":15175,"pts":505.836,"note":"压近｜面具压低逼近镜头","file":"原片/B25.webp"},{"id":"B26","chapter":"暗力战场","tc":"08:29:13","frame":15283,"pts":509.436,"note":"退场｜浪还可见，中央已收","file":"原片/B26.webp"},{"id":"E01","chapter":"终结与归还","tc":"08:32:13","frame":15373,"pts":512.436,"note":"破相｜接触点放射碎屑","file":"原片/E01.webp"},{"id":"E02","chapter":"终结与归还","tc":"08:35:24","frame":15474,"pts":515.803,"note":"脱手｜人倒在远处，刀在前景","file":"原片/E02.webp"},{"id":"E03","chapter":"终结与归还","tc":"08:37:27","frame":15537,"pts":517.903,"note":"撑地｜双腕承重，头最后抬","file":"原片/E03.webp"},{"id":"E04","chapter":"终结与归还","tc":"08:40:00","frame":15600,"pts":520.003,"note":"变脸｜一侧脸先变黑","file":"原片/E04.webp"},{"id":"E05","chapter":"终结与归还","tc":"08:42:03","frame":15663,"pts":522.103,"note":"伸手｜指尖够向镜头","file":"原片/E05.webp"},{"id":"E06","chapter":"终结与归还","tc":"08:43:18","frame":15708,"pts":523.603,"note":"失控｜人被夹在墨团中间","file":"原片/E06.webp"},{"id":"E07","chapter":"终结与归还","tc":"08:46:00","frame":15780,"pts":526.003,"note":"追面｜额角、眼、獠牙的负形","file":"原片/E07.webp"},{"id":"E08","chapter":"终结与归还","tc":"08:49:09","frame":15879,"pts":529.303,"note":"击穿｜横向光压住破口","file":"原片/E08.webp"},{"id":"E09","chapter":"终结与归还","tc":"08:51:21","frame":15951,"pts":531.703,"note":"崩散｜中心留洞，碎片出画","file":"原片/E09.webp"},{"id":"E10","chapter":"终结与归还","tc":"08:55:18","frame":16068,"pts":535.603,"note":"崩塌｜黑色薄片向内卷","file":"原片/E10.webp"},{"id":"E11","chapter":"终结与归还","tc":"08:58:09","frame":16149,"pts":538.303,"note":"团聚｜边缘卷成带状","file":"原片/E11.webp"},{"id":"E12","chapter":"终结与归还","tc":"09:00:03","frame":16203,"pts":540.103,"note":"撤消｜边界碎成颗粒","file":"原片/E12.webp"},{"id":"E13","chapter":"终结与归还","tc":"09:01:18","frame":16248,"pts":541.603,"note":"复位｜房间轮廓穿过墨边","file":"原片/E13.webp"},{"id":"E14","chapter":"终结与归还","tc":"09:03:03","frame":16293,"pts":543.103,"note":"残留｜灯色回暖，黑痕未消","file":"原片/E14.webp"}],"chapters":["镜侧与调查","人与刀","暗室交锋","换相","暗力战场","终结与归还"],"moves":[{"id":"A1","group":"一阶段 · 留影","name":"断幅","cd":"70t","trigger":"正面 4–18 格，开场首招","telegraph":"t0 挑刀，t10 后仰指路，t16 锁两条平行细缝，右肩压下","active":"t21 砸脚前 0–2；t22–33 竖浪 2→20（宽 1.6、高 3.5，单次）","recovery":"t34–53 低位拔刃，t44 起身；远接 A2，近侧撤","sound":"16·V1 竖鸣 / 21·I1 刃根迸 / 22·W1 墨脊跑出","boards":["动作板/A1.png"],"diagrams":["图纸/fx.svg","图纸/arena.svg"],"frames":["L05","A15","A01","A02","A07","A12","A13","A16","A17","B17"]},{"id":"A2","group":"一阶段 · 留影","name":"拦腰","cd":"80t","trigger":"距 3–11 格，持续横移","telegraph":"t0 沉胯，t12 右肩后撤藏刀，t18 锁向并亮低位弧带","active":"t23–26 扫身前 0–3；t27–38 扇形浪 3→13（110°、高 0.55，单次）","recovery":"t39–56 右臂绕左肋；背后转步，远接 A3","sound":"18·H1 拖擦 / 23·W2 横浪弧声","boards":["动作板/A2.png"],"diagrams":[],"frames":["L04","L06","T17","B18","B20"]},{"id":"A3","group":"一阶段 · 留影","name":"穿堂","cd":"85t","trigger":"距 6–15 格，直退或远射","telegraph":"蹬后腿、刀贴肘，t10 锁窄头双箭，t14 踏地","active":"t18–23 前进 ≤10，刃尖前伸 2（长 12、宽 1.4、高 2.2）","recovery":"t24–43 前脚刹停，过人不折返；回身或 A5","sound":"10·S5 吸风 / 14·M2 踏点 / 16·S3 刺风 / 撞墙 M4","boards":[],"diagrams":[],"frames":["A04","A05","L10","A08"]},{"id":"A4","group":"一阶段 · 留影","name":"反手","cd":"60t","trigger":"距 ≤3 格，已转到能看见绕背者","telegraph":"t6 耸左肩锁左肘；t16 翻右肩弧线，t18 锁反撩","active":"t12–13 肘前 90° r=1.8 高 2；t26–29 反撩 135° r=3.3 高 2.8","recovery":"t30–46 收腕向外步退；首段中者可走出第二段","sound":"9·S4 肘风 / 24·S2 上撩 / 26·S6 短金属尾","boards":[],"diagrams":[],"frames":["L01","L03","A04","A14"]},{"id":"A5","group":"一阶段 · 留影","name":"拒客","cd":"110t","trigger":"被围或贴身连压，≤4 格","telegraph":"刀回身后，掌心向内，t10 亮掌，t12 锁脚位并投指形","active":"t20–22 正前 150° r=4 高 2.4，轻推 ≤1.5，背侧安全","recovery":"t23–43 五指颤、收掌看手；改走侧步","sound":"4·S7 掌心抽气 / 20·I6 近爆","boards":[],"diagrams":[],"frames":["L09","A06","A10","A11","A18"]},{"id":"A6","group":"一阶段 · 留影","name":"落印","cd":"130t","trigger":"距 5–12 格，落点净空 ≥6","telegraph":"t6 屈膝，t10 起跳，t12 锁落脚，左手盖目标，刀斜后拖","active":"t26–28 脚下 r=2.7 高 2.5，三瓣凹印，无沿途伤","recovery":"t29–56 单膝撑地，长反击位；先抬眼再起身回 A1","sound":"10·S5 抽气 / 17·F3 下压 / 26·I2 砸地 / 28·I3 碎石","boards":[],"diagrams":[],"frames":["L11","L12","L13"]},{"id":"B1","group":"二阶段 · 显影","name":"错版","cd":"105t","trigger":"转相首招，4–15 格","telegraph":"t0 立刀 t12 锁竖线；t24 换腰高露横弧，t30 锁横向","active":"t20–31 竖浪 0→18（宽 1.6 高 3.5）；t40–51 低浪 0→14（120° 高 0.55）","recovery":"t52–76 双脚交叉解开，举机窗；两轴分拍","sound":"12·V1 竖鸣 / 20·I1+W1 / 30·H1 拖擦（竖退 6dB）/ 40·W2","boards":[],"diagrams":[],"frames":["B16","B17","B18","B19","B20","B21"]},{"id":"B2","group":"二阶段 · 显影","name":"曝影","cd":"90t","trigger":"距 3–10 格，侧身兜圈","telegraph":"t8 垫步，t16 锁旧身影，白人侧让 3 格；t22 画影刃斜线 t24 锁向","active":"t36–40 影子沿 8×1.8 廊道斜切（高 2.6），本体不补刀","recovery":"t41–62 影碎回脚；拍白衣人或追近","sound":"16·C2+C1 纸响快门 / 21·S5 / 34·S6 影刃","boards":[],"diagrams":[],"frames":["T15","T16","B02","B11"]},{"id":"B3","group":"二阶段 · 显影","name":"请神","cd":"145t","trigger":"距 4–12 格，目标正面有空间","telegraph":"t12 左手扣面，t24 弓身，t28 锁三指印，t36 反弓张臂，t43 爪尖悬停","active":"t46–49 爪心 r=2.8 高 4，腕下靠本体留 ≥2 格","recovery":"t50–81 巨臂撑地，白衣人伏腰，跨腕拍摄后撤","sound":"12·F1+D3 扣面吸气 / 22·F2 吼 / 37·F3 / 46·I2","boards":["动作板/B3.png"],"diagrams":[],"frames":["T02","T03","T09","T10","T11","T14"]},{"id":"B4","group":"二阶段 · 显影","name":"回潮","cd":"170t","trigger":"玩家抱团，身边留半径 12 格","telegraph":"t14 双臂展，t22 锁中心与朝向，缺角齿纹外翻，t52 翻内","active":"t34–49 外扩 r=2→12；t62–77 回卷 r=12→2（带宽 0.9 高 0.55，70° 缺口常开）","recovery":"t78–104 双手拉回胸前；不叠影攻","sound":"30·W3 外扩 / 47·F1 预告回卷 / 53·W4 回卷","boards":[],"diagrams":["图纸/arena.svg"],"frames":["B03","B04","B05","B06","B07","B14","B15"]},{"id":"B5","group":"二阶段 · 显影","name":"夹印","cd":"150t","trigger":"距 6–16 格，中央通路可达","telegraph":"t8 巨面抬双肩，t14 锁轴；两沟先显（左密右疏），t38 右齿合实","active":"t28–41 左沟、t48–61 右沟从前 1→19，距轴 ±3.25（各宽 3.5 高 3，中净宽 3）","recovery":"t62–88 爪尖撕断，人在两沟中可冲脸","sound":"24·W1 / 28·F1 左闷叩 / 44·W1 / 48·F1 右闷叩","boards":[],"diagrams":["图纸/arena.svg"],"frames":["B08","B09","B10","B11","B12"]},{"id":"B6","group":"二阶段 · 显影","name":"末卷","cd":"240t","trigger":"二阶段已出两种 B 技，距 7–14 格","telegraph":"t8 双角压平 t14 锁直廊；t42 本人离地 t44 锁三瓣落印","active":"t32–41 巨面贯穿 16×4.4 高 4；t60–62 本人砸地 r=2.7 高 2.5（距起点 ≤12）","recovery":"t63–98 脱力撑地，最长拍摄位；禁止另加环","sound":"18·F2 / 23·F3 / 32·I3 / 42·D3 / 60·I2+待录短喝","boards":[],"diagrams":["图纸/arena.svg"],"frames":["T12","T13","B22","B23","B24","B25","B26"]},{"id":"X1","group":"演出与转接","name":"门后相片","cd":"开场 100t","trigger":"全员确认过门且场地加载完毕，t0 关门","telegraph":"t0–16 传单背面朝镜头并翻到缺人一面；t28–72 末句对白留白","active":"全段保护（抗 /kill），上下 6% 黑边，FOV 向 52° 缓推","recovery":"t80 拔刀，t84–100 退镜还权，t110 起 A1（首击最早 t131）","sound":"0·M4+D4 / 16·C2 / 80·V1 拔刀","boards":[],"diagrams":[],"frames":["M04","M05","M07","M08","M09","L07","L14"]},{"id":"X2","group":"演出与转接","name":"转阶段 · 显影","cd":"保护 90t","trigger":"首次越过 50% 血线，当次截断溢出并清定身","telegraph":"t0 落刀，t14 跪地捂面，t28 巨面从背后长出，t44 仰首巨臂，t60 黑影先落","active":"全体保护（抗 /kill），竖构图无黑边，FOV 向 72° 缓拉","recovery":"t76 扛刀，t76–90 镜头回程还权，t100 起 B1（首击 t120）","sound":"0·I1 / 14·M4 / 28·C2 / 30·F1+F2 / 44·W3 / 60·D3 / 76·V1","boards":[],"diagrams":[],"frames":["T01","T02","T03","T04","T05","T06","T07","T08","T09","T10","T11","T15","T16","T17","T18","B01"]},{"id":"X3","group":"演出与转接","name":"碎面 · 终结","cd":"终结 80t","trigger":"二阶段合法终击确认胜利后转表演替身","telegraph":"t0 刀断，t14 撑地，t30 向相片伸手，t42 面具从眉心碎开","active":"替身与受控玩家保护（抗 /kill），上下 6% 黑边","recovery":"t60 相片落地回到正常明暗，t80 还权并开放南厅商人","sound":"0·I4 / 14·M4 / 25·M1 / 42·I5 压短 / 60·C2","boards":[],"diagrams":[],"frames":["E01","E02","E03","E04","E05","E06","E07","E08","E09","E10","E11","E12","E13","E14"]}],"assets":[{"id":"route.svg","kind":"图纸","title":"三站施工与动线图","path":"图纸/route.svg","meta":"1440×700 · SVG","note":"收容所 29×23×13、古董行 21×29×14、古寺 33×31×18 的现实/镜侧锚点与路径"},{"id":"arena.svg","kind":"图纸","title":"失物大厅战场俯视图","path":"图纸/arena.svg","meta":"1440×870 · SVG","note":"45×45 平台、安全前室与 A1 / B4 / B5 / B6 四招逃生路线示意"},{"id":"fx.svg","kind":"图纸","title":"银盐与墨 · 特效分层示意","path":"图纸/fx.svg","meta":"1440×764 · SVG","note":"A1 从 t16 双缝定向、t21 触地、t27 行进到 t34 消散，含五档色样"},{"id":"板-A1","kind":"动作板","title":"A1 断幅 · 六姿势试摆","path":"动作板/A1.png","meta":"旧浮块模型试摆 · 仅作姿势参考","note":"右臂高举、左臂直伸定向；t21 需在净版补 loc_contact 贴刃（按 0.72f 缩放复测）"},{"id":"板-A2","kind":"动作板","title":"A2 拦腰 · 六姿势试摆","path":"动作板/A2.png","meta":"旧浮块模型试摆 · 仅作姿势参考","note":"拧腰藏刀到低位横扫，末格俯视显示刀口方向与步法"},{"id":"板-B3","kind":"动作板","title":"B3 请神 · 六姿势试摆（含膝缝批注源）","path":"动作板/B3.png","meta":"人形待重制 · 暂不搓正式动画","note":"左手扣面到仰首展臂；膝关节前移枢轴与 loc_contact 作为未来重制人形模型的绑定红线"},{"id":"净版合模","kind":"正式模型","title":"底片先生与负能量剑 · 净版合模","path":"../../../底片先生/净版/预览/03-持剑合模.png","meta":"去 31 浮块 · 正式上游","note":"32 骨 137 块，保留 loc_cuff_r/l、loc_blade、loc_tip、loc_edge；原高 47.83u → 建议缩放 0.72f"}],"investigation":[["H1","收容所 · 现实","募捐箱暗格","(−8, 4, 1.0) 朝东","侧面对准铜扣下的纸角"],["H2","收容所 · 现实","反相合影","(0, −9, 2.0) 朝南","正面拍两人之间的空白，传单背面同步显影"],["H3","收容所 · 现实","桌下半面具","(9, −3, 0.6) 朝西","侧移看桌下裂口，断面有与收据相同的印章"],["S1","古董行 · 现实","反相石狮","(−6, 8, 1.5) 朝东北","拍白眼，瞳孔映出背墙锁孔"],["S2","古董行 · 镜侧","锁箱内负片","(5, −4, 1.0) 朝南","开箱合菜单后拍内盖夹片（不可取走）"],["S3","古董行 · 镜侧","负片挂画","(−5, −11, 2.5) 朝南","沿折线取景，下半幅倒转与寺门吻合"],["T1","古寺 · 现实","台阶残渣","(−6, 8, 0.2) 地面","低机位拍焦痕，细灰反走到香案"],["T2","古寺 · 镜侧","香炉","(0, 0, 1.3) 中庭","对准倒流烟柱根部，烟向门楣折去"],["T3","古寺 · 镜侧","隐藏裂隙","(0, −12, 2.4) 门缝","绕炉至 (0, −4) 拍两门之间空处"]],"shaderChannels":[["negative_surface","人物与镜面基础","白衣保留明暗褶面，仅瞳与领针独立发光；镜面按对象遮罩 8t 推进翻相，不给整衣自发光"],["blade_ribbon","刀迹丝带","采样 loc_tip 与 loc_edge 近 4t 轨迹连双面带，外沿银丝；传送/换手/撤招必清历史，防横跨全场拉丝"],["ink_front","浪锋与地痕","参数化拱脊/扇面/缺口环，白锋锁几何前沿，贴地采样 ≤0.5；中央安全道禁覆盖，断崖与实墙截断"],["mask_body","巨面与手臂","浮雕厚壳+独立下颌；本体外扩 6px 留透，穿镜复用 ArenaActorStencilFade 硬件 8×8 Bayer 模板淡出"],["paper_sky / return_wipe","天穹与退场","大尺度灰青双层慢雾、≤96 张远纸；终结用相纸边沿擦去墨层，禁全屏白闪，编译失败阻断入战"]],"shaderSwatches":[["#071015","墨核","不透明块"],["#25414A","雾层","远景退后"],["#679298","余像","无连续锋"],["#AADED9","预警","缺口可辨"],["#ECFFFA","接触","最亮 1–2t"]],"surveyFrames":["M01","M02","M03","M04","M05","M06","M08","M10","M11"],"shaderFrames":["L02","L08","A07","A09","A16","T07","T09","T16","B09","B10","E11"]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('atlas-data').textContent);
+const FRAME_MAP = Object.fromEntries(DATA.frames.map(f => [f.id, f]));
+const ASSET_MAP = Object.fromEntries(DATA.assets.map(a => [a.id, a]));
+const ASSET_BY_PATH = Object.fromEntries(DATA.assets.map(a => [a.path, a]));
+
+let leftItem = null;
+let rightItem = null;
+let activeChapter = '全部';
+let searchTerm = '';
+
+function frameToItem(f) {
+  return {
+    id: f.id,
+    title: `${f.id} · ${f.chapter}`,
+    meta: `时间码 ${f.tc} ｜ 零基帧 ${f.frame} ｜ PTS ${f.pts.toFixed(3)}s`,
+    note: f.note,
+    path: f.file,
+  };
+}
+function assetToItem(a) {
+  return {
+    id: a.id,
+    title: `${a.kind} · ${a.title}`,
+    meta: a.meta,
+    note: a.note,
+    path: a.path,
+  };
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderSlot(side, item) {
+  const titleEl = document.getElementById(side + 'Title');
+  const viewEl = document.getElementById(side + 'View');
+  const metaEl = document.getElementById(side + 'Meta');
+  if (!item) {
+    titleEl.textContent = '未选择';
+    viewEl.innerHTML = `<div class="slot-empty">${side === 'left' ? '在下方任意卡片点击「钉到左侧」固定参考图' : '点击任意缩略图、动作板或图纸载入右侧对照'}</div>`;
+    metaEl.textContent = '编号 · 时间码 · 对照要点';
+    return;
+  }
+  titleEl.textContent = item.title;
+  viewEl.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = item.path;
+  img.alt = item.title;
+  img.className = 'viz-img';
+  viewEl.appendChild(img);
+  metaEl.innerHTML = `<div>${escapeHtml(item.meta)} &nbsp;|&nbsp; <code>${escapeHtml(item.path)}</code></div><div class="note">${escapeHtml(item.note)}</div>`;
+}
+
+function ensureCompareOpen() {
+  const st = document.getElementById('compareStage');
+  if (st.classList.contains('collapsed')) {
+    st.classList.remove('collapsed');
+    document.getElementById('toggleCompare').textContent = '折叠对比台';
+  }
+}
+function pinLeft(item) {
+  leftItem = item;
+  renderSlot('left', leftItem);
+  ensureCompareOpen();
+}
+function showRight(item) {
+  rightItem = item;
+  renderSlot('right', rightItem);
+  ensureCompareOpen();
+}
+
+function openLightbox(item) {
+  if (!item) return;
+  document.getElementById('lbTitle').textContent = item.title;
+  document.getElementById('lbMeta').textContent = `${item.meta} ｜ ${item.note}`;
+  document.getElementById('lbImg').src = item.path;
+  document.getElementById('lbStage').classList.remove('actual');
+  document.getElementById('lbActual').textContent = '原始尺寸';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+function makeFrameCard(f) {
+  const item = frameToItem(f);
+  const el = document.createElement('article');
+  el.className = 'frame-card';
+  el.innerHTML = `
+    <div class="pic"><img class="viz-img" loading="lazy" src="${escapeHtml(f.file)}" alt="${escapeHtml(f.id)}"></div>
+    <div class="info">
+      <div class="top"><span class="fid">${escapeHtml(f.id)}</span><span class="tc">${escapeHtml(f.tc)}</span><span class="ch">${escapeHtml(f.chapter)}</span></div>
+      <p class="note">${escapeHtml(f.note)}</p>
+      <div class="btns">
+        <button class="pin-l">钉到左侧</button>
+        <button class="pin-r">右侧对照</button>
+      </div>
+    </div>`;
+  el.querySelector('.pic').onclick = () => showRight(item);
+  el.querySelector('.pin-l').onclick = () => pinLeft(item);
+  el.querySelector('.pin-r').onclick = () => showRight(item);
+  return el;
+}
+
+function makeMiniFrame(fid) {
+  const f = FRAME_MAP[fid];
+  const item = frameToItem(f);
+  const el = document.createElement('div');
+  el.className = 'mini-frame';
+  el.title = `${f.id} ${f.tc} — ${f.note}`;
+  el.innerHTML = `
+    <img class="viz-img" loading="lazy" src="${escapeHtml(f.file)}" alt="${escapeHtml(f.id)}">
+    <div class="cap"><b>${escapeHtml(f.id)}</b><span>${escapeHtml(f.note.split('｜')[0])}</span></div>
+    <div class="acts"><button class="pl">钉左</button><button class="pr">右对</button></div>`;
+  el.querySelector('img').onclick = () => showRight(item);
+  el.querySelector('.cap').onclick = () => showRight(item);
+  el.querySelector('.pl').onclick = e => { e.stopPropagation(); pinLeft(item); };
+  el.querySelector('.pr').onclick = e => { e.stopPropagation(); showRight(item); };
+  return el;
+}
+
+function renderMoves() {
+  const root = document.getElementById('movesContainer');
+  const groups = ['一阶段 · 留影', '二阶段 · 显影', '演出与转接'];
+  for (const g of groups) {
+    const h = document.createElement('h2');
+    h.textContent = g;
+    root.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'moves-grid';
+    for (const mv of DATA.moves.filter(m => m.group === g)) {
+      const cls = mv.id.startsWith('B') ? 'b' : mv.id.startsWith('X') ? 'x' : '';
+      const card = document.createElement('article');
+      card.className = 'move-card';
+      card.innerHTML = `
+        <div class="move-top">
+          <span class="move-id ${cls}">${escapeHtml(mv.id)}</span>
+          <span class="move-name">${escapeHtml(mv.name)}</span>
+          <span class="move-cd">${escapeHtml(mv.cd)}</span>
+        </div>
+        <dl class="move-dl">
+          <dt>条件</dt><dd>${escapeHtml(mv.trigger)}</dd>
+          <dt>起手</dt><dd>${escapeHtml(mv.telegraph)}</dd>
+          <dt>生效</dt><dd>${escapeHtml(mv.active)}</dd>
+          <dt>收招</dt><dd>${escapeHtml(mv.recovery)}</dd>
+          <dt>声点</dt><dd class="snd">${escapeHtml(mv.sound)}</dd>
+        </dl>
+        <div class="asset-links"></div>
+        <div class="thumb-strip"></div>`;
+      const links = card.querySelector('.asset-links');
+      for (const p of [...mv.boards, ...mv.diagrams]) {
+        const a = ASSET_BY_PATH[p];
+        if (!a) continue;
+        const item = assetToItem(a);
+        const btn = document.createElement('button');
+        btn.className = 'small';
+        btn.textContent = `${a.kind} · ${a.title.split(' · ')[0]}`;
+        btn.onclick = () => showRight(item);
+        const pin = document.createElement('button');
+        pin.className = 'small';
+        pin.textContent = '钉左';
+        pin.onclick = () => pinLeft(item);
+        links.append(btn, pin);
+      }
+      const strip = card.querySelector('.thumb-strip');
+      for (const fid of mv.frames) strip.appendChild(makeMiniFrame(fid));
+      grid.appendChild(card);
+    }
+    root.appendChild(grid);
+  }
+}
+
+function renderAssets() {
+  const grid = document.getElementById('assetGrid');
+  for (const a of DATA.assets) {
+    const item = assetToItem(a);
+    const isWarn = a.kind === '动作板';
+    const card = document.createElement('article');
+    card.className = 'asset-card';
+    card.innerHTML = `
+      <div class="media"><img class="viz-img" loading="lazy" src="${escapeHtml(a.path)}" alt="${escapeHtml(a.title)}"></div>
+      <div class="body">
+        <div><span class="badge ${isWarn ? 'warn' : ''}">${escapeHtml(a.kind)}</span><strong>${escapeHtml(a.title)}</strong></div>
+        <div style="font-size:11.5px;color:var(--blue)">${escapeHtml(a.meta)}</div>
+        <p class="note">${escapeHtml(a.note)}</p>
+        <div class="row">
+          <button class="small pl">钉到左侧</button>
+          <button class="small pr">右侧对照</button>
+          <button class="small zm">看原图</button>
+        </div>
+      </div>`;
+    card.querySelector('.media').onclick = () => showRight(item);
+    card.querySelector('.pl').onclick = () => pinLeft(item);
+    card.querySelector('.pr').onclick = () => showRight(item);
+    card.querySelector('.zm').onclick = () => openLightbox(item);
+    grid.appendChild(card);
+  }
+  const tbl = document.getElementById('invTable');
+  tbl.innerHTML = '<thead><tr><th>编号</th><th>站点 / 世界侧</th><th>道具</th><th>局部锚点与朝向</th><th>取景要点</th></tr></thead><tbody>' +
+    DATA.investigation.map(r => `<tr><td><code>${escapeHtml(r[0])}</code></td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td><td><code>${escapeHtml(r[3])}</code></td><td>${escapeHtml(r[4])}</td></tr>`).join('') +
+    '</tbody>';
+  const sf = document.getElementById('surveyFrames');
+  for (const fid of DATA.surveyFrames) sf.appendChild(makeFrameCard(FRAME_MAP[fid]));
+}
+
+function renderAllFrames() {
+  const chBox = document.getElementById('chapterBtns');
+  for (const ch of ['全部', ...DATA.chapters]) {
+    const btn = document.createElement('button');
+    btn.className = 'small' + (ch === activeChapter ? ' active' : '');
+    btn.textContent = ch;
+    btn.onclick = () => {
+      activeChapter = ch;
+      chBox.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.textContent === ch));
+      updateFrameList();
+    };
+    chBox.appendChild(btn);
+  }
+  document.getElementById('frameSearch').oninput = e => {
+    searchTerm = e.target.value.trim().toLowerCase();
+    updateFrameList();
+  };
+  updateFrameList();
+}
+function updateFrameList() {
+  const grid = document.getElementById('allFramesGrid');
+  grid.innerHTML = '';
+  const list = DATA.frames.filter(f => {
+    if (activeChapter !== '全部' && f.chapter !== activeChapter) return false;
+    if (!searchTerm) return true;
+    return `${f.id} ${f.chapter} ${f.tc} ${f.frame} ${f.note}`.toLowerCase().includes(searchTerm);
+  });
+  for (const f of list) grid.appendChild(makeFrameCard(f));
+  document.getElementById('frameCount').textContent = `显示 ${list.length} / ${DATA.frames.length}`;
+}
+
+function renderShader() {
+  const sg = document.getElementById('swatchGrid');
+  for (const [hex, name, desc] of DATA.shaderSwatches) {
+    const d = document.createElement('div');
+    d.className = 'swatch';
+    d.innerHTML = `<div class="chip" style="background:${escapeHtml(hex)}"></div><div class="txt"><strong>${escapeHtml(name)}</strong> <code>${escapeHtml(hex)}</code><div style="color:var(--muted)">${escapeHtml(desc)}</div></div>`;
+    sg.appendChild(d);
+  }
+  const st = document.getElementById('shaderTable');
+  st.innerHTML = '<thead><tr><th>拟建通道</th><th>作用范围</th><th>绘制合同与降级约束</th></tr></thead><tbody>' +
+    DATA.shaderChannels.map(r => `<tr><td><code>${escapeHtml(r[0])}</code></td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td></tr>`).join('') +
+    '</tbody>';
+  const sf = document.getElementById('shaderFrames');
+  for (const fid of DATA.shaderFrames) sf.appendChild(makeFrameCard(FRAME_MAP[fid]));
+}
+
+document.getElementById('tabBar').onclick = e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  const tab = btn.dataset.tab;
+  document.querySelectorAll('#tabBar button').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+};
+document.getElementById('grayToggle').onchange = e => {
+  document.body.classList.toggle('gray-mode', e.target.checked);
+};
+document.getElementById('toggleCompare').onclick = e => {
+  const st = document.getElementById('compareStage');
+  const collapsed = st.classList.toggle('collapsed');
+  e.target.textContent = collapsed ? '展开对比台' : '折叠对比台';
+};
+document.getElementById('clearPins').onclick = () => {
+  leftItem = null; rightItem = null;
+  renderSlot('left', null); renderSlot('right', null);
+};
+document.getElementById('swapBtn').onclick = () => {
+  [leftItem, rightItem] = [rightItem, leftItem];
+  renderSlot('left', leftItem); renderSlot('right', rightItem);
+};
+document.getElementById('rightPin').onclick = () => { if (rightItem) pinLeft(rightItem); };
+document.getElementById('leftView').onclick = () => openLightbox(leftItem);
+document.getElementById('rightView').onclick = () => openLightbox(rightItem);
+document.getElementById('leftZoom').onclick = () => openLightbox(leftItem);
+document.getElementById('rightZoom').onclick = () => openLightbox(rightItem);
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbStage').onclick = closeLightbox;
+document.getElementById('lbActual').onclick = e => {
+  const actual = document.getElementById('lbStage').classList.toggle('actual');
+  e.target.textContent = actual ? '适应窗口' : '原始尺寸';
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+renderMoves();
+renderAssets();
+renderAllFrames();
+renderShader();
+
+pinLeft(assetToItem(ASSET_MAP['板-A1']));
+showRight(frameToItem(FRAME_MAP['A07']));
+</script>
+</body>
+</html>

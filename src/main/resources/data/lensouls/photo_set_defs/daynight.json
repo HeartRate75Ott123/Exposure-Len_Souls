@@ -55,7 +55,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.8"
+          "speed_mult:1.8"
         ],
         "when": "day"
       },

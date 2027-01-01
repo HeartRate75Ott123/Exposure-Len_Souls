@@ -1,6 +1,6 @@
 package com.plumejade.lensouls.client.photogallery;
 
-import com.plumejade.lensouls.client.feather.RoundedRect;
+import com.plumejade.lensouls.client.ui.SurveyUiKit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -85,9 +85,9 @@ public final class PhotoGalleryShortcutPanel {
      */
     public void render(GuiGraphics graphics, int mouseX, int mouseY, Component ruleLabel) {
         if (!open) return;
-        // 不透明底板（0xF0 会让下方文字隐约透出，看着像重叠）
-        RoundedRect.roundedRect(graphics, x, y - PANEL_EXTEND_TOP, width, height() + PANEL_EXTEND_TOP, radius,
-                0xFF10161E, 0xFF0A0F16, 0x40FFFFFF, 1.0F);
+        // 白雾测绘平面不透明底板（零毛玻璃、零渐变）
+        graphics.fill(x, y - PANEL_EXTEND_TOP, x + width, y + height(), SurveyUiKit.MATTE);
+        graphics.renderOutline(x, y - PANEL_EXTEND_TOP, width, height() + PANEL_EXTEND_TOP, SurveyUiKit.INK);
 
         List<Component> rows = List.of(
                 Component.translatable("gui.lensouls.photos.shortcut.clear"),
@@ -97,15 +97,12 @@ public final class PhotoGalleryShortcutPanel {
         int hovered = rowAt(mouseX, mouseY);
         for (int i = 0; i < rows.size(); i++) {
             int rowY = y + i * rowHeight;
-            if (i == hovered) {
-                // 与补全弹窗同口径：圆角 + 内缩（原来 graphics.fill 直角矩形贴到描边上）
-                RoundedRect.roundedRect(graphics, x + ROW_INSET_X, rowY + ROW_INSET_Y,
-                        width - ROW_INSET_X * 2, rowHeight - ROW_INSET_Y * 2,
-                        Math.max(2, radius - ROW_INSET_X),
-                        0x33FFFFFF, 0x33FFFFFF, 0, 0.0F);
+            boolean isHov = i == hovered;
+            if (isHov) {
+                graphics.fill(x + 1, rowY + 1, x + width - 1, rowY + rowHeight - 1, SurveyUiKit.COBALT);
             }
-            drawFitted(graphics, rows.get(i), x + ROW_INSET_X + 3, rowY + (rowHeight - 8) / 2,
-                    i == ROW_RULE ? 0xFF7CFF9B : 0xFFE6ECF5);
+            int textColor = isHov ? SurveyUiKit.WHITE : (i == ROW_RULE ? SurveyUiKit.COBALT : SurveyUiKit.INK);
+            drawFitted(graphics, rows.get(i), x + 8, rowY + (rowHeight - 8) / 2, textColor);
         }
     }
 

@@ -21,7 +21,9 @@ public enum AbilityType {
     SOUL_SEVER("soul_sever"),
     ABILITY_STEAL("ability_steal"),
     /** 见微知著：拍照记录画面中的生物 → 解锁图鉴条目，并赋予随机持久属性增益 */
-    WILD_GLIMPSE("wild_glimpse");
+    WILD_GLIMPSE("wild_glimpse"),
+    RECORD("record"),
+    INVESTIGATE("investigate");
 
     private static final AbilityType[] ORDERED = values();
     private final String id;
@@ -58,6 +60,8 @@ public enum AbilityType {
 
     /** 能力图标（占位用能力球物品）：lensouls:{id}_ball */
     public ResourceLocation getIconItemId() {
+        if (this == RECORD) return ResourceLocation.parse("exposure_polaroid:instant_camera");
+        if (this == INVESTIGATE) return ResourceLocation.parse("exposure:camera");
         return icon;
     }
 

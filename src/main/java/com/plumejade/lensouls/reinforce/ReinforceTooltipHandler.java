@@ -1,13 +1,18 @@
 package com.plumejade.lensouls.reinforce;
 
+import com.plumejade.lensouls.combat.ElementFusionHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,6 +52,38 @@ public class ReinforceTooltipHandler {
         if (used > 0) {
             tooltip.add(Component.translatable("item.lensouls.reinforce.used", used)
                     .withStyle(ChatFormatting.GRAY));
+            if (ElementFusionHelper.isIronGun(stack)) {
+                ItemAttributeModifiers mods = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+                if (mods != null) {
+                    List<ItemAttributeModifiers.Entry> ironEntries = new ArrayList<>();
+                    for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {
+                        if (ReinforceHelper.isIronGunReinforceModifier(entry.modifier().id())) {
+                            ironEntries.add(entry);
+                        }
+                    }
+                    if (!ironEntries.isEmpty()) {
+                        tooltip.add(Component.translatable("item.lensouls.reinforce.iron_gun_header"));
+                        for (ItemAttributeModifiers.Entry entry : ironEntries) {
+                            double amt = entry.modifier().amount();
+                            String valText;
+                            if (entry.modifier().operation() == AttributeModifier.Operation.ADD_VALUE) {
+                                valText = (amt >= 0 ? "+" : "") + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(amt);
+                            } else {
+                                double pct = amt * 100.0;
+                                valText = (pct >= 0 ? "+" : "") + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(pct) + "%";
+                            }
+                            var line = Component.literal(" " + valText + " ")
+                                    .append(Component.translatable(entry.attribute().value().getDescriptionId()))
+                                    .withStyle(ChatFormatting.GREEN);
+                            if (ReinforceHelper.isIronGunHandlingAtCap(entry.modifier().id(), amt)) {
+                                line = line.append(Component.translatable("item.lensouls.reinforce.iron_gun_cap")
+                                        .withStyle(ChatFormatting.DARK_GRAY));
+                            }
+                            tooltip.add(line);
+                        }
+                    }
+                }
+            }
         }
     }
 }

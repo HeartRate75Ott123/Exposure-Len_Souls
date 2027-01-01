@@ -30,7 +30,7 @@ public final class CameraStacks {
     public static boolean isCamera(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return CAMERA_ID.equals(id) || POLAROID_ID.equals(id);
+        return CAMERA_ID.equals(id) || POLAROID_ID.equals(id) || CameraAbilityRules.isLoan(stack);
     }
 
     /**

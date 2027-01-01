@@ -52,6 +52,14 @@ public class PhotoPercentDamageThrottleHandler {
         }
 
         LAST_ALLOWED.put(key, now);
+        // 去蒸发保护：旧版带 % maxHP 的第三方弹幕放行时，封顶为攻击者面板 × 2.5（最低 12）
+        if (event.getSource().getEntity() instanceof LivingEntity owner) {
+            double atk = owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            float cap = (float) Math.max(12.0, atk * 2.5);
+            if (event.getNewDamage() > cap) {
+                event.setNewDamage(cap);
+            }
+        }
         // 同一 gameTime 内新写入的时间绝不可能早于本轮清理阈值。
         if (LAST_ALLOWED.size() > 256 && lastPrune != now) {
             lastPrune = now;

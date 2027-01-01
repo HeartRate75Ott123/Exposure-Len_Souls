@@ -52,6 +52,111 @@ public class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> HIT_CHANCE =
             register("hit_chance", 1.0, 0.0, 1.0);
 
+    // ── 流派与构筑核心属性（照片 / 套装 / 装备统一挂载） ──
+
+    /** 物理护甲穿透（0..0.85，按比例忽视目标护甲） */
+    public static final DeferredHolder<Attribute, Attribute> ARMOR_PEN =
+            register("armor_pen", 0.0, 0.0, 0.85);
+    /** 非物理韧性穿透（0..0.85，按比例忽视目标韧性） */
+    public static final DeferredHolder<Attribute, Attribute> TOUGHNESS_PEN =
+            register("toughness_pen", 0.0, 0.0, 0.85);
+    /** 单次攻击最大弹幕并发数（默认 1，上限 6） */
+    public static final DeferredHolder<Attribute, Attribute> BARRAGE_SLOTS =
+            register("barrage_slots", 1.0, 1.0, 6.0);
+    /** 弹幕精力消耗倍率（默认 1.0，最低 0.25） */
+    public static final DeferredHolder<Attribute, Attribute> BARRAGE_STAMINA_COST =
+            register("barrage_stamina_cost", 1.0, 0.25, 2.0);
+    /** 弹幕伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> BARRAGE_DAMAGE =
+            register("barrage_damage", 1.0, 0.1, 10.0);
+    /** 持续伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> DOT_DAMAGE =
+            register("dot_damage", 1.0, 0.1, 10.0);
+    /** 持续伤害跳伤频率倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> DOT_TICK_RATE =
+            register("dot_tick_rate", 1.0, 0.25, 4.0);
+    /** 镜魂幻灵伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_DAMAGE =
+            register("phantom_damage", 1.0, 0.1, 10.0);
+    /** 虚与实双武器切换技冷却倍率（默认 1.0，最低 0.25） */
+    public static final DeferredHolder<Attribute, Attribute> SWITCH_COOLDOWN =
+            register("switch_cooldown", 1.0, 0.25, 2.0);
+    /** 最大精力额外加成（滑翔伞精力单位，默认 0） */
+    public static final DeferredHolder<Attribute, Attribute> MAX_STAMINA_BONUS =
+            register("max_stamina_bonus", 0.0, -500.0, 5000.0);
+    /** 精力回复额外加成（每秒/滑翔伞精力单位，默认 0） */
+    public static final DeferredHolder<Attribute, Attribute> STAMINA_REGEN_BONUS =
+            register("stamina_regen_bonus", 0.0, -100.0, 500.0);
+
+    // ── 浪人剑技专属照片词条属性 ──
+
+    /** 浪人剑技蓄力/疾行加速倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> RONIN_CHARGE_SPEED =
+            register("ronin_charge_speed", 1.0, 0.25, 4.0);
+    /** 浪人剑技力击完美窗伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> RONIN_PERFECT_MULT =
+            register("ronin_perfect_mult", 1.0, 0.5, 3.0);
+    /** 浪人剑技迅击移速转伤倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> RONIN_SPEED_DAMAGE =
+            register("ronin_speed_damage", 1.0, 0.25, 4.0);
+    /** 浪人剑技架势精力消耗倍率（默认 1.0，最低 0.25） */
+    public static final DeferredHolder<Attribute, Attribute> RONIN_STANCE_COST =
+            register("ronin_stance_cost", 1.0, 0.25, 2.0);
+
+    // ── 第三方小流派（gytrinket 无人机 / 护盾）专属属性 ──
+
+    /** gytrinket 构造体（无人机/蜂群/僚机）伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> GY_CONSTRUCT_DAMAGE =
+            register("gy_construct_damage", 1.0, 0.25, 4.0);
+    /** gytrinket 护盾池上限倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> GY_SHIELD_CAPACITY =
+            register("gy_shield_capacity", 1.0, 0.5, 3.0);
+    /** gytrinket 护盾冷却时间倍率（默认 1.0，越小越快） */
+    public static final DeferredHolder<Attribute, Attribute> GY_SHIELD_COOLDOWN =
+            register("gy_shield_cooldown", 1.0, 0.25, 2.0);
+
+    // ── 镜魂召唤流新增属性 ──
+
+    /** 镜魂幻灵持续时长倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_DURATION =
+            register("phantom_duration", 1.0, 0.5, 3.0);
+    /** 镜魂冷却倍率（默认 1.0，越小越快） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_COOLDOWN =
+            register("phantom_cooldown", 1.0, 0.25, 2.0);
+    /** 同场最大活跃幻灵数（默认 1，上限 3；>=2 时每多 1 只额外 ×0.85 协同衰减） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_MAX_ACTIVE =
+            register("phantom_max_active", 1.0, 1.0, 3.0);
+    /** 幻灵入场冲击波伤害与范围倍率（范围按开方封顶 1.5x，默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_AOE_MULT =
+            register("phantom_aoe_mult", 1.0, 0.5, 3.0);
+    /** 幻灵继承元素活性时的额外等级加成（默认 0，上限 3） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_ELEM_BONUS =
+            register("phantom_elem_bonus", 0.0, 0.0, 3.0);
+
+    // ── 虚与实切换流新增属性 ──
+
+    /** 虚与实切换技伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> SWITCH_SKILL_DAMAGE =
+            register("switch_skill_damage", 1.0, 0.5, 4.0);
+    /** 虚与实红槽增伤窗时长倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> SWITCH_RED_DURATION =
+            register("switch_red_duration", 1.0, 0.5, 3.0);
+    /** 虚与实蓝槽弹反窗口与回血增幅倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> SWITCH_PARRY_BONUS =
+            register("switch_parry_bonus", 1.0, 0.5, 2.5);
+
+    // ── 次元枪流新增属性 ──
+
+    /** 次元枪子弹伤害倍率（默认 1.0） */
+    public static final DeferredHolder<Attribute, Attribute> DG_DAMAGE =
+            register("dg_damage", 1.0, 0.5, 4.0);
+    /** 次元枪射速与蓄力耗时倍率（默认 1.0，越小越快） */
+    public static final DeferredHolder<Attribute, Attribute> DG_FIRE_RATE =
+            register("dg_fire_rate", 1.0, 0.35, 2.0);
+    /** 次元枪回弹速度倍率（默认 1.0，越大越快） */
+    public static final DeferredHolder<Attribute, Attribute> DG_AMMO_REGEN =
+            register("dg_ammo_regen", 1.0, 0.5, 4.0);
+
     private static DeferredHolder<Attribute, Attribute> register(String name) {
         // 默认 1.0：弱点以 ADD_MULTIPLIED_BASE 百分比修饰叠加（0.12 → 显示 +12%），
         // 实际系数 = 属性值 - 1.0

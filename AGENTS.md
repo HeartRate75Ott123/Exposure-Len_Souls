@@ -28,6 +28,7 @@
 | 机制速查 / BOSS 登记 | `docs/机制与坑位.md`、`docs/首领清单.md` |
 | 第三方 jar 真实签名 | `javap -p -c -cp libs/xxx.jar <全限定类名>`（**源码树 ≠ 运行时 jar**） |
 | 实机日志 / 实例 mods | `E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer/logs/` 与 `mods/` |
+| 剧情 / 世界观外部设定 | `C:\Users\volans\Desktop\杂项\剧情设定`（现行参考 `世界线相关.docx`；`旧设/` 内既有沿用设定，也有与当前实装/规划有出入的旧稿，使用前须对照现行文档与代码，明细见 `docs/AGENTS-索引与纠正清单.md`） |
 | DSH 专用记忆库 | `E:\volans\Documents\GitHub\lensouls\.dsh-meow\memory.db`（相对主仓库 `..\.dsh-meow\memory.db`）——**仅供 DSH 环境使用；Antigravity（反重力）会话不要读取、检索或参考该记忆库，防止过时口径误导** |
 
 ## 红线

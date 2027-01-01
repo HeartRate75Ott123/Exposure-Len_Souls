@@ -1,0 +1,1460 @@
+{
+  "archaion:brave": {
+    "ender": 0.4
+  },
+  "archaion:deepslate_sentinel": {
+    "ender": 0.4
+  },
+  "archaion:grimoray": {
+    "ender": 0.4
+  },
+  "archaion:haunter": {
+    "fire": 0.4
+  },
+  "archaion:last_of_deepslate": {
+    "water": 0.4
+  },
+  "archaion:slated": {
+    "ender": 0.4
+  },
+  "archaion:wight": {
+    "fire": 0.4
+  },
+  "artifacts:mimic": {
+    "ender": 0.4
+  },
+  "block_factorys_bosses:anchor": {
+    "water": 0.4
+  },
+  "block_factorys_bosses:big_cage": {
+    "fire": 0.4
+  },
+  "block_factorys_bosses:big_cage_skelly": {
+    "fire": 0.4
+  },
+  "block_factorys_bosses:cage": {
+    "earth": 0.4
+  },
+  "block_factorys_bosses:cage_skelly": {
+    "ender": 0.4
+  },
+  "block_factorys_bosses:crate_pile": {
+    "water": 0.4
+  },
+  "block_factorys_bosses:crossbow_pirate": {
+    "earth": 0.4
+  },
+  "block_factorys_bosses:dragon_guard_sword": {
+    "ender": 0.4
+  },
+  "block_factorys_bosses:flaming_skeleton_guard_fireball": {
+    "water": 0.5
+  },
+  "block_factorys_bosses:flaming_skeleton_guard_sword": {
+    "fire": 0.45
+  },
+  "block_factorys_bosses:ghost_tentacle": {
+    "ender": 0.45
+  },
+  "block_factorys_bosses:infernal_dragon": {
+    "water": 0.5
+  },
+  "block_factorys_bosses:kraken": {
+    "earth": 0.45
+  },
+  "block_factorys_bosses:pile_of_bones": {
+    "fire": 0.45
+  },
+  "block_factorys_bosses:pirate_captain": {
+    "ender": 0.4
+  },
+  "block_factorys_bosses:pirate_rook": {
+    "earth": 0.4
+  },
+  "block_factorys_bosses:sandworm": {
+    "fire": 0.45
+  },
+  "block_factorys_bosses:soul_knight_wither_skeleton": {
+    "ender": 0.45
+  },
+  "block_factorys_bosses:soul_skeleton": {
+    "ender": 0.45
+  },
+  "block_factorys_bosses:underworld_knight": {
+    "water": 0.4
+  },
+  "block_factorys_bosses:yeti": {
+    "ender": 0.4
+  },
+  "cataclysm:amethyst_crab": {
+    "earth": 0.45
+  },
+  "cataclysm:ancient_remnant": {
+    "ender": 0.4
+  },
+  "cataclysm:aptrgangr": {
+    "ender": 0.4
+  },
+  "cataclysm:cindaria": {
+    "water": 0.4
+  },
+  "cataclysm:clawdian": {
+    "ender": 0.4
+  },
+  "cataclysm:coral_golem": {
+    "earth": 0.45
+  },
+  "cataclysm:coralssus": {
+    "ender": 0.4
+  },
+  "cataclysm:deepling": {
+    "earth": 0.45
+  },
+  "cataclysm:deepling_angler": {
+    "earth": 0.45
+  },
+  "cataclysm:deepling_brute": {
+    "earth": 0.45
+  },
+  "cataclysm:deepling_priest": {
+    "earth": 0.45
+  },
+  "cataclysm:deepling_warlock": {
+    "earth": 0.45
+  },
+  "cataclysm:draugr": {
+    "earth": 0.4
+  },
+  "cataclysm:elite_draugr": {
+    "earth": 0.4
+  },
+  "cataclysm:ender_golem": {
+    "ender": 0.45
+  },
+  "cataclysm:ender_guardian": {
+    "earth": 0.45
+  },
+  "cataclysm:endermaptera": {
+    "ender": 0.45
+  },
+  "cataclysm:hippocamtus": {
+    "fire": 0.4
+  },
+  "cataclysm:ignis": {
+    "water": 0.5
+  },
+  "cataclysm:ignited_berserker": {
+    "water": 0.4
+  },
+  "cataclysm:ignited_revenant": {
+    "ender": 0.4
+  },
+  "cataclysm:kobolediator": {
+    "fire": 0.4
+  },
+  "cataclysm:koboleton": {
+    "water": 0.4
+  },
+  "cataclysm:lionfish": {
+    "earth": 0.45
+  },
+  "cataclysm:maledictus": {
+    "ender": 0.4
+  },
+  "cataclysm:modern_remnant": {
+    "ender": 0.4
+  },
+  "cataclysm:nameless_sorcerer": {
+    "water": 0.4
+  },
+  "cataclysm:netherite_ministrosity": {
+    "water": 0.5
+  },
+  "cataclysm:netherite_monstrosity": {
+    "water": 0.5
+  },
+  "cataclysm:octohost": {
+    "fire": 0.4
+  },
+  "cataclysm:onyx": {
+    "water": 0.4
+  },
+  "cataclysm:royal_draugr": {
+    "ender": 0.4
+  },
+  "cataclysm:scylla": {
+    "earth": 0.4
+  },
+  "cataclysm:symbiocto": {
+    "ender": 0.4
+  },
+  "cataclysm:the_baby_leviathan": {
+    "earth": 0.4
+  },
+  "cataclysm:the_harbinger": {
+    "ender": 0.4
+  },
+  "cataclysm:the_leviathan": {
+    "earth": 0.4
+  },
+  "cataclysm:the_prowler": {
+    "ender": 0.4
+  },
+  "cataclysm:the_watcher": {
+    "ender": 0.4
+  },
+  "cataclysm:urchinkin": {
+    "water": 0.4
+  },
+  "cataclysm:wadjet": {
+    "water": 0.4
+  },
+  "confluence:angry_bones": {
+    "earth": 0.45
+  },
+  "confluence:blood_crawler": {
+    "earth": 0.4
+  },
+  "confluence:blood_feeder": {
+    "earth": 0.4
+  },
+  "confluence:blood_mummy": {
+    "earth": 0.45
+  },
+  "confluence:bloody_spore": {
+    "water": 0.4
+  },
+  "confluence:blue_slime": {
+    "earth": 0.45
+  },
+  "confluence:bone_serpent": {
+    "earth": 0.45
+  },
+  "confluence:boss_worm_segment": {
+    "earth": 0.45
+  },
+  "confluence:bouncy_slime": {
+    "earth": 0.45
+  },
+  "confluence:brain_fake": {
+    "earth": 0.45
+  },
+  "confluence:brain_of_cthulhu": {
+    "earth": 0.5
+  },
+  "confluence:chaos_elemental": {
+    "ender": 0.45
+  },
+  "confluence:corrupt_mimic": {
+    "earth": 0.4
+  },
+  "confluence:corrupt_slime": {
+    "earth": 0.45
+  },
+  "confluence:corruptor": {
+    "earth": 0.4
+  },
+  "confluence:crimera": {
+    "fire": 0.4
+  },
+  "confluence:crimslime": {
+    "earth": 0.45
+  },
+  "confluence:crimson_mimic": {
+    "fire": 0.4
+  },
+  "confluence:crown_of_king_slime_model": {
+    "earth": 0.45
+  },
+  "confluence:crystal_slime": {
+    "earth": 0.45
+  },
+  "confluence:cursed_skull": {
+    "fire": 0.45
+  },
+  "confluence:dark_caster": {
+    "earth": 0.4
+  },
+  "confluence:dark_lamia": {
+    "ender": 0.4
+  },
+  "confluence:dark_mummy": {
+    "fire": 0.45
+  },
+  "confluence:decayeder": {
+    "fire": 0.45
+  },
+  "confluence:deerclops": {
+    "fire": 0.45
+  },
+  "confluence:demon": {
+    "water": 0.5
+  },
+  "confluence:demon_eye": {
+    "water": 0.5
+  },
+  "confluence:devourer": {
+    "fire": 0.4
+  },
+  "confluence:dreamer_ghoul": {
+    "water": 0.4
+  },
+  "confluence:duke_fishron": {
+    "earth": 0.5
+  },
+  "confluence:dungeon_guardian": {
+    "earth": 0.45
+  },
+  "confluence:eater_of_souls": {
+    "ender": 0.45
+  },
+  "confluence:eater_of_worlds": {
+    "fire": 0.5
+  },
+  "confluence:eye_of_cthulhu": {
+    "fire": 0.45
+  },
+  "confluence:face_monster": {
+    "ender": 0.4
+  },
+  "confluence:fire_imp": {
+    "water": 0.5
+  },
+  "confluence:gastropod": {
+    "water": 0.4
+  },
+  "confluence:glowing_cluckshroom": {
+    "earth": 0.4
+  },
+  "confluence:glowing_mooshroom": {
+    "earth": 0.4
+  },
+  "confluence:glowing_snail": {
+    "earth": 0.45
+  },
+  "confluence:golden_mimic": {
+    "earth": 0.4
+  },
+  "confluence:green_slime": {
+    "earth": 0.45
+  },
+  "confluence:hallowed_mimic": {
+    "water": 0.4
+  },
+  "confluence:hat_spore_zombie": {
+    "fire": 0.4
+  },
+  "confluence:heavenly_slime": {
+    "earth": 0.45
+  },
+  "confluence:hell_bat": {
+    "water": 0.5
+  },
+  "confluence:hell_butterfly": {
+    "water": 0.5
+  },
+  "confluence:herpling": {
+    "fire": 0.4
+  },
+  "confluence:hill_of_flesh": {
+    "water": 0.55
+  },
+  "confluence:hornet": {
+    "earth": 0.45
+  },
+  "confluence:hungry": {
+    "ender": 0.4
+  },
+  "confluence:illuminant_bat": {
+    "earth": 0.4
+  },
+  "confluence:inverse_enderman": {
+    "ender": 0.45
+  },
+  "confluence:king_slime": {
+    "fire": 0.45
+  },
+  "confluence:lava_bat": {
+    "water": 0.5
+  },
+  "confluence:lava_slime": {
+    "earth": 0.45
+  },
+  "confluence:leech": {
+    "ender": 0.4
+  },
+  "confluence:light_lamia": {
+    "ender": 0.4
+  },
+  "confluence:light_mummy": {
+    "fire": 0.45
+  },
+  "confluence:luminous_slime": {
+    "earth": 0.45
+  },
+  "confluence:lunatic_cultist": {
+    "ender": 0.45
+  },
+  "confluence:lunatic_cultist_clone": {
+    "ender": 0.45
+  },
+  "confluence:magma_snail": {
+    "earth": 0.45
+  },
+  "confluence:phantasm_dragon": {
+    "ender": 0.4
+  },
+  "confluence:pixie": {
+    "fire": 0.4
+  },
+  "confluence:plantera": {
+    "fire": 0.5
+  },
+  "confluence:plantera_hook": {
+    "water": 0.4
+  },
+  "confluence:plantera_tentacle": {
+    "ender": 0.4
+  },
+  "confluence:prismatic_lacewing": {
+    "fire": 0.4
+  },
+  "confluence:queen_bee": {
+    "fire": 0.45
+  },
+  "confluence:queen_slime": {
+    "earth": 0.45
+  },
+  "confluence:red_devil": {
+    "ender": 0.4
+  },
+  "confluence:retinazer": {
+    "earth": 0.5
+  },
+  "confluence:servant_of_cthulhu": {
+    "earth": 0.4
+  },
+  "confluence:shadow_mimic": {
+    "ender": 0.45
+  },
+  "confluence:sharkron": {
+    "earth": 0.45
+  },
+  "confluence:skeleton_commando": {
+    "fire": 0.45
+  },
+  "confluence:skeleton_sniper": {
+    "earth": 0.45
+  },
+  "confluence:skeletron": {
+    "earth": 0.5
+  },
+  "confluence:skeletron_hand": {
+    "water": 0.4
+  },
+  "confluence:skeletron_prime": {
+    "water": 0.5
+  },
+  "confluence:skeletron_prime_arm": {
+    "fire": 0.4
+  },
+  "confluence:slimer": {
+    "earth": 0.45
+  },
+  "confluence:snow_flinx": {
+    "earth": 0.45
+  },
+  "confluence:spazmatism": {
+    "water": 0.5
+  },
+  "confluence:spore_bat": {
+    "water": 0.4
+  },
+  "confluence:spore_skeleton": {
+    "earth": 0.45
+  },
+  "confluence:spore_zombie": {
+    "ender": 0.4
+  },
+  "confluence:tactical_skeleton": {
+    "earth": 0.45
+  },
+  "confluence:tainted_ghoul": {
+    "water": 0.4
+  },
+  "confluence:the_destroyer": {
+    "earth": 0.5
+  },
+  "confluence:the_destroyer_probe": {
+    "water": 0.4
+  },
+  "confluence:unicorn": {
+    "ender": 0.4
+  },
+  "confluence:vile_ghoul": {
+    "fire": 0.4
+  },
+  "confluence:voodoo_demon": {
+    "water": 0.5
+  },
+  "confluence:wall_of_flesh": {
+    "water": 0.55
+  },
+  "confluence:wither_bone_serpent": {
+    "earth": 0.45
+  },
+  "confluence:wooden_mimic": {
+    "earth": 0.4
+  },
+  "confluence:world_feeder": {
+    "earth": 0.4
+  },
+  "deeperdarker:anger_pot": {
+    "water": 0.4
+  },
+  "deeperdarker:angler_fish": {
+    "earth": 0.45
+  },
+  "deeperdarker:fear_pot": {
+    "fire": 0.4
+  },
+  "deeperdarker:sculk_centipede": {
+    "fire": 0.4
+  },
+  "deeperdarker:sculk_leech": {
+    "ender": 0.4
+  },
+  "deeperdarker:sculk_snapper": {
+    "ender": 0.4
+  },
+  "deeperdarker:shattered": {
+    "fire": 0.4
+  },
+  "deeperdarker:shriek_worm": {
+    "fire": 0.45
+  },
+  "deeperdarker:sludge": {
+    "fire": 0.4
+  },
+  "deeperdarker:sorrow_pot": {
+    "earth": 0.4
+  },
+  "deeperdarker:stalker": {
+    "ender": 0.45
+  },
+  "dog:devourer_head": {
+    "water": 0.5
+  },
+  "dwarfs_tyranny:dwarf_blacksmith": {
+    "fire": 0.4
+  },
+  "dwarfs_tyranny:dwarf_guard": {
+    "water": 0.4
+  },
+  "dwarfs_tyranny:dwarf_innkeeper": {
+    "fire": 0.4
+  },
+  "dwarfs_tyranny:dwarf_jeweler": {
+    "earth": 0.4
+  },
+  "dwarfs_tyranny:dwarf_king": {
+    "water": 0.4
+  },
+  "dwarfs_tyranny:dwarf_villager": {
+    "water": 0.4
+  },
+  "dwarfs_tyranny:golem_mole": {
+    "fire": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_blacksmith": {
+    "earth": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_guard": {
+    "earth": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_innkeeper": {
+    "fire": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_jeweler": {
+    "fire": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_king": {
+    "fire": 0.45
+  },
+  "dwarfs_tyranny:skeleton_dwarf_villager": {
+    "earth": 0.45
+  },
+  "eternal_starlight:aethersent_golem": {
+    "ender": 0.45
+  },
+  "eternal_starlight:astral_golem": {
+    "ender": 0.45
+  },
+  "eternal_starlight:aurora_deer": {
+    "ender": 0.45
+  },
+  "eternal_starlight:boarwarf": {
+    "ender": 0.45
+  },
+  "eternal_starlight:creteor": {
+    "ender": 0.45
+  },
+  "eternal_starlight:crystallized_moth": {
+    "ender": 0.45
+  },
+  "eternal_starlight:ent": {
+    "ender": 0.45
+  },
+  "eternal_starlight:freeze": {
+    "ender": 0.45
+  },
+  "eternal_starlight:gleech": {
+    "ender": 0.45
+  },
+  "eternal_starlight:grimstone_golem": {
+    "ender": 0.45
+  },
+  "eternal_starlight:lonestar_skeleton": {
+    "ender": 0.45
+  },
+  "eternal_starlight:luminaris": {
+    "ender": 0.45
+  },
+  "eternal_starlight:luminofish": {
+    "earth": 0.45
+  },
+  "eternal_starlight:lunar_monstrosity": {
+    "ender": 0.45
+  },
+  "eternal_starlight:nightfall_spider": {
+    "ender": 0.45
+  },
+  "eternal_starlight:permafrost": {
+    "earth": 0.45
+  },
+  "eternal_starlight:ratlin": {
+    "ender": 0.45
+  },
+  "eternal_starlight:rookfish": {
+    "earth": 0.45
+  },
+  "eternal_starlight:seeker": {
+    "ender": 0.45
+  },
+  "eternal_starlight:shadow_snail": {
+    "earth": 0.45
+  },
+  "eternal_starlight:shimmer_lacewing": {
+    "ender": 0.45
+  },
+  "eternal_starlight:solar_creeper": {
+    "water": 0.5
+  },
+  "eternal_starlight:starfire_bird": {
+    "water": 0.5
+  },
+  "eternal_starlight:starlight_golem": {
+    "ender": 0.45
+  },
+  "eternal_starlight:stranghoul": {
+    "ender": 0.45
+  },
+  "eternal_starlight:tangled": {
+    "ender": 0.45
+  },
+  "eternal_starlight:tangled_skull": {
+    "ender": 0.45
+  },
+  "eternal_starlight:the_gatekeeper": {
+    "ender": 0.45
+  },
+  "eternal_starlight:thirst_walker": {
+    "ender": 0.45
+  },
+  "eternal_starlight:tiny_creteor": {
+    "ender": 0.45
+  },
+  "eternal_starlight:twilight_gaze": {
+    "ender": 0.45
+  },
+  "eternal_starlight:yeti": {
+    "ender": 0.45
+  },
+  "eternal_starlight:zombified_ratlin": {
+    "ender": 0.45
+  },
+  "fdbosses:chesed": {
+    "earth": 0.4
+  },
+  "fdbosses:geburah": {
+    "fire": 0.4
+  },
+  "fdbosses:malkuth": {
+    "fire": 0.4
+  },
+  "fdbosses:malkuth_fire_warrior": {
+    "water": 0.5
+  },
+  "fdbosses:malkuth_ice_warrior": {
+    "earth": 0.45
+  },
+  "harsh_encounters:deviser": {
+    "earth": 0.55
+  },
+  "harsh_encounters:voltaic_seeker": {
+    "earth": 0.45
+  },
+  "harsh_encounters:voltaic_spark": {
+    "fire": 0.45
+  },
+  "harsh_encounters:voltaic_storm_elemental": {
+    "earth": 0.55
+  },
+  "irons_artifice:illificer": {
+    "earth": 0.45
+  },
+  "legendary_monsters:ambusher": {
+    "water": 0.4
+  },
+  "legendary_monsters:ancient_guardian": {
+    "earth": 0.45
+  },
+  "legendary_monsters:annihilation_pursuer": {
+    "fire": 0.4
+  },
+  "legendary_monsters:beheaded_knight": {
+    "earth": 0.4
+  },
+  "legendary_monsters:bomber": {
+    "earth": 0.4
+  },
+  "legendary_monsters:chorusling": {
+    "ender": 0.4
+  },
+  "legendary_monsters:cloud_golem": {
+    "earth": 0.45
+  },
+  "legendary_monsters:dune_sentinel": {
+    "ender": 0.4
+  },
+  "legendary_monsters:endersent": {
+    "ender": 0.45
+  },
+  "legendary_monsters:fatal_mortar": {
+    "water": 0.4
+  },
+  "legendary_monsters:flame_drifter": {
+    "water": 0.5
+  },
+  "legendary_monsters:flameborn_guard": {
+    "water": 0.5
+  },
+  "legendary_monsters:flameborn_warrior": {
+    "water": 0.5
+  },
+  "legendary_monsters:fractured": {
+    "ender": 0.4
+  },
+  "legendary_monsters:fractured_apostle": {
+    "earth": 0.4
+  },
+  "legendary_monsters:frostbitten_golem": {
+    "earth": 0.45
+  },
+  "legendary_monsters:haunted_guard": {
+    "earth": 0.4
+  },
+  "legendary_monsters:haunted_knight": {
+    "fire": 0.4
+  },
+  "legendary_monsters:hovering_hurricane": {
+    "earth": 0.4
+  },
+  "legendary_monsters:lava_eater": {
+    "water": 0.5
+  },
+  "legendary_monsters:mossy_golem": {
+    "fire": 0.45
+  },
+  "legendary_monsters:overgrown_colossus": {
+    "earth": 0.4
+  },
+  "legendary_monsters:posessed_paladin": {
+    "water": 0.4
+  },
+  "legendary_monsters:resurrected_knight": {
+    "fire": 0.4
+  },
+  "legendary_monsters:shulker_mimic": {
+    "ender": 0.45
+  },
+  "legendary_monsters:skeletosaurus": {
+    "fire": 0.4
+  },
+  "legendary_monsters:skeloraptor": {
+    "water": 0.4
+  },
+  "legendary_monsters:spike_bug": {
+    "earth": 0.45
+  },
+  "legendary_monsters:stratling": {
+    "fire": 0.4
+  },
+  "legendary_monsters:the_obliterator": {
+    "fire": 0.4
+  },
+  "legendary_monsters:wandering_eye": {
+    "ender": 0.4
+  },
+  "legendary_monsters:warped_fungussus": {
+    "ender": 0.4
+  },
+  "legendary_monsters:withered_abomination": {
+    "earth": 0.45
+  },
+  "lensouls:level2_staff_boss": {
+    "ender": 0.45
+  },
+  "lensouls:twilight_harbinger": {
+    "ender": 0.45
+  },
+  "lensouls:twilight_twisted_jicanggui": {
+    "ender": 0.45
+  },
+  "lensouls:wen_jing": {
+    "ender": 0.45
+  },
+  "minecraft:armadillo": {
+    "water": 0.4
+  },
+  "minecraft:axolotl": {
+    "ender": 0.4
+  },
+  "minecraft:bat": {
+    "water": 0.4
+  },
+  "minecraft:bogged": {
+    "fire": 0.4
+  },
+  "minecraft:camel": {
+    "earth": 0.4
+  },
+  "minecraft:cave_spider": {
+    "fire": 0.45
+  },
+  "minecraft:chicken": {
+    "water": 0.4
+  },
+  "minecraft:cod": {
+    "water": 0.4
+  },
+  "minecraft:cow": {
+    "earth": 0.4
+  },
+  "minecraft:creeper": {
+    "earth": 0.4
+  },
+  "minecraft:dolphin": {
+    "water": 0.4
+  },
+  "minecraft:donkey": {
+    "water": 0.4
+  },
+  "minecraft:drowned": {
+    "earth": 0.45
+  },
+  "minecraft:elder_guardian": {
+    "earth": 0.45
+  },
+  "minecraft:ender_dragon": {
+    "ender": 0.45
+  },
+  "minecraft:enderman": {
+    "ender": 0.45
+  },
+  "minecraft:fox": {
+    "ender": 0.4
+  },
+  "minecraft:frog": {
+    "earth": 0.45
+  },
+  "minecraft:glow_squid": {
+    "earth": 0.45
+  },
+  "minecraft:goat": {
+    "earth": 0.4
+  },
+  "minecraft:horse": {
+    "earth": 0.4
+  },
+  "minecraft:husk": {
+    "water": 0.4
+  },
+  "minecraft:llama": {
+    "ender": 0.4
+  },
+  "minecraft:mooshroom": {
+    "fire": 0.4
+  },
+  "minecraft:ocelot": {
+    "fire": 0.4
+  },
+  "minecraft:panda": {
+    "water": 0.4
+  },
+  "minecraft:parrot": {
+    "ender": 0.4
+  },
+  "minecraft:phantom": {
+    "ender": 0.45
+  },
+  "minecraft:pig": {
+    "water": 0.4
+  },
+  "minecraft:polar_bear": {
+    "earth": 0.4
+  },
+  "minecraft:pufferfish": {
+    "earth": 0.45
+  },
+  "minecraft:rabbit": {
+    "water": 0.4
+  },
+  "minecraft:salmon": {
+    "earth": 0.4
+  },
+  "minecraft:sheep": {
+    "earth": 0.4
+  },
+  "minecraft:skeleton": {
+    "fire": 0.45
+  },
+  "minecraft:slime": {
+    "earth": 0.45
+  },
+  "minecraft:sniffer": {
+    "fire": 0.4
+  },
+  "minecraft:spider": {
+    "earth": 0.45
+  },
+  "minecraft:squid": {
+    "earth": 0.45
+  },
+  "minecraft:stray": {
+    "earth": 0.4
+  },
+  "minecraft:tropical_fish": {
+    "earth": 0.45
+  },
+  "minecraft:turtle": {
+    "earth": 0.45
+  },
+  "minecraft:villager": {
+    "earth": 0.4
+  },
+  "minecraft:warden": {
+    "ender": 0.45
+  },
+  "minecraft:witch": {
+    "earth": 0.4
+  },
+  "minecraft:wither": {
+    "earth": 0.45
+  },
+  "minecraft:wolf": {
+    "water": 0.4
+  },
+  "minecraft:zombie": {
+    "earth": 0.4
+  },
+  "minecraft:zombie_villager": {
+    "water": 0.4
+  },
+  "netherman:azazel": {
+    "water": 0.5
+  },
+  "netherman:azazel_human": {
+    "water": 0.5
+  },
+  "netherman:believer": {
+    "water": 0.5
+  },
+  "netherman:believer_villager": {
+    "water": 0.5
+  },
+  "netherman:blacksmith": {
+    "water": 0.5
+  },
+  "netherman:doctor": {
+    "water": 0.5
+  },
+  "netherman:ghastly": {
+    "water": 0.5
+  },
+  "netherman:gilded_golem": {
+    "water": 0.5
+  },
+  "netherman:guardian": {
+    "earth": 0.45
+  },
+  "netherman:manipulator": {
+    "water": 0.5
+  },
+  "netherman:statue_bossunit": {
+    "water": 0.5
+  },
+  "netherman:statue_entity": {
+    "water": 0.5
+  },
+  "netherman:trader": {
+    "water": 0.5
+  },
+  "quark:crab": {
+    "earth": 0.45
+  },
+  "quark:forgotten": {
+    "earth": 0.4
+  },
+  "quark:foxhound": {
+    "earth": 0.4
+  },
+  "quark:shiba": {
+    "fire": 0.4
+  },
+  "quark:stoneling": {
+    "earth": 0.45
+  },
+  "quark:toretoise": {
+    "water": 0.4
+  },
+  "quark:wraith": {
+    "ender": 0.45
+  },
+  "radiation_zone_reborn:decayed_giant": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:decayed_stone_creeper": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:decayed_totem": {
+    "fire": 0.5
+  },
+  "radiation_zone_reborn:desert_rain_frog": {
+    "earth": 0.45
+  },
+  "radiation_zone_reborn:dustorm": {
+    "earth": 0.45
+  },
+  "radiation_zone_reborn:fluorescence": {
+    "water": 0.4
+  },
+  "radiation_zone_reborn:frost_tortoise": {
+    "earth": 0.45
+  },
+  "radiation_zone_reborn:fumeshroom_thrower": {
+    "fire": 0.4
+  },
+  "radiation_zone_reborn:fumeshroom_warrior": {
+    "earth": 0.4
+  },
+  "radiation_zone_reborn:gentle_irradiant": {
+    "water": 0.4
+  },
+  "radiation_zone_reborn:giant_rat": {
+    "earth": 0.4
+  },
+  "radiation_zone_reborn:giant_rat_spawn_entity": {
+    "water": 0.4
+  },
+  "radiation_zone_reborn:giantrock_golem": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:greater_dustorm": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:irradiant": {
+    "earth": 0.4
+  },
+  "radiation_zone_reborn:little_fluorescence": {
+    "fire": 0.4
+  },
+  "radiation_zone_reborn:little_walking_fumeshroom": {
+    "water": 0.4
+  },
+  "radiation_zone_reborn:minotaur_skeleton": {
+    "earth": 0.45
+  },
+  "radiation_zone_reborn:minotaur_skeleton_crossbower": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:radiation_skeleton": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:radien": {
+    "fire": 0.4
+  },
+  "radiation_zone_reborn:sandstone_wither": {
+    "water": 0.5
+  },
+  "radiation_zone_reborn:sedisilver_golem": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:silver_calamity": {
+    "ender": 0.4
+  },
+  "radiation_zone_reborn:stonecraw_crab": {
+    "earth": 0.45
+  },
+  "radiation_zone_reborn:tall_tall_tall_tall_tall_walking_fumeshroom": {
+    "ender": 0.4
+  },
+  "radiation_zone_reborn:tall_walking_fumeshroom": {
+    "earth": 0.4
+  },
+  "radiation_zone_reborn:vesicabomb": {
+    "water": 0.4
+  },
+  "radiation_zone_reborn:vesicabug": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:vesicabug_leader": {
+    "fire": 0.45
+  },
+  "radiation_zone_reborn:walking_fumeshroom": {
+    "ender": 0.4
+  },
+  "radiation_zone_reborn:wasteland_scallop": {
+    "fire": 0.4
+  },
+  "radiation_zone_reborn:wastelands_tyrant": {
+    "earth": 0.5
+  },
+  "the_sift:blub": {
+    "earth": 0.45
+  },
+  "the_sift:dark_sniffer": {
+    "earth": 0.45
+  },
+  "the_sift:echo_golem": {
+    "earth": 0.45
+  },
+  "the_sift:monarch": {
+    "earth": 0.45
+  },
+  "the_sift:nester": {
+    "earth": 0.45
+  },
+  "the_sift:nuzzle": {
+    "earth": 0.45
+  },
+  "the_sift:pollinator": {
+    "earth": 0.45
+  },
+  "the_sift:scavenger": {
+    "earth": 0.45
+  },
+  "the_sift:seedling": {
+    "earth": 0.45
+  },
+  "the_sift:singer": {
+    "earth": 0.45
+  },
+  "the_sift:slabber": {
+    "earth": 0.45
+  },
+  "the_sift:stalker": {
+    "earth": 0.45
+  },
+  "thedecay:amalgam": {
+    "fire": 0.45
+  },
+  "thedecay:annihilator": {
+    "earth": 0.45
+  },
+  "thedecay:bat_horde": {
+    "earth": 0.45
+  },
+  "thedecay:black": {
+    "water": 0.45
+  },
+  "thedecay:blad": {
+    "earth": 0.45
+  },
+  "thedecay:blanche": {
+    "fire": 0.45
+  },
+  "thedecay:blastray": {
+    "fire": 0.45
+  },
+  "thedecay:cheetah_horde": {
+    "fire": 0.45
+  },
+  "thedecay:corona": {
+    "fire": 0.45
+  },
+  "thedecay:dashblaze": {
+    "water": 0.5
+  },
+  "thedecay:eagle_horde": {
+    "fire": 0.45
+  },
+  "thedecay:empress_of_wither": {
+    "earth": 0.45
+  },
+  "thedecay:fotifo": {
+    "fire": 0.45
+  },
+  "thedecay:girl44": {
+    "earth": 0.45
+  },
+  "thedecay:guard_captain": {
+    "fire": 0.45
+  },
+  "thedecay:hornet_horde": {
+    "fire": 0.45
+  },
+  "thedecay:hornete": {
+    "fire": 0.45
+  },
+  "thedecay:incomplete_wither_princess": {
+    "earth": 0.45
+  },
+  "thedecay:ivel": {
+    "earth": 0.45
+  },
+  "thedecay:joyful_reaper": {
+    "earth": 0.45
+  },
+  "thedecay:knightio": {
+    "earth": 0.45
+  },
+  "thedecay:lionheart": {
+    "fire": 0.45
+  },
+  "thedecay:loppresseur": {
+    "earth": 0.45
+  },
+  "thedecay:luna": {
+    "earth": 0.5
+  },
+  "thedecay:milky_whale": {
+    "earth": 0.45
+  },
+  "thedecay:mirror_of_rancor": {
+    "ender": 0.55
+  },
+  "thedecay:qilin": {
+    "fire": 0.45
+  },
+  "thedecay:ragon": {
+    "earth": 0.45
+  },
+  "thedecay:repentantor": {
+    "earth": 0.45
+  },
+  "thedecay:rhino_horde": {
+    "fire": 0.45
+  },
+  "thedecay:rino": {
+    "fire": 0.45
+  },
+  "thedecay:silverblood_heart": {
+    "earth": 0.45
+  },
+  "thedecay:sylvaneth": {
+    "fire": 0.45
+  },
+  "thedecay:tachion": {
+    "earth": 0.45
+  },
+  "thedecay:the_decay": {
+    "fire": 0.5
+  },
+  "thedecay:tiger_horde": {
+    "earth": 0.45
+  },
+  "thedecay:tigur": {
+    "earth": 0.45
+  },
+  "thedecay:wither_cradle": {
+    "fire": 0.45
+  },
+  "thedecay:wither_princess": {
+    "earth": 0.45
+  },
+  "thedecay:wither_zero": {
+    "earth": 0.45
+  },
+  "twilightforest:adherent": {
+    "fire": 0.4
+  },
+  "twilightforest:alpha_yeti": {
+    "earth": 0.4
+  },
+  "twilightforest:armored_giant": {
+    "ender": 0.4
+  },
+  "twilightforest:bighorn_sheep": {
+    "earth": 0.4
+  },
+  "twilightforest:blockchain_goblin": {
+    "earth": 0.4
+  },
+  "twilightforest:boar": {
+    "ender": 0.4
+  },
+  "twilightforest:carminite_broodling": {
+    "ender": 0.4
+  },
+  "twilightforest:carminite_ghastguard": {
+    "ender": 0.4
+  },
+  "twilightforest:carminite_ghastling": {
+    "ender": 0.4
+  },
+  "twilightforest:carminite_golem": {
+    "fire": 0.45
+  },
+  "twilightforest:death_tome": {
+    "water": 0.4
+  },
+  "twilightforest:deer": {
+    "earth": 0.4
+  },
+  "twilightforest:dwarf_rabbit": {
+    "earth": 0.4
+  },
+  "twilightforest:fire_beetle": {
+    "water": 0.5
+  },
+  "twilightforest:giant_miner": {
+    "fire": 0.4
+  },
+  "twilightforest:harbinger_cube": {
+    "earth": 0.4
+  },
+  "twilightforest:hedge_spider": {
+    "fire": 0.45
+  },
+  "twilightforest:helmet_crab": {
+    "earth": 0.45
+  },
+  "twilightforest:hostile_wolf": {
+    "water": 0.4
+  },
+  "twilightforest:hydra": {
+    "fire": 0.4
+  },
+  "twilightforest:ice_crystal": {
+    "earth": 0.45
+  },
+  "twilightforest:king_spider": {
+    "fire": 0.45
+  },
+  "twilightforest:knight_phantom": {
+    "ender": 0.45
+  },
+  "twilightforest:kobold": {
+    "water": 0.4
+  },
+  "twilightforest:lich": {
+    "water": 0.4
+  },
+  "twilightforest:lower_goblin_knight": {
+    "earth": 0.4
+  },
+  "twilightforest:maze_slime": {
+    "earth": 0.45
+  },
+  "twilightforest:minoshroom": {
+    "fire": 0.4
+  },
+  "twilightforest:minotaur": {
+    "water": 0.4
+  },
+  "twilightforest:mist_wolf": {
+    "fire": 0.4
+  },
+  "twilightforest:mosquito_swarm": {
+    "ender": 0.4
+  },
+  "twilightforest:naga": {
+    "earth": 0.4
+  },
+  "twilightforest:penguin": {
+    "ender": 0.4
+  },
+  "twilightforest:pinch_beetle": {
+    "earth": 0.45
+  },
+  "twilightforest:plateau_boss": {
+    "water": 0.4
+  },
+  "twilightforest:quest_ram": {
+    "fire": 0.4
+  },
+  "twilightforest:raven": {
+    "water": 0.4
+  },
+  "twilightforest:redcap": {
+    "earth": 0.4
+  },
+  "twilightforest:redcap_sapper": {
+    "water": 0.4
+  },
+  "twilightforest:skeleton_druid": {
+    "earth": 0.45
+  },
+  "twilightforest:slime_beetle": {
+    "earth": 0.45
+  },
+  "twilightforest:snow_guardian": {
+    "earth": 0.45
+  },
+  "twilightforest:snow_queen": {
+    "earth": 0.45
+  },
+  "twilightforest:squirrel": {
+    "water": 0.4
+  },
+  "twilightforest:stable_ice_core": {
+    "earth": 0.45
+  },
+  "twilightforest:swarm_spider": {
+    "earth": 0.45
+  },
+  "twilightforest:tiny_bird": {
+    "earth": 0.4
+  },
+  "twilightforest:towerwood_borer": {
+    "ender": 0.4
+  },
+  "twilightforest:troll": {
+    "earth": 0.4
+  },
+  "twilightforest:unstable_ice_core": {
+    "earth": 0.45
+  },
+  "twilightforest:ur_ghast": {
+    "fire": 0.4
+  },
+  "twilightforest:winter_wolf": {
+    "water": 0.4
+  },
+  "twilightforest:wraith": {
+    "ender": 0.45
+  },
+  "twilightforest:yeti": {
+    "fire": 0.4
+  },
+  "wrathofpaimon:castle_spy": {
+    "earth": 0.4
+  },
+  "wrathofpaimon:cursed_book": {
+    "earth": 0.4
+  },
+  "wrathofpaimon:paimon": {
+    "water": 0.45
+  }
+}

@@ -2,6 +2,7 @@ package com.plumejade.lensouls.entity;
 
 import com.plumejade.lensouls.Config;
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.effect.SoulDotEffect;
 import com.plumejade.lensouls.integration.BossPhotoProjHelper;
 import com.plumejade.lensouls.network.PhantomStartPacket;
@@ -73,6 +74,36 @@ public class BossPhantomManager {
         return !activePhantoms.isEmpty();
     }
 
+    /** 统计指定玩家当前场上活跃的幻灵数量。 */
+    public int countActiveForPlayer(UUID playerId) {
+        if (playerId == null || activePhantoms.isEmpty()) return 0;
+        int n = 0;
+        for (BossPhantomData d : activePhantoms.values()) {
+            if (playerId.equals(d.playerId())) n++;
+        }
+        return n;
+    }
+
+    /** 玩家是否还能继续召唤一只幻灵（读取 {@link ModAttributes#PHANTOM_MAX_ACTIVE}）。 */
+    public boolean canSummonAnother(ServerPlayer player) {
+        if (player == null) return false;
+        int max = (int) Math.max(1, Math.floor(player.getAttributeValue(ModAttributes.PHANTOM_MAX_ACTIVE)));
+        return countActiveForPlayer(player.getUUID()) < max;
+    }
+
+    /** 玩家名下是否有任意活跃幻灵正锁定指定目标（供 {@code phantom_hit_cdr} 集火减 CD 使用）。 */
+    public boolean isAnyPhantomTargeting(UUID playerId, LivingEntity target) {
+        if (playerId == null || target == null || activePhantoms.isEmpty()) return false;
+        for (BossPhantomData d : activePhantoms.values()) {
+            if (!playerId.equals(d.playerId())) continue;
+            Entity ie = target.level().getEntity(d.phantomEntityId());
+            if (ie instanceof Mob mob && mob.getTarget() == target) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ========== 启动 ==========
 
     public void startPhantom(ServerPlayer player, BossPhantomType type, String descId, int amplifier) {
@@ -86,6 +117,11 @@ public class BossPhantomManager {
         if (type.getClassName().isEmpty() || !type.isModLoaded()) {
             LenSouls.LOGGER.warn("[幻灵] {} 无法启动：模组未加载或类型未登记（降级路径已移除）", type.name());
             player.displayClientMessage(Component.translatable("message.lensouls.phantom_unavailable"), true);
+            return;
+        }
+        if (!canSummonAnother(player)) {
+            int max = (int) Math.max(1, Math.floor(player.getAttributeValue(ModAttributes.PHANTOM_MAX_ACTIVE)));
+            player.displayClientMessage(Component.translatable("message.lensouls.phantom_limit_reached", max), true);
             return;
         }
 
@@ -147,16 +183,20 @@ public class BossPhantomManager {
         boolean addedToWorld = false;
 
         try {
-            // 1. 反射获取 EntityType（通过 ModEntities 字段）
-            Class<?> modEntitiesClass = Class.forName(type.getModEntitiesClass());
-            var field = modEntitiesClass.getDeclaredField(type.getEntityTypeFieldName());
-            var holder = (java.util.function.Supplier<?>) field.get(null);
-            Object entityType = holder.get();
-
-            // 2. 反射构造实体 (EntityType, Level)
-            Class<?> entityClass = Class.forName(type.getClassName());
-            var ctor = entityClass.getDeclaredConstructor(net.minecraft.world.entity.EntityType.class, Level.class);
-            entity = (Entity) ctor.newInstance(entityType, level);
+            // 1. 统一通过原版注册表 BuiltInRegistries.ENTITY_TYPE 直造
+            net.minecraft.world.entity.EntityType<?> entityType =
+                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(type.getEntityTypeId()).orElse(null);
+            if (entityType == null) {
+                LenSouls.LOGGER.warn("[幻灵] 注册表未找到实体 {}，取消召唤", type.getEntityTypeId());
+                restoreSpectatorGameMode(player);
+                return;
+            }
+            entity = entityType.create(level);
+            if (entity == null) {
+                LenSouls.LOGGER.warn("[幻灵] entityType.create(level) 返回 null：{}", type.getEntityTypeId());
+                restoreSpectatorGameMode(player);
+                return;
+            }
             entity.setPos(ox, py, oz);
             entity.setYRot(oyaw);
             entity.setOldPosAndRot();
@@ -169,29 +209,28 @@ public class BossPhantomManager {
 
             // 3. 幻灵标记（双重标记：persistentData + customName，对抗实体类 save/load 丢失）
             entity.getPersistentData().putBoolean(PhantomDamageHandler.PHANTOM_TAG, true);
-            // 记录镜魂等级（1-5），供穿透伤害按等级取值
             entity.getPersistentData().putInt(PhantomDamageHandler.PHANTOM_LEVEL_TAG, amplifier + 1);
-            // 记录归属玩家（Goety 式 owner，供友伤/瞄准逻辑识别主人）
             entity.getPersistentData().putUUID(PhantomDamageHandler.PHANTOM_OWNER_TAG, player.getUUID());
+            entity.getPersistentData().putString(PhantomDamageHandler.PHANTOM_TYPE_TAG, type.name());
             entity.setCustomName(Component.translatable("entity.lensouls.boss_phantom." + type.name().toLowerCase()));
             entity.setCustomNameVisible(false);
-            // 持久化保存玩家原始游戏模式（对抗断线丢失）
             player.getPersistentData().putInt("lensouls:originalGameType",
                     player.gameMode.getGameModeForPlayer().getId());
 
-            // 4. 类型特定初始化（Ignis: blockingProgress, KnightPhantom: 攻击态, Naga: 家园限制）
-            type.initEntity(entity, level);
+            // 4. 类型特定初始化（B/C/D 风险钩子统一收口在 PhantomCompatHooks）
+            PhantomCompatHooks.onInit(type, entity, level, ox, py, oz);
 
-            // Naga 有严格家园限制，需将 restrictionPoint 设到召唤位，否则不会攻击玩家
-            if (type == BossPhantomType.NAGA) {
-                try {
-                    Class<?> nagaClass = Class.forName("twilightforest.entity.boss.Naga");
-                    var rpMethod = nagaClass.getMethod("setRestrictionPoint", net.minecraft.core.GlobalPos.class);
-                    var globalPos = net.minecraft.core.GlobalPos.of(level.dimension(),
-                            net.minecraft.core.BlockPos.containing(ox, oy, oz));
-                    rpMethod.invoke(entity, globalPos);
-                } catch (Exception e) {
-                    LenSouls.LOGGER.warn("[幻灵] Naga setRestrictionPoint 失败", e);
+            // 同源二阶段觉醒（phantom_phase2_sync + 佩戴同源 Boss 照片）
+            boolean resonanceFallback = false;
+            if (com.plumejade.lensouls.integration.PhotoSetEffects.hasPhantomPhase2Sync(player)
+                    && com.plumejade.lensouls.integration.PhotoSetEffects.getGear(player)
+                    .contains(type.getEntityTypeId().toString())) {
+                Component soulName = Component.translatable(descId);
+                if (PhantomCompatHooks.tryActivatePhase2(type, entity, level)) {
+                    player.sendSystemMessage(Component.translatable("message.lensouls.phantom_phase2_sync", soulName));
+                } else {
+                    resonanceFallback = true;
+                    player.sendSystemMessage(Component.translatable("message.lensouls.phantom_resonance_fallback", soulName));
                 }
             }
 
@@ -209,37 +248,32 @@ public class BossPhantomManager {
             // 6. 加入世界（addFreshEntity 会触发 startSeenByPlayer → boss bar 出现）
             level.addFreshEntity(entity);
             addedToWorld = true;
-            // 幻灵无敌：用**原版无敌标签**（原先给的是「抗性提升 V」，已撤）。
-            // 两条都是原版既有语义，本次用 javap -c 逐条核过：
-            //   ① 免索敌：TargetingConditions.test → LivingEntity.canAttack → canBeSeenAsEnemy()
-            //      = {@code !isInvulnerable() && canBeSeenByAnyone()} ⇒ 敌方 AI 看不见它，不会把它当目标；
-            //   ② 砍不到：LivingEntity.hurt 的第 2 条指令就是 isInvulnerableTo，直接挡掉
-            //      非 BYPASSES_INVULNERABILITY、非创造玩家的伤害——连受击闪红/击退/音效都不会发生。
-            //      （抗性 V 是「照样挨打、伤害为 0」：会闪红、会被推动、会被打断出招。）
-            // 创造模式玩家与 BYPASSES_INVULNERABILITY 在 isInvulnerableTo 里是放行的 ⇒ 由
-            // PhantomDamageHandler#onIncomingDamage 兜第二层（前者取消、后者刻意放行留后路）。
             if (entity instanceof LivingEntity le) {
                 le.setInvulnerable(true);
             }
-            // 加入后再清除 boss bar（startSeenByPlayer 新增的玩家被 removeAllPlayers 移除）
             com.plumejade.lensouls.boss.BossBarCache.clearBossBar(entity);
 
-            // 7. 召唤瞬间 AOE 伤害（排除幻灵自身）
-            dealSpawnAOE(level, type, ox, py, oz, entity, player.getUUID());
+            // 7. 召唤瞬间 AOE 伤害（按定位原型 × 主线阶层 × PHANTOM_AOE_MULT，走元素继承不覆写）
+            dealSpawnAOE(level, player, type, ox, py, oz, entity, player.getUUID(), resonanceFallback);
 
-            // 8. 发送开始包 + 入场粒子
+            // 嘲讽词条（phantom_taunt）：入场立即触发一次
+            int tauntTicks = com.plumejade.lensouls.integration.PhotoSetEffects.getPhantomTauntTicks(player);
+            if (tauntTicks > 0 && entity instanceof LivingEntity phantomLiving) {
+                applyPhantomTaunt(level, phantomLiving, ox, py, oz);
+            }
+
+            // 8. 发送开始包 + 入场粒子（时长按定位原型 × PHANTOM_DURATION × 同源共鸣保底）
+            double durationMult = player.getAttributeValue(ModAttributes.PHANTOM_DURATION);
+            int totalTicks = Math.max(60, (int) Math.round(
+                    type.getBaseDurationSeconds() * 20.0 * durationMult * (resonanceFallback ? 1.20 : 1.0)));
             PacketDistributor.sendToPlayer(player, new PhantomStartPacket(player.getUUID(), type,
-                    PHANTOM_TOTAL_TICKS, entity.getId(), ox, py, oz, oyaw));
+                    totalTicks, entity.getId(), ox, py, oz, oyaw));
             spawnEntryPortal(level, type, ox, py, oz);
 
             activePhantoms.put(entity.getId(), new BossPhantomData(
-                    type, player.getUUID(), PHANTOM_TOTAL_TICKS, PHANTOM_TOTAL_TICKS, descId,
+                    type, player.getUUID(), totalTicks, totalTicks, descId,
                     entity.getId(), amplifier, ox, oy, oz, oyaw, opitch, ox, oy, oz, false));
 
-            // 幻影骑士是**编队** BOSS：TF 的 AI 靠 0..4 号同伴互相配合（`getNearbyKnights` 圈 64 格、
-            // `nextInt(nearbyKnights.size())`、`isThisTheLeader` 按编号选领袖）。只造一只虽然能跑
-            // （它自己也在列表里），但编队/冲锋/领袖逻辑全是残的、看着不像那场仗 —— 所以按用户要求
-            // **真的补一支队伍**，演出结束再和本体一起清掉。
             if (type == BossPhantomType.KNIGHT_PHANTOM) {
                 spawnKnightSquad(player, level, target, ox, py, oz, entity.getId());
             }
@@ -280,21 +314,45 @@ public class BossPhantomManager {
         return level.damageSources().magic();
     }
 
-    /** 召唤瞬间径向 AOE（排除幻灵自身；对所有玩家免疫以防误伤队友） */
-    private static void dealSpawnAOE(ServerLevel level, BossPhantomType type,
-                                      double cx, double cy, double cz, Entity self, UUID ownerId) {
-        double range = type == BossPhantomType.OBLITERATOR ? 30.0 : 10.0;
+    /** 召唤瞬间径向 AOE（按定位原型 × 主线阶层 × PHANTOM_AOE_MULT × 同源共鸣；走元素继承不覆写） */
+    private static void dealSpawnAOE(ServerLevel level, ServerPlayer player, BossPhantomType type,
+                                      double cx, double cy, double cz, Entity self, UUID ownerId,
+                                      boolean resonanceFallback) {
+        double aoeMult = player != null ? player.getAttributeValue(ModAttributes.PHANTOM_AOE_MULT) : 1.0;
+        double range = type.getRole().aoeRadius() * Math.min(1.5, Math.sqrt(Math.max(0.25, aoeMult)));
+        float aoeDamage = (float) (type.getRole().aoeBase() * type.getTier().aoeMult()
+                * aoeMult * (resonanceFallback ? 1.25 : 1.0));
         DamageSource piercing = buildPhantomAOESource(level, self, ownerId);
         AABB aabb = new AABB(cx - range, cy - range, cz - range,
                 cx + range, cy + range, cz + range);
-        int count = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, aabb)) {
-            if (e instanceof Player || !e.isAlive()) continue;
-            if (e == self) continue; // 不伤害幻灵自身
-            if (PhantomDamageHandler.isPhantomEntity(e)) continue; // 幻灵之间不互殴
-            if (e.distanceToSqr(cx, cy, cz) > range * range) continue;
-            e.hurt(piercing, 50.0f + type.getSkillDamage());
-            count++;
+        boolean isController = type.getRole() == BossPhantomType.PhantomRole.CONTROLLER;
+        PhantomDamageHandler.runInSpawnAoe(() -> {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, aabb)) {
+                if (e instanceof Player || !e.isAlive()) continue;
+                if (e == self) continue;
+                if (PhantomDamageHandler.isPhantomEntity(e)) continue;
+                if (e.distanceToSqr(cx, cy, cz) > range * range) continue;
+                e.hurt(piercing, aoeDamage);
+                if (isController && e.isAlive()) {
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, false, false, true));
+                }
+            }
+        });
+    }
+
+    /** {@code phantom_taunt} 词条：强制 16 格内非首领敌怪转火幻灵。 */
+    private static void applyPhantomTaunt(ServerLevel level, LivingEntity phantom,
+                                          double cx, double cy, double cz) {
+        double r = 16.0;
+        AABB box = new AABB(cx - r, cy - r, cz - r, cx + r, cy + r, cz + r);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, box)) {
+            if (!mob.isAlive() || mob == phantom) continue;
+            if (mob.getMaxHealth() > 200.0f) continue;
+            if (PhantomDamageHandler.isPhantomEntity(mob)) continue;
+            if (com.plumejade.lensouls.util.AllyFilter.isFriendly(phantom, mob)) continue;
+            mob.setTarget(phantom);
+            mob.getNavigation().moveTo(phantom, 1.15);
         }
     }
 
@@ -485,33 +543,31 @@ public class BossPhantomManager {
         LenSouls.LOGGER.info("[幻灵] 幻影骑士队伍：本体 {} + 兄弟 {} 只", leaderId, ids.size());
     }
 
-    /** 反射造一只幻影骑士并加入世界（本体之外的兄弟用；标记与本体一致） */
+    /** 统一通过注册表造一只幻影骑士兄弟并加入世界（标记与本体一致） */
     private Entity spawnOneKnightPhantom(ServerPlayer player, ServerLevel level, LivingEntity target,
                                          double x, double y, double z, int number) {
         try {
             BossPhantomType type = BossPhantomType.KNIGHT_PHANTOM;
-            Class<?> modEntitiesClass = Class.forName(type.getModEntitiesClass());
-            var field = modEntitiesClass.getDeclaredField(type.getEntityTypeFieldName());
-            Object entityType = ((java.util.function.Supplier<?>) field.get(null)).get();
-            Class<?> entityClass = Class.forName(type.getClassName());
-            Entity e = (Entity) entityClass
-                    .getDeclaredConstructor(net.minecraft.world.entity.EntityType.class, Level.class)
-                    .newInstance(entityType, level);
+            net.minecraft.world.entity.EntityType<?> entityType =
+                    net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(type.getEntityTypeId()).orElse(null);
+            if (entityType == null) return null;
+            Entity e = entityType.create(level);
+            if (e == null) return null;
             e.setPos(x, y, z);
             e.setYRot(player.getYRot());
             e.setOldPosAndRot();
             e.getPersistentData().putBoolean(PhantomDamageHandler.PHANTOM_TAG, true);
             e.getPersistentData().putInt(PhantomDamageHandler.PHANTOM_LEVEL_TAG, 1);
             e.getPersistentData().putUUID(PhantomDamageHandler.PHANTOM_OWNER_TAG, player.getUUID());
+            e.getPersistentData().putString(PhantomDamageHandler.PHANTOM_TYPE_TAG, type.name());
             e.setCustomName(Component.translatable("entity.lensouls.boss_phantom.knight_phantom"));
             e.setCustomNameVisible(false);
-            // setNumber 决定手持武器（0/3 剑、1 斧、2 镐）并处理领袖血条，必须在入世前后都行
-            entityClass.getMethod("setNumber", int.class).invoke(e, number);
+            e.getClass().getMethod("setNumber", int.class).invoke(e, number);
             level.addFreshEntity(e);
             if (e instanceof LivingEntity le) {
                 le.setInvulnerable(true);
-                if (target != null) {
-                    if (e instanceof net.minecraft.world.entity.Mob mob) mob.setTarget(target);
+                if (target != null && e instanceof net.minecraft.world.entity.Mob mob) {
+                    mob.setTarget(target);
                 }
             }
             com.plumejade.lensouls.boss.BossBarCache.clearBossBar(e);
@@ -641,6 +697,7 @@ public class BossPhantomManager {
     // ========== Tick ==========
 
     public void tick() {
+        PhantomWorldGuard.clear();
         if (activePhantoms.isEmpty()) return;
 
         Iterator<Map.Entry<Integer, BossPhantomData>> it = activePhantoms.entrySet().iterator();
@@ -701,7 +758,19 @@ public class BossPhantomManager {
                         forceKnightPhantomAttackMode(ie);
                         resetKnightPhantomCooldowns(ie);
                     }
-                } else if (ie == null) {
+                    // 专项 C/D 风险每 tick 干预（冷却钳位 / 防撤场 / 多体部件打标）
+                    PhantomCompatHooks.onTick(d.type(), ie, p, mob.getTarget(), elapsed);
+                    // 嘲讽词条：入场 tauntTicks 内每 5 tick 强迫 16 格内非首领敌怪转火
+                    if (elapsed % 5 == 0) {
+                        int tauntTicks = com.plumejade.lensouls.integration.PhotoSetEffects.getPhantomTauntTicks(p);
+                        if (tauntTicks > 0 && elapsed < tauntTicks) {
+                            applyPhantomTaunt(p.serverLevel(), mob, mob.getX(), mob.getY(), mob.getZ());
+                        }
+                    }
+                } else if (ie != null) {
+                    // 非 Mob 借体实体同样执行专项每 tick 干预
+                    PhantomCompatHooks.onTick(d.type(), ie, p, null, elapsed);
+                } else {
                     LenSouls.LOGGER.warn("[幻灵] 实体丢失 id={}，主动结束幻灵", d.phantomEntityId());
                     // 跨所有维度查找（可能在另一个维度或区块已卸载时找不到）
                     Entity phantom = findEntityAcrossDimensions(d.phantomEntityId());
@@ -873,8 +942,11 @@ public class BossPhantomManager {
             phantom = findEntityAcrossDimensions(d.phantomEntityId());
         }
         if (phantom != null) {
-            // 解除血条登记后再丢弃（丢弃本身也会让弱引用表条目消失，这里让语义完整）
+            // 解除血条登记 + 清理多体部件/牢笼/残留随从后再丢弃
             com.plumejade.lensouls.boss.BossBarCache.unmarkBossBar(phantom);
+            if (phantom.level() instanceof ServerLevel sl) {
+                PhantomCompatHooks.onDiscard(d.type(), phantom, sl);
+            }
             phantom.discard();
         } else {
             LenSouls.LOGGER.warn("[幻灵] endPhantom 找不到实体 id={}，留待区块加载时拦截",
@@ -883,7 +955,10 @@ public class BossPhantomManager {
         // 幻影骑士的兄弟骑士随本体一起清（否则队伍会留在世界里）
         discardKnightSquad(p, d.phantomEntityId());
 
-        PacketDistributor.sendToPlayer(p, new PhantomStopPacket(d.playerId()));
+        // 仅当玩家场上已无其他活跃幻灵时才发停止包，防止多召模式下提前清空客户端幻灵列表
+        if (countActiveForPlayer(d.playerId()) == 0) {
+            PacketDistributor.sendToPlayer(p, new PhantomStopPacket(d.playerId()));
+        }
 
         if (apply) {
             BossPhantomType t = d.type();
@@ -1208,6 +1283,7 @@ public class BossPhantomManager {
             ent.getPersistentData().putInt(PhantomDamageHandler.PHANTOM_LEVEL_TAG,
                     boss.getPersistentData().getInt(PhantomDamageHandler.PHANTOM_LEVEL_TAG));
             ent.getPersistentData().putUUID(PhantomDamageHandler.PHANTOM_OWNER_TAG, d.playerId());
+            ent.getPersistentData().putString(PhantomDamageHandler.PHANTOM_TYPE_TAG, d.type().name());
             break;
         }
     }

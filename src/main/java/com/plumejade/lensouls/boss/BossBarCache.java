@@ -48,6 +48,7 @@ public final class BossBarCache {
             PHANTOM_BARS.add(bar);
             bar.removeAllPlayers();
         });
+        clearCustomBossBars(entity);
     }
 
     /** 兜底清理：血条上又有玩家了才移除（正常应被 addPlayer mixin 挡掉；给第三方自研血条留的保险）。 */
@@ -55,11 +56,40 @@ public final class BossBarCache {
         forEachBossBar(entity, bar -> {
             if (!bar.getPlayers().isEmpty()) bar.removeAllPlayers();
         });
+        clearCustomBossBars(entity);
     }
 
     /** 幻灵结束：解除登记。 */
     public static void unmarkBossBar(Entity entity) {
         forEachBossBar(entity, PHANTOM_BARS::remove);
+    }
+
+    /** 清理第三方自定义血条对象（如 fdbosses 的 FDServerBossBar、eternal_starlight 的 ESServerBossEvent）。 */
+    private static void clearCustomBossBars(Entity entity) {
+        if (entity == null) return;
+        Class<?> clazz = entity.getClass();
+        while (clazz != null && clazz != Object.class) {
+            for (Field field : clazz.getDeclaredFields()) {
+                if (ServerBossEvent.class.isAssignableFrom(field.getType())) continue;
+                String tname = field.getType().getSimpleName();
+                if (!tname.contains("BossBar") && !tname.contains("BossEvent")) continue;
+                try {
+                    field.setAccessible(true);
+                    Object bar = field.get(entity);
+                    if (bar == null) continue;
+                    try {
+                        bar.getClass().getMethod("removeAllPlayers").invoke(bar);
+                    } catch (NoSuchMethodException ignored) {}
+                    try {
+                        bar.getClass().getMethod("allConvertToUnseen").invoke(bar);
+                    } catch (NoSuchMethodException ignored) {}
+                    try {
+                        bar.getClass().getMethod("setVisible", boolean.class).invoke(bar, false);
+                    } catch (NoSuchMethodException ignored) {}
+                } catch (Throwable ignored) {}
+            }
+            clazz = clazz.getSuperclass();
+        }
     }
 
     /** 反射遍历实体及其父类的 {@code ServerBossEvent} 字段（血条字段在各 BOSS 基类里，名字不统一）。 */

@@ -1,0 +1,230 @@
+{
+  "artifacts:mimic": [
+    "barrage_early_spark"
+  ],
+  "block_factorys_bosses:big_cage": [
+    "dot_early_cinder"
+  ],
+  "cataclysm:nameless_sorcerer": [
+    "dgun_tachyon_apex"
+  ],
+  "confluence:angry_bones": [
+    "ronin_power_strike"
+  ],
+  "confluence:blood_crawler": [
+    "xuyushi_crimson_edge"
+  ],
+  "confluence:blood_feeder": [
+    "iron_siphon_magazine"
+  ],
+  "confluence:corruptor": [
+    "dgun_rapid_stream"
+  ],
+  "confluence:crimson_mimic": [
+    "xuyushi_crimson_edge"
+  ],
+  "confluence:demon_eye": [
+    "dgun_rapid_stream"
+  ],
+  "confluence:eye_of_cthulhu": [
+    "phantom_rapid_burst"
+  ],
+  "confluence:king_slime": [
+    "phantom_rapid_burst"
+  ],
+  "confluence:light_lamia": [
+    "xuyushi_azure_ward"
+  ],
+  "confluence:luminous_slime": [
+    "dgun_rapid_stream"
+  ],
+  "confluence:pixie": [
+    "gy_probe_assault"
+  ],
+  "confluence:red_devil": [
+    "dgun_heavy_capacitor"
+  ],
+  "confluence:skeleton_commando": [
+    "iron_pierce_marksman"
+  ],
+  "confluence:skeleton_sniper": [
+    "iron_pierce_marksman"
+  ],
+  "confluence:tactical_skeleton": [
+    "iron_ricochet_salvo"
+  ],
+  "confluence:unicorn": [
+    "ronin_swift_gale"
+  ],
+  "deeperdarker:shattered": [
+    "xuyushi_dual_eclipse"
+  ],
+  "deeperdarker:stalker": [
+    "phantom_legion_command"
+  ],
+  "dog:devourer_head": [
+    "phantom_apex_resonance"
+  ],
+  "dwarfs_tyranny:dwarf_blacksmith": [
+    "ronin_steel_stance"
+  ],
+  "dwarfs_tyranny:dwarf_innkeeper": [
+    "dot_early_cinder"
+  ],
+  "dwarfs_tyranny:dwarf_jeweler": [
+    "iron_powder_primer"
+  ],
+  "dwarfs_tyranny:dwarf_villager": [
+    "ronin_steel_stance"
+  ],
+  "dwarfs_tyranny:skeleton_dwarf_blacksmith": [
+    "xuyushi_first_mirror"
+  ],
+  "eternal_starlight:starlight_golem": [
+    "phantom_early_echo"
+  ],
+  "eternal_starlight:the_gatekeeper": [
+    "phantom_early_echo"
+  ],
+  "fdbosses:chesed": [
+    "phantom_apex_resonance"
+  ],
+  "fdbosses:geburah": [
+    "phantom_apex_resonance"
+  ],
+  "fdbosses:malkuth": [
+    "phantom_apex_resonance"
+  ],
+  "fdbosses:malkuth_ice_warrior": [
+    "xuyushi_dual_eclipse"
+  ],
+  "harsh_encounters:deviser": [
+    "phantom_legion_command"
+  ],
+  "harsh_encounters:voltaic_storm_elemental": [
+    "phantom_legion_command"
+  ],
+  "irons_artifice:illificer": [
+    "iron_powder_primer"
+  ],
+  "legendary_monsters:endersent": [
+    "dgun_tachyon_apex"
+  ],
+  "minecraft:ender_dragon": [
+    "phantom_apex_resonance"
+  ],
+  "netherman:azazel": [
+    "phantom_twin_pact"
+  ],
+  "netherman:azazel_human": [
+    "phantom_twin_pact"
+  ],
+  "netherman:believer": [
+    "xuyushi_azure_ward"
+  ],
+  "netherman:gilded_golem": [
+    "gy_aegis_bastion"
+  ],
+  "quark:stoneling": [
+    "dgun_phase_cell"
+  ],
+  "radiation_zone_reborn:dustorm": [
+    "ronin_swift_gale"
+  ],
+  "radiation_zone_reborn:fumeshroom_thrower": [
+    "iron_ricochet_salvo"
+  ],
+  "radiation_zone_reborn:fumeshroom_warrior": [
+    "ronin_power_strike"
+  ],
+  "radiation_zone_reborn:giantrock_golem": [
+    "gy_aegis_bastion"
+  ],
+  "radiation_zone_reborn:irradiant": [
+    "dgun_heavy_capacitor"
+  ],
+  "radiation_zone_reborn:minotaur_skeleton": [
+    "ronin_power_strike"
+  ],
+  "radiation_zone_reborn:minotaur_skeleton_crossbower": [
+    "iron_ricochet_salvo"
+  ],
+  "radiation_zone_reborn:radiation_skeleton": [
+    "iron_siphon_magazine"
+  ],
+  "radiation_zone_reborn:sandstone_wither": [
+    "phantom_twin_pact"
+  ],
+  "radiation_zone_reborn:sedisilver_golem": [
+    "gy_aegis_bastion"
+  ],
+  "radiation_zone_reborn:silver_calamity": [
+    "xuyushi_crimson_edge"
+  ],
+  "radiation_zone_reborn:vesicabug": [
+    "gy_probe_assault"
+  ],
+  "radiation_zone_reborn:wastelands_tyrant": [
+    "phantom_twin_pact"
+  ],
+  "the_sift:blub": [
+    "dgun_phase_cell"
+  ],
+  "the_sift:echo_golem": [
+    "gy_echo_drone"
+  ],
+  "the_sift:monarch": [
+    "phantom_rapid_burst"
+  ],
+  "the_sift:nester": [
+    "gy_echo_drone"
+  ],
+  "the_sift:singer": [
+    "xuyushi_first_mirror"
+  ],
+  "the_sift:slabber": [
+    "barrage_early_spark"
+  ],
+  "thedecay:annihilator": [
+    "iron_clockwork_overdrive"
+  ],
+  "thedecay:black": [
+    "phantom_apex_resonance"
+  ],
+  "thedecay:blad": [
+    "ronin_blade_sovereign"
+  ],
+  "thedecay:blastray": [
+    "iron_clockwork_overdrive"
+  ],
+  "thedecay:corona": [
+    "iron_clockwork_overdrive"
+  ],
+  "thedecay:guard_captain": [
+    "xuyushi_dual_eclipse"
+  ],
+  "thedecay:knightio": [
+    "ronin_blade_sovereign"
+  ],
+  "thedecay:lionheart": [
+    "ronin_blade_sovereign"
+  ],
+  "thedecay:luna": [
+    "phantom_legion_command"
+  ],
+  "thedecay:tachion": [
+    "dgun_tachyon_apex"
+  ],
+  "thedecay:the_decay": [
+    "phantom_legion_command"
+  ],
+  "twilightforest:lich": [
+    "phantom_early_echo"
+  ],
+  "twilightforest:snow_queen": [
+    "phantom_early_echo"
+  ],
+  "wrathofpaimon:paimon": [
+    "phantom_twin_pact"
+  ]
+}

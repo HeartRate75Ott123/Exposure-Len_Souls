@@ -29,8 +29,8 @@ import java.util.Set;
 @Mixin(targets = "io.github.mortuusars.exposure.world.item.StackedPhotographsItem", remap = false)
 public abstract class StackedPhotoStackingMixin {
 
-    /** 需要各自成堆的四类特殊照片（lensouls:ability_type 的取值） */
-    private static final Set<String> SPECIAL_GROUPS = Set.of("weakness_lens", "spatial_warp", "temporal_recall", "ability_steal");
+    /** 需要各自成堆的特殊照片（lensouls:ability_type 的取值） */
+    private static final Set<String> SPECIAL_GROUPS = Set.of("weakness_lens", "spatial_warp", "temporal_recall", "ability_steal", "record");
 
     private static String lensouls$ability(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
@@ -40,8 +40,12 @@ public abstract class StackedPhotoStackingMixin {
         return tag.contains("lensouls:ability_type") ? tag.getString("lensouls:ability_type") : null;
     }
 
-    /** 分组键："" = 普通照片组；否则是三类特殊能力之一 */
+    /** 照片堆本身不携带单片的记录标记。 */
     private static String lensouls$group(ItemStack stack) {
+        if (stack.getItem() instanceof io.github.mortuusars.exposure.world.item.StackedPhotographsItem pile) {
+            var photos = pile.getPhotographs(stack);
+            if (!photos.isEmpty() && "record".equals(lensouls$ability(photos.getItemUnsafe(0)))) return "record";
+        }
         String ability = lensouls$ability(stack);
         return ability != null && SPECIAL_GROUPS.contains(ability) ? ability : "";
     }
@@ -54,7 +58,7 @@ public abstract class StackedPhotoStackingMixin {
             ItemStack stack, ItemStack other, Slot slot,
             ClickAction action, Player player, SlotAccess access,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!lensouls$group(stack).equals(lensouls$group(other))) {
+        if (!other.isEmpty() && !lensouls$group(stack).equals(lensouls$group(other))) {
             cir.setReturnValue(false);
         }
     }

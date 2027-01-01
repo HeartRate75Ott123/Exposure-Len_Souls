@@ -84,10 +84,14 @@ public class PhotoSpecialEffects {
     );
 
     public static boolean isWeakSlotPhoto(String entityId) {
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        if (pd != null && pd.weakSlotBonus() > 0) return true;
         return WEAK_SLOT_BONUS.containsKey(entityId);
     }
 
     public static int getWeakSlotBonus(String entityId) {
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        if (pd != null && pd.weakSlotBonus() > 0) return pd.weakSlotBonus();
         return WEAK_SLOT_BONUS.getOrDefault(entityId, 0);
     }
     private static final ResourceLocation SLOT_MOD_ID = ResourceLocation.parse("lensouls:photo_slot_bonus");
@@ -315,11 +319,11 @@ public class PhotoSpecialEffects {
 
         // ── 原版 战斗类 ──
         attr("minecraft:zombie", Attributes.MAX_HEALTH.value(), "zombie_photo", 6.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:zombie", Attributes.ATTACK_DAMAGE.value(), "zombie_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:zombie", Attributes.ATTACK_DAMAGE.value(), "zombie_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:zombie", Attributes.MOVEMENT_SPEED.value(), "zombie_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:husk", Attributes.ATTACK_DAMAGE.value(), "husk_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:husk", Attributes.ATTACK_DAMAGE.value(), "husk_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:husk", Attributes.MOVEMENT_SPEED.value(), "husk_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:drowned", Attributes.ATTACK_DAMAGE.value(), "drowned_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:drowned", Attributes.ATTACK_DAMAGE.value(), "drowned_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:drowned", Attributes.MOVEMENT_SPEED.value(), "drowned_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:skeleton", Attributes.ATTACK_SPEED.value(), "skeleton_aspd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:skeleton", Attributes.MAX_HEALTH.value(), "skeleton_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
@@ -329,12 +333,12 @@ public class PhotoSpecialEffects {
         attr("minecraft:endermite", Attributes.MAX_HEALTH.value(), "endermite_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:spider", Attributes.JUMP_STRENGTH.value(), "spider_photo", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:spider", Attributes.MOVEMENT_SPEED.value(), "spider_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:silverfish", Attributes.ATTACK_DAMAGE.value(), "sil_atk", 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:silverfish", Attributes.ATTACK_DAMAGE.value(), "sil_atk", 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:silverfish", Attributes.ATTACK_SPEED.value(), "sil_aspd", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:silverfish", Attributes.MOVEMENT_SPEED.value(), "sil_spd", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:silverfish", Attributes.MAX_HEALTH.value(), "sil_hp", -4.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:silverfish", Attributes.KNOCKBACK_RESISTANCE.value(), "sil_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:warden", Attributes.ATTACK_DAMAGE.value(), "warden_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:warden", Attributes.ATTACK_DAMAGE.value(), "warden_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:warden", Attributes.KNOCKBACK_RESISTANCE.value(), "warden_kb", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:warden", Attributes.ATTACK_KNOCKBACK.value(), "warden_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:warden", Attributes.MOVEMENT_SPEED.value(), "warden_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -346,27 +350,27 @@ public class PhotoSpecialEffects {
         attr("minecraft:slime", Attributes.JUMP_STRENGTH.value(), "slime_photo", 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:slime", Attributes.KNOCKBACK_RESISTANCE.value(), "slime_kb", -0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:slime", Attributes.ENTITY_INTERACTION_RANGE.value(), "slime_range", -0.5, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:piglin", Attributes.ATTACK_DAMAGE.value(), "piglin_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:piglin_brute", Attributes.ATTACK_DAMAGE.value(), "pb_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:piglin", Attributes.ATTACK_DAMAGE.value(), "piglin_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:piglin_brute", Attributes.ATTACK_DAMAGE.value(), "pb_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:piglin_brute", Attributes.KNOCKBACK_RESISTANCE.value(), "pb_kb", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:piglin_brute", Attributes.ATTACK_KNOCKBACK.value(), "pb_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:piglin_brute", Attributes.MOVEMENT_SPEED.value(), "pb_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:piglin_brute", Attributes.JUMP_STRENGTH.value(), "pb_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:hoglin", Attributes.ATTACK_DAMAGE.value(), "hoglin_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:hoglin", Attributes.ATTACK_DAMAGE.value(), "hoglin_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:hoglin", Attributes.ATTACK_KNOCKBACK.value(), "hoglin_knock", 1.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:zoglin", Attributes.ATTACK_DAMAGE.value(), "zoglin_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:zoglin", Attributes.ATTACK_DAMAGE.value(), "zoglin_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:zoglin", Attributes.ATTACK_KNOCKBACK.value(), "zoglin_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:strider", Attributes.MOVEMENT_SPEED.value(), "strider_spd", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:strider", Attributes.JUMP_STRENGTH.value(), "strider_jump", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:strider", Attributes.ENTITY_INTERACTION_RANGE.value(), "strider_range", -0.5, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:ravager", Attributes.ATTACK_DAMAGE.value(), "ravager_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:ravager", Attributes.ATTACK_DAMAGE.value(), "ravager_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:ravager", Attributes.KNOCKBACK_RESISTANCE.value(), "ravager_kb", 0.8, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:ravager", Attributes.ATTACK_KNOCKBACK.value(), "ravager_knock", 1.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:ravager", Attributes.MOVEMENT_SPEED.value(), "ravager_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:ravager", Attributes.JUMP_STRENGTH.value(), "ravager_jump", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:pillager", Attributes.MAX_HEALTH.value(), "pillager_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:vex", Attributes.MOVEMENT_SPEED.value(), "vex_spd", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:vex", Attributes.ATTACK_DAMAGE.value(), "vex_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:vex", Attributes.ATTACK_DAMAGE.value(), "vex_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:vex", Attributes.ATTACK_SPEED.value(), "vex_aspd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:vex", Attributes.MAX_HEALTH.value(), "vex_hp", -4.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:vex", Attributes.KNOCKBACK_RESISTANCE.value(), "vex_kb", -0.3, AttributeModifier.Operation.ADD_VALUE);
@@ -390,7 +394,7 @@ public class PhotoSpecialEffects {
         attr("minecraft:rabbit", Attributes.JUMP_STRENGTH.value(), "rabbit_jump", 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:rabbit", Attributes.LUCK.value(), "rabbit_luck", 1.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:rabbit", Attributes.MAX_HEALTH.value(), "rabbit_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("minecraft:wolf", Attributes.ATTACK_DAMAGE.value(), "wolf_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:wolf", Attributes.ATTACK_DAMAGE.value(), "wolf_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:wolf", Attributes.MOVEMENT_SPEED.value(), "wolf_spd", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:fox", Attributes.MOVEMENT_SPEED.value(), "fox_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:fox", Attributes.JUMP_STRENGTH.value(), "fox_jump", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -407,7 +411,7 @@ public class PhotoSpecialEffects {
         attr("minecraft:bat", Attributes.KNOCKBACK_RESISTANCE.value(), "bat_kb", -0.4, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:bat", Attributes.MAX_HEALTH.value(), "bat_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:bee", Attributes.MOVEMENT_SPEED.value(), "bee_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:bee", Attributes.ATTACK_DAMAGE.value(), "bee_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:bee", Attributes.ATTACK_DAMAGE.value(), "bee_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:bee", Attributes.MAX_HEALTH.value(), "bee_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:allay", Attributes.LUCK.value(), "allay_luck", 1.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:allay", Attributes.MAX_HEALTH.value(), "allay_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
@@ -439,13 +443,13 @@ public class PhotoSpecialEffects {
         attr("minecraft:donkey", Attributes.JUMP_STRENGTH.value(), "donkey_jump", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:mule", Attributes.MOVEMENT_SPEED.value(), "mule_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:mule", Attributes.JUMP_STRENGTH.value(), "mule_jump", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:polar_bear", Attributes.ATTACK_DAMAGE.value(), "pbear_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:polar_bear", Attributes.ATTACK_DAMAGE.value(), "pbear_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:polar_bear", Attributes.KNOCKBACK_RESISTANCE.value(), "pbear_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:polar_bear", Attributes.MOVEMENT_SPEED.value(), "pbear_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("minecraft:panda", Attributes.ARMOR.value(), "panda_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:panda", Attributes.KNOCKBACK_RESISTANCE.value(), "panda_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:panda", Attributes.MOVEMENT_SPEED.value(), "panda_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:iron_golem", Attributes.ATTACK_DAMAGE.value(), "ig_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:iron_golem", Attributes.ATTACK_DAMAGE.value(), "ig_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("minecraft:iron_golem", Attributes.ARMOR_TOUGHNESS.value(), "ig_tough", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:iron_golem", Attributes.KNOCKBACK_RESISTANCE.value(), "ig_kb", 0.8, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:iron_golem", Attributes.ATTACK_KNOCKBACK.value(), "ig_knock", 1.0, AttributeModifier.Operation.ADD_VALUE);
@@ -478,24 +482,24 @@ public class PhotoSpecialEffects {
         // 这 18 张照片的手写文案一直写着「近战/远程攻击 +10~15%」，但属性表里从来没有对应条目
         // （等于文案凭空承诺）。现按原文案补齐 ATTACK_DAMAGE，统一走 ADD_MULTIPLIED_TOTAL，
         // tooltip 由 describeAttributes 自动生成，不再需要手写这一行。
-        attr("minecraft:skeleton", Attributes.ATTACK_DAMAGE.value(), "skel_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:stray", Attributes.ATTACK_DAMAGE.value(), "stray_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:bogged", Attributes.ATTACK_DAMAGE.value(), "bogged_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:wither", Attributes.ATTACK_DAMAGE.value(), "wither_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:wither_skeleton", Attributes.ATTACK_DAMAGE.value(), "ws_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("minecraft:pillager", Attributes.ATTACK_DAMAGE.value(), "pillager_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:draugr", Attributes.ATTACK_DAMAGE.value(), "draugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:elite_draugr", Attributes.ATTACK_DAMAGE.value(), "edraugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:royal_draugr", Attributes.ATTACK_DAMAGE.value(), "rdraugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:drowned_host", Attributes.ATTACK_DAMAGE.value(), "dhost_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:ignited_revenant", Attributes.ATTACK_DAMAGE.value(), "irev_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:ignited_berserker", Attributes.ATTACK_DAMAGE.value(), "iberk_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:the_watcher", Attributes.ATTACK_DAMAGE.value(), "watcher_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:flameborn_guard", Attributes.ATTACK_DAMAGE.value(), "fbguard_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:flameborn_warrior", Attributes.ATTACK_DAMAGE.value(), "fbwar_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("eternal_starlight:lonestar_skeleton", Attributes.ATTACK_DAMAGE.value(), "lsskel_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("eternal_starlight:twilight_gaze", Attributes.ATTACK_DAMAGE.value(), "tgaze_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("block_factorys_bosses:crossbow_pirate", Attributes.ATTACK_DAMAGE.value(), "cp_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("minecraft:skeleton", Attributes.ATTACK_DAMAGE.value(), "skel_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:stray", Attributes.ATTACK_DAMAGE.value(), "stray_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:bogged", Attributes.ATTACK_DAMAGE.value(), "bogged_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:wither", Attributes.ATTACK_DAMAGE.value(), "wither_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:wither_skeleton", Attributes.ATTACK_DAMAGE.value(), "ws_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("minecraft:pillager", Attributes.ATTACK_DAMAGE.value(), "pillager_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:draugr", Attributes.ATTACK_DAMAGE.value(), "draugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:elite_draugr", Attributes.ATTACK_DAMAGE.value(), "edraugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:royal_draugr", Attributes.ATTACK_DAMAGE.value(), "rdraugr_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:drowned_host", Attributes.ATTACK_DAMAGE.value(), "dhost_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:ignited_revenant", Attributes.ATTACK_DAMAGE.value(), "irev_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:ignited_berserker", Attributes.ATTACK_DAMAGE.value(), "iberk_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("cataclysm:the_watcher", Attributes.ATTACK_DAMAGE.value(), "watcher_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("legendary_monsters:flameborn_guard", Attributes.ATTACK_DAMAGE.value(), "fbguard_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("legendary_monsters:flameborn_warrior", Attributes.ATTACK_DAMAGE.value(), "fbwar_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("eternal_starlight:lonestar_skeleton", Attributes.ATTACK_DAMAGE.value(), "lsskel_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("eternal_starlight:twilight_gaze", Attributes.ATTACK_DAMAGE.value(), "tgaze_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("block_factorys_bosses:crossbow_pirate", Attributes.ATTACK_DAMAGE.value(), "cp_atk", 0.10, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         // ---- 原版 ----
         attr("minecraft:llama", Attributes.KNOCKBACK_RESISTANCE.value(), "llama_kb", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("minecraft:llama", Attributes.MOVEMENT_SPEED.value(), "llama_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -519,25 +523,25 @@ public class PhotoSpecialEffects {
         attr("minecraft:wandering_trader", Attributes.MAX_HEALTH.value(), "wt_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
 
         // ── 暮色 ──
-        attr("twilightforest:alpha_yeti", Attributes.ATTACK_DAMAGE.value(), "ay_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:alpha_yeti", Attributes.ATTACK_DAMAGE.value(), "ay_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:alpha_yeti", Attributes.MOVEMENT_SPEED.value(), "ay_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:alpha_yeti", Attributes.JUMP_STRENGTH.value(), "ay_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:yeti", Attributes.ATTACK_DAMAGE.value(), "tfyeti_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:yeti", Attributes.ATTACK_DAMAGE.value(), "tfyeti_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:yeti", Attributes.MOVEMENT_SPEED.value(), "tfyeti_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:yeti", Attributes.JUMP_STRENGTH.value(), "tfyeti_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:naga", Attributes.ARMOR.value(), "naga_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:naga", Attributes.MOVEMENT_SPEED.value(), "naga_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:minotaur", Attributes.ATTACK_DAMAGE.value(), "mino_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:minotaur", Attributes.ATTACK_DAMAGE.value(), "mino_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:minotaur", Attributes.ARMOR.value(), "mino_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:minotaur", Attributes.ATTACK_KNOCKBACK.value(), "mino_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:minotaur", Attributes.MOVEMENT_SPEED.value(), "mino_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:minotaur", Attributes.JUMP_STRENGTH.value(), "mino_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:minoshroom", Attributes.ATTACK_DAMAGE.value(), "msh_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:minoshroom", Attributes.ATTACK_DAMAGE.value(), "msh_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:minoshroom", Attributes.ARMOR.value(), "msh_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:minoshroom", Attributes.ATTACK_KNOCKBACK.value(), "msh_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:minoshroom", Attributes.MOVEMENT_SPEED.value(), "msh_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:minoshroom", Attributes.JUMP_STRENGTH.value(), "msh_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:troll", Attributes.ATTACK_DAMAGE.value(), "troll_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:troll", Attributes.ATTACK_DAMAGE.value(), "troll_atk", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:troll", Attributes.ARMOR.value(), "troll_armor", 3.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:troll", Attributes.KNOCKBACK_RESISTANCE.value(), "troll_kb", 0.6, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:troll", Attributes.ATTACK_KNOCKBACK.value(), "troll_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
@@ -545,7 +549,7 @@ public class PhotoSpecialEffects {
         attr("twilightforest:troll", Attributes.JUMP_STRENGTH.value(), "troll_jump", -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:troll", Attributes.ENTITY_INTERACTION_RANGE.value(), "troll_range", -0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:wraith", Attributes.MOVEMENT_SPEED.value(), "wraith_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:wraith", Attributes.ATTACK_DAMAGE.value(), "wraith_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:wraith", Attributes.ATTACK_DAMAGE.value(), "wraith_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:wraith", Attributes.SNEAKING_SPEED.value(), "wraith_sneak", 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:wraith", Attributes.KNOCKBACK_RESISTANCE.value(), "wraith_kb", -0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:armored_giant", Attributes.ARMOR.value(), "ag_armor", 4.0, AttributeModifier.Operation.ADD_VALUE);
@@ -564,28 +568,28 @@ public class PhotoSpecialEffects {
         attr("twilightforest:hedge_spider", Attributes.JUMP_STRENGTH.value(), "hs_jump", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:swarm_spider", Attributes.JUMP_STRENGTH.value(), "ssp_jump", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:king_spider", Attributes.JUMP_STRENGTH.value(), "ks_jump", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:hostile_wolf", Attributes.ATTACK_DAMAGE.value(), "hw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:hostile_wolf", Attributes.ATTACK_DAMAGE.value(), "hw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:hostile_wolf", Attributes.KNOCKBACK_RESISTANCE.value(), "hw_kb", -0.1, AttributeModifier.Operation.ADD_VALUE);
-        attr("twilightforest:winter_wolf", Attributes.ATTACK_DAMAGE.value(), "ww_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:winter_wolf", Attributes.ATTACK_DAMAGE.value(), "ww_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:winter_wolf", Attributes.KNOCKBACK_RESISTANCE.value(), "ww_kb", -0.1, AttributeModifier.Operation.ADD_VALUE);
-        attr("twilightforest:mist_wolf", Attributes.ATTACK_DAMAGE.value(), "mw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:mist_wolf", Attributes.ATTACK_DAMAGE.value(), "mw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:mist_wolf", Attributes.KNOCKBACK_RESISTANCE.value(), "mw_kb", -0.1, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:pinch_beetle", Attributes.ARMOR.value(), "pbe_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:pinch_beetle", Attributes.ATTACK_KNOCKBACK.value(), "pbe_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:pinch_beetle", Attributes.MOVEMENT_SPEED.value(), "pbe_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:redcap", Attributes.ATTACK_DAMAGE.value(), "red_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:redcap", Attributes.ATTACK_DAMAGE.value(), "red_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:redcap", Attributes.ARMOR.value(), "red_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:redcap", Attributes.MOVEMENT_SPEED.value(), "red_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:redcap_sapper", Attributes.ATTACK_DAMAGE.value(), "reds_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:redcap_sapper", Attributes.ATTACK_DAMAGE.value(), "reds_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:redcap_sapper", Attributes.ARMOR.value(), "reds_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:redcap_sapper", Attributes.MOVEMENT_SPEED.value(), "reds_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:lower_goblin_knight", Attributes.ATTACK_DAMAGE.value(), "lgk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:lower_goblin_knight", Attributes.ATTACK_DAMAGE.value(), "lgk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:lower_goblin_knight", Attributes.ARMOR.value(), "lgk_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:lower_goblin_knight", Attributes.MOVEMENT_SPEED.value(), "lgk_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:upper_goblin_knight", Attributes.ATTACK_DAMAGE.value(), "ugk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:upper_goblin_knight", Attributes.ATTACK_DAMAGE.value(), "ugk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:upper_goblin_knight", Attributes.ARMOR.value(), "ugk_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:upper_goblin_knight", Attributes.MOVEMENT_SPEED.value(), "ugk_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("twilightforest:blockchain_goblin", Attributes.ATTACK_DAMAGE.value(), "bcg_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:blockchain_goblin", Attributes.ATTACK_DAMAGE.value(), "bcg_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:blockchain_goblin", Attributes.KNOCKBACK_RESISTANCE.value(), "bcg_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:kobold", Attributes.MOVEMENT_SPEED.value(), "kobold_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:kobold", Attributes.MAX_HEALTH.value(), "kobold_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
@@ -593,7 +597,7 @@ public class PhotoSpecialEffects {
         attr("twilightforest:slime_beetle", Attributes.KNOCKBACK_RESISTANCE.value(), "sb_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:maze_slime", Attributes.JUMP_STRENGTH.value(), "msl_jump", 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:maze_slime", Attributes.KNOCKBACK_RESISTANCE.value(), "msl_kb", -0.3, AttributeModifier.Operation.ADD_VALUE);
-        attr("twilightforest:boar", Attributes.ATTACK_DAMAGE.value(), "boar_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:boar", Attributes.ATTACK_DAMAGE.value(), "boar_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:boar", Attributes.ATTACK_KNOCKBACK.value(), "boar_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:deer", Attributes.MOVEMENT_SPEED.value(), "deer_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:dwarf_rabbit", Attributes.JUMP_STRENGTH.value(), "dr_jump", 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -607,7 +611,7 @@ public class PhotoSpecialEffects {
         attr("twilightforest:penguin", NeoForgeMod.SWIM_SPEED.value(), "peng_swim", 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:raven", Attributes.MOVEMENT_SPEED.value(), "raven_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:raven", Attributes.KNOCKBACK_RESISTANCE.value(), "raven_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("twilightforest:rising_zombie", Attributes.ATTACK_DAMAGE.value(), "rz_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("twilightforest:rising_zombie", Attributes.ATTACK_DAMAGE.value(), "rz_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("twilightforest:rising_zombie", Attributes.MOVEMENT_SPEED.value(), "rz_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("twilightforest:tiny_bird", Attributes.KNOCKBACK_RESISTANCE.value(), "tb_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("twilightforest:towerwood_borer", Attributes.BLOCK_BREAK_SPEED.value(), "twb_break", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -615,14 +619,14 @@ public class PhotoSpecialEffects {
 
         // ── 灾变 ──
         attr("cataclysm:amethyst_crab", Attributes.ARMOR.value(), "ac_armor", 4.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("cataclysm:amethyst_crab", Attributes.ATTACK_DAMAGE.value(), "ac_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:amethyst_crab", Attributes.ATTACK_DAMAGE.value(), "ac_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:amethyst_crab", Attributes.ATTACK_KNOCKBACK.value(), "ac_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:amethyst_crab", Attributes.ENTITY_INTERACTION_RANGE.value(), "ac_range", -0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:amethyst_crab", Attributes.JUMP_STRENGTH.value(), "ac_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:coral_golem", Attributes.ARMOR.value(), "cg_armor", 3.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:coral_golem", Attributes.KNOCKBACK_RESISTANCE.value(), "cg_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:coral_golem", Attributes.MOVEMENT_SPEED.value(), "cg_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:deepling_brute", Attributes.ATTACK_DAMAGE.value(), "db_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:deepling_brute", Attributes.ATTACK_DAMAGE.value(), "db_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:deepling_brute", Attributes.ARMOR.value(), "db_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:deepling_brute", Attributes.ATTACK_KNOCKBACK.value(), "db_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:deepling_brute", Attributes.MOVEMENT_SPEED.value(), "db_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -630,29 +634,29 @@ public class PhotoSpecialEffects {
         attr("cataclysm:ender_golem", Attributes.KNOCKBACK_RESISTANCE.value(), "eg_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:ender_golem", Attributes.MOVEMENT_SPEED.value(), "eg_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:ender_golem", Attributes.JUMP_STRENGTH.value(), "eg_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:koboleton", Attributes.ATTACK_DAMAGE.value(), "kob_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:koboleton", Attributes.ATTACK_DAMAGE.value(), "kob_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:koboleton", Attributes.MOVEMENT_SPEED.value(), "kob_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:koboleton", Attributes.KNOCKBACK_RESISTANCE.value(), "kob_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("cataclysm:kobolediator", Attributes.ATTACK_DAMAGE.value(), "kobd_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:kobolediator", Attributes.ATTACK_DAMAGE.value(), "kobd_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:kobolediator", Attributes.MOVEMENT_SPEED.value(), "kobd_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:kobolediator", Attributes.KNOCKBACK_RESISTANCE.value(), "kobd_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:the_prowler", Attributes.MOVEMENT_SPEED.value(), "tp_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("cataclysm:the_prowler", Attributes.ATTACK_KNOCKBACK.value(), "tp_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:the_prowler", Attributes.MAX_HEALTH.value(), "tp_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:urchinkin", Attributes.ATTACK_KNOCKBACK.value(), "urk_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
-        attr("cataclysm:clawdian", Attributes.ATTACK_DAMAGE.value(), "claw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:clawdian", Attributes.ATTACK_DAMAGE.value(), "claw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:clawdian", Attributes.ARMOR.value(), "claw_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:clawdian", Attributes.ATTACK_KNOCKBACK.value(), "claw_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:clawdian", Attributes.MOVEMENT_SPEED.value(), "claw_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:cindaria", Attributes.ATTACK_DAMAGE.value(), "cind_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:cindaria", Attributes.ATTACK_DAMAGE.value(), "cind_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:cindaria", Attributes.ARMOR.value(), "cind_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:cindaria", Attributes.ATTACK_KNOCKBACK.value(), "cind_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:cindaria", Attributes.MOVEMENT_SPEED.value(), "cind_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:coralssus", Attributes.ATTACK_DAMAGE.value(), "cors_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:coralssus", Attributes.ATTACK_DAMAGE.value(), "cors_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:coralssus", Attributes.ARMOR.value(), "cors_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:coralssus", Attributes.ATTACK_KNOCKBACK.value(), "cors_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:coralssus", Attributes.MOVEMENT_SPEED.value(), "cors_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("cataclysm:aptrgangr", Attributes.ATTACK_DAMAGE.value(), "apt_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("cataclysm:aptrgangr", Attributes.ATTACK_DAMAGE.value(), "apt_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("cataclysm:aptrgangr", Attributes.ARMOR.value(), "apt_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:aptrgangr", Attributes.ATTACK_KNOCKBACK.value(), "apt_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("cataclysm:aptrgangr", Attributes.MOVEMENT_SPEED.value(), "apt_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -669,10 +673,10 @@ public class PhotoSpecialEffects {
         attr("legendary_monsters:overgrown_colossus", Attributes.MOVEMENT_SPEED.value(), "oc_spd", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:overgrown_colossus", Attributes.JUMP_STRENGTH.value(), "oc_jump", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:frostbitten_golem", Attributes.ARMOR.value(), "fg_armor", 3.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:withered_abomination", Attributes.ATTACK_DAMAGE.value(), "wa_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:withered_abomination", Attributes.ATTACK_DAMAGE.value(), "wa_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:withered_abomination", Attributes.KNOCKBACK_RESISTANCE.value(), "wa_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:withered_abomination", Attributes.MOVEMENT_SPEED.value(), "wa_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:skeletosaurus", Attributes.ATTACK_DAMAGE.value(), "skel_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:skeletosaurus", Attributes.ATTACK_DAMAGE.value(), "skel_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:skeletosaurus", Attributes.JUMP_STRENGTH.value(), "skel_jump", -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:skeletosaurus", Attributes.MOVEMENT_SPEED.value(), "skel_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:dune_sentinel", Attributes.MOVEMENT_SPEED.value(), "ds_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -680,10 +684,10 @@ public class PhotoSpecialEffects {
         attr("legendary_monsters:dune_sentinel", Attributes.ATTACK_KNOCKBACK.value(), "ds_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:dune_sentinel", Attributes.JUMP_STRENGTH.value(), "ds_jump", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:ambusher", Attributes.MOVEMENT_SPEED.value(), "amb_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:ambusher", Attributes.ATTACK_DAMAGE.value(), "amb_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:ambusher", Attributes.ATTACK_DAMAGE.value(), "amb_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:ambusher", Attributes.LUCK.value(), "amb_luck", 1.0, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:ambusher", Attributes.MAX_HEALTH.value(), "amb_hp", -4.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:beheaded_knight", Attributes.ATTACK_DAMAGE.value(), "bk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:beheaded_knight", Attributes.ATTACK_DAMAGE.value(), "bk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:beheaded_knight", Attributes.ATTACK_KNOCKBACK.value(), "bk_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:beheaded_knight", Attributes.KNOCKBACK_RESISTANCE.value(), "bk_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:knights_armor", Attributes.ARMOR.value(), "ka_armor", 4.0, AttributeModifier.Operation.ADD_VALUE);
@@ -694,35 +698,35 @@ public class PhotoSpecialEffects {
         attr("legendary_monsters:mossy_golem", Attributes.ARMOR.value(), "mg_armor", 3.0, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:mossy_golem", Attributes.KNOCKBACK_RESISTANCE.value(), "mg_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:mossy_golem", Attributes.MOVEMENT_SPEED.value(), "mg_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:skeloraptor", Attributes.ATTACK_DAMAGE.value(), "skr_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:skeloraptor", Attributes.ATTACK_DAMAGE.value(), "skr_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:skeloraptor", Attributes.MOVEMENT_SPEED.value(), "skr_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:skeloraptor", Attributes.JUMP_STRENGTH.value(), "skr_jump", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:skeloraptor", Attributes.KNOCKBACK_RESISTANCE.value(), "skr_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:spiky_bug", Attributes.ATTACK_KNOCKBACK.value(), "spb_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:fractured", Attributes.ATTACK_DAMAGE.value(), "frac_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:fractured", Attributes.ATTACK_DAMAGE.value(), "frac_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:fractured", Attributes.KNOCKBACK_RESISTANCE.value(), "frac_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:fractured_apostle", Attributes.ATTACK_DAMAGE.value(), "fra_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:fractured_apostle", Attributes.ATTACK_DAMAGE.value(), "fra_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:fractured_apostle", Attributes.KNOCKBACK_RESISTANCE.value(), "fra_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:guard", Attributes.ATTACK_DAMAGE.value(), "grd_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:guard", Attributes.ATTACK_DAMAGE.value(), "grd_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:guard", Attributes.KNOCKBACK_RESISTANCE.value(), "grd_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:haunted_guard", Attributes.ATTACK_DAMAGE.value(), "hg_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:haunted_guard", Attributes.ATTACK_DAMAGE.value(), "hg_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:haunted_guard", Attributes.KNOCKBACK_RESISTANCE.value(), "hg_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:haunted_knight", Attributes.ATTACK_DAMAGE.value(), "hk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:haunted_knight", Attributes.ATTACK_DAMAGE.value(), "hk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:haunted_knight", Attributes.KNOCKBACK_RESISTANCE.value(), "hk_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:hovering_hurricane", Attributes.MOVEMENT_SPEED.value(), "hh_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:hovering_hurricane", Attributes.KNOCKBACK_RESISTANCE.value(), "hh_kb", -0.3, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:resurrected_knight", Attributes.ATTACK_DAMAGE.value(), "rk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:resurrected_knight", Attributes.ATTACK_DAMAGE.value(), "rk_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:resurrected_knight", Attributes.KNOCKBACK_RESISTANCE.value(), "rk_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("legendary_monsters:stratling", Attributes.ATTACK_DAMAGE.value(), "stl_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:stratling", Attributes.ATTACK_DAMAGE.value(), "stl_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:stratling", Attributes.MOVEMENT_SPEED.value(), "stl_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("legendary_monsters:wandering_eye", Attributes.ATTACK_DAMAGE.value(), "we_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("legendary_monsters:wandering_eye", Attributes.ATTACK_DAMAGE.value(), "we_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("legendary_monsters:wandering_eye", Attributes.MAX_HEALTH.value(), "we_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:warped_fungussus", Attributes.MOVEMENT_SPEED.value(), "wf_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("legendary_monsters:bomber", Attributes.ENTITY_INTERACTION_RANGE.value(), "bom_range", -0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("legendary_monsters:shulker_mimic", Attributes.MOVEMENT_SPEED.value(), "sm_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
         // ── 永恒星光 ──
-        attr("eternal_starlight:lunar_monstrosity", Attributes.ATTACK_DAMAGE.value(), "lm_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:lunar_monstrosity", Attributes.ATTACK_DAMAGE.value(), "lm_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:lunar_monstrosity", Attributes.ATTACK_KNOCKBACK.value(), "lm_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("eternal_starlight:lunar_monstrosity", Attributes.MOVEMENT_SPEED.value(), "lm_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:the_gatekeeper", Attributes.ATTACK_KNOCKBACK.value(), "tgk_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
@@ -740,17 +744,17 @@ public class PhotoSpecialEffects {
         attr("eternal_starlight:ent", Attributes.KNOCKBACK_RESISTANCE.value(), "ent_kb", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("eternal_starlight:ent", Attributes.MOVEMENT_SPEED.value(), "ent_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:ent", Attributes.JUMP_STRENGTH.value(), "ent_jump", -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("eternal_starlight:stranghoul", Attributes.ATTACK_DAMAGE.value(), "str_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:stranghoul", Attributes.ATTACK_DAMAGE.value(), "str_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:stranghoul", Attributes.MOVEMENT_SPEED.value(), "str_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:stranghoul", Attributes.ENTITY_INTERACTION_RANGE.value(), "str_range", -0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("eternal_starlight:nightfall_spider", Attributes.JUMP_STRENGTH.value(), "ns_jump", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:seeker", Attributes.MOVEMENT_SPEED.value(), "seek_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:seeker", Attributes.KNOCKBACK_RESISTANCE.value(), "seek_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("eternal_starlight:tangled", Attributes.ATTACK_DAMAGE.value(), "tgl_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:tangled", Attributes.ATTACK_DAMAGE.value(), "tgl_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:tangled", Attributes.MOVEMENT_SPEED.value(), "tgl_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("eternal_starlight:tangled_skull", Attributes.ATTACK_DAMAGE.value(), "tgs_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:tangled_skull", Attributes.ATTACK_DAMAGE.value(), "tgs_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:tangled_skull", Attributes.MOVEMENT_SPEED.value(), "tgs_spd", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("eternal_starlight:thirst_walker", Attributes.ATTACK_DAMAGE.value(), "tw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:thirst_walker", Attributes.ATTACK_DAMAGE.value(), "tw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:thirst_walker", Attributes.MOVEMENT_SPEED.value(), "tw_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:ratlin", Attributes.MOVEMENT_SPEED.value(), "rat_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:ratlin", Attributes.MAX_HEALTH.value(), "rat_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
@@ -768,38 +772,38 @@ public class PhotoSpecialEffects {
         attr("eternal_starlight:shimmer_lacewing", Attributes.MOVEMENT_SPEED.value(), "sl_spd", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("eternal_starlight:shimmer_lacewing", Attributes.KNOCKBACK_RESISTANCE.value(), "sl_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("eternal_starlight:starfire_bird", Attributes.KNOCKBACK_RESISTANCE.value(), "sfb_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("eternal_starlight:yeti", Attributes.ATTACK_DAMAGE.value(), "esy_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("eternal_starlight:yeti", Attributes.ATTACK_DAMAGE.value(), "esy_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("eternal_starlight:yeti", Attributes.MOVEMENT_SPEED.value(), "esy_spd", -0.08, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
         // ── 首领崛起 ──
-        attr("block_factorys_bosses:kraken", Attributes.ATTACK_DAMAGE.value(), "kra_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:kraken", Attributes.ATTACK_DAMAGE.value(), "kra_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:kraken", Attributes.ATTACK_KNOCKBACK.value(), "kra_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:infernal_dragon", Attributes.ATTACK_DAMAGE.value(), "id_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:infernal_dragon", Attributes.ATTACK_DAMAGE.value(), "id_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:infernal_dragon", Attributes.KNOCKBACK_RESISTANCE.value(), "id_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:sandworm", Attributes.ARMOR.value(), "sw_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:sandworm", Attributes.BLOCK_BREAK_SPEED.value(), "sw_break", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:sandworm", Attributes.KNOCKBACK_RESISTANCE.value(), "sw_kb", 0.3, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:sandworm", Attributes.JUMP_STRENGTH.value(), "sw_jump", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:sandworm", Attributes.ENTITY_INTERACTION_RANGE.value(), "sw_range", -0.3, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:soul_knight_wither_skeleton", Attributes.ATTACK_DAMAGE.value(), "skw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:soul_knight_wither_skeleton", Attributes.ATTACK_DAMAGE.value(), "skw_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:soul_knight_wither_skeleton", Attributes.KNOCKBACK_RESISTANCE.value(), "skw_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:soul_skeleton", Attributes.ATTACK_DAMAGE.value(), "sos_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:soul_skeleton", Attributes.ATTACK_DAMAGE.value(), "sos_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:soul_skeleton", Attributes.KNOCKBACK_RESISTANCE.value(), "sos_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:crossbow_pirate", Attributes.MAX_HEALTH.value(), "cp_hp", -2.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:dragon_guard_sword", Attributes.ATTACK_DAMAGE.value(), "dgs_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:dragon_guard_sword", Attributes.ATTACK_DAMAGE.value(), "dgs_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:dragon_guard_sword", Attributes.ATTACK_KNOCKBACK.value(), "dgs_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:dragon_guard_sword", Attributes.MOVEMENT_SPEED.value(), "dgs_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("block_factorys_bosses:flaming_skeleton_guard_fireball", Attributes.ATTACK_DAMAGE.value(), "fsf_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("block_factorys_bosses:flaming_skeleton_guard_sword", Attributes.ATTACK_DAMAGE.value(), "fss_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        attr("block_factorys_bosses:kraken_tentacle", Attributes.ATTACK_DAMAGE.value(), "kt_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:flaming_skeleton_guard_fireball", Attributes.ATTACK_DAMAGE.value(), "fsf_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("block_factorys_bosses:flaming_skeleton_guard_sword", Attributes.ATTACK_DAMAGE.value(), "fss_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        attr("block_factorys_bosses:kraken_tentacle", Attributes.ATTACK_DAMAGE.value(), "kt_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:kraken_tentacle", Attributes.MOVEMENT_SPEED.value(), "kt_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:pile_of_bones", Attributes.ARMOR.value(), "pob_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:pile_of_bones", Attributes.KNOCKBACK_RESISTANCE.value(), "pob_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:pirate_captain", Attributes.ATTACK_DAMAGE.value(), "pc_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:pirate_captain", Attributes.ATTACK_DAMAGE.value(), "pc_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:pirate_captain", Attributes.LUCK.value(), "pc_luck", 1.0, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:pirate_captain", Attributes.MOVEMENT_SPEED.value(), "pc_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:pirate_rook", Attributes.ARMOR.value(), "pr_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
-        attr("block_factorys_bosses:pirate_rook", Attributes.ATTACK_DAMAGE.value(), "pr_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        attr("block_factorys_bosses:pirate_rook", Attributes.ATTACK_DAMAGE.value(), "pr_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:pirate_rook", Attributes.ATTACK_KNOCKBACK.value(), "pr_knock", 0.5, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:pirate_rook", Attributes.MOVEMENT_SPEED.value(), "pr_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
@@ -916,6 +920,15 @@ public class PhotoSpecialEffects {
         for (String stolen : gearEntities) {
             PhotographEffectRegistry.applyEffects(player, stolen);
         }
+
+        // 精力回复加成（每 20 tick 结算一次，联动滑翔伞精力上限）
+        if (player.tickCount % 20 == 0 && ParagliderStamina.available()) {
+            double regenBonus = player.getAttributeValue(ModAttributes.STAMINA_REGEN_BONUS);
+            if (regenBonus > 0.0) {
+                double maxBonus = player.getAttributeValue(ModAttributes.MAX_STAMINA_BONUS);
+                ParagliderStamina.restore(player, regenBonus, maxBonus);
+            }
+        }
     }
 
     /**
@@ -936,8 +949,9 @@ public class PhotoSpecialEffects {
     private static void updatePhotoSlots(ServerPlayer player, List<String> gearEntities) {
         int extra = 0;
         if (gearEntities.contains("minecraft:vindicator")) extra += 1;
+        // 弱属性照片组：兼容旧表与 PhotoDefLoader（无上限累加）
         for (String id : gearEntities) {
-            extra += WEAK_SLOT_BONUS.getOrDefault(id, 0);
+            extra += getWeakSlotBonus(id);
         }
 
         int cur = player.getPersistentData().getInt(SLOT_TAG);
@@ -1054,15 +1068,27 @@ public class PhotoSpecialEffects {
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide) return;
 
-        // ── 玩家受击：减伤/元素弱点 ──
+        // ── 玩家受击：减伤/元素弱点（支持套装 waive_drawback 豁免负面） ──
         if (event.getEntity() instanceof ServerPlayer player) {
             List<String> gear = collectGearEntities(player);
+            Set<String> waived = readWaivedEntities(player);
             for (String id : gear) {
-                List<DamageRule> rules = DAMAGE_RULES.get(id);
-                if (rules == null) continue;
-                for (DamageRule rule : rules) {
-                    if (rule.matcher().test(event)) {
-                        event.setNewDamage(event.getNewDamage() * rule.multiplier());
+                var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+                if (pd != null && !pd.damageTaken().isEmpty()) {
+                    for (var r : pd.damageTaken()) {
+                        if (r.mult() > 1.0f && waived.contains(id)) continue;
+                        if (matchesDamageKind(event, r.kind())) {
+                            event.setNewDamage(event.getNewDamage() * r.mult());
+                        }
+                    }
+                } else {
+                    List<DamageRule> rules = DAMAGE_RULES.get(id);
+                    if (rules == null) continue;
+                    for (DamageRule rule : rules) {
+                        if (rule.multiplier() > 1.0f && waived.contains(id)) continue;
+                        if (rule.matcher().test(event)) {
+                            event.setNewDamage(event.getNewDamage() * rule.multiplier());
+                        }
                     }
                 }
             }
@@ -1085,14 +1111,26 @@ public class PhotoSpecialEffects {
                 event.setNewDamage(event.getNewDamage() * 0.1f);
             }
             List<String> gear = collectGearEntities(player);
+            Set<String> waived = readWaivedEntities(player);
             for (String id : gear) {
-                float[] kind = ATTACK_KIND_BONUS.get(id);
-                if (kind != null) {
+                var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+                if (pd != null) {
                     float mult = 1.0f;
-                    if (isMelee(event)) mult = kind[0];
-                    else if (isRanged(event)) mult = kind[1];
-                    else if (isMagic(event)) mult = kind[2];
+                    if (isMelee(event)) mult = pd.meleeBonus();
+                    else if (isRanged(event)) mult = pd.rangedBonus();
+                    else if (isMagic(event)) mult = pd.magicBonus();
+                    if (mult < 1.0f && waived.contains(id)) mult = 1.0f;
                     if (mult != 1.0f) event.setNewDamage(event.getNewDamage() * mult);
+                } else {
+                    float[] kind = ATTACK_KIND_BONUS.get(id);
+                    if (kind != null) {
+                        float mult = 1.0f;
+                        if (isMelee(event)) mult = kind[0];
+                        else if (isRanged(event)) mult = kind[1];
+                        else if (isMagic(event)) mult = kind[2];
+                        if (mult < 1.0f && waived.contains(id)) mult = 1.0f;
+                        if (mult != 1.0f) event.setNewDamage(event.getNewDamage() * mult);
+                    }
                 }
             }
             // 焰魔：炽焰烙印（自有减甲减韧，绕过灾变效果，可叠加）
@@ -1116,8 +1154,18 @@ public class PhotoSpecialEffects {
         boolean poison = effectId.equals("minecraft:poison");
         boolean hunger = effectId.equals("minecraft:hunger");
         boolean curse = CURSE_EFFECTS.contains(effectId);
-        if (!canWitch && !darkness && !poison && !hunger && !curse) return;
+        // 零冲突铁律 1：若当前激活的套装含有对本效果的 convert_eff 转化，绝不在此处拦截免疫！
+        if (isConvertedByActiveSet(player, effectId)) return;
         List<String> gearEntities = collectGearEntities(player);
+        String shortEff = effectId.startsWith("minecraft:") ? effectId.substring("minecraft:".length()) : effectId;
+        for (String gid : gearEntities) {
+            var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(gid);
+            if (pd != null && (pd.immunities().contains(effectId) || pd.immunities().contains(shortEff))) {
+                event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+                return;
+            }
+        }
+        if (!canWitch && !darkness && !poison && !hunger && !curse) return;
         if ((darkness && (gearEntities.contains("minecraft:illusioner") || gearEntities.contains("minecraft:warden")))
                 || (poison && (gearEntities.contains("minecraft:cave_spider") || gearEntities.contains("minecraft:bogged")))
                 || (hunger && gearEntities.contains("minecraft:husk"))
@@ -1243,13 +1291,36 @@ public class PhotoSpecialEffects {
      * 元素弱点按（实体, 元素）派生稳定 UUID（同样去重、跨种叠加）。
      */
     public static Multimap<Holder<Attribute>, AttributeModifier> buildAttributeModifiers(String entityId) {
-        Map<String, List<AttributeEntry>> attrs = tuneMovementSpeed(); // 调校后的冻结映射
         Multimap<Holder<Attribute>, AttributeModifier> map = HashMultimap.create();
-        List<AttributeEntry> list = attrs.get(entityId);
-        if (list != null) {
-            for (AttributeEntry ae : list) {
-                map.put(holder(ae.attribute()),
-                        new AttributeModifier(MOD_BASE.withPath(entityId.replace(':', '_') + "_" + ae.modName()), ae.amount(), ae.operation()));
+        var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
+        if (pd != null) {
+            if (Double.isFinite(pd.hitChance()) && pd.hitChance() != 0.0) {
+                map.put(ModAttributes.HIT_CHANCE,
+                        new AttributeModifier(MOD_BASE.withPath(entityId.replace(':', '_') + "_hit"),
+                                pd.hitChance(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+            int idx = 0;
+            for (var ae : pd.attributes()) {
+                ResourceLocation aid = ResourceLocation.tryParse(ae.attrId());
+                if (aid == null) continue;
+                var opt = BuiltInRegistries.ATTRIBUTE.getHolder(aid);
+                if (opt.isEmpty()) continue;
+                AttributeModifier.Operation op = switch (ae.op()) {
+                    case "add" -> AttributeModifier.Operation.ADD_VALUE;
+                    case "multiply_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+                    default -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+                };
+                map.put(opt.get(), new AttributeModifier(
+                        MOD_BASE.withPath(entityId.replace(':', '_') + "_pd" + (idx++)), ae.amount(), op));
+            }
+        } else {
+            Map<String, List<AttributeEntry>> attrs = tuneMovementSpeed(); // 调校后的冻结映射
+            List<AttributeEntry> list = attrs.get(entityId);
+            if (list != null) {
+                for (AttributeEntry ae : list) {
+                    map.put(holder(ae.attribute()),
+                            new AttributeModifier(MOD_BASE.withPath(entityId.replace(':', '_') + "_" + ae.modName()), ae.amount(), ae.operation()));
+                }
             }
         }
         var weak = DataPackLoader.getAllWeaknesses(ResourceLocation.parse(entityId));
@@ -1260,6 +1331,43 @@ public class PhotoSpecialEffects {
             addWeakModifier(map, ModAttributes.ENDER_WEAKNESS, weak.containsKey(ElementDamage.ENDER), entityId, "ender");
         }
         return map;
+    }
+
+    private static Set<String> readWaivedEntities(ServerPlayer player) {
+        var flags = player.getPersistentData().getCompound("lensouls:set_flags");
+        if (!flags.contains("waived", net.minecraft.nbt.Tag.TAG_LIST)) return Set.of();
+        var list = flags.getList("waived", net.minecraft.nbt.Tag.TAG_STRING);
+        Set<String> out = new HashSet<>(list.size());
+        for (int i = 0; i < list.size(); i++) out.add(list.getString(i));
+        return out;
+    }
+
+    private static boolean isConvertedByActiveSet(ServerPlayer player, String effectId) {
+        var flags = player.getPersistentData().getCompound("lensouls:set_flags");
+        if (!flags.contains("convert", net.minecraft.nbt.Tag.TAG_LIST)) return false;
+        var list = flags.getList("convert", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            String row = list.getString(i);
+            if (row.startsWith(effectId) && row.indexOf('|') == effectId.length()) return true;
+        }
+        return false;
+    }
+
+    private static boolean matchesDamageKind(LivingDamageEvent.Pre e, String kind) {
+        DamageSource src = e.getSource();
+        return switch (kind) {
+            case "all" -> true;
+            case "melee" -> isMelee(e);
+            case "ranged" -> isRanged(e);
+            case "magic" -> isMagic(e);
+            case "fire" -> src.is(DamageTypeTags.IS_FIRE);
+            case "freeze" -> src.is(DamageTypeTags.IS_FREEZING);
+            case "wither" -> src.is(DamageTypes.WITHER) || src.is(DamageTypes.WITHER_SKULL);
+            case "explosion" -> src.is(DamageTypeTags.IS_EXPLOSION);
+            case "fall" -> src.is(DamageTypes.FALL);
+            case "projectile" -> src.is(DamageTypeTags.IS_PROJECTILE);
+            default -> false;
+        };
     }
 
     /**

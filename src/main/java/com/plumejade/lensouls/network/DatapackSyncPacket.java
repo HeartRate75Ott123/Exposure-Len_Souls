@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.network;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.config.ArmorElementDefenseLoader;
 import com.plumejade.lensouls.config.AttackerElementLoader;
 import com.plumejade.lensouls.config.BossEntityLoader;
 import com.plumejade.lensouls.config.DataPackLoader;
@@ -43,6 +44,8 @@ public class DatapackSyncPacket implements CustomPacketPayload {
     private final Map<ResourceLocation, Map<ElementDamage, Float>> weaknesses;
     private final Map<ResourceLocation, Map<ElementDamage, Integer>> attackerElement;
     private final Map<ResourceLocation, Map<ElementDamage, Integer>> itemElementActivity;
+    private final Map<ResourceLocation, Map<ElementDamage, Integer>> gunElementActivity;
+    private final Map<ResourceLocation, Map<ElementDamage, Integer>> armorElementDefense;
     private final Map<ResourceLocation, List<String>> photoSetMembership;
     private final Map<String, PhotoSetDefs.SetDef> photoSetDefs;
     private final List<ResourceLocation> staffItems;
@@ -51,21 +54,37 @@ public class DatapackSyncPacket implements CustomPacketPayload {
     private final java.util.Set<ResourceLocation> reinforceBlacklist;
     /** 羽毛槽「可放入物品」列表（选择界面给不可放入的物品盖红蒙版） */
     private final List<ResourceLocation> featherItems;
+    /** Boss 阶层与韧性配置 */
+    private final Map<String, com.plumejade.lensouls.boss.BossToughnessLoader.Entry> bossToughness;
+    /** 数据驱动照片单卡显示信息（描述行 / 弱扩容 / 命中率 / 属性修饰） */
+    private final Map<String, com.plumejade.lensouls.config.PhotoDefLoader.PhotoDef> photoDefs;
+    /** 战斗阶位模组默认阶段（同步给客户端图鉴筛选用） */
+    private final Map<String, Integer> combatModStages;
+    /** 战斗阶位实体阶段覆写（同步给客户端图鉴筛选用） */
+    private final Map<String, Integer> combatEntityStages;
 
     public DatapackSyncPacket(
             Map<ResourceLocation, Map<ElementDamage, Float>> weaknesses,
             Map<ResourceLocation, Map<ElementDamage, Integer>> attackerElement,
             Map<ResourceLocation, Map<ElementDamage, Integer>> itemElementActivity,
+            Map<ResourceLocation, Map<ElementDamage, Integer>> gunElementActivity,
+            Map<ResourceLocation, Map<ElementDamage, Integer>> armorElementDefense,
             Map<ResourceLocation, List<String>> photoSetMembership,
             Map<String, PhotoSetDefs.SetDef> photoSetDefs,
             List<ResourceLocation> staffItems,
             List<ResourceLocation> bosses,
             List<com.plumejade.lensouls.reinforce.ReinforceMaterial> reinforceMaterials,
             java.util.Set<ResourceLocation> reinforceBlacklist,
-            List<ResourceLocation> featherItems) {
+            List<ResourceLocation> featherItems,
+            Map<String, com.plumejade.lensouls.boss.BossToughnessLoader.Entry> bossToughness,
+            Map<String, com.plumejade.lensouls.config.PhotoDefLoader.PhotoDef> photoDefs,
+            Map<String, Integer> combatModStages,
+            Map<String, Integer> combatEntityStages) {
         this.weaknesses = weaknesses;
         this.attackerElement = attackerElement;
         this.itemElementActivity = itemElementActivity;
+        this.gunElementActivity = gunElementActivity;
+        this.armorElementDefense = armorElementDefense;
         this.photoSetMembership = photoSetMembership;
         this.photoSetDefs = photoSetDefs;
         this.staffItems = staffItems;
@@ -73,6 +92,10 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         this.reinforceMaterials = reinforceMaterials;
         this.reinforceBlacklist = reinforceBlacklist;
         this.featherItems = featherItems;
+        this.bossToughness = bossToughness;
+        this.photoDefs = photoDefs;
+        this.combatModStages = combatModStages;
+        this.combatEntityStages = combatEntityStages;
     }
 
     /**
@@ -86,19 +109,27 @@ public class DatapackSyncPacket implements CustomPacketPayload {
                 DataPackLoader.allWeaknesses(),
                 AttackerElementLoader.allMappings(),
                 ItemElementActivityLoader.allMappings(),
+                ItemElementActivityLoader.allGunMappings(),
+                ArmorElementDefenseLoader.allMappings(),
                 PhotoSetLoader.getAll(),
                 PhotoSetDefs.allMap(),
                 StaffItemLoader.allStaffs(),
                 BossEntityLoader.allBosses(),
                 com.plumejade.lensouls.reinforce.ReinforceDataLoader.allMaterials(),
                 com.plumejade.lensouls.reinforce.ReinforceDataLoader.allBlacklist(),
-                com.plumejade.lensouls.feather.FeatherSlotLoader.supportedIds());
+                com.plumejade.lensouls.feather.FeatherSlotLoader.supportedIds(),
+                com.plumejade.lensouls.boss.BossToughnessLoader.allEntries(),
+                com.plumejade.lensouls.config.PhotoDefLoader.allMap(),
+                com.plumejade.lensouls.combat.CombatTierLoader.allModStages(),
+                com.plumejade.lensouls.combat.CombatTierLoader.allEntityStageOverrides());
     }
 
     private DatapackSyncPacket(RegistryFriendlyByteBuf buf) {
         this.weaknesses = decodeWeakness(buf);
         this.attackerElement = decodeElementInt(buf);
         this.itemElementActivity = decodeElementInt(buf);
+        this.gunElementActivity = decodeElementInt(buf);
+        this.armorElementDefense = decodeElementInt(buf);
         this.photoSetMembership = decodeStringList(buf);
         this.photoSetDefs = decodeSetDefs(buf);
         int staffSize = buf.readVarInt();
@@ -118,6 +149,50 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         List<ResourceLocation> featherList = new ArrayList<>(featherSize);
         for (int i = 0; i < featherSize; i++) featherList.add(buf.readResourceLocation());
         this.featherItems = List.copyOf(featherList);
+        int btSize = buf.readVarInt();
+        Map<String, com.plumejade.lensouls.boss.BossToughnessLoader.Entry> btMap = new HashMap<>(btSize);
+        for (int i = 0; i < btSize; i++) {
+            String k = buf.readUtf();
+            btMap.put(k, new com.plumejade.lensouls.boss.BossToughnessLoader.Entry(
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+        }
+        this.bossToughness = Map.copyOf(btMap);
+        int pdSize = buf.readVarInt();
+        Map<String, com.plumejade.lensouls.config.PhotoDefLoader.PhotoDef> pdMap = new HashMap<>(pdSize);
+        for (int i = 0; i < pdSize; i++) {
+            String eid = buf.readUtf();
+            int lc = buf.readVarInt();
+            List<String> lines = new ArrayList<>(lc);
+            for (int j = 0; j < lc; j++) lines.add(buf.readUtf());
+            double hit = buf.readDouble();
+            int slot = buf.readVarInt();
+            int ac = buf.readVarInt();
+            List<com.plumejade.lensouls.config.PhotoDefLoader.AttrDef> attrs = new ArrayList<>(ac);
+            for (int j = 0; j < ac; j++) {
+                attrs.add(new com.plumejade.lensouls.config.PhotoDefLoader.AttrDef(
+                        buf.readUtf(), buf.readDouble(), buf.readUtf()));
+            }
+            pdMap.put(eid, new com.plumejade.lensouls.config.PhotoDefLoader.PhotoDef(
+                    eid, List.copyOf(lines), hit, slot, List.of(), List.copyOf(attrs),
+                    java.util.Set.of(), List.of(), 1f, 1f, 1f,
+                    buf.readBoolean()
+                            ? new com.plumejade.lensouls.config.PhotoDefLoader.BarrageDef(
+                                    "SYNCED", 0f, 0f, 0, 1f, 1, 0f, 0f, "", null, 0, 0, 0, null)
+                            : null));
+        }
+        this.photoDefs = Map.copyOf(pdMap);
+        int modStageSize = buf.readVarInt();
+        Map<String, Integer> msMap = new HashMap<>(modStageSize);
+        for (int i = 0; i < modStageSize; i++) {
+            msMap.put(buf.readUtf(), buf.readVarInt());
+        }
+        this.combatModStages = Map.copyOf(msMap);
+        int entStageSize = buf.readVarInt();
+        Map<String, Integer> esMap = new HashMap<>(entStageSize);
+        for (int i = 0; i < entStageSize; i++) {
+            esMap.put(buf.readUtf(), buf.readVarInt());
+        }
+        this.combatEntityStages = Map.copyOf(esMap);
     }
 
     // ========== 编码 ==========
@@ -126,6 +201,8 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         encodeWeakness(buf, weaknesses);
         encodeElementInt(buf, attackerElement);
         encodeElementInt(buf, itemElementActivity);
+        encodeElementInt(buf, gunElementActivity);
+        encodeElementInt(buf, armorElementDefense);
         encodeStringList(buf, photoSetMembership);
         encodeSetDefs(buf, photoSetDefs);
         buf.writeVarInt(staffItems.size());
@@ -137,6 +214,41 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         for (ResourceLocation id : reinforceBlacklist) buf.writeResourceLocation(id);
         buf.writeVarInt(featherItems.size());
         for (ResourceLocation id : featherItems) buf.writeResourceLocation(id);
+        buf.writeVarInt(bossToughness.size());
+        for (var e : bossToughness.entrySet()) {
+            buf.writeUtf(e.getKey());
+            var v = e.getValue();
+            buf.writeVarInt(v.tier());
+            buf.writeVarInt(v.requiredHits());
+            buf.writeVarInt(v.stunTicks());
+            buf.writeVarInt(v.invincibleTicks());
+        }
+        buf.writeVarInt(photoDefs.size());
+        for (var e : photoDefs.entrySet()) {
+            var pd = e.getValue();
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(pd.lines().size());
+            for (String l : pd.lines()) buf.writeUtf(l);
+            buf.writeDouble(pd.hitChance());
+            buf.writeVarInt(pd.weakSlotBonus());
+            buf.writeVarInt(pd.attributes().size());
+            for (var a : pd.attributes()) {
+                buf.writeUtf(a.attrId());
+                buf.writeDouble(a.amount());
+                buf.writeUtf(a.op());
+            }
+            buf.writeBoolean(pd.barrage() != null);
+        }
+        buf.writeVarInt(combatModStages.size());
+        for (var e : combatModStages.entrySet()) {
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(e.getValue());
+        }
+        buf.writeVarInt(combatEntityStages.size());
+        for (var e : combatEntityStages.entrySet()) {
+            buf.writeUtf(e.getKey());
+            buf.writeVarInt(e.getValue());
+        }
     }
 
     private static void encodeWeakness(RegistryFriendlyByteBuf buf,
@@ -285,6 +397,8 @@ public class DatapackSyncPacket implements CustomPacketPayload {
             DataPackLoader.setClientCache(packet.weaknesses);
             AttackerElementLoader.setClientCache(packet.attackerElement);
             ItemElementActivityLoader.setClientCache(packet.itemElementActivity);
+            ItemElementActivityLoader.setClientGunCache(packet.gunElementActivity);
+            ArmorElementDefenseLoader.setClientCache(packet.armorElementDefense);
             PhotoSetLoader.setClientCache(packet.photoSetMembership);
             PhotoSetDefs.setClientCache(packet.photoSetDefs);
             StaffItemLoader.setClientCache(packet.staffItems);
@@ -292,6 +406,10 @@ public class DatapackSyncPacket implements CustomPacketPayload {
             com.plumejade.lensouls.reinforce.ReinforceDataLoader.setClientCache(
                     packet.reinforceMaterials, packet.reinforceBlacklist);
             com.plumejade.lensouls.feather.FeatherSlotLoader.setClientCache(packet.featherItems);
+            com.plumejade.lensouls.boss.BossToughnessLoader.setClientCache(packet.bossToughness);
+            com.plumejade.lensouls.config.PhotoDefLoader.setClientCache(packet.photoDefs);
+            com.plumejade.lensouls.combat.CombatTierLoader.setClientStageCache(
+                    packet.combatModStages, packet.combatEntityStages);
         });
     }
 }

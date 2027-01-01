@@ -1,0 +1,28 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "lensouls:item/xu_yu_shi"
+  },
+  "base": {
+    "parent": "lensouls:item/xu_yu_shi_held"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "gui_light": "front",
+      "textures": {
+        "layer0": "lensouls:item/xu_yu_shi",
+        "particle": "lensouls:item/xu_yu_shi"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "lensouls:xu_yu_shi_blue": 1
+      },
+      "model": "lensouls:item/xu_yu_shi_blue"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "lensouls:item/xu_yu_shi_held",
+  "textures": {
+    "0": "lensouls:item/xu_yu_shi_blue_held"
+  }
+}

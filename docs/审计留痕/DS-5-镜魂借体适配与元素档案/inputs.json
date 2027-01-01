@@ -1,0 +1,291 @@
+{
+  "task_id": "DS-5",
+  "script_version": "1.0.0",
+  "scanned_at": "2027-01-01T15:28:47+08:00",
+  "instance_root": "E:/programs/PCL2/.minecraft/versions/【摄影奇境】Photo Wanderer",
+  "repo_root": "E:/volans/Documents/GitHub/lensouls/lensouls-template-1.21.1",
+  "files": [
+    {
+      "rel_path": "C:/Users/volans/.gradle/caches/neoformruntime/assets/indexes/17.json",
+      "size_bytes": 449557,
+      "sha256": "8779cb0b10b5edbe494b69a3c5aaf823e1489b22497f40a985f5c35688eba635",
+      "mtime_iso": "2026-08-27T13:17:08+08:00"
+    },
+    {
+      "rel_path": "C:/Users/volans/.gradle/caches/neoformruntime/assets/objects/fb/fb03956a914214bd185d80885ce5d6b4f2ac09cf",
+      "size_bytes": 552334,
+      "sha256": "b4d2b93ba9324a8ffb0d2bf0600c7cdf2bbad9c5ca7c928e79a192e472078ea4",
+      "mtime_iso": "2026-08-27T13:17:43+08:00"
+    },
+    {
+      "rel_path": "C:/Users/volans/.gradle/caches/neoformruntime/intermediate_results/compiledWithNeoForge_070b39927ff6149b306fe74b75cf6be0476c843b_output.jar",
+      "size_bytes": 23335388,
+      "sha256": "c1875aeb936065166005577694e19134560a335ddca2bf9ab4c2d582adea81d3",
+      "mtime_iso": "2026-12-27T20:18:45+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/1stage.json",
+      "size_bytes": 683,
+      "sha256": "dbd939c288d76c3c7de75a28dbb2ce92e7555a6a32e49c0043e15e19463acbc4",
+      "mtime_iso": "2026-08-15T22:52:58+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/2stage.json",
+      "size_bytes": 376,
+      "sha256": "c6a4e92705a4b7572186f84166013615797d368a85db65eadf5e79d6f15c1eb7",
+      "mtime_iso": "2026-08-15T22:53:02+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/3stage.json",
+      "size_bytes": 540,
+      "sha256": "cf8e9565b7e76e27490c081a8be4cd7eeaa185375f82aabd565703df88581a7d",
+      "mtime_iso": "2026-08-15T22:52:46+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/4stage.json",
+      "size_bytes": 747,
+      "sha256": "9cf358e3f2075bcdc0d3fd7a446585f849291fb353e100416d388fbe8b2a59fe",
+      "mtime_iso": "2026-08-15T22:53:12+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/all_mobs.json",
+      "size_bytes": 14037,
+      "sha256": "47d6841b1ca810eb04d405ff5e200204bc596ae75cf7f8c5bf2837f2b2c9435a",
+      "mtime_iso": "2026-08-10T08:22:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/archaion.json",
+      "size_bytes": 524,
+      "sha256": "47ac9b3057aa5d8f2704020e63fb9d640411d76fdf745d9d617b759392b200be",
+      "mtime_iso": "2026-09-04T15:46:31+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/no_tier.json",
+      "size_bytes": 1182,
+      "sha256": "6bf165b3d33f7c1cf60da7dade1db56dc8d0d49f773f5df4268cd459e59cbef1",
+      "mtime_iso": "2026-08-05T08:26:47+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/1tier.json",
+      "size_bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "mtime_iso": "2026-08-05T07:44:36+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/2tier.json",
+      "size_bytes": 68,
+      "sha256": "8b357bf2c25cbba20f0bc402bd06e2b8df27334f879c93b3abdd6f532941c914",
+      "mtime_iso": "2026-08-05T07:58:06+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/3tier.json",
+      "size_bytes": 506,
+      "sha256": "a67958740eda7167f73e2009c40729571df982de4d7fc2f83afc2b915ecfa3b3",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/4tier.json",
+      "size_bytes": 311,
+      "sha256": "a9ca6dcb294557d7304cbc049004ae83feccc0dd14dffedcb68637184f642819",
+      "mtime_iso": "2026-08-05T08:12:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/5tier.json",
+      "size_bytes": 268,
+      "sha256": "988fb7d830a212c1db4ce38c838a3c348daa90b073fe0c7507a23027df3c725b",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/6tier.json",
+      "size_bytes": 138,
+      "sha256": "bcdf7b0950b29856d3b9b50428a34fe456e2e5b554c3421c30cc064aa875a908",
+      "mtime_iso": "2026-08-11T18:48:07+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/7tier.json",
+      "size_bytes": 385,
+      "sha256": "b48e0daca1ecf1b3f78ad1ba77d3fe225c9b3fba2a2b1e1e02e7cf610963be7b",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/8tier.json",
+      "size_bytes": 524,
+      "sha256": "1066849c94331ca6552c41c0599f1c21666a18ade9287cc77026f1e0a7091975",
+      "mtime_iso": "2026-08-05T08:12:53+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/9tier.json",
+      "size_bytes": 567,
+      "sha256": "be12c262ccb60258d055dea2fc1cd859a610cf9545027abc7d06190fa9de6e11",
+      "mtime_iso": "2026-08-05T08:14:13+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/all_mobs.json",
+      "size_bytes": 9977,
+      "sha256": "417ada7ce40dfabeced77ce5d0c7319511ea9a5a1e09a9dfbf697ba702ef2545",
+      "mtime_iso": "2026-08-10T08:22:08+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/archaion.json",
+      "size_bytes": 363,
+      "sha256": "797c3c41a92c577536b9b0a7278c2c16862e6248410f7eb64514668056490398",
+      "mtime_iso": "2026-09-04T15:46:38+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/no_tier.json",
+      "size_bytes": 875,
+      "sha256": "326e57b20245be89fd1441e263f5af829ae40a4eac1716bd2e8be415745fa529",
+      "mtime_iso": "2026-08-05T08:26:47+08:00"
+    },
+    {
+      "rel_path": "global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/player.json",
+      "size_bytes": 253,
+      "sha256": "5039559a8e32b4d3f0454b6507903c50c1e288fbacfae53b1c7deaaf3e55e4a9",
+      "mtime_iso": "2026-08-26T19:13:53+08:00"
+    },
+    {
+      "rel_path": "lensouls-template-1.21.1/src/main/java/com/plumejade/lensouls/boss/BossTierLoader.java",
+      "size_bytes": 2738,
+      "sha256": "5cd250e07c7a43b136a780f5cbfbf0243018f5a4bedd0ab4125b05cee8151e3d",
+      "mtime_iso": "2027-01-01T03:21:51+08:00"
+    },
+    {
+      "rel_path": "lensouls-template-1.21.1/src/main/resources/data/lensouls/boss_entities/bosses.json",
+      "size_bytes": 11522,
+      "sha256": "5eb2bcfbc0c5d3d2c7a7ec502a5df0f2a1b5e128333028b20803ceb914a16192",
+      "mtime_iso": "2027-01-01T03:22:10+08:00"
+    },
+    {
+      "rel_path": "mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar",
+      "size_bytes": 2848518,
+      "sha256": "a5c4dc5d0dfc787d7afe441f05c5ea14ba179728e6c2005e17d8820cd2cfd4d4",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar",
+      "size_bytes": 80626002,
+      "sha256": "a47a9d70036050daab6aa7ec0871ee80f0c543a6657a15b7ade644f766405328",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[Blackey的Boss战] BlackeysBossBattle-1.7.2-1.21.1-NeoForge.jar",
+      "size_bytes": 127852815,
+      "sha256": "5e060a9e88a91497684df13599d1ad17d3cb1e0cffc47660e07947d7e73a1576",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[传奇怪物] legendary_monsters-2.2.4 MC 1.21.1.jar",
+      "size_bytes": 44757511,
+      "sha256": "5a659453d7f439f36a1cdf0cb74eb29cfa98d2b6c693424157e2b67ecb16e136",
+      "mtime_iso": "2026-11-15T12:09:58+08:00"
+    },
+    {
+      "rel_path": "mods/[幽邃黑暗] DeeperAndDarker-1.4.1-1.21.1-NeoForge.jar",
+      "size_bytes": 3906057,
+      "sha256": "eee3f51222b0bcc714def002ff089ac9e131d3cae4575b542fd0a7dd101fe0af",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[暮色森林] twilightforest-1.21.1-4.8.3345-universal.jar",
+      "size_bytes": 27154121,
+      "sha256": "493da16d10210f9f53a3c33b3d8fcb4ae9b14016ee420d753c894562bd9aba35",
+      "mtime_iso": "2026-08-09T19:33:28+08:00"
+    },
+    {
+      "rel_path": "mods/[永恒星光] eternalstarlight-0.9.0+1.21.1+neoforge.jar",
+      "size_bytes": 53135932,
+      "sha256": "73e1b5e0f07c4e7962351250c2e597e735930df6e9161cd366469f8603146f38",
+      "mtime_iso": "2026-08-20T23:29:40+08:00"
+    },
+    {
+      "rel_path": "mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "size_bytes": 39190977,
+      "sha256": "8a51ce9234d4d0bc2d62001a942ab20edb7d52ec0cdc97ed270d9b1a21040b2d",
+      "mtime_iso": "2027-01-01T02:27:31+08:00"
+    },
+    {
+      "rel_path": "mods/[派蒙之怒] WrathOfPaimon-0.0.4-1.21.1-NeoForge.jar",
+      "size_bytes": 9544302,
+      "sha256": "545cf0ac9bdc94ca0a0d43d23f40688bc5e826a5648c8784e03d21a3147e029e",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[灾变] L_Ender's Cataclysm 1.21.1-3.33.jar",
+      "size_bytes": 73375667,
+      "sha256": "371956d0c2e3b56729ee93b955e936875d210e372fe734cdb74326d89ef79875",
+      "mtime_iso": "2026-10-17T21:27:03+08:00"
+    },
+    {
+      "rel_path": "mods/[神明吞噬者] DevourerOfGods-1.2.0-hotfix2-1.21.1-NeoForge.jar",
+      "size_bytes": 20503416,
+      "sha256": "cb254f8a6a2d7481e8612bcaf23097657648b9dadeedac452fb96f3944ceaac9",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[辐射荒原] RadiationZoneReborn-1.2.3.1-1.21.1-NeoForge.jar",
+      "size_bytes": 2751462,
+      "sha256": "959ba96d6e03194dce5d8492f04af08fc93836883189bcbbbc5e0740f90c054a",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[逆卡巴拉：觉醒] fdbosses-3.2-1.21.1.jar",
+      "size_bytes": 25979434,
+      "sha256": "b388d0e1c4987dff41eadac5e236ebc16d41b18bb06b9bbcbf7c40a53fdef78c",
+      "mtime_iso": "2026-08-04T14:12:08+08:00"
+    },
+    {
+      "rel_path": "mods/[阿撒泻勒] CultOfAzazel-1.1.4.12-1.21.1-NeoForge.jar",
+      "size_bytes": 10920502,
+      "sha256": "e633ff5fd6ecf5dd36eccfdddb8ded606fbb33ba3ea9e5730f11446b18aa351a",
+      "mtime_iso": "2026-12-31T19:22:18+08:00"
+    },
+    {
+      "rel_path": "mods/[首领崛起] block_factorys_bosses-2.1.2-neo-1.21.1.jar",
+      "size_bytes": 23943105,
+      "sha256": "9e230bd509e7aeb3af4c08125db0340734c0179d83483649a16e45c0ea085e8c",
+      "mtime_iso": "2026-08-09T19:33:32+08:00"
+    },
+    {
+      "rel_path": "mods/archaion-1.21.1-1.4.3.jar",
+      "size_bytes": 7254266,
+      "sha256": "86e7e9a0b8911b2a38fb8227ecf1b06e65cfaff5710068a3c01086293b14a521",
+      "mtime_iso": "2026-09-04T14:47:14+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/archaion/lang/zh_cn.json",
+      "size_bytes": 9816,
+      "sha256": "edcbd0bb258d408b1a5696a404b3541a32f4a7098197fb4ed237bda210065619",
+      "mtime_iso": "2026-09-04T14:56:13+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/block_factorys_bosses/lang/zh_cn.json",
+      "size_bytes": 23830,
+      "sha256": "47c446ca00540339dede7a6f854901512f59b759a5946b36a87db931dcaca0e2",
+      "mtime_iso": "2026-08-09T19:32:48+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/dog/lang/zh_cn.json",
+      "size_bytes": 5591,
+      "sha256": "4746740ed0e830c0671f22a7f9757502049a68e32ffdf51ab57814df91471b8c",
+      "mtime_iso": "2027-01-01T01:10:07+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/harsh_encounters/lang/zh_cn.json",
+      "size_bytes": 3542,
+      "sha256": "5171a30bde90e08951072551ee9348d50c229746ee9e043daf7410f71f73b27f",
+      "mtime_iso": "2027-01-01T01:10:07+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/thedecay/lang/zh_cn.json",
+      "size_bytes": 56771,
+      "sha256": "b14a8bffe658d0c9195b0a8b46ccff4e2d59042c6583994ac46866174b09827e",
+      "mtime_iso": "2027-01-01T01:10:55+08:00"
+    },
+    {
+      "rel_path": "resourcepacks/Translation Plus/assets/wrathofpaimon/lang/zh_cn.json",
+      "size_bytes": 5565,
+      "sha256": "484dadc6185c77b668db981c4879da19437e86d7c61479300358c5066b2ba25b",
+      "mtime_iso": "2027-01-01T01:10:07+08:00"
+    }
+  ]
+}

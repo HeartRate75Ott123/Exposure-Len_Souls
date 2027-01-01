@@ -7,7 +7,7 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryStack;
 
 /** Preserve the enclosing level or GUI pass, including split read/draw targets. */
-final class FxRenderScope implements AutoCloseable {
+public final class FxRenderScope implements AutoCloseable {
     private final int read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
     private final int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
     private final boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
@@ -27,7 +27,7 @@ final class FxRenderScope implements AutoCloseable {
     private final float[] color = RenderSystem.getShaderColor().clone();
     private final int x, y, width, height, sx, sy, sw, sh;
 
-    FxRenderScope() {
+    public FxRenderScope() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             var values = stack.mallocInt(4);
             GL11.glGetIntegerv(GL11.GL_VIEWPORT, values);

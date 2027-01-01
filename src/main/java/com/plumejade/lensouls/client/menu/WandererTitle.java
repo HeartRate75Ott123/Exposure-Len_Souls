@@ -24,7 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
-@EventBusSubscriber(modid = "lensouls", value = Dist.CLIENT)
+// UI overhaul temporarily silenced; keep class for later reference.
 public final class WandererTitle extends Screen {
     private float dx, dy, unit, step;
     private long frame, openedAt;

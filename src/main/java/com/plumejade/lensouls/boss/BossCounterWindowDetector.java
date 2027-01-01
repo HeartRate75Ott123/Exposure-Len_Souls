@@ -154,6 +154,18 @@ public final class BossCounterWindowDetector {
         st.lastCombatTick = now;
     }
 
+    /** 教学场专用：强制开启一次标准黄金破绽窗口（实体未破韧时生效）。 */
+    public static void forceOpenWindow(LivingEntity entity) {
+        if (entity == null || entity.level() == null || entity.level().isClientSide()) return;
+        BossToughnessData data = BossToughnessManager.getInstance().get(entity);
+        if (data == null || data.isBroken()) return;
+        long now = entity.level().getGameTime();
+        WindowState st = STATES.computeIfAbsent(entity.getUUID(), k -> new WindowState());
+        st.startTick = now;
+        st.lastTriggerTick = now;
+        st.lastCombatTick = now;
+    }
+
     private static boolean checkAnimatedWindow(LivingEntity entity) {
         if (!reflectionInitialized) {
             reflectionInitialized = true;

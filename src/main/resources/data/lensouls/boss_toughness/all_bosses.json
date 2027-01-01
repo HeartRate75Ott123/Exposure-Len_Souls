@@ -1,0 +1,632 @@
+{
+  "archaion:brave": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:deepslate_sentinel": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:grimoray": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:haunter": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:last_of_deepslate": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:slated": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "archaion:wight": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "block_factorys_bosses:infernal_dragon": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "block_factorys_bosses:kraken": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "block_factorys_bosses:sandworm": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "block_factorys_bosses:underworld_knight": {
+    "tier": 3,
+    "required_hits": 20,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "block_factorys_bosses:yeti": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:ancient_remnant": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:ender_guardian": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "cataclysm:ignis": {
+    "tier": 3,
+    "required_hits": 20,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:maledictus": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:netherite_monstrosity": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:scylla": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:the_harbinger": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "cataclysm:the_leviathan": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:brain_of_cthulhu": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:deerclops": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:duke_fishron": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "confluence:eater_of_worlds": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:eye_of_cthulhu": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:hill_of_flesh": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:king_slime": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:lunatic_cultist": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "confluence:plantera": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "confluence:queen_bee": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:queen_slime": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:retinazer": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:skeletron": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:skeletron_prime": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:spazmatism": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:the_destroyer": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "confluence:wall_of_flesh": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "deeperdarker:stalker": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "dog:devourer_head": {
+    "tier": 4,
+    "required_hits": 18,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "eternal_starlight:lunar_monstrosity": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "eternal_starlight:solar_creeper": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "eternal_starlight:starlight_golem": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "eternal_starlight:the_gatekeeper": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "fdbosses:chesed": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "fdbosses:geburah": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "fdbosses:malkuth": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "harsh_encounters:deviser": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "harsh_encounters:voltaic_storm_elemental": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:ancient_guardian": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:annihilation_pursuer": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:cloud_golem": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:dune_sentinel": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:endersent": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:frostbitten_golem": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:lava_eater": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:overgrown_colossus": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:posessed_paladin": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:shulker_mimic": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:skeletosaurus": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:the_obliterator": {
+    "tier": 4,
+    "required_hits": 20,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "legendary_monsters:withered_abomination": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "lensouls:level2_staff_boss": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "lensouls:twilight_twisted_jicanggui": {
+    "tier": 4,
+    "required_hits": 20,
+    "stun_ticks": 240,
+    "invincible_ticks": 80
+  },
+  "lensouls:wen_jing": {
+    "tier": 3,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "minecraft:elder_guardian": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "minecraft:ender_dragon": {
+    "tier": 4,
+    "required_hits": 15,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "minecraft:warden": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "minecraft:wither": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "netherman:azazel": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "netherman:azazel_human": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "radiation_zone_reborn:decayed_totem": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "radiation_zone_reborn:sandstone_wither": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "radiation_zone_reborn:wastelands_tyrant": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "the_sift:monarch": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:black": {
+    "tier": 4,
+    "required_hits": 16,
+    "stun_ticks": 220,
+    "invincible_ticks": 60
+  },
+  "thedecay:blanche": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:corona": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:empress_of_wither": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:fotifo": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:girl44": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:guard_captain": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:incomplete_wither_princess": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:ivel": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:joyful_reaper": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:lionheart": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:loppresseur": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:luna": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:milky_whale": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:mirror_of_rancor": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:qilin": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:ragon": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:repentantor": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:silverblood_heart": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:sylvaneth": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "thedecay:the_decay": {
+    "tier": 3,
+    "required_hits": 12,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:alpha_yeti": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:hydra": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:knight_phantom": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:lich": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:minoshroom": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:naga": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:plateau_boss": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:snow_queen": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "twilightforest:ur_ghast": {
+    "tier": 1,
+    "required_hits": 8,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  },
+  "wrathofpaimon:paimon": {
+    "tier": 2,
+    "required_hits": 10,
+    "stun_ticks": 200,
+    "invincible_ticks": 60
+  }
+}

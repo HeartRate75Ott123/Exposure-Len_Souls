@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.damage;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.config.ArmorElementDefenseLoader;
 import com.plumejade.lensouls.config.AttackerElementLoader;
 import com.plumejade.lensouls.config.DamageTypeElementLoader;
 import com.plumejade.lensouls.config.DataPackLoader;
@@ -8,6 +9,7 @@ import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.effect.SoulDotEffect;
 import com.plumejade.lensouls.handler.FeatherAbyssHandler;
 import com.plumejade.lensouls.handler.SoulDotHandler;
+import com.plumejade.lensouls.handler.SuppressHandler;
 import com.plumejade.lensouls.integration.PhotoSpecialEffects;
 import com.plumejade.lensouls.network.ElementSpiralPacket;
 import com.plumejade.lensouls.util.WeaknessLensPhoto;
@@ -56,20 +58,47 @@ public class DamageHandler {
         ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
         float totalBonusMultiplier = 0f;
 
+        // 幻灵伤害识别与前置基准结算（解决优先级倒挂 + 入场 AOE causer=玩家 误判武器攻击）
+        Entity phantomSource = com.plumejade.lensouls.entity.PhantomDamageHandler.resolvePhantomEntity(source);
+        boolean isPhantomAttack = phantomSource != null
+                && !(target instanceof Player)
+                && !com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(target);
+        com.plumejade.lensouls.entity.BossPhantomType phantomType = null;
+        ResourceLocation phantomBossId = null;
+        Map<ElementDamage, Integer> phantomBossElems = java.util.Map.of();
+        int phantomSoulLevel = 1;
+        int phantomElemBonus = 0;
+        if (isPhantomAttack) {
+            com.plumejade.lensouls.entity.PhantomDamageHandler.applyPhantomBaseDamage(event, phantomSource);
+            phantomType = com.plumejade.lensouls.entity.PhantomDamageHandler.resolvePhantomType(phantomSource);
+            phantomBossId = phantomType != null
+                    ? phantomType.getEntityTypeId()
+                    : BuiltInRegistries.ENTITY_TYPE.getKey(phantomSource.getType());
+            phantomBossElems = AttackerElementLoader.getLevels(phantomBossId);
+            var ptag = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(phantomSource);
+            phantomSoulLevel = ptag != null
+                    ? net.minecraft.util.Mth.clamp(ptag.getInt(com.plumejade.lensouls.entity.PhantomDamageHandler.PHANTOM_LEVEL_TAG), 1, 5)
+                    : 1;
+            ServerPlayer phantomOwner = com.plumejade.lensouls.entity.PhantomDamageHandler.resolveOwnerPlayer(source);
+            if (phantomOwner != null) {
+                phantomElemBonus = (int) Math.round(phantomOwner.getAttributeValue(
+                        com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_ELEM_BONUS));
+            }
+        }
+
         Entity attacker = source.getEntity();
-        boolean isPlayer = attacker instanceof Player;
+        boolean isPlayer = !isPhantomAttack && (attacker instanceof Player);
         Player player = isPlayer ? (Player) attacker : null;
 
-        // 攻击者侧基础信息
-        ResourceLocation weaponId = isPlayer
-                ? BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()) : null;
+        // 攻击者侧基础信息（保留 ItemStack 供 TaCZ GunId 与元素融合查表）
+        ItemStack mainHand = isPlayer ? player.getMainHandItem() : ItemStack.EMPTY;
         ResourceLocation attackerId = attacker != null
                 ? BuiltInRegistries.ENTITY_TYPE.getKey(attacker.getType()) : null;
 
         // 弱点透镜照片：装上武器后视为「照片记录元素」的 2 级武器活性（武器自身更高则按自身的）。
         // 一次读出供整轮元素循环复用（伤害结算全服热路径，不逐元素重复解析武器 NBT）。
         WeaknessLensPhoto.Installed weaponLens = isPlayer
-                ? WeaknessLensPhoto.inspectActive(player.getMainHandItem(), level.registryAccess())
+                ? WeaknessLensPhoto.inspectActive(mainHand, level.registryAccess())
                 : WeaknessLensPhoto.Installed.NONE;
         ElementDamage lensElement = weaponLens.element();
 
@@ -100,15 +129,27 @@ public class DamageHandler {
         // 此次结算独享，嵌套伤害各取自己的状态。
         ElementEffects attackEffects = ElementEffects.read(attacker);
         ElementEffects targetEffects = null;
+        double maxSuppressToughPen = 0.0;
         for (ElementDamage element : ElementDamage.ALL) {
             if (element == ElementDamage.PROJECTILE) continue;
 
-            // 攻击方活性等级（免伤对抗用）：玩家 = 武器等级，实体 = attacker_element 等级
+            // 攻击方活性等级（免伤对抗用）：玩家 = 武器等级（含 TaCZ GunId 与元素融合），实体 = attacker_element 等级
             int attackerLevel = 0;
             float activitySum = 0f;
 
-            if (isPlayer) {
-                int baseLevel = ItemElementActivityLoader.getLevel(weaponId, element);
+            if (isPhantomAttack) {
+                if (!phantomBossElems.isEmpty()) {
+                    int bossLvl = phantomBossElems.getOrDefault(element, 0);
+                    if (bossLvl > 0) {
+                        attackerLevel = net.minecraft.util.Mth.clamp(Math.max(bossLvl, phantomSoulLevel) + phantomElemBonus, 1, 9);
+                        activitySum += ElementDamage.getActivityByLevel(attackerLevel);
+                    }
+                } else if (phantomType != null && phantomType.getElement() == element) {
+                    attackerLevel = net.minecraft.util.Mth.clamp(phantomSoulLevel + phantomElemBonus, 1, 9);
+                    activitySum += ElementDamage.getActivityByLevel(attackerLevel);
+                }
+            } else if (isPlayer) {
+                int baseLevel = ItemElementActivityLoader.getLevel(mainHand, element);
                 int lensLevel = lensElement == element ? WeaknessLensPhoto.ACTIVITY_LEVEL : 0;
                 attackerLevel = Math.max(baseLevel, lensLevel);
                 activitySum += ElementDamage.getActivityByLevel(attackerLevel);
@@ -140,22 +181,32 @@ public class DamageHandler {
 
             if (activitySum <= 0f) continue;
 
-            // 照片元素强化（佩戴者造成）：照片 mob 的 attacker_element 等级 ×3% 追伤。
-            // ⚠ 必须在 activitySum 闸**之内**（逐元素独立）：这句话的语义是「该元素有活性时，
-            // 佩戴照片再按元素追加」，不是「照片自己凭空加伤害」。曾经把加法提到循环外，
-            // 结果空手/无该元素活性也能吃照片加成（火照片=无条件 +3%/级），是行为回归。
-            // 现在只是把「算表」提到循环外（表在 photoElementBonuses，tick 级缓存一次算完），
-            // 这里的判据与逐元素特性完全保持原样。
+            // 元素段增量（先计算照片追伤与弱点倍率，再应用防护对抗与抑制独立破稀释乘区）
+            float elemDelta = 0f;
             if (isPlayer) {
-                totalBonusMultiplier += photoElementBonuses.getOrDefault(element, 0f);
+                elemDelta += photoElementBonuses.getOrDefault(element, 0f);
             }
 
-            // 免伤对抗：受击方药水等级 ≥ 攻击方等级 → 该元素追加完全免疫
+            // 护甲元素防护聚合 + 梯度减伤（不占药水栏）
+            float defMult = 1.0f;
             if (attackerLevel > 0) {
                 if (targetEffects == null) {
                     targetEffects = target == attacker ? attackEffects : ElementEffects.read(target);
                 }
-                if (targetEffects.maximum(element) >= attackerLevel) continue;
+                int potionDef = targetEffects.maximum(element);
+                int armorDef = ArmorElementDefenseLoader.getTotalEquippedLevel(target, element);
+                int totalDef = Math.max(potionDef, armorDef);
+                if (potionDef >= attackerLevel) {
+                    // 灌注药水等级 ≥ 攻击方等级：完全免疫
+                    continue;
+                } else if (totalDef >= attackerLevel) {
+                    // 护甲聚合达标：减免 95%
+                    defMult = 0.05f;
+                } else if (totalDef > 0) {
+                    // 梯度减免：每级 22%，上限 85%
+                    float resist = Math.min(0.85f, 0.22f * totalDef);
+                    defMult = 1.0f - resist;
+                }
             }
 
             float weakness = DataPackLoader.getWeakness(entityId, element);
@@ -174,11 +225,23 @@ public class DamageHandler {
             }
 
             if (weakness > 0f) {
-                totalBonusMultiplier += activitySum * weakness;
+                elemDelta += activitySum * weakness;
                 // 镜魂 DoT 元素不爆 up 螺旋（仅停粒子，追伤照常）；武器/照片活性等其他来源照常触发
                 if (!(isPlayer && attackEffects.hasDot(element))) {
                     emitSpiralParticle(level, target, entityId, element);
                 }
+            }
+
+            elemDelta *= defMult;
+
+            // 元素抑制破稀释独立乘区：对应元素追加整体 ×(1 + 0.15 × S)，并无视 10% × S 韧性抗性
+            if (elemDelta > 0f) {
+                int suppressLvl = SuppressHandler.getSuppressLevel(target, element);
+                if (suppressLvl > 0) {
+                    elemDelta *= (1.0f + 0.15f * suppressLvl);
+                    maxSuppressToughPen = Math.max(maxSuppressToughPen, Math.min(0.85, 0.10 * suppressLvl));
+                }
+                totalBonusMultiplier += elemDelta;
             }
         }
 
@@ -190,12 +253,18 @@ public class DamageHandler {
         }
 
         // 追加叠加在护甲后伤害上（护甲仍然有效）
+        // 当新双抗公式开启且基础伤害是物理伤害时，元素追伤部分本身属于非物理，单独吃目标韧性减免（不双重减免）。
         if (!level.isClientSide && totalBonusMultiplier > 0f) {
             float current = event.getNewDamage();
             float elementBonus = current * totalBonusMultiplier;
+            if (com.plumejade.lensouls.Config.DUAL_DEFENSE_ENABLED.get()
+                    && !DualDefenseHandler.isNonPhysical(source)) {
+                LivingEntity attackerLiving = attacker instanceof LivingEntity le ? le : null;
+                elementBonus *= DualDefenseHandler.nonPhysicalMultiplier(target, attackerLiving, maxSuppressToughPen);
+            }
             event.setNewDamage(current + elementBonus);
             // ③ 羽·元素觉醒者 整款共用反转条件：活性等级 ≥10 且生命 ≥90% 时造成一次 10000 点元素附加伤害
-            if (attacker instanceof ServerPlayer bonusPlayer) {
+            if (!isPhantomAttack && attacker instanceof ServerPlayer bonusPlayer) {
                 com.plumejade.lensouls.handler.FeatherElementRiseHandler.onElementBonus(bonusPlayer, elementBonus);
             }
         }
@@ -210,8 +279,8 @@ public class DamageHandler {
                 if (weakElem == ElementDamage.PROJECTILE) continue;   // 弹射物弱点已移除，兜底跳过
                 if (weaknesses.get(weakElem) <= 0f) continue;        // 0 值占位弱点：无增伤也不要求武器匹配
                 needsMatch = true;
-                // 武器活性（含弱点透镜照片提供的 2 级活性）匹配任一弱点即不算「不匹配」
-                int weaponLevel = weaponId == null ? 0 : ItemElementActivityLoader.getLevel(weaponId, weakElem);
+                // 武器活性（含 TaCZ GunId、元素融合与弱点透镜照片提供的 2 级活性）匹配任一弱点即不算「不匹配」
+                int weaponLevel = ItemElementActivityLoader.getLevel(mainHand, weakElem);
                 if (lensElement == weakElem) weaponLevel = Math.max(weaponLevel, WeaknessLensPhoto.ACTIVITY_LEVEL);
                 if (weaponLevel > 0) {
                     matches = true;

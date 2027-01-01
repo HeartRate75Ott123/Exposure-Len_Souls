@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * Eliminates abrupt brightness cuts when moving between Main Menu, Info, Archives, and Loading screens,
  * without ever blocking user clicks or keyboard input.
  */
-@EventBusSubscriber(modid = "lensouls", value = Dist.CLIENT)
+// UI overhaul temporarily silenced; keep class for later reference.
 public final class ScreenTransition {
 
     private static final float DURATION_MS = 320f;

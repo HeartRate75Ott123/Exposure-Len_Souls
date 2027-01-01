@@ -2,6 +2,7 @@ package com.plumejade.lensouls.item;
 
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.Config;
+import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.component.ModDataComponents;
 import com.plumejade.lensouls.component.SoulCooldownData;
 import com.plumejade.lensouls.damage.ElementDamage;
@@ -85,9 +86,21 @@ public class LensoulItem extends Item {
         return stack;
     }
 
-    /** 获取冷却刻数：BOSS 走 bossCooldown 配置，基础走 defaultCooldown 配置 */
+    /** 获取冷却刻数：BOSS 镜魂读自身定位原型基础冷却，其余走 Config 默认值 */
     public int getCooldownTicks() {
-        return (cooldownSeconds > 0 ? Config.BOSS_COOLDOWN.get() : Config.DEFAULT_COOLDOWN.get()) * 20;
+        BossPhantomType pt = BossPhantomType.fromDescriptionId(this.getDescriptionId());
+        if (pt != null) {
+            return pt.getBaseCooldownSeconds() * 20;
+        }
+        return (cooldownSeconds > 0 ? cooldownSeconds : Config.DEFAULT_COOLDOWN.get()) * 20;
+    }
+
+    /** 获取受玩家 {@link ModAttributes#PHANTOM_COOLDOWN} 缩放后的冷却刻数（保底 20 tick） */
+    public int getCooldownTicks(Player player) {
+        int base = getCooldownTicks();
+        if (player == null) return base;
+        double mult = player.getAttributeValue(ModAttributes.PHANTOM_COOLDOWN);
+        return Math.max(20, (int) Math.round(base * mult));
     }
 
     public ElementDamage getElement() {
@@ -155,9 +168,18 @@ public class LensoulItem extends Item {
             return InteractionResultHolder.consume(stack);
         }
 
+        // ---- BOSS 镜魂：先检查并发上限，达上限不进冷却 ----
+        BossPhantomType phantomType = BossPhantomType.fromDescriptionId(stack.getDescriptionId());
+        if (phantomType != null && phantomType.isModLoaded() && player instanceof ServerPlayer sp
+                && !BossPhantomManager.getInstance().canSummonAnother(sp)) {
+            int max = (int) Math.max(1, Math.floor(sp.getAttributeValue(ModAttributes.PHANTOM_MAX_ACTIVE)));
+            sp.displayClientMessage(
+                    Component.translatable("message.lensouls.phantom_limit_reached", max), true);
+            return InteractionResultHolder.consume(stack);
+        }
+
         // ---- 启动冷却（独立于效果，低级启用后也进入冷却） ----
-        // BOSS 镜魂：已有活跃幻灵时直接跳过，不进冷却
-        int cooldownTicks = getCooldownTicks();
+        int cooldownTicks = getCooldownTicks(player);
         timer.start(playerId, cooldownId, cooldownTicks);
         long endTime = level.getGameTime() + cooldownTicks;
         // 写入 SoulCooldownData 组件（tooltip 显示用，不依赖持久化）
@@ -169,8 +191,7 @@ public class LensoulItem extends Item {
         cdTag.putInt("SoulCooldownDur", cooldownTicks);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(cdTag));
 
-        // ---- BOSS 镜魂：走虚影幻灵序列（3 秒后自动施加效果） ----
-        BossPhantomType phantomType = BossPhantomType.fromDescriptionId(stack.getDescriptionId());
+        // ---- BOSS 镜魂：走虚影幻灵序列 ----
         if (phantomType != null && phantomType.isModLoaded() && player instanceof ServerPlayer serverPlayer) {
             String descId = stack.getDescriptionId();
             int amplifier = getAmplifier(stack);
@@ -237,10 +258,19 @@ public class LensoulItem extends Item {
         // ---- 使用提示（始终显示） ----
         tooltipComponents.add(Component.translatable("item.lensouls.soul.use_hint"));
 
-        // ---- BOSS 镜魂额外特效提示 ----
+        // ---- BOSS 镜魂额外特效与定位原型提示 ----
         if (this.damageMultiplier > 1.0f || this.applySlowness || this.cooldownSeconds > 0) {
             tooltipComponents.add(Component.translatable("item.lensouls.soul.boss_hint")
                     .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        }
+        BossPhantomType pt = BossPhantomType.fromDescriptionId(stack.getDescriptionId());
+        if (pt != null) {
+            tooltipComponents.add(Component.translatable(
+                    "tooltip.lensouls.phantom.meta",
+                    Component.translatable(pt.getRole().translationKey()),
+                    pt.getTier().name(),
+                    pt.getBaseDurationSeconds(),
+                    pt.getBaseCooldownSeconds()));
         }
 
         // ---- 冷却提示（有冷却时显示） ----

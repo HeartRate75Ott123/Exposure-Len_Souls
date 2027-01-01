@@ -61,6 +61,12 @@ public class BossPhotoProjHelper {
      */
     private static final java.util.Map<java.util.UUID, Long> LAST_SWING =
             new java.util.concurrent.ConcurrentHashMap<>();
+    /** 玩家轮转游标：佩戴多张弹幕照片时按轮询均等触发，避免排前面的总是抢光并发位 */
+    private static final Map<java.util.UUID, Integer> ROUND_ROBIN_INDEX =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    /** 单条弹幕独立 ICD（key = uuid + "|" + entityId） */
+    private static final Map<String, Long> PER_BARRAGE_ICD =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     /** boss 照片 id → 触发概率 */
     private static final Map<String, Float> TRIGGER = new HashMap<>();
@@ -114,6 +120,9 @@ public class BossPhotoProjHelper {
         LAST_SWING.remove(uuid);
         ROLL_STATE.remove(uuid);
         LAST_CAP_WARN.remove(uuid);
+        ROUND_ROBIN_INDEX.remove(uuid);
+        String prefix = uuid.toString() + "|";
+        PER_BARRAGE_ICD.keySet().removeIf(k -> k.startsWith(prefix));
     }
 
     /** 登出即清干净：三张表都按玩家 UUID 记账，不清就是慢性内存增长 */
@@ -142,7 +151,36 @@ public class BossPhotoProjHelper {
     /** 每次完整挥砍开始调用（由 Player#attack / BetterCombat handleAttackRequest mixin 触发）。
      *  {@code hitTarget} 为本次被攻击的实体（可为 null：空挥/BetterCombat 路径无目标时退化为最近敌人）。 */
     public static void onSwing(ServerPlayer player, Entity hitTarget) {
-        trigger(player, hitTarget);
+        trigger(player, hitTarget, false);
+    }
+
+    /** 虚与实 SWITCH_SALVO 联动：切入红槽时免费齐射一次弹幕（跳过概率与精力拦截）。 */
+    public static void triggerSwitchSalvo(ServerPlayer player, @javax.annotation.Nullable LivingEntity hitTarget) {
+        if (player == null || !com.plumejade.lensouls.util.BarrageToggle.isEnabled(player)) return;
+        if (Boolean.TRUE.equals(IN_TRIGGER.get())) return;
+        IN_TRIGGER.set(true);
+        try {
+            List<String> gear = PhotoSpecialEffects.collectGearEntities(player);
+            if (gear.isEmpty()) return;
+            var mutators = com.plumejade.lensouls.barrage.BarrageMutator.activeOf(player);
+            if (!mutators.contains(com.plumejade.lensouls.barrage.BarrageMutator.SWITCH_SALVO)) return;
+            int fired = 0;
+            for (String id : gear) {
+                if (fired >= 2) break;
+                var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+                var bdef = pd != null ? pd.barrage() : null;
+                if (TRIGGER.containsKey(id)) {
+                    fireBossSkill(player, id, hitTarget);
+                    fired++;
+                } else if (bdef != null) {
+                    com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.execute(
+                            player, bdef, hitTarget, mutators, 0f, false);
+                    fired++;
+                }
+            }
+        } finally {
+            IN_TRIGGER.set(false);
+        }
     }
 
     /**
@@ -164,13 +202,14 @@ public class BossPhotoProjHelper {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         if (event.getEntity() == player) return; // 自伤不算命中
         // 照片弹幕本身即为远程伤害：其命中不再回头触发弹幕（全链路标记判定，见 PhotoProjMarker）
-        if (com.plumejade.lensouls.util.PhotoProjMarker.isBarrageDamage(event.getSource())) return;
+        if (com.plumejade.lensouls.util.PhotoProjMarker.isBarrageDamage(event.getSource())
+                || com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.isInBarrageDamage()) return;
         if (!com.plumejade.lensouls.damage.RangedAttackHelper.isRanged(event.getSource())) return;
-        trigger(player, event.getEntity());
+        trigger(player, event.getEntity(), true);
     }
 
-    /** 弹幕判定核心：挥击与远程命中共用同一套 3 tick 去重 + 各 Boss 触发概率。 */
-    private static void trigger(ServerPlayer player, Entity hitTarget) {
+    /** 弹幕判定核心：挥击与远程命中共用同一套 3 tick 去重 + 攻速/RPM 归一化触发概率。 */
+    private static void trigger(ServerPlayer player, Entity hitTarget, boolean isRanged) {
         // 玩家用 B 键关掉弹幕：B 键开关的唯一收口点。
         // 放在最前面（早于去重与限流），关闭时连掷骰额度都不消耗——否则关着也在烧配额，
         // 重新打开时窗口已经被占满。套装额外弹幕与法师胸针必触发都在 triggerInner 里，
@@ -190,7 +229,7 @@ public class BossPhotoProjHelper {
 
         IN_TRIGGER.set(true);
         try {
-            triggerInner(player, hitTarget);
+            triggerInner(player, hitTarget, isRanged);
         } finally {
             IN_TRIGGER.set(false);
         }
@@ -218,7 +257,7 @@ public class BossPhotoProjHelper {
     }
 
     /** 真正的触发逻辑（已在外层完成重入/去重/限流）。 */
-    private static void triggerInner(ServerPlayer player, Entity hitTarget) {
+    private static void triggerInner(ServerPlayer player, Entity hitTarget, boolean isRanged) {
         LivingEntity target = hitTarget instanceof LivingEntity le ? le : null;
 
         // 「玩家刚打中的目标」：在掷骰之前记录，所以即使这一刀没掷中弹幕概率，
@@ -236,17 +275,81 @@ public class BossPhotoProjHelper {
         boolean broochForce = com.plumejade.lensouls.handler.BroochEffectHandler.hasBrooch(player)
                 && (com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getMainHandItem())
                 || com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getOffhandItem()));
+
+        // 构建候选弹幕列表（兼容旧版 TRIGGER 与数据驱动 PhotoDefLoader.barrage）
+        List<String> candidates = new ArrayList<>();
         for (String id : gear) {
-            Float chance = TRIGGER.get(id);
-            if (chance != null && (broochForce || player.getRandom().nextFloat() < chance)) {
+            var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+            if (TRIGGER.containsKey(id) || (pd != null && pd.barrage() != null)) {
+                candidates.add(id);
+            }
+        }
+        if (candidates.isEmpty()) return;
+
+        // 并发上限（属性基值 1，可由照片/套装堆至 6；再叠加套装 barrage_trigger）
+        double slotsAttr = player.getAttributeValue(com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_SLOTS);
+        int maxSlots = Math.min(6, Math.max(1, (int) Math.floor(slotsAttr)) + barrageExtra);
+        double costMult = player.getAttributeValue(com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_STAMINA_COST);
+        var mutators = com.plumejade.lensouls.barrage.BarrageMutator.activeOf(player);
+        boolean hasFocus = mutators.contains(com.plumejade.lensouls.barrage.BarrageMutator.FOCUS_VOLLEY);
+        boolean hasOvercharge = mutators.contains(com.plumejade.lensouls.barrage.BarrageMutator.OVERCHARGE);
+        long now = player.level().getGameTime();
+
+        float procCoeff = com.plumejade.lensouls.combat.ProcCoefficientHelper.compute(player, isRanged);
+        int startIdx = Math.floorMod(ROUND_ROBIN_INDEX.getOrDefault(player.getUUID(), 0), candidates.size());
+        int fired = 0;
+        int n = candidates.size();
+        for (int step = 0; step < n && fired < maxSlots; step++) {
+            String id = candidates.get((startIdx + step) % n);
+            var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+            var bdef = pd != null ? pd.barrage() : null;
+            Float legacyChance = TRIGGER.get(id);
+            float chance = bdef != null ? bdef.chance() : (legacyChance != null ? legacyChance : 0f);
+            if (chance <= 0f) continue;
+
+            // 单弹幕独立 ICD
+            int icd = bdef != null ? Math.max(1, bdef.icdTicks()) : 15;
+            String icdKey = player.getUUID() + "|" + id;
+            Long lastFire = PER_BARRAGE_ICD.get(icdKey);
+            if (lastFire != null && now - lastFire < icd && now >= lastFire) continue;
+
+            float effChance = Math.min(1.0f, chance * procCoeff);
+            if (!broochForce && player.getRandom().nextFloat() >= effChance) continue;
+
+            // 滑翔伞精力闭环（不足硬拦截；模组缺席时放行）
+            float baseCost = bdef != null ? bdef.staminaCost() : 160f;
+            double effCost = baseCost * costMult * ((hasFocus && fired >= 1) ? 0.55 : 1.0);
+            boolean overcharged = false;
+            if (ParagliderStamina.available()) {
+                double cur = ParagliderStamina.current(player);
+                double max = ParagliderStamina.max(player);
+                if (Double.isFinite(cur) && Double.isFinite(max) && max > 0.0) {
+                    if (hasOvercharge && cur / max >= 0.70 && cur >= effCost * 1.5) {
+                        effCost *= 1.5;
+                        overcharged = true;
+                    }
+                    if (cur < effCost) {
+                        continue; // 精力不足硬拦截，不发射
+                    }
+                    ParagliderStamina.consume(player, effCost);
+                }
+            }
+
+            PER_BARRAGE_ICD.put(icdKey, now);
+            if (legacyChance != null) {
                 fireBossSkill(player, id, target);
                 for (int k = 0; k < barrageExtra; k++) {
                     player.getPersistentData().putFloat("lensouls:barrage_dmg_mult", barrageDmg);
                     fireBossSkill(player, id, target);
                 }
                 if (barrageExtra > 0) player.getPersistentData().remove("lensouls:barrage_dmg_mult");
+            } else if (bdef != null) {
+                com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.execute(
+                        player, bdef, target, mutators, (float) effCost, overcharged);
             }
+            fired++;
         }
+        ROUND_ROBIN_INDEX.put(player.getUUID(), (startIdx + 1) % n);
     }
 
     // ========== 各 Boss 弹幕 ==========
@@ -437,8 +540,8 @@ public class BossPhotoProjHelper {
 
     /** 死亡激光存活 tick（本体 {@code setDuration(60)}，照片版收一半，20tick 蓄力另计） */
     private static final int DEATH_LASER_TICKS = 30;
-    /** 额外附加的目标最大生命百分比（本体 {@code DeathLaserHpdamage}，口径 damage + min(damage, maxHealth × p × 0.01)） */
-    private static final float DEATH_LASER_HP_PERCENT = 2.0F;
+    /** 死亡激光：转为高倍率固定面板伤（去 % maxHP 防蒸发） */
+    private static final float DEATH_LASER_HP_PERCENT = 0.0F;
 
     /**
      * 先驱者：<b>死亡激光</b>（本体招牌 {@code Death_Laser_Beam_Entity}，30 格贯穿射线）。
@@ -488,8 +591,8 @@ public class BossPhotoProjHelper {
                 origin.x, origin.y, origin.z,
                 beamYaw(dir), beamPitch(dir),
                 DEATH_LASER_TICKS,          // duration：结算 tick 数（另有 20 tick 蓄力）
-                dmg,                        // damage：玩家面板
-                DEATH_LASER_HP_PERCENT);    // Hpdamage：最大生命百分比
+                dmg * 1.65f,                // damage：高倍率固定面板伤
+                DEATH_LASER_HP_PERCENT);    // Hpdamage：0（已去 % maxHP）
         markPercentAndSpawn(beam);
         PLAYER_DEATH_LASERS.add(new DeathLaserLink(player.getUUID(), beam, origin,
                 target == null ? null : target.getUUID(), dir));
@@ -860,8 +963,8 @@ public class BossPhotoProjHelper {
      * （配合 {@code mixin/compat/AnnihilationExplosionRoundMixin} 让收尾那一整轮也放完）。
      */
     private static final int ANNIHILATION_BEAM_TICKS = 36;
-    /** 额外附加的目标最大生命百分比（本体 {@code Hpdamage} 是百分数：damage + maxHealth × Hpdamage × 0.01） */
-    private static final float ANNIHILATION_BEAM_HP_PERCENT = 2.0F;
+    /** 湮灭激光：转为高倍率固定面板伤（去 % maxHP 防蒸发） */
+    private static final float ANNIHILATION_BEAM_HP_PERCENT = 0.0F;
 
     /**
      * 湮灭构造体：湮灭激光（贯穿长射线，面板 + 目标最大生命 2%，贯穿视线方向）。
@@ -905,8 +1008,8 @@ public class BossPhotoProjHelper {
                 level, player, origin.x, origin.y, origin.z,
                 yaw, pitch,
                 ANNIHILATION_BEAM_TICKS,        // duration：存活 tick
-                dmg,                            // damage：玩家面板
-                ANNIHILATION_BEAM_HP_PERCENT,   // Hpdamage：最大生命百分比
+                dmg * 1.75f,                    // damage：高倍率固定面板伤
+                ANNIHILATION_BEAM_HP_PERCENT,   // Hpdamage：0（已去 % maxHP）
                 1,                              // delay：起手延迟
                 false,                          // isQuad：玩家版走单道长射线（true 是本体四向风车）
                 0.0f,                           // followSpeed：0 = 不扫射

@@ -3,6 +3,7 @@ import net.minecraft.world.item.component.CustomData;
 
 import com.plumejade.lensouls.Config;
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.component.GunAmmoData;
 import com.plumejade.lensouls.component.GunKillData;
 import com.plumejade.lensouls.component.ModDataComponents;
@@ -87,7 +88,7 @@ public class DimensionalGunItem extends Item {
         if (getFireMode(stack) == 1) { // full-auto
             int elapsed = getUseDuration(stack, living) - remainingTicks;
             int lastFire = getLastFireTick(stack);
-            int fireRate = Config.DG_FIRE_RATE.get();
+            int fireRate = Math.max(1, (int) Math.round(Config.DG_FIRE_RATE.get() * player.getAttributeValue(ModAttributes.DG_FIRE_RATE)));
             int curAmmo = getAmmo(stack);
             if (elapsed - lastFire >= fireRate && curAmmo > 0) {
                 fireBullet(level, player, stack, 1.0f);
@@ -109,7 +110,7 @@ public class DimensionalGunItem extends Item {
             if (elapsed < 0 || elapsed > 72000) return;
             if (elapsed < 1) return; // 至少 1 tick 才能射
             if (getAmmo(stack) <= 0) return;
-            int chargeTicks = getChargeTicks(stack);
+            int chargeTicks = getChargeTicks(stack, player);
             float charge = Math.min(1.0f, elapsed / (float) chargeTicks);
             fireBullet(level, player, stack, charge);
         }
@@ -117,7 +118,7 @@ public class DimensionalGunItem extends Item {
 
     private void fireBullet(Level level, Player player, ItemStack stack, float charge) {
         int selected = getSelectedAmmo(stack);
-        double damage = getScaledDamage(stack);
+        double damage = getScaledDamage(stack) * player.getAttributeValue(ModAttributes.DG_DAMAGE);
         double armorPen = getScaledArmorPen(stack);
 
         var random = player.getRandom();
@@ -169,7 +170,7 @@ public class DimensionalGunItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        if (level.isClientSide || !(entity instanceof Player)) return;
+        if (level.isClientSide || !(entity instanceof Player player)) return;
         // 单次解析 NBT，避免每 tick 多次 copyTag
         var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         int ammo = tag.getInt(KEY_AMMO);
@@ -178,7 +179,9 @@ public class DimensionalGunItem extends Item {
 
         long gameTime = level.getGameTime();
         long lastRegen = tag.getLong(KEY_LAST_REGEN);
-        long regenInterval = getRegenIntervalTicks(tag);
+        long baseInterval = getRegenIntervalTicks(tag);
+        double regenMult = Math.max(0.25, player.getAttributeValue(ModAttributes.DG_AMMO_REGEN));
+        long regenInterval = Math.max(2L, Math.round(baseInterval / regenMult));
         if (gameTime - lastRegen >= regenInterval) {
             int newAmmo = Math.min(maxAmmo, ammo + 1);
             // 合并一次 write：弹药 + 恢复时间
@@ -231,6 +234,13 @@ public class DimensionalGunItem extends Item {
         int base = Config.DG_BASE_CHARGE_TIME.get();
         int min = Config.DG_MIN_CHARGE_TIME.get();
         return (int) (base - (base - min) * progress);
+    }
+
+    /** 获取受玩家 {@link ModAttributes#DG_FIRE_RATE} 缩放后的蓄力刻数（保底 1 tick） */
+    public int getChargeTicks(ItemStack stack, Player player) {
+        int base = getChargeTicks(stack);
+        if (player == null) return Math.max(1, base);
+        return Math.max(1, (int) Math.round(base * player.getAttributeValue(ModAttributes.DG_FIRE_RATE)));
     }
 
     private long getRegenIntervalTicks(ItemStack stack) {

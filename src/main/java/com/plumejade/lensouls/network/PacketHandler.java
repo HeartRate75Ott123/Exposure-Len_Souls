@@ -481,5 +481,72 @@ public class PacketHandler {
                 PhotoGalleryShortcutPacket.STREAM_CODEC,
                 PhotoGalleryShortcutPacket::handle
         );
+
+        // ---- 轻出身同步 S2C / 选择 C2S / 打开界面 S2C ----
+        registrar.playToClient(
+                com.plumejade.lensouls.combat.origin.OriginSyncPacket.TYPE,
+                com.plumejade.lensouls.combat.origin.OriginSyncPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.origin.OriginSyncPacket::handle
+        );
+        registrar.playToServer(
+                com.plumejade.lensouls.combat.origin.OriginSelectPacket.TYPE,
+                com.plumejade.lensouls.combat.origin.OriginSelectPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.origin.OriginSelectPacket::handle
+        );
+        registrar.playToClient(
+                com.plumejade.lensouls.combat.origin.OriginOpenScreenPacket.TYPE,
+                com.plumejade.lensouls.combat.origin.OriginOpenScreenPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.origin.OriginOpenScreenPacket::handle
+        );
+        // ---- 浪人剑技 C2S / S2C ----
+        registrar.playToServer(
+                com.plumejade.lensouls.combat.ronin.RoninActionPacket.TYPE,
+                com.plumejade.lensouls.combat.ronin.RoninActionPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.ronin.RoninActionPacket::handle
+        );
+        registrar.playToClient(
+                com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket.TYPE,
+                com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket::handle
+        );
+        // ---- 「虚与实」双武器切换 C2S ----
+        registrar.playToServer(
+                com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.TYPE,
+                com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket::handle
+        );
+        // ---- 「虚与实 / 浪人剑技」统一 3D 体积特效与定制音效 S2C ----
+        registrar.playToClient(
+                com.plumejade.lensouls.combat.vfx.CombatArtsFxPacket.TYPE,
+                com.plumejade.lensouls.combat.vfx.CombatArtsFxPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.vfx.CombatArtsFxPacket::handle
+        );
+        // ---- 季沧癸次元锤「元素融合」 C2S ----
+        registrar.playToServer(
+                ElementFusionPacket.TYPE,
+                ElementFusionPacket.STREAM_CODEC,
+                ElementFusionPacket::handle
+        );
+        // ---- 独立教学维度 C2S / S2C ----
+        registrar.playToServer(
+                com.plumejade.lensouls.training.TrainingActionPacket.TYPE,
+                com.plumejade.lensouls.training.TrainingActionPacket.STREAM_CODEC,
+                com.plumejade.lensouls.training.TrainingActionPacket::handle
+        );
+        registrar.playToClient(
+                com.plumejade.lensouls.training.TrainingStatePacket.TYPE,
+                com.plumejade.lensouls.training.TrainingStatePacket.STREAM_CODEC,
+                com.plumejade.lensouls.training.TrainingStatePacket::handle
+        );
+        registrar.playToClient(
+                com.plumejade.lensouls.negative.DarkforceScene.TYPE,
+                com.plumejade.lensouls.negative.DarkforceScene.CODEC,
+                com.plumejade.lensouls.negative.DarkforceScene::receive);
+        // ---- 底片先生：负能量个人货币同步 S2C ----
+        registrar.playToClient(
+                com.plumejade.lensouls.negative.economy.NegativeEnergySyncPacket.TYPE,
+                com.plumejade.lensouls.negative.economy.NegativeEnergySyncPacket.STREAM_CODEC,
+                com.plumejade.lensouls.negative.economy.NegativeEnergySyncPacket::handle
+        );
     }
 }

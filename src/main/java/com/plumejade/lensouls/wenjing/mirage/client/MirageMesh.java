@@ -248,6 +248,11 @@ final class MirageMesh {
         mode = old;
     }
 
+    void plainFigure(Matrix4f base, int pigment, float yaw, float pitch, float stride, float swing) {
+        figure(base, pigment, 1.0, -1, false, 0.0, yaw, pitch,
+                -stride + swing, stride, 0.068, -0.068, stride);
+    }
+
     /**
      * Clean sculptural Minecraft silhouette with expressive posture and silhouette traits.
      * prop: -1 none, 0 Cheng Yin (katana+crow), 1 Bear Da Nian (massive forged shoulder warhammer),

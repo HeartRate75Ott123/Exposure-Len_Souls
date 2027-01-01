@@ -1,0 +1,1803 @@
+{
+  "entries": [
+    {
+      "structure_id": "archaion:ancient_keep",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "archaion:ancient_keep"
+    },
+    {
+      "structure_id": "block_factorys_bosses:dragon_tower",
+      "category": "early_3",
+      "required_stage": "king.wish3",
+      "baseline_allow": false,
+      "structure_set": "block_factorys_bosses:dragon_tower"
+    },
+    {
+      "structure_id": "block_factorys_bosses:kraken_ship",
+      "category": "early_3",
+      "required_stage": "king.wish3",
+      "baseline_allow": false,
+      "structure_set": "block_factorys_bosses:kraken_ship"
+    },
+    {
+      "structure_id": "block_factorys_bosses:sandworm_nest",
+      "category": "early_3",
+      "required_stage": "king.wish3",
+      "baseline_allow": false,
+      "structure_set": "block_factorys_bosses:sandworm_nest"
+    },
+    {
+      "structure_id": "block_factorys_bosses:underworld_arena",
+      "category": "opt_s2",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "block_factorys_bosses:underworld_arena"
+    },
+    {
+      "structure_id": "block_factorys_bosses:yeti_hideout",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "block_factorys_bosses:yeti_hideout"
+    },
+    {
+      "structure_id": "cataclysm:abandoned_spire",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:abandoned_structures"
+    },
+    {
+      "structure_id": "cataclysm:abandoned_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:abandoned_structures"
+    },
+    {
+      "structure_id": "cataclysm:abandoned_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:abandoned_structures"
+    },
+    {
+      "structure_id": "cataclysm:acropolis",
+      "category": "opt_s1",
+      "required_stage": "stage.one",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:acropolis"
+    },
+    {
+      "structure_id": "cataclysm:amethyst_nest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:amethyst_nest"
+    },
+    {
+      "structure_id": "cataclysm:ancient_factory",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:ancient_factory"
+    },
+    {
+      "structure_id": "cataclysm:burning_arena",
+      "category": "opt_s2",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:burning_arena"
+    },
+    {
+      "structure_id": "cataclysm:cursed_pyramid",
+      "category": "opt_s1",
+      "required_stage": "stage.one",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:cursed_pyramid"
+    },
+    {
+      "structure_id": "cataclysm:desert_occupied_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:desert_structures"
+    },
+    {
+      "structure_id": "cataclysm:desert_site",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:desert_structures"
+    },
+    {
+      "structure_id": "cataclysm:desert_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "cataclysm:desert_structures"
+    },
+    {
+      "structure_id": "cataclysm:frosted_prison",
+      "category": "opt_s1",
+      "required_stage": "stage.one",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:frosted_prison"
+    },
+    {
+      "structure_id": "cataclysm:ruined_citadel",
+      "category": "opt_end",
+      "required_stage": "end.enter",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:ruined_citadel"
+    },
+    {
+      "structure_id": "cataclysm:soul_black_smith",
+      "category": "opt_s1",
+      "required_stage": "stage.one",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:soul_black_smith"
+    },
+    {
+      "structure_id": "cataclysm:sunken_city",
+      "category": "opt_s2",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "cataclysm:sunken_city"
+    },
+    {
+      "structure_id": "confluence:air",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:air"
+    },
+    {
+      "structure_id": "confluence:crimson_cave",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:crimson_cave"
+    },
+    {
+      "structure_id": "confluence:crimson_fossil",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:crimson_fossil"
+    },
+    {
+      "structure_id": "confluence:desert_underground_cabins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:desert_underground_cabins"
+    },
+    {
+      "structure_id": "confluence:dungeon",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:dungeon"
+    },
+    {
+      "structure_id": "confluence:dungeon_altar",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:dungeon_altar"
+    },
+    {
+      "structure_id": "confluence:ebony_stone_thorn",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:ebony_stone_thorn"
+    },
+    {
+      "structure_id": "confluence:enchanted_sword_shrine",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:enchanted_sword_shrine"
+    },
+    {
+      "structure_id": "confluence:glowing_mushroom_underground_cabins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:glowing_mushroom_underground_cabins"
+    },
+    {
+      "structure_id": "confluence:granite_cave",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:caves"
+    },
+    {
+      "structure_id": "confluence:heaven_islands",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:heaven_islands"
+    },
+    {
+      "structure_id": "confluence:ice_thorn",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:ice_thorn"
+    },
+    {
+      "structure_id": "confluence:ice_underground_cabins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:ice_underground_cabins"
+    },
+    {
+      "structure_id": "confluence:jungle_shrine",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:jungle_shrine"
+    },
+    {
+      "structure_id": "confluence:jungle_underground_cabins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:jungle_underground_cabins"
+    },
+    {
+      "structure_id": "confluence:living_mahogany_tree",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:living_mahogany_tree"
+    },
+    {
+      "structure_id": "confluence:living_tree",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:living_tree"
+    },
+    {
+      "structure_id": "confluence:marble_cave",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:caves"
+    },
+    {
+      "structure_id": "confluence:mine_tunnels",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:mine_tunnels"
+    },
+    {
+      "structure_id": "confluence:nether_tower",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:nether_tower"
+    },
+    {
+      "structure_id": "confluence:oasis",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:oasis"
+    },
+    {
+      "structure_id": "confluence:obsidian_castle",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:obsidian_castle"
+    },
+    {
+      "structure_id": "confluence:obsidian_pillar",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:obsidian_pillar"
+    },
+    {
+      "structure_id": "confluence:pyramid",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "confluence:queen_bee_hive",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:queen_bee_hive"
+    },
+    {
+      "structure_id": "confluence:shimmer_lake",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:shimmer_lake"
+    },
+    {
+      "structure_id": "confluence:sky_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:sky_village"
+    },
+    {
+      "structure_id": "confluence:small_living_mahogany_tree",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:small_living_mahogany_tree"
+    },
+    {
+      "structure_id": "confluence:spider_nest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:spider_nest"
+    },
+    {
+      "structure_id": "confluence:underground_cabins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "confluence:underground_cabins"
+    },
+    {
+      "structure_id": "deeperdarker:ancient_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "deeperdarker:ancient_temples"
+    },
+    {
+      "structure_id": "dungeons_arise:abandoned_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:aviary",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:bandit_towers",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:bandit_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:bathhouse",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:ceryneian_hind",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:coliseum",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:fishing_hut",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:foundry",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:giant_mushroom",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "dungeons_arise:greenwood_pub",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:heavenly_challenger",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:heavenly_conqueror",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:heavenly_rider",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:illager_campsite",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:illager_corsair",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:illager_fort",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:illager_galley",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:illager_windmill",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:infested_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:jungle_tree_house",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:keep_kayra",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:kisegi_sanctuary",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:lighthouse",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mechanical_nest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:merchant_campsite",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mining_complex",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mining_system",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "dungeons_arise:monastery",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mushroom_house",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mushroom_mines",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:mushroom_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:plague_asylum",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:scorched_mines",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:shiraz_palace",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:small_blimp",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:thornborn_towers",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:typhon",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:undead_pirate_ship",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:major_structures"
+    },
+    {
+      "structure_id": "dungeons_arise:wishing_well",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dungeons_arise:minor_structures"
+    },
+    {
+      "structure_id": "dwarfs_tyranny:abandoned_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dwarfs_tyranny:village"
+    },
+    {
+      "structure_id": "dwarfs_tyranny:village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "dwarfs_tyranny:village"
+    },
+    {
+      "structure_id": "eternal_starlight:cursed_garden",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "eternal_starlight:cursed_garden"
+    },
+    {
+      "structure_id": "eternal_starlight:golem_forge",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "eternal_starlight:golem_forge"
+    },
+    {
+      "structure_id": "eternal_starlight:portal_ruins_cold",
+      "category": "dual_dim",
+      "required_stage": "early.meet",
+      "baseline_allow": false,
+      "structure_set": "eternal_starlight:portal_ruins_cold"
+    },
+    {
+      "structure_id": "eternal_starlight:portal_ruins_common",
+      "category": "dual_dim",
+      "required_stage": "early.meet",
+      "baseline_allow": false,
+      "structure_set": "eternal_starlight:portal_ruins_common"
+    },
+    {
+      "structure_id": "eternal_starlight:portal_ruins_desert",
+      "category": "dual_dim",
+      "required_stage": "early.meet",
+      "baseline_allow": false,
+      "structure_set": "eternal_starlight:portal_ruins_desert"
+    },
+    {
+      "structure_id": "eternal_starlight:portal_ruins_forest",
+      "category": "dual_dim",
+      "required_stage": "early.meet",
+      "baseline_allow": false,
+      "structure_set": "eternal_starlight:portal_ruins_forest"
+    },
+    {
+      "structure_id": "eternal_starlight:portal_ruins_jungle",
+      "category": "dual_dim",
+      "required_stage": "early.meet",
+      "baseline_allow": false,
+      "structure_set": "eternal_starlight:portal_ruins_jungle"
+    },
+    {
+      "structure_id": "eternal_starlight:stranghoul_den",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "eternal_starlight:stranghoul_den"
+    },
+    {
+      "structure_id": "explorify:badlands_pyramid",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:badlands_pyramids"
+    },
+    {
+      "structure_id": "explorify:black_spiral",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:black_spirals"
+    },
+    {
+      "structure_id": "explorify:campsite",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:campsites"
+    },
+    {
+      "structure_id": "explorify:dark_forest_settlement",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:dark_forest_settlements"
+    },
+    {
+      "structure_id": "explorify:desert_shrine",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:desert_shrines"
+    },
+    {
+      "structure_id": "explorify:end_shipwreck",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:end_shipwrecks"
+    },
+    {
+      "structure_id": "explorify:farmstead",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:farmsteads"
+    },
+    {
+      "structure_id": "explorify:guide_post_cold",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:guide_posts"
+    },
+    {
+      "structure_id": "explorify:guide_post_warm",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:guide_posts"
+    },
+    {
+      "structure_id": "explorify:mangrove_hut",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:mangrove_huts"
+    },
+    {
+      "structure_id": "explorify:mausoleum",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:mausoleums"
+    },
+    {
+      "structure_id": "explorify:ruins",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:ruins"
+    },
+    {
+      "structure_id": "explorify:supply_cache/birch",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/dark",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/desert",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/forest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/jungle",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/mangrove",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:supply_cache/taiga",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:supply_caches"
+    },
+    {
+      "structure_id": "explorify:tavern",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:taverns"
+    },
+    {
+      "structure_id": "explorify:watchtower/plains",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:watchtowers"
+    },
+    {
+      "structure_id": "explorify:watchtower/savanna",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:watchtowers"
+    },
+    {
+      "structure_id": "explorify:watchtower/taiga",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "explorify:watchtowers"
+    },
+    {
+      "structure_id": "fdbosses:chesed_arena",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "fdbosses:chesed_arena"
+    },
+    {
+      "structure_id": "fdbosses:geburah_arena",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "fdbosses:geburah_arena"
+    },
+    {
+      "structure_id": "fdbosses:malkuth_arena",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "fdbosses:malkuth_arena"
+    },
+    {
+      "structure_id": "gytrinket:town1",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "harsh_encounters:thunderous_tower",
+      "category": "stage3_tower",
+      "required_stage": "dark.warden",
+      "baseline_allow": false,
+      "structure_set": "harsh_encounters:thunderous_tower"
+    },
+    {
+      "structure_id": "legendary_monsters:ancient_stronghold",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:ancient_stronghold"
+    },
+    {
+      "structure_id": "legendary_monsters:ancient_tower_remains",
+      "category": "opt_end",
+      "required_stage": "end.enter",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:ancient_tower_remains"
+    },
+    {
+      "structure_id": "legendary_monsters:cloudy_temple",
+      "category": "opt_s2",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:cloudy_temple"
+    },
+    {
+      "structure_id": "legendary_monsters:collapsed_kingdom",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:collapsed_kingdom"
+    },
+    {
+      "structure_id": "legendary_monsters:frostbitten_temple",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:frostbitten_temple"
+    },
+    {
+      "structure_id": "legendary_monsters:lava_eater_spawn",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:lava_eater_spawn"
+    },
+    {
+      "structure_id": "legendary_monsters:mossy_temple",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:mossy_temple"
+    },
+    {
+      "structure_id": "legendary_monsters:ruined_pyramid",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:ruined_pyramid"
+    },
+    {
+      "structure_id": "legendary_monsters:shulker_tower",
+      "category": "opt_end",
+      "required_stage": "end.enter",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:shulker_tower"
+    },
+    {
+      "structure_id": "legendary_monsters:skeletosaurus_nest",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:skeletosaurus_nest"
+    },
+    {
+      "structure_id": "legendary_monsters:soul_fortress_remains",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:soul_fortress_remains"
+    },
+    {
+      "structure_id": "legendary_monsters:space_station",
+      "category": "end_main",
+      "required_stage": "end.dragon",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:space_station"
+    },
+    {
+      "structure_id": "legendary_monsters:warped_fungussus_nest",
+      "category": "opt_s1",
+      "required_stage": "early.join",
+      "baseline_allow": false,
+      "structure_set": "legendary_monsters:warped_fungussus_nest"
+    },
+    {
+      "structure_id": "netherman:believer_house",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:believer_house"
+    },
+    {
+      "structure_id": "netherman:eye_columns",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:minor_points"
+    },
+    {
+      "structure_id": "netherman:gast_chamber",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:gast_chamber"
+    },
+    {
+      "structure_id": "netherman:gehen_statue",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:minor_points"
+    },
+    {
+      "structure_id": "netherman:head_altar",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:head_altar"
+    },
+    {
+      "structure_id": "netherman:mansion_nether",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:mansion_nether"
+    },
+    {
+      "structure_id": "netherman:maze",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:maze"
+    },
+    {
+      "structure_id": "netherman:monument",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:monument"
+    },
+    {
+      "structure_id": "netherman:nether_geyser",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:nether_geyser"
+    },
+    {
+      "structure_id": "netherman:pipes",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:pipes"
+    },
+    {
+      "structure_id": "netherman:trap",
+      "category": "stage2_azazel",
+      "required_stage": "waste.done",
+      "baseline_allow": false,
+      "structure_set": "netherman:minor_points"
+    },
+    {
+      "structure_id": "paraglider:nether_horned_statue",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "paraglider:nether_horned_statue"
+    },
+    {
+      "structure_id": "paraglider:tarrey_town_goddess_statue",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "paraglider:tarrey_town_goddess_statue"
+    },
+    {
+      "structure_id": "paraglider:underground_horned_statue",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "paraglider:underground_horned_statue"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:damaged_wasteland_fortress",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:damaged_wasteland_fortress"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:little_ruin_1",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:little_ruin_1"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:little_ruin_2",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:little_ruin_2"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:little_ruin_3",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:little_ruin_3"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:radiation_zone_portal_ruin",
+      "category": "stage2_outpost",
+      "required_stage": "stage.one",
+      "baseline_allow": false,
+      "structure_set": "radiation_zone_reborn:radiation_zone_portal_ruin"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:totem_temple",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:totem_temple"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:vesicabug_nest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:vesicabug_nest"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:wasteland_sand_road",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:wasteland_sand_road"
+    },
+    {
+      "structure_id": "radiation_zone_reborn:wastelands_tyrant_nest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "radiation_zone_reborn:wastelands_tyrant_nest"
+    },
+    {
+      "structure_id": "terralith:desert_outpost",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:regular"
+    },
+    {
+      "structure_id": "terralith:fortified_desert_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rare_village"
+    },
+    {
+      "structure_id": "terralith:fortified_village",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rare_village"
+    },
+    {
+      "structure_id": "terralith:glacial_hut",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:regular"
+    },
+    {
+      "structure_id": "terralith:igloo",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:regular"
+    },
+    {
+      "structure_id": "terralith:mage_complex",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:mage_tower",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:mage_tower_autumn",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:mage_tower_spring",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:mage_tower_summer",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:mage_tower_winter",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:mage"
+    },
+    {
+      "structure_id": "terralith:rubble_desert",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:rubble_forest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:rubble_jungle",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:rubble_mesa",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:rubble_mountain",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:rubble_taiga",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rubble"
+    },
+    {
+      "structure_id": "terralith:spire",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:rare_dungeon"
+    },
+    {
+      "structure_id": "terralith:underground/frosted_dungeon",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground_dungeon"
+    },
+    {
+      "structure_id": "terralith:underground/giant_bee_hive",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground"
+    },
+    {
+      "structure_id": "terralith:underground/mining_outpost",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground"
+    },
+    {
+      "structure_id": "terralith:underground/oak_cabin",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground"
+    },
+    {
+      "structure_id": "terralith:underground/old_refinery",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground"
+    },
+    {
+      "structure_id": "terralith:underground/sunken_tower",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:underground"
+    },
+    {
+      "structure_id": "terralith:underground/witch_hut",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "terralith:underground_cabin",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "terralith:valley_lodge",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:regular"
+    },
+    {
+      "structure_id": "terralith:witch_hut",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "terralith:regular"
+    },
+    {
+      "structure_id": "the_sift:abandoned_camp_coral",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:abandoned_camp_coral"
+    },
+    {
+      "structure_id": "the_sift:abandoned_camp_overgrown",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:abandoned_camp_coral"
+    },
+    {
+      "structure_id": "the_sift:abandoned_camp_wastes",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:abandoned_camp_coral"
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_coral_forest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_coral_meadow",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_corrupted_sift",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_ichor_snowy_peaks",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_organic_desert",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_overgrown_caves",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_overgrown_clearing",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_overgrown_forest",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_sift_wastes",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_siftslate_caves",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:abandoned_main_portal_soulshale_caves",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:ichor_dome_coral",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:ichor_dome"
+    },
+    {
+      "structure_id": "the_sift:ichor_dome_organic_desert",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:ichor_dome"
+    },
+    {
+      "structure_id": "the_sift:ichor_dome_overgrown",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:ichor_dome"
+    },
+    {
+      "structure_id": "the_sift:main_portal",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "the_sift:sculkers_lair",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "the_sift:sculkers_lair"
+    },
+    {
+      "structure_id": "the_sift:soulshale_shelter",
+      "category": "baseline",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "thedecay:ancient_citadel",
+      "category": "stage3_decay",
+      "required_stage": "dark.tower_done",
+      "baseline_allow": false,
+      "structure_set": "thedecay:ancient_citadel"
+    },
+    {
+      "structure_id": "thedecay:bat_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:bat_camp"
+    },
+    {
+      "structure_id": "thedecay:cheetah_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:cheetah_camp"
+    },
+    {
+      "structure_id": "thedecay:creepy_mansion",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:creepy_mansion"
+    },
+    {
+      "structure_id": "thedecay:eagle_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:eagle_camp"
+    },
+    {
+      "structure_id": "thedecay:empty_grave",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:empty_grave"
+    },
+    {
+      "structure_id": "thedecay:hornet_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:hornet_camp"
+    },
+    {
+      "structure_id": "thedecay:lionheart_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:lionheart_camp"
+    },
+    {
+      "structure_id": "thedecay:mirror_rift",
+      "category": "stage3_decay_mid",
+      "required_stage": "decay.first",
+      "baseline_allow": false,
+      "structure_set": "thedecay:mirror_rift"
+    },
+    {
+      "structure_id": "thedecay:mushroomfire_cradle",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:mushroomfire_cradle"
+    },
+    {
+      "structure_id": "thedecay:qilin_tower",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:qilin_tower"
+    },
+    {
+      "structure_id": "thedecay:rhino_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:rhino_camp"
+    },
+    {
+      "structure_id": "thedecay:scorching_kitchen",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:scorching_kitchen"
+    },
+    {
+      "structure_id": "thedecay:silverblood_ruins",
+      "category": "stage3_decay_mid",
+      "required_stage": "decay.first",
+      "baseline_allow": false,
+      "structure_set": "thedecay:silverblood_ruins"
+    },
+    {
+      "structure_id": "thedecay:sky_castle",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:sky_castle"
+    },
+    {
+      "structure_id": "thedecay:star_sea_shrine",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:star_sea_shrine"
+    },
+    {
+      "structure_id": "thedecay:starlight_observatory",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:starlight_observatory"
+    },
+    {
+      "structure_id": "thedecay:temple_of_the_first_hero",
+      "category": "stage3_black",
+      "required_stage": "decay.luna",
+      "baseline_allow": false,
+      "structure_set": "thedecay:temple_of_the_first_hero"
+    },
+    {
+      "structure_id": "thedecay:tiger_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:tiger_camp"
+    },
+    {
+      "structure_id": "thedecay:wilders_camp",
+      "category": "opt_blackey",
+      "required_stage": "stage.two",
+      "baseline_allow": false,
+      "structure_set": "thedecay:wilders_camp"
+    },
+    {
+      "structure_id": "twilightforest:aurora_palace",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:aurora_palace"
+    },
+    {
+      "structure_id": "twilightforest:camp",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:camp"
+    },
+    {
+      "structure_id": "twilightforest:dark_tower",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:dark_tower"
+    },
+    {
+      "structure_id": "twilightforest:fallen_trunk",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:fallen_trunk"
+    },
+    {
+      "structure_id": "twilightforest:final_castle",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:final_castle"
+    },
+    {
+      "structure_id": "twilightforest:giant_house",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:giant_house"
+    },
+    {
+      "structure_id": "twilightforest:hedge_maze",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:hedge_maze"
+    },
+    {
+      "structure_id": "twilightforest:hollow_tree",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:hollow_tree"
+    },
+    {
+      "structure_id": "twilightforest:hydra_lair",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:hydra_lair"
+    },
+    {
+      "structure_id": "twilightforest:knight_stronghold",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:knight_stronghold"
+    },
+    {
+      "structure_id": "twilightforest:labyrinth",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:labyrinth"
+    },
+    {
+      "structure_id": "twilightforest:large_hollow_hill",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:large_hollow_hill"
+    },
+    {
+      "structure_id": "twilightforest:lich_tower",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:lich_tower"
+    },
+    {
+      "structure_id": "twilightforest:medium_hollow_hill",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:medium_hollow_hill"
+    },
+    {
+      "structure_id": "twilightforest:mushroom_tower",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": ""
+    },
+    {
+      "structure_id": "twilightforest:naga_courtyard",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:naga_courtyard"
+    },
+    {
+      "structure_id": "twilightforest:quest_grove",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:quest_grove"
+    },
+    {
+      "structure_id": "twilightforest:small_hollow_hill",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:small_hollow_hill"
+    },
+    {
+      "structure_id": "twilightforest:swamp_hollow_tree",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:hollow_tree"
+    },
+    {
+      "structure_id": "twilightforest:troll_cave",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:troll_cave"
+    },
+    {
+      "structure_id": "twilightforest:yeti_cave",
+      "category": "dim_interior",
+      "required_stage": "",
+      "baseline_allow": true,
+      "structure_set": "twilightforest:yeti_cave"
+    },
+    {
+      "structure_id": "wrathofpaimon:paimons_castle",
+      "category": "stage2_paimon",
+      "required_stage": "azazel.won",
+      "baseline_allow": false,
+      "structure_set": "wrathofpaimon:paimons_castle"
+    }
+  ]
+}

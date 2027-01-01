@@ -1,9 +1,14 @@
 package com.plumejade.lensouls.entity;
 
+import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.util.AllyFilter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -57,6 +62,93 @@ public class PhantomDamageHandler {
     public static final String PHANTOM_OWNER_TAG = "lensouls:phantom_owner";
     /** 幻灵镜魂等级 1-5，决定穿透伤害档位 */
     public static final String PHANTOM_LEVEL_TAG = "lensouls:phantom_level";
+    /** 幻灵对应的 {@link BossPhantomType#name()}（供伤害公式/元素继承/多体清理反查） */
+    public static final String PHANTOM_TYPE_TAG = "lensouls:phantom_type";
+
+    private static final ThreadLocal<Boolean> IN_SPAWN_AOE = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static void runInSpawnAoe(Runnable action) {
+        Boolean prev = IN_SPAWN_AOE.get();
+        IN_SPAWN_AOE.set(Boolean.TRUE);
+        try {
+            action.run();
+        } finally {
+            if (Boolean.TRUE.equals(prev)) {
+                IN_SPAWN_AOE.set(Boolean.TRUE);
+            } else {
+                IN_SPAWN_AOE.remove();
+            }
+        }
+    }
+
+    public static boolean isInSpawnAoe() {
+        return Boolean.TRUE.equals(IN_SPAWN_AOE.get());
+    }
+
+    /** 沿直接实体与真实攻击者链查找首个带幻灵标记的实体（本体或随从），无则返回 null */
+    public static Entity resolvePhantomEntity(DamageSource source) {
+        if (source == null) return null;
+        Entity e = findPhantomInChain(source.getDirectEntity());
+        if (e != null) return e;
+        return findPhantomInChain(source.getEntity());
+    }
+
+    private static Entity findPhantomInChain(Entity start) {
+        Entity e = start;
+        for (int depth = 0; e != null && depth < 8; depth++) {
+            CompoundTag tag = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(e);
+            if (tag != null && (tag.getBoolean(PHANTOM_TAG) || tag.getBoolean(PHANTOM_MINION_TAG))) {
+                return e;
+            }
+            e = e instanceof Projectile proj ? proj.getOwner() : null;
+        }
+        return null;
+    }
+
+    /** 解析幻灵实体对应的 {@link BossPhantomType}（优先读 persistentData，其次读注册 ID） */
+    public static BossPhantomType resolvePhantomType(Entity phantomEntity) {
+        if (phantomEntity == null) return null;
+        CompoundTag tag = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(phantomEntity);
+        if (tag != null && tag.contains(PHANTOM_TYPE_TAG)) {
+            BossPhantomType t = BossPhantomType.fromNameSafe(tag.getString(PHANTOM_TYPE_TAG));
+            if (t != null) return t;
+        }
+        return BossPhantomType.fromEntityId(BuiltInRegistries.ENTITY_TYPE.getKey(phantomEntity.getType()));
+    }
+
+    /**
+     * 在 {@code DamageHandler} 元素增伤循环<b>之前</b>确定幻灵基准伤害（解决旧版事件优先级倒挂覆盖元素增伤的 Bug）。
+     */
+    public static void applyPhantomBaseDamage(LivingDamageEvent.Pre event, Entity phantomSource) {
+        LivingEntity target = event.getEntity();
+        if (target instanceof Player || isPhantomEntity(target)) return;
+
+        BossPhantomType pt = resolvePhantomType(phantomSource);
+        if (pt != null && pt.getRole() == BossPhantomType.PhantomRole.CONTROLLER) {
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, false, false, true));
+        }
+
+        // 入场冲击波已由 dealSpawnAOE 设定基础伤害，此处保留并交由 DamageHandler 叠加元素增伤
+        if (isInSpawnAoe()) return;
+
+        CompoundTag tag = com.plumejade.lensouls.util.EntityPersistentDataHelper.raw(phantomSource);
+        int level = tag != null ? Mth.clamp(tag.getInt(PHANTOM_LEVEL_TAG), 1, 5) : 1;
+        float roleMult = pt != null ? pt.getRole().dmgMult() : 1.0f;
+        float tierMult = pt != null ? pt.getTier().dmgMult() : 1.0f;
+        ServerPlayer owner = resolveOwnerPlayer(event.getSource());
+        double dmgAttr = owner != null ? owner.getAttributeValue(ModAttributes.PHANTOM_DAMAGE) : 1.0;
+        int activeCount = owner != null ? BossPhantomManager.getInstance().countActiveForPlayer(owner.getUUID()) : 1;
+        float synergyMult = activeCount >= 2 ? (float) Math.pow(0.85, activeCount - 1) : 1.0f;
+
+        float base = (float) (PEN_DAMAGE[level - 1] * roleMult * tierMult * dmgAttr * synergyMult);
+        // 独立随从（非本体）按 0.35x 结算，防止多体召唤物刷屏超模
+        boolean isMainBody = tag != null && tag.getBoolean(PHANTOM_TAG);
+        if (!isMainBody) {
+            base *= 0.35f;
+        }
+        event.setNewDamage(base);
+    }
 
     /**
      * 实体本身是否是幻灵（借体 boss 本体 / 召唤物），用于幻灵之间不互殴的隔离判断。
@@ -187,7 +279,13 @@ public class PhantomDamageHandler {
         if (event.getEntity().level().isClientSide) return;
         LivingEntity victim = event.getEntity();
         if (victim instanceof Player) return;   // 不改玩家的死亡归属
-        if (isPhantomEntity(victim)) return;    // 幻灵互殴（本就已被防住），不再叠一层
+        if (isPhantomEntity(victim)) {
+            // 幻灵死亡副作用总闸：拦在 LivingEntity.die() 之前，严防触发 KillBoard.defeat / EndDragonFight / buildRewardSite 等
+            event.setCanceled(true);
+            PhantomCompatHooks.onDiscardByEntity(victim);
+            victim.discard();
+            return;
+        }
 
         ServerPlayer owner = resolveOwnerPlayer(event.getSource());
         if (owner == null || owner == victim) return;
@@ -273,20 +371,7 @@ public class PhantomDamageHandler {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isClientSide) return;
-        if (event.getOriginalDamage() <= 0f) return;
-
-        Entity attacker = event.getSource().getDirectEntity();
-        if (attacker == null) return;
-
-        // 仅借体 BOSS 本体穿透；召唤物按正常伤害结算
-        if (!attacker.getPersistentData().getBoolean(PHANTOM_TAG)) return;
-
-        // 玩家已在 LivingIncomingDamageEvent 拦截，此处仅处理非玩家
-        if (event.getEntity() instanceof Player) return;
-
-        int level = attacker.getPersistentData().getInt(PHANTOM_LEVEL_TAG);
-        if (level < 1 || level > 5) level = 1;
-        event.setNewDamage(PEN_DAMAGE[level - 1]);
+        // 幻灵基准伤害已统一上移至 DamageHandler.onLivingDamagePre（元素循环之前调用 applyPhantomBaseDamage），
+        // 避免 NORMAL 优先级覆写清零元素增伤。此处保留空方法以防外部反射引用报错。
     }
 }

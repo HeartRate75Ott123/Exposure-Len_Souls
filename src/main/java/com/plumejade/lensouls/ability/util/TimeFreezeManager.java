@@ -47,6 +47,9 @@ public class TimeFreezeManager {
     /** 定身期间每个实体实际受到的伤害累计（键 = 实体 id，供「伤害达标提前解冻」用） */
     private final it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap accumulatedDamage =
             new it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap();
+    /** 定身前的原始 noGravity / noPhysics 快照（bit0 = noGravity, bit1 = noPhysics） */
+    private final it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap savedPhysicsFlags =
+            new it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap();
     private final java.util.Random random = new java.util.Random();
 
     private TimeFreezeManager() {
@@ -61,6 +64,7 @@ public class TimeFreezeManager {
         this.freezeStartTick = srv.getTickCount();
         frozenEntities.clear();
         accumulatedDamage.clear();
+        savedPhysicsFlags.clear();
         boolean anyRejected = false;
         // 目标选取口径统一在 PhotoTargets.freezable（不要玩家 / 不要拍摄者本人 /
         // 不要玩家驯服的宠物 / 不要本模组自己的召唤物——幻灵与幻影幻翼）
@@ -90,6 +94,9 @@ public class TimeFreezeManager {
                 }
             }
             frozenEntities.add(e.getId());
+            byte flags = (byte) ((e.isNoGravity() ? 1 : 0) | (e.noPhysics ? 2 : 0));
+            savedPhysicsFlags.put(e.getId(), flags);
+            e.setNoGravity(true);
         }
         // 画面内只要有韧性目标判定失败（破刹中 或 30% 掷骰失败），就给触发者弹一次提示
         if (anyRejected) {
@@ -162,8 +169,30 @@ public class TimeFreezeManager {
     private void unfreezeEntity(int id) {
         if (!frozenEntities.remove(id)) return;
         accumulatedDamage.remove(id);
+        restorePhysicsForEntity(id);
         LenSouls.LOGGER.debug("[TimeFreeze] 实体 {} 定身期间伤害达标，提前解冻", id);
         broadcast(true);
+    }
+
+    private void restorePhysicsForEntity(int id) {
+        if (!savedPhysicsFlags.containsKey(id)) return;
+        byte flags = savedPhysicsFlags.remove(id);
+        if (server == null) return;
+        for (var level : server.getAllLevels()) {
+            Entity e = level.getEntity(id);
+            if (e != null) {
+                e.setNoGravity((flags & 1) != 0);
+                e.noPhysics = (flags & 2) != 0;
+                return;
+            }
+        }
+    }
+
+    private void restoreAllPhysics() {
+        for (int id : frozenEntities) {
+            restorePhysicsForEntity(id);
+        }
+        savedPhysicsFlags.clear();
     }
 
     /** 当前是否处于时间定格。 */
@@ -190,6 +219,7 @@ public class TimeFreezeManager {
 
     private void unfreeze() {
         if (server == null) return;
+        restoreAllPhysics();
         frozenEntities.clear();
         accumulatedDamage.clear();
         server = null;
@@ -200,6 +230,7 @@ public class TimeFreezeManager {
     }
 
     public void resetOnServerStopped() {
+        savedPhysicsFlags.clear();
         frozenEntities.clear();
         accumulatedDamage.clear();
         server = null;

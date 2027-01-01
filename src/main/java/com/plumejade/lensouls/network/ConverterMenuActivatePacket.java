@@ -104,13 +104,21 @@ public class ConverterMenuActivatePacket implements CustomPacketPayload {
             }
             if (onCooldown) return false;
 
-            // BOSS 镜魂：幻灵活跃时跳过
+            // BOSS 镜魂：检查并发上限，达上限不进冷却
             var element = soulItem.getElement();
             String descId = soulStack.getDescriptionId();
             BossPhantomType phantomType = BossPhantomType.fromDescriptionId(descId);
+            if (phantomType != null && phantomType.isModLoaded()
+                    && !BossPhantomManager.getInstance().canSummonAnother(player)) {
+                int max = (int) Math.max(1, Math.floor(player.getAttributeValue(
+                        com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_MAX_ACTIVE)));
+                player.displayClientMessage(
+                        Component.translatable("message.lensouls.phantom_limit_reached", max), true);
+                return false;
+            }
 
             // 启动冷却
-            int itemCooldownTicks = soulItem.getCooldownTicks();
+            int itemCooldownTicks = soulItem.getCooldownTicks(player);
             timer.start(playerId, cooldownId, itemCooldownTicks);
             long endTime = player.level().getGameTime() + itemCooldownTicks;
             CompoundTag cdEntry = new CompoundTag();

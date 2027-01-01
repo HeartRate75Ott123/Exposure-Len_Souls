@@ -7,10 +7,11 @@
           "convert_eff:wither:healing",
           "convert_eff:slow:speed",
           "convert_heal:wither:6",
-          "convert_buff:wither:30:12",
+          "convert_buff:wither:0.30:12",
           "convert_heal:slow:4",
-          "convert_buff:slow:20:8",
-          "dmg_element:wither:2.2"
+          "convert_buff:slow:0.20:8",
+          "dmg_element:wither:2.2",
+          "barrage_mutator:siphon_stamina"
         ]
       }
     ]
@@ -24,7 +25,7 @@
           "convert_eff:slow:speed",
           "dmg_element:wither:2.2",
           "convert_heal:wither:5",
-          "convert_buff:wither:25:10"
+          "convert_buff:wither:0.25:10"
         ]
       }
     ]
@@ -37,8 +38,9 @@
           "convert_eff:poison:healing",
           "on_hit_effect:poison:0.15:60:0",
           "convert_heal:poison:6",
-          "convert_buff:poison:30:12",
-          "dmg_element:poison:2.5"
+          "convert_buff:poison:0.30:12",
+          "dmg_element:poison:2.5",
+          "barrage_mutator:elemental_imbue"
         ]
       }
     ]

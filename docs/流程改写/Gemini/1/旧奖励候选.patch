@@ -1,0 +1,180 @@
+diff --git a/config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt b/config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt
+--- a/config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt
++++ b/config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt
+@@ -116,6 +116,17 @@
+ 					}
+ 					type: "item"
+ 				}
++				{
++					command: "/lensouls_wish_map grant {p}"
++					icon: {
++						id: "minecraft:filled_map"
++					}
++					id: "6A11000100000002"
++					permission_level: 2
++					silent: true
++					team_reward: false
++					type: "command"
++				}
+ 			]
+ 			size: 2.0d
+ 			tasks: [{
+@@ -3080,72 +3091,79 @@
+ 						count: 1
+ 						id: "exposure:camera"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					id: "7F3B78A7E6F9AC2F"
+ 					item: {
+ 						components: {
+ 							"exposure:camera_id": [I;
+ 								2066494489
+ 								250758405
+ 								-1318395670
+ 								-542140996
+ 							]
+ 							"minecraft:enchantments": {
+ 								levels: {
+ 									"lensouls:soul_photography": 1
+ 								}
+ 							}
+ 							"minecraft:repair_cost": 1
+ 						}
+ 						count: 1
+ 						id: "exposure_polaroid:instant_camera"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					count: 4
+ 					id: "337511FEB9C289B0"
+ 					item: {
+ 						count: 1
+ 						id: "exposure_expanded:hicap_black_and_white_film"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					count: 32
+ 					id: "0DD985029BF5FED7"
+ 					item: {
+ 						count: 1
+ 						id: "exposure_polaroid:instant_black_and_white_slide"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					id: "64E4CA0FCDB6F8D7"
+ 					item: {
+ 						count: 1
+ 						id: "lensouls:soul_sever_ball"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					id: "69BBE1966E31B039"
+ 					item: {
+ 						count: 1
+ 						id: "lensouls:ability_steal_ball"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 				{
+ 					id: "4437EF1040994BBE"
+ 					item: {
+ 						count: 1
+ 						id: "lensouls:wild_glimpse_ball"
+ 					}
++					team_reward: false
+ 					type: "item"
+ 				}
+ 			]
+ 			size: 1.0d
+ 			tasks: [{
+diff --git a/config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt b/config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt
+--- a/config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt
++++ b/config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt
+@@ -245,14 +245,6 @@
+ 			}
+ 			id: "4C905522AAAAA6B6"
+ 			quest_enhance_disable_scroll_paging: false
+-			rewards: [{
+-				id: "30AFBD60C7EDD03B"
+-				item: {
+-					count: 1
+-					id: "hooked:diamond_hook"
+-				}
+-				type: "item"
+-			}]
+ 			tasks: [{
+ 				id: "104D882E9CFCEB87"
+ 				type: "checkmark"
+diff --git a/config/ftbquests/quests/lang/zh_cn.snbt b/config/ftbquests/quests/lang/zh_cn.snbt
+--- a/config/ftbquests/quests/lang/zh_cn.snbt
++++ b/config/ftbquests/quests/lang/zh_cn.snbt
+@@ -2683,4 +2683,35 @@
+ 	task.78D1CD8976D30B03.title: "相机能力图鉴"
+ 	task.78F15A7FACCAF7A5.title: "说明"
+ 	task.7F2EDF92B54B4C51.title: "战力构筑速览"
++	chapter.6A11000100000001.title: "首单测试 · 老国王"
++	quest.6A11000100000003.quest_desc: [
++		"本测试章仅在安装测试标记数据包时使用。"
++		"1. 领取「新手装备」奖励后自动发放普通矮人村地图资格（每人一次）。"
++		"2. 循图到主世界地下 Y=-32 至 -20 寻找普通矮人村的老国王。"
++		"3. 游玩须知中的免费钻石钩奖励已停发，旧档已持有物品不收回。"
++	]
++	quest.6A11000100000003.quest_subtitle: "测试副本启用确认"
++	quest.6A11000100000003.title: "测试说明与准备"
++	quest.6A11000100000005.quest_desc: [
++		"若地图遗失，或到达标记处没有存活的矮人国王，可使用以下入口："
++		"{\"text\":\"[补领当前普通矮人村地图]\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/lensouls_wish_map reissue\"},\"underlined\":true,\"color\":\"green\"}"
++		"{\"text\":\"[排除当前村并换下一座]\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/lensouls_wish_map next\"},\"underlined\":true,\"color\":\"aqua\"}"
++		"{\"text\":\"[查看地图与国王状态]\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/lensouls_wish_map status\"},\"underlined\":true,\"color\":\"yellow\"}"
++		"也可在主世界直接潜行右键地图触发检测与换村。"
++	]
++	quest.6A11000100000005.quest_subtitle: "无王或遗失时补领与换村"
++	quest.6A11000100000005.title: "普通矮人村地图补救"
++	quest.6A11000100000007.quest_desc: [
++		"本任务只读取隐藏进度 lensouls:flow/king_wish1（条件 delivered），无额外奖励，不回写合成权限。"
++		"向普通矮人国王潜行右键接单并交单张记录片（主世界露天鸡或羊）后自动完成。"
++	]
++	quest.6A11000100000007.quest_subtitle: "仅展示服务端交片进度"
++	quest.6A11000100000007.title: "老国王的第一单：地表的生机"
++	quest.6A11000100000009.quest_subtitle: "本批终点：仅开放木钩合成"
++	quest.6A11000100000009.title: "合成木钩"
++	reward.6A11000100000002.title: "普通矮人村地图资格（每人一次）"
++	task.6A11000100000004.title: "已确认测试环境"
++	task.6A11000100000006.title: "已知悉补图与换村入口"
++	task.6A11000100000008.title: "进度展示：已交付第一单"
++	task.6A1100010000000A.title: "获得木钩 ×1"
+ }
+diff --git a/global_packs/optional_data/lensouls_wish1_test/pack.mcmeta b/global_packs/optional_data/lensouls_wish1_test/pack.mcmeta
+new file mode 100644
+--- /dev/null
++++ b/global_packs/optional_data/lensouls_wish1_test/pack.mcmeta
+@@ -0,0 +1,6 @@
++{
++  "pack": {
++    "pack_format": 48,
++    "description": "LenSouls Wish1 test enable flag (test copy only)"
++  }
++}
+diff --git a/global_packs/optional_data/lensouls_wish1_test/data/lensouls/tags/entity_type/flow/wish1_enabled.json b/global_packs/optional_data/lensouls_wish1_test/data/lensouls/tags/entity_type/flow/wish1_enabled.json
+new file mode 100644
+--- /dev/null
++++ b/global_packs/optional_data/lensouls_wish1_test/data/lensouls/tags/entity_type/flow/wish1_enabled.json
+@@ -0,0 +1,6 @@
++{
++  "replace": false,
++  "values": [
++    "minecraft:player"
++  ]
++}

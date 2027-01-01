@@ -1,0 +1,1047 @@
+{
+  "artifacts:anglers_hat": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "artifacts:cowboy_hat": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "artifacts:novelty_drinking_hat": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "artifacts:plastic_drinking_hat": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "artifacts:rooted_boots": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "artifacts:superstitious_hat": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "artifacts:villager_hat": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "block_factorys_bosses:dragon_bones_boots": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "block_factorys_bosses:dragon_bones_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "block_factorys_bosses:dragon_bones_leggings": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "block_factorys_bosses:dragon_skull": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "block_factorys_bosses:knight_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "block_factorys_bosses:knight_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "block_factorys_bosses:knight_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "block_factorys_bosses:knight_leggings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "cataclysm:bloom_stone_pauldrons": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "cataclysm:bone_reptile_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:bone_reptile_helmet": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "cataclysm:cursium_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "cataclysm:cursium_chestplate": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "cataclysm:cursium_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "cataclysm:cursium_leggings": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:ignitium_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:ignitium_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "cataclysm:ignitium_elytra_chestplate": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "cataclysm:ignitium_helmet": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "cataclysm:ignitium_leggings": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:monstrous_helm": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:sturdy_boots": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "confluence:crystal_assassin_chestplate": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "confluence:crystal_assassin_helmet": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "confluence:crystal_assassin_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "confluence:ninja_boots": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "confluence:ninja_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "confluence:ninja_helmet": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "confluence:ninja_leggings": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "deeperdarker:resonarium_boots": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "deeperdarker:resonarium_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "deeperdarker:resonarium_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "deeperdarker:resonarium_leggings": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "deeperdarker:warden_boots": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "deeperdarker:warden_chestplate": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "deeperdarker:warden_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "deeperdarker:warden_leggings": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "dwarfs_tyranny:dwarf_armor_boots": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "dwarfs_tyranny:dwarf_armor_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "dwarfs_tyranny:dwarf_armor_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "dwarfs_tyranny:dwarf_armor_leggings": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "dwarfs_tyranny:dwarf_netherite_armor_boots": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "dwarfs_tyranny:dwarf_netherite_armor_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "dwarfs_tyranny:dwarf_netherite_armor_helmet": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "dwarfs_tyranny:dwarf_netherite_armor_leggings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "dwarfs_tyranny:mythril_armor_boots": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "dwarfs_tyranny:mythril_armor_chestplate": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "dwarfs_tyranny:mythril_armor_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "dwarfs_tyranny:mythril_armor_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "dwarfs_tyranny:rusty_dwarf_armor_boots": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "dwarfs_tyranny:rusty_dwarf_armor_chestplate": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "dwarfs_tyranny:rusty_dwarf_armor_helmet": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "dwarfs_tyranny:rusty_dwarf_armor_leggings": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "eternal_starlight:aethersent_boots": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:aethersent_bottoms": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:aethersent_cape": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:aethersent_hood": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:air_sac_boots": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:air_sac_mask": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:alchemist_mask": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:alchemist_robe": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:amaramber_chestplate": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:amaramber_mask": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:deepsilver_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:deepsilver_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:deepsilver_helmet": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:deepsilver_leggings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:glacite_boots": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:glacite_chestplate": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:glacite_helmet": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:glacite_leggings": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:starlit_diamond_boots": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:starlit_diamond_chestplate": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:starlit_diamond_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:starlit_diamond_leggings": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:thermal_springstone_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:thermal_springstone_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:thermal_springstone_helmet": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:thermal_springstone_leggings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:unrealium_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:unrealium_chestplate": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:unrealium_helmet": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:unrealium_leggings": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "irons_artifice:cowboy_hat": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "irons_artifice:tricorne": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "kaleidoscope_cookery:farmer_boots": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "kaleidoscope_cookery:farmer_chest_plate": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "kaleidoscope_cookery:farmer_leggings": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "kaleidoscope_cookery:straw_hat": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "kaleidoscope_cookery:straw_hat_flower": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "l2complements:eternium_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "l2complements:eternium_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:eternium_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:eternium_leggings": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "l2complements:poseidite_boots": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "l2complements:poseidite_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:poseidite_helmet": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "l2complements:poseidite_leggings": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "l2complements:sculkium_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "l2complements:sculkium_chestplate": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "l2complements:sculkium_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:sculkium_leggings": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:shulkerate_boots": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "l2complements:shulkerate_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "l2complements:shulkerate_helmet": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "l2complements:shulkerate_leggings": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2complements:totemic_gold_boots": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "l2complements:totemic_gold_chestplate": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "l2complements:totemic_gold_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "l2complements:totemic_gold_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "legendary_monsters:annihilator_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "legendary_monsters:annihilator_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "legendary_monsters:annihilator_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "legendary_monsters:annihilator_leggings": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "legendary_monsters:atmospheric_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "legendary_monsters:blastproof_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "legendary_monsters:chorus_mask": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "legendary_monsters:fiery_boots": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "legendary_monsters:mossy_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "legendary_monsters:shulker_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "legendary_monsters:withered_ribcage": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "netherman:azazel_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "netherman:azazel_chestplate": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "netherman:azazel_helmet": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "netherman:azazel_leggings": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "quark:forgotten_hat": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "radiation_zone_reborn:copper_filter_mask_helmet": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "radiation_zone_reborn:dustorm_chestplate_chestplate": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "radiation_zone_reborn:giantrock_armor_boots": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "radiation_zone_reborn:giantrock_armor_chestplate": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:giantrock_armor_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "radiation_zone_reborn:giantrock_armor_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:giantrock_protective_helmet": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "radiation_zone_reborn:golden_filter_mask_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:protective_boots": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:protective_chestplate": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "radiation_zone_reborn:protective_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:protective_leggings": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "radiation_zone_reborn:sedisilver_armor_boots": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_armor_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_armor_helmet": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_armor_leggings": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_protective_helmet": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "radiation_zone_reborn:tyrant_skin_armor_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:tyrant_skin_armor_chestplate": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "radiation_zone_reborn:tyrant_skin_armor_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "radiation_zone_reborn:tyrant_skin_armor_leggings": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:wastefur_armor_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:wastefur_armor_chestplate": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:wastefur_armor_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "radiation_zone_reborn:wastefur_armor_leggings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "simple_enhancement:netherite_diamond_boots": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "simple_enhancement:netherite_diamond_chestplate": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "simple_enhancement:netherite_diamond_helmet": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "simple_enhancement:netherite_diamond_leggings": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "the_sift:sifter_cap": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "the_sift:siftite_boots": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "the_sift:siftite_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "the_sift:siftite_helmet": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "the_sift:siftite_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "thedecay:durasteel_boots": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "thedecay:durasteel_chestplate": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "thedecay:durasteel_helmet": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "thedecay:durasteel_leggings": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "thedecay:nihilium_boots": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "thedecay:nihilium_chestplate": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "thedecay:nihilium_helmet": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "thedecay:nihilium_leggings": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "twilightforest:arctic_boots": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:arctic_chestplate": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "twilightforest:arctic_helmet": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "twilightforest:arctic_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:fiery_boots": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "twilightforest:fiery_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "twilightforest:fiery_helmet": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:fiery_leggings": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "twilightforest:ironwood_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "twilightforest:ironwood_chestplate": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "twilightforest:ironwood_helmet": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "twilightforest:ironwood_leggings": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:knightmetal_boots": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:knightmetal_chestplate": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "twilightforest:knightmetal_helmet": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "twilightforest:knightmetal_leggings": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "twilightforest:naga_chestplate": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "twilightforest:naga_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:phantom_chestplate": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "twilightforest:phantom_helmet": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "twilightforest:steeleaf_boots": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "twilightforest:steeleaf_chestplate": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:steeleaf_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "twilightforest:steeleaf_leggings": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:travellers_belt": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "twilightforest:travellers_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "twilightforest:travellers_gloves": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "twilightforest:travellers_goggles": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:travellers_vest": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:travellers_wings": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "twilightforest:yeti_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "twilightforest:yeti_chestplate": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "twilightforest:yeti_helmet": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:yeti_leggings": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  }
+}

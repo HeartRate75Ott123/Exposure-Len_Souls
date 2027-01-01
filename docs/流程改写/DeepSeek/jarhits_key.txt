@@ -1,0 +1,81 @@
+=== hooked:ender_hook jar 3 text 0
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json', 'line': 7, 'kind': 'tag'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/ender_hook.json', 'line': 4, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/ender_hook.json', 'line': 17, 'kind': 'recipe'}
+=== hooked:wood_hook jar 3 text 0
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json', 'line': 4, 'kind': 'tag'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/wood_hook.json', 'line': 4, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/wood_hook.json', 'line': 15, 'kind': 'recipe'}
+=== hooked:iron_hook jar 5 text 0
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json', 'line': 5, 'kind': 'tag'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/diamond_hook.json', 'line': 10, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/iron_hook.json', 'line': 4, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/diamond_hook.json', 'line': 11, 'kind': 'recipe'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/iron_hook.json', 'line': 15, 'kind': 'recipe'}
+=== hooked:diamond_hook jar 7 text 0
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json', 'line': 6, 'kind': 'tag'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/diamond_hook.json', 'line': 4, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/ender_hook.json', 'line': 10, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/redstone_hook.json', 'line': 10, 'kind': 'advancement'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/diamond_hook.json', 'line': 14, 'kind': 'recipe'}
+   {'path': 'instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/ender_hook.json', 'line': 13, 'kind': 'recipe'}
+=== exposure:camera jar 14 text 3
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/adventure/exposure.json', 'line': 15, 'kind': 'advancement'}
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/adventure/family_portrait.json', 'line': 50, 'kind': 'advancement'}
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/black_and_white_film.json', 'line': 9, 'kind': 'recipe'}
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera.json', 'line': 18, 'kind': 'recipe'}
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera_stand.json', 'line': 9, 'kind': 'recipe'}
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/color_film.json', 'line': 9, 'kind': 'recipe'}
+=== exposure_polaroid:instant_camera jar 10 text 3
+   {'path': 'instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera_stand.json', 'line': 10, 'kind': 'recipe'}
+   {'path': 'instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/adventure/instant_classic.json', 'line': 8, 'kind': 'advancement'}
+   {'path': 'instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/high_sensitivity_instant_black_and_white_slide.json', 'line': 9, 'kind': 'recipe'}
+   {'path': 'instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/high_sensitivity_instant_color_slide.json', 'line': 9, 'kind': 'recipe'}
+   {'path': 'instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_black_and_white_slide.json', 'line': 9, 'kind': 'recipe'}
+   {'path': 'instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_camera.json', 'line': 18, 'kind': 'recipe'}
+=== confluence:slime_crown jar 2 text 0
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/recipe/altar/slime_crown.json', 'line': 22, 'kind': 'recipe'}
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/tags/item/boss_summoning.json', 'line': 4, 'kind': 'tag'}
+=== confluence:slime_hook jar 5 text 1
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/classic.json', 'line': 9, 'kind': 'loot'}
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/expert.json', 'line': 9, 'kind': 'loot'}
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/master.json', 'line': 9, 'kind': 'loot'}
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/tags/item/hook.json', 'line': 13, 'kind': 'tag'}
+   {'path': 'instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence_magic_lib/tags/item/wip.json', 'line': 203, 'kind': 'tag'}
+=== archaion:echo_charge jar 5 text 2
+   {'path': 'instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/advancement/open_deepslate_vault.json', 'line': 8, 'kind': 'advancement'}
+   {'path': 'instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/advancement/recipes/combat/echos_grace_upgrade_smithing.json', 'line': 8, 'kind': 'recipe'}
+   {'path': 'instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/loot_table/chests/deepslate_vault.json', 'line': 21, 'kind': 'loot'}
+   {'path': 'instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/loot_table/entities/last_of_deepslate.json', 'line': 51, 'kind': 'loot'}
+   {'path': 'instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/recipe/echos_grace_upgrade_smithing.json', 'line': 4, 'kind': 'recipe'}
+=== the_sift:siftite_ingot jar 20 text 0
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/item/beacon_payment_items.json', 'line': 4, 'kind': 'tag'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/siftite_block.json', 'line': 10, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/siftite_ingot_from_siftite_block.json', 'line': 19, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_axe_smithing.json', 'line': 26, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_boots_smithing.json', 'line': 26, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_chestplate_smithing.json', 'line': 26, 'kind': 'recipe'}
+=== the_sift:charoite jar 20 text 0
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/block/mineable/pickaxe.json', 'line': 39, 'kind': 'tag'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/block/needs_stone_tool.json', 'line': 6, 'kind': 'tag'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_block.json', 'line': 10, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_blasting_siftslate_charoite_ore.json', 'line': 19, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_blasting_soulshale_charoite_ore.json', 'line': 19, 'kind': 'recipe'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_charoite_block.json', 'line': 10, 'kind': 'recipe'}
+=== lensouls:lens_tier_1 jar 1 text 1
+   {'path': 'instance/mods/lensouls-1.8.376.jar!data/exposure/tags/item/lenses.json', 'line': 3, 'kind': 'tag'}
+=== lensouls:heart_of_stone jar 1 text 2
+   {'path': 'instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/curio.json', 'line': 6, 'kind': 'tag'}
+=== lensouls:dimensional_hammer jar 0 text 3
+  T {'path': 'instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json', 'line': 4}
+  T {'path': 'instance/kubejs/server_scripts/recipes.js', 'line': 469}
+  T {'path': 'repo/src/main/resources/data/lensouls/reinforcement/blacklist.json', 'line': 4}
+=== lensouls:copy_soul jar 1 text 2
+   {'path': 'instance/mods/lensouls-1.8.376.jar!data/lensouls/recipe/copy_soul.json', 'line': 2, 'kind': 'recipe'}
+=== minecraft:diamond jar 20 text 8
+   {'path': 'instance/mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar!data/harsh_encounters/loot_table/chests/thunderous_tower_loot.json', 'line': 12, 'kind': 'loot'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/siftslate_diamond_ore.json', 'line': 42, 'kind': 'loot'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/soulshale_diamond_ore.json', 'line': 42, 'kind': 'loot'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_coral_secret_chest.json', 'line': 96, 'kind': 'loot'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_overgrown_secret_chest.json', 'line': 96, 'kind': 'loot'}
+   {'path': 'instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_wastes_secret_chest.json', 'line': 96, 'kind': 'loot'}

@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.handler;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.damage.ElementDamage;
 import com.plumejade.lensouls.effect.SoulDotEffect;
 import net.minecraft.core.Holder;
@@ -75,9 +76,15 @@ public class SoulDotHandler {
                 ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, path));
     }
 
-    /** 单个 DoT 实例（damagePerTick 在命中时按攻击面板快照） */
+    /** 单个 DoT 实例（damagePerTick 在命中时按攻击面板快照；tickInterval 由施加/结算时 DOT_TICK_RATE 决定） */
     private record DotInstance(ElementDamage element, float damagePerTick,
-                               long nextTickGameTime, int jumpsLeft, UUID attackerId) {}
+                               long nextTickGameTime, int jumpsLeft, UUID attackerId, int tickInterval) {}
+
+    /** 按玩家 DOT_TICK_RATE 计算跳间隔，保底 2 tick 防极速死循环 */
+    private static int computeTickInterval(ServerPlayer player) {
+        double rate = player != null ? player.getAttributeValue(ModAttributes.DOT_TICK_RATE) : 1.0;
+        return Math.max(2, (int) Math.round(TICK_INTERVAL / Math.max(0.25, rate)));
+    }
 
     /** 目标实体 → 元素 → DoT 实例队列（插入序 = 施加序，最老在前；各元素独立封顶，互不挤占） */
     private static final class DotQueue {
@@ -106,6 +113,8 @@ public class SoulDotHandler {
 
         Entity caster = event.getSource().getEntity();
         if (!(caster instanceof ServerPlayer player)) return;
+        // 幻灵入场冲击波的 causer 为玩家，不额外挂载弱化版 Soul DoT
+        if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomSource(event.getSource().getDirectEntity())) return;
         LivingEntity target = event.getEntity();
         if (target == player) return;
 
@@ -118,8 +127,9 @@ public class SoulDotHandler {
             int level = inst.getAmplifier() + 1;   // 镜魂等级 1~5
             float attack = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             float perTick = attack * DAMAGE_FRACTION * (boss ? 2f : 1f);
+            int interval = computeTickInterval(player);
             addDot(target, new DotInstance(element, perTick,
-                    now + TICK_INTERVAL, TOTAL_JUMPS, player.getUUID()), level);
+                    now + interval, TOTAL_JUMPS, player.getUUID(), interval), level);
         }
     }
 
@@ -134,7 +144,7 @@ public class SoulDotHandler {
         queue.layers.forEach((element, dots) -> {
             long end = now;
             for (DotInstance dot : dots)
-                end = Math.max(end, dot.nextTickGameTime() + (dot.jumpsLeft() - 1L) * TICK_INTERVAL);
+                end = Math.max(end, dot.nextTickGameTime() + (dot.jumpsLeft() - 1L) * dot.tickInterval());
             if (end > now) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer,
                     new com.plumejade.lensouls.network.SoulDotVisualPacket(
                             target.getId(), visualIndex(element), (int) (end - now)));
@@ -163,7 +173,7 @@ public class SoulDotHandler {
             int elId = visualIndex(dot.element());
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(
                     target, new com.plumejade.lensouls.network.SoulDotVisualPacket(
-                            target.getId(), elId, TICK_INTERVAL * TOTAL_JUMPS));
+                            target.getId(), elId, dot.tickInterval() * TOTAL_JUMPS));
         }
     }
 
@@ -197,10 +207,12 @@ public class SoulDotHandler {
                     if (dot.jumpsLeft() - 1 <= 0) {
                         list.remove(i--);
                     } else {
-                        long next = dot.nextTickGameTime() + TICK_INTERVAL;
+                        ServerPlayer attacker = findAttacker(target, dot.attackerId());
+                        int nextInterval = attacker != null ? computeTickInterval(attacker) : dot.tickInterval();
+                        long next = dot.nextTickGameTime() + nextInterval;
                         queue.earliest = Math.min(queue.earliest, next);
                         list.set(i, new DotInstance(dot.element(), dot.damagePerTick(),
-                                next, dot.jumpsLeft() - 1, dot.attackerId()));
+                                next, dot.jumpsLeft() - 1, dot.attackerId(), nextInterval));
                     }
                 }
                 if (list.isEmpty()) elIt.remove();
@@ -233,6 +245,7 @@ public class SoulDotHandler {
         // 羽·元素觉醒者 e2「余灰」：DoT 伤害随目标剩余血量百分比变化（最高 +100%、最低 -50%；反转后下限 -20%）
         float amount = dot.damagePerTick();
         if (attacker != null) {
+            amount *= (float) attacker.getAttributeValue(ModAttributes.DOT_DAMAGE);
             amount *= com.plumejade.lensouls.integration.PhotoSetEffects.getDotMultiplier(attacker, dot.element());
             amount *= FeatherElementRiseHandler.dotMultiplier(attacker, target);
         }

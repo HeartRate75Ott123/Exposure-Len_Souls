@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 照片图鉴数据的**客户端镜像**（内存态，切世界/断线即清）。
@@ -22,6 +23,7 @@ public final class PhotoGalleryClientCache {
 
     private static volatile Map<String, Long> stolen = Map.of();
     private static volatile Set<String> favorites = Set.of();
+    private static final Set<String> newlyUnlocked = ConcurrentHashMap.newKeySet();
     private static volatile PhotoGalleryData.ClickRule rule = PhotoGalleryData.ClickRule.GRANT;
     private static volatile int revision = -1;
     private static volatile boolean loaded;
@@ -33,6 +35,14 @@ public final class PhotoGalleryClientCache {
     public static void set(int newRevision, String ruleName,
                            Map<String, Long> newStolen, Set<String> newFavorites,
                            String toastKey, int toastArg) {
+        if (loaded) {
+            Map<String, Long> prev = stolen;
+            for (String id : newStolen.keySet()) {
+                if (!prev.containsKey(id)) {
+                    newlyUnlocked.add(id);
+                }
+            }
+        }
         revision = newRevision;
         rule = PhotoGalleryData.ClickRule.byName(ruleName);
         stolen = Map.copyOf(new LinkedHashMap<>(newStolen));
@@ -77,9 +87,18 @@ public final class PhotoGalleryClientCache {
     public static void clear() {
         stolen = Map.of();
         favorites = Set.of();
+        newlyUnlocked.clear();
         rule = PhotoGalleryData.ClickRule.GRANT;
         revision = -1;
         loaded = false;
+    }
+
+    public static boolean isNewlyUnlocked(String entityId) {
+        return entityId != null && newlyUnlocked.contains(entityId);
+    }
+
+    public static void markSeen(String entityId) {
+        if (entityId != null) newlyUnlocked.remove(entityId);
     }
 
     // ========== 查询 ==========

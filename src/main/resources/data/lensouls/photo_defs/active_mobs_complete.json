@@ -1,0 +1,4345 @@
+{
+  "artifacts:mimic": {
+    "lines": [
+      "§a机兵起步（S0）：提供精力回复并小幅缩短光点护盾冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 8.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:anchor": {
+    "lines": [
+      "§a末影系生态（S1）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:big_cage": {
+    "lines": [
+      "§a土系生态（S1）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:big_cage_skelly": {
+    "lines": [
+      "§a土系生态（S1）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:cage": {
+    "lines": [
+      "§a火器手感过渡（S1）：小幅提升火器装填速度与射速"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:cage_skelly": {
+    "lines": [
+      "§a火器手感过渡（S1）：减弱开火击退反作用并提升弹速"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:character_blowback",
+        "amount": -0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:crate_pile": {
+    "lines": [
+      "§a末影系生态（S1）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "block_factorys_bosses:ghost_tentacle": {
+    "lines": [
+      "§a末影系生态（S1）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "cataclysm:nameless_sorcerer": {
+    "lines": [
+      "§a次元枪高阶重蓄（S3）：强化子弹伤害、回弹速度并保留韧性穿透"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.085,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "cataclysm:octohost": {
+    "lines": [
+      "§a机兵高阶（S3）：强化护盾上限并加快护盾再生"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "cataclysm:onyx": {
+    "lines": [
+      "§a末影系生态（S3）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:angry_bones": {
+    "lines": [
+      "§a浪人力击线（S2）：加快剑技蓄力并降低架势精力消耗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:blood_crawler": {
+    "lines": [
+      "§a虚与实红槽线（S2）：强化切换技伤害并延长红槽增伤窗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:blood_feeder": {
+    "lines": [
+      "§a火器吸血省弹（S2）：吸血弹上限 +1 并降低耗弹概率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:leech",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:ammo_consume_chance",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:blood_mummy": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:bloody_spore": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:blue_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:bone_serpent": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:boss_worm_segment": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:bouncy_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:brain_fake": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:corrupt_mimic": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:corrupt_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:corruptor": {
+    "lines": [
+      "§a次元枪连射流（S2）：提升全自动射速并缩短蓄力耗时"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:crimera": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:crimslime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:crimson_mimic": {
+    "lines": [
+      "§a虚与实红槽线（S2）：提升红槽剑气、龙矢与飞弹伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:crown_of_king_slime_model": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:crystal_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:cursed_skull": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:dark_caster": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:dark_lamia": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:dark_mummy": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:decayeder": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:demon_eye": {
+    "lines": [
+      "§a次元枪连射流（S2）：缩短射击/蓄力间隔并加快回弹"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:devourer": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:dreamer_ghoul": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:dungeon_guardian": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:eater_of_souls": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:face_monster": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:gastropod": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:glowing_cluckshroom": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:glowing_mooshroom": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:glowing_snail": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:golden_mimic": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:green_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:hallowed_mimic": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:hat_spore_zombie": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:heavenly_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:hell_bat": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:hell_butterfly": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:herpling": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:hungry": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:illuminant_bat": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:inverse_enderman": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:lava_bat": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:lava_slime": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:leech": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:light_lamia": {
+    "lines": [
+      "§a虚与实蓝槽线（S2）：强化蓝槽弹反窗口与回血"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:light_mummy": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:luminous_slime": {
+    "lines": [
+      "§a次元枪连射流（S2）：加快弹药回复速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.18,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:lunatic_cultist_clone": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:magma_snail": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:phantasm_dragon": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:pixie": {
+    "lines": [
+      "§a构造体强攻线（S2）：提升无人机/僚机攻击伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:plantera_hook": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:plantera_tentacle": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:prismatic_lacewing": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:red_devil": {
+    "lines": [
+      "§a次元枪重蓄流（S2）：提升子弹伤害并附带物理护甲穿透"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.06,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:servant_of_cthulhu": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:shadow_mimic": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:sharkron": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:skeleton_commando": {
+    "lines": [
+      "§a火器压制线（S2）：提升弹丸伤害与射速并压低后坐力"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:camera_recoil_multiplier",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:skeleton_sniper": {
+    "lines": [
+      "§a火器穿透狙击（S2）：弹丸穿透 +1，提升弹速与弹丸伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:piercing",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:skeletron_hand": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:skeletron_prime_arm": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:slimer": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:snow_flinx": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:spore_bat": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:spore_skeleton": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:spore_zombie": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:tactical_skeleton": {
+    "lines": [
+      "§a火器多弹丸线（S2）：单发弹丸数 +1 并收束散布"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:projectile_count",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:tainted_ghoul": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:the_destroyer_probe": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:unicorn": {
+    "lines": [
+      "§a浪人迅击线（S2）：强化移速转伤并提高精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 12.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:vile_ghoul": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:wither_bone_serpent": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:wooden_mimic": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "confluence:world_feeder": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:anger_pot": {
+    "lines": [
+      "§a末影系生态（S3）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:angler_fish": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 22 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 22.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:fear_pot": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:sculk_centipede": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:sculk_leech": {
+    "lines": [
+      "§a水系生态（S3）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 17.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:sculk_snapper": {
+    "lines": [
+      "§a火器高阶续航（S3）：吸血弹上限 +1 并加快装填速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:leech",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:shattered": {
+    "lines": [
+      "§a虚与实红槽高阶（S3）：强化切换技爆发并延长红槽增伤窗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:shriek_worm": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:sludge": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "deeperdarker:sorrow_pot": {
+    "lines": [
+      "§a次元枪高阶（S3）：提升子弹伤害并加快射速"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_blacksmith": {
+    "lines": [
+      "§a浪人起步（S0）：提供命中率抵扣并小幅降低剑技架势精力消耗"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_guard": {
+    "lines": [
+      "§a末影系生态（S0）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_innkeeper": {
+    "lines": [
+      "§a土系生态（S0）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_jeweler": {
+    "lines": [
+      "§a火器手感起步（S0）：收束火器弹道散布"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_king": {
+    "lines": [
+      "§a末影系生态（S0）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:dwarf_villager": {
+    "lines": [
+      "§a浪人起步（S0）：提供命中率抵扣并小幅提升剑技蓄力速率"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:golem_mole": {
+    "lines": [
+      "§a火器手感起步（S0）：提升弹速、压低后坐并保留物理破甲"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.04,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:camera_recoil_multiplier",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_blacksmith": {
+    "lines": [
+      "§a虚与实起步（S0）：提供命中率抵扣并小幅缩短切换技冷却"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_guard": {
+    "lines": [
+      "§a土系生态（S0）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_innkeeper": {
+    "lines": [
+      "§a土系生态（S0）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_jeweler": {
+    "lines": [
+      "§a土系生态（S0）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_king": {
+    "lines": [
+      "§a土系生态（S0）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "dwarfs_tyranny:skeleton_dwarf_villager": {
+    "lines": [
+      "§a虚与实起步（S0）：提供命中率抵扣并小幅扩大蓝槽弹反窗口与回血"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "eternal_starlight:astral_golem": {
+    "lines": [
+      "§a机兵过渡（S1）：强化光点护盾上限、冷却并保留韧性穿透"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.055,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "eternal_starlight:boarwarf": {
+    "lines": [
+      "§a末影系生态（S1）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "fdbosses:malkuth_fire_warrior": {
+    "lines": [
+      "§a浪人高阶（S3）：强化力击完美倍率并附带物理护甲穿透"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.06,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "fdbosses:malkuth_ice_warrior": {
+    "lines": [
+      "§a虚与实蓝槽高阶（S3）：强化弹反窗口与回血并缩短切换冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "harsh_encounters:voltaic_seeker": {
+    "lines": [
+      "§a机兵高阶（S3）：强化构造体伤害并缩短护盾冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "harsh_encounters:voltaic_spark": {
+    "lines": [
+      "§a机兵高阶（S3）：强化无人机与构造体输出"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "irons_artifice:illificer": {
+    "lines": [
+      "§a火器手感起步（S0）：提升火器装填速度并降低开火后坐力"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:camera_recoil_multiplier",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "legendary_monsters:fatal_mortar": {
+    "lines": [
+      "§a末影系生态（S3）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "legendary_monsters:spike_bug": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "minecraft:zombie_villager": {
+    "lines": [
+      "§a末影系生态（S0）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:believer": {
+    "lines": [
+      "§a虚与实蓝槽线（S2）：强化蓝槽弹反窗口与回血，并缩短切换冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:believer_villager": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:blacksmith": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:doctor": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:ghastly": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:gilded_golem": {
+    "lines": [
+      "§a光点护盾线（S2）：强化护盾上限、增益构造体伤害并保留物理破甲"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.07,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:guardian": {
+    "lines": [
+      "§a浪人精英（S2）：强化力击完美倍率与迅击移速转伤，并保留韧性穿透"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.07,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:statue_bossunit": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:statue_entity": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "netherman:trader": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:crab": {
+    "lines": [
+      "§a浪人起步（S0）：提供命中率抵扣并小幅降低剑技架势精力消耗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:forgotten": {
+    "lines": [
+      "§a次元枪起步（S0）：提供命中率抵扣并小幅提升射速与蓄力速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:foxhound": {
+    "lines": [
+      "§a机兵起步（S0）：提供命中率抵扣并小幅提升构造体伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:shiba": {
+    "lines": [
+      "§a虚与实起步（S0）：提供命中率抵扣并小幅增幅蓝槽弹反"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:stoneling": {
+    "lines": [
+      "§a次元枪起步（S0）：提供命中率抵扣并小幅加快回弹速度"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:toretoise": {
+    "lines": [
+      "§a末影系生态（S0）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "quark:wraith": {
+    "lines": [
+      "§a末影系生态（S0）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.04,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:decayed_giant": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:decayed_stone_creeper": {
+    "lines": [
+      "§a火器重弹线（S2）：提升弹丸伤害并减弱开火反作用"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:character_blowback",
+        "amount": -0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:desert_rain_frog": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:dustorm": {
+    "lines": [
+      "§a浪人迅击线（S2）：强化移速转伤并降低架势精力消耗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:fluorescence": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:frost_tortoise": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:fumeshroom_thrower": {
+    "lines": [
+      "§a火器机动追踪（S2）：强化弹丸追踪并降低空中射击惩罚"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:seeking",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:in_air_penalty",
+        "amount": -0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:fumeshroom_warrior": {
+    "lines": [
+      "§a浪人力击线（S2）：强化力击完美窗伤害倍率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:gentle_irradiant": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:giant_rat": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:giant_rat_spawn_entity": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:giantrock_golem": {
+    "lines": [
+      "§a光点护盾线（S2）：提升光点护盾上限并保留物理破甲"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.07,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.16,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:greater_dustorm": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:irradiant": {
+    "lines": [
+      "§a次元枪重蓄流（S2）：提升子弹伤害并缩短蓄力时间"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:little_fluorescence": {
+    "lines": [
+      "§a光点护盾线（S2）：缩短光点护盾冷却时间"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:little_walking_fumeshroom": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:minotaur_skeleton": {
+    "lines": [
+      "§a浪人力击线（S2）：强化力击完美窗倍率与剑技蓄力速率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:minotaur_skeleton_crossbower": {
+    "lines": [
+      "§a火器跳弹追踪（S2）：弹丸跳弹 +1 并附带追踪强度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:ricochet",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:seeking",
+        "amount": 0.15,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:radiation_skeleton": {
+    "lines": [
+      "§a火器省弹续航（S2）：降低耗弹概率并加快装填速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:ammo_consume_chance",
+        "amount": -0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:radien": {
+    "lines": [
+      "§a次元枪均衡线（S2）：同时提升子弹伤害与回弹速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:sedisilver_golem": {
+    "lines": [
+      "§a光点护盾线（S2）：强化光点护盾上限、缩短冷却并保留物理破甲"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.07,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:silver_calamity": {
+    "lines": [
+      "§a虚与实红槽线（S2）：延长红槽增伤窗并缩短切换冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:stonecraw_crab": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:tall_tall_tall_tall_tall_walking_fumeshroom": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:tall_walking_fumeshroom": {
+    "lines": [
+      "§a火系生态（S2）：提供命中率抵扣并小幅强化弹幕伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.046,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:vesicabomb": {
+    "lines": [
+      "§a末影系生态（S2）：提供命中率抵扣并小幅强化幻灵伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:vesicabug": {
+    "lines": [
+      "§a构造体强攻线（S2）：强化无人机/僚机伤害并缩短护盾冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:walking_fumeshroom": {
+    "lines": [
+      "§a水系生态（S2）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "radiation_zone_reborn:wasteland_scallop": {
+    "lines": [
+      "§a土系生态（S2）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:blub": {
+    "lines": [
+      "§a次元枪过渡（S1）：提供命中率抵扣并加快回弹速度"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:dark_sniffer": {
+    "lines": [
+      "§a水系生态（S1）：提供命中率抵扣并小幅强化精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 11.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:echo_golem": {
+    "lines": [
+      "§a机兵过渡（S1）：提升构造体伤害与光点护盾上限"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.09,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:nester": {
+    "lines": [
+      "§a机兵过渡（S1）：提升构造体伤害并缩短护盾冷却"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.06,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:nuzzle": {
+    "lines": [
+      "§a虚与实过渡（S1）：提供命中率抵扣并延长红槽增伤窗口"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:pollinator": {
+    "lines": [
+      "§a火器手感过渡（S1）：降低空中射击惩罚并收束散布"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:in_air_penalty",
+        "amount": -0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:scavenger": {
+    "lines": [
+      "§a浪人过渡（S1）：提供命中率抵扣并降低剑技架势精力消耗"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:seedling": {
+    "lines": [
+      "§a次元枪过渡（S1）：提供命中率抵扣并缩短蓄力与射击间隔"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:singer": {
+    "lines": [
+      "§a虚与实过渡（S1）：提供命中率抵扣并缩短切换技冷却"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:slabber": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 14 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 14.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "the_sift:stalker": {
+    "lines": [
+      "§a浪人过渡（S1）：提供命中率抵扣并提升剑技蓄力速率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:amalgam": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:annihilator": {
+    "lines": [
+      "§a火器高阶连射（S3）：单发弹丸 +1、射速提升，§c后坐力小幅增加"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:projectile_count",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:camera_recoil_multiplier",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:bat_horde": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:blad": {
+    "lines": [
+      "§a浪人高阶（S3）：强化力击完美倍率与蓄力速率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:blastray": {
+    "lines": [
+      "§a火器高阶穿透（S3）：弹丸穿透 +1 并提升弹速与伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:piercing",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.18,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:cheetah_horde": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:dashblaze": {
+    "lines": [
+      "§a浪人高阶（S3）：强化迅击移速转伤与剑技蓄力速率"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:eagle_horde": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:hornet_horde": {
+    "lines": [
+      "§a机兵高阶（S3）：提升蜂群与构造体伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:hornete": {
+    "lines": [
+      "§a火器高阶追踪（S3）：弹丸跳弹 +1 并增强追踪强度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:seeking",
+        "amount": 0.2,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:ricochet",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:knightio": {
+    "lines": [
+      "§a浪人高阶（S3）：强化力击完美倍率、降低架势耗精，并保留物理破甲"
+    ],
+    "hit_chance": 0.08,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.085,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:rhino_horde": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:rino": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:tachion": {
+    "lines": [
+      "§a次元枪高阶连射（S3）：缩短射击间隔并加速回弹"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.2,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:tiger_horde": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:tigur": {
+    "lines": [
+      "§a浪人高阶（S3）：强化迅击移速转伤并补充精力回复"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:wither_cradle": {
+    "lines": [
+      "§a火器高阶供弹（S3）：降低耗弹概率并提高射速"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "irons_artifice:ammo_consume_chance",
+        "amount": -0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:wither_princess": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "thedecay:wither_zero": {
+    "lines": [
+      "§a土系生态（S3）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.07,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "twilightforest:adherent": {
+    "lines": [
+      "§a土系生态（S1）：提供命中率抵扣并小幅强化持续伤害"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "twilightforest:harbinger_cube": {
+    "lines": [
+      "§a次元枪过渡（S1）：小幅强化次元枪伤害与回弹速度"
+    ],
+    "hit_chance": 0.1,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  },
+  "wrathofpaimon:castle_spy": {
+    "lines": [
+      "§a轻灵生灵：提供大量照片栏位扩容与命中率抵扣",
+      "§a每秒额外回复 18 精力"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 18.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0
+  }
+}

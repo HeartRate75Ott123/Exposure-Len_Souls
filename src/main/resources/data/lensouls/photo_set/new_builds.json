@@ -1,0 +1,177 @@
+{
+  "cataclysm:deepling_warlock": [
+    "abyss_warden_ray"
+  ],
+  "cataclysm:ignis": [
+    "frostfire_cataclysm"
+  ],
+  "cataclysm:the_harbinger": [
+    "gy_swarm_command"
+  ],
+  "cataclysm:the_prowler": [
+    "gy_swarm_command"
+  ],
+  "confluence:brain_of_cthulhu": [
+    "confluence_prehm_eye"
+  ],
+  "confluence:chaos_elemental": [
+    "confluence_hive_volley"
+  ],
+  "confluence:deerclops": [
+    "confluence_frost_gambit",
+    "frostfire_cataclysm"
+  ],
+  "confluence:demon": [
+    "nether_demon_salvo"
+  ],
+  "confluence:duke_fishron": [
+    "confluence_endgame_tide"
+  ],
+  "confluence:eater_of_worlds": [
+    "confluence_flesh_breaker"
+  ],
+  "confluence:eye_of_cthulhu": [
+    "confluence_prehm_eye"
+  ],
+  "confluence:fire_imp": [
+    "nether_demon_salvo"
+  ],
+  "confluence:hill_of_flesh": [
+    "confluence_flesh_breaker"
+  ],
+  "confluence:hornet": [
+    "confluence_hive_volley"
+  ],
+  "confluence:king_slime": [
+    "confluence_prehm_eye"
+  ],
+  "confluence:lunatic_cultist": [
+    "confluence_endgame_tide"
+  ],
+  "confluence:plantera": [
+    "confluence_endgame_tide"
+  ],
+  "confluence:queen_bee": [
+    "confluence_hive_volley"
+  ],
+  "confluence:retinazer": [
+    "confluence_mech_trio"
+  ],
+  "confluence:skeletron": [
+    "confluence_frost_gambit"
+  ],
+  "confluence:skeletron_prime": [
+    "confluence_mech_trio"
+  ],
+  "confluence:spazmatism": [
+    "confluence_mech_trio"
+  ],
+  "confluence:the_destroyer": [
+    "confluence_mech_trio"
+  ],
+  "confluence:voodoo_demon": [
+    "nether_demon_salvo"
+  ],
+  "confluence:wall_of_flesh": [
+    "confluence_flesh_breaker"
+  ],
+  "deeperdarker:stalker": [
+    "harsh_thunder_switch"
+  ],
+  "dog:devourer_head": [
+    "dog_cosmic_devour"
+  ],
+  "eternal_starlight:freeze": [
+    "confluence_frost_gambit"
+  ],
+  "harsh_encounters:deviser": [
+    "harsh_thunder_switch"
+  ],
+  "harsh_encounters:voltaic_storm_elemental": [
+    "harsh_thunder_switch"
+  ],
+  "legendary_monsters:annihilation_pursuer": [
+    "dog_cosmic_devour"
+  ],
+  "legendary_monsters:the_obliterator": [
+    "dog_cosmic_devour"
+  ],
+  "lensouls:level2_staff_boss": [
+    "lensouls_mirror_echo"
+  ],
+  "lensouls:wen_jing": [
+    "lensouls_mirror_echo"
+  ],
+  "minecraft:blaze": [
+    "nether_demon_salvo"
+  ],
+  "minecraft:ender_dragon": [
+    "thedecay_hero_eclipse"
+  ],
+  "minecraft:ghast": [
+    "spirit_storm_choir"
+  ],
+  "minecraft:guardian": [
+    "abyss_warden_ray"
+  ],
+  "minecraft:iron_golem": [
+    "gy_swarm_command"
+  ],
+  "minecraft:shulker": [
+    "spirit_storm_choir"
+  ],
+  "minecraft:snow_golem": [
+    "frostfire_cataclysm"
+  ],
+  "minecraft:warden": [
+    "abyss_warden_ray"
+  ],
+  "minecraft:witch": [
+    "paimon_imperial_halo"
+  ],
+  "netherman:azazel": [
+    "azazel_crimson_pact"
+  ],
+  "netherman:azazel_human": [
+    "azazel_crimson_pact"
+  ],
+  "netherman:manipulator": [
+    "azazel_crimson_pact"
+  ],
+  "radiation_zone_reborn:decayed_totem": [
+    "radiation_barrage"
+  ],
+  "radiation_zone_reborn:sandstone_wither": [
+    "radiation_barrage"
+  ],
+  "radiation_zone_reborn:wastelands_tyrant": [
+    "radiation_barrage"
+  ],
+  "the_sift:monarch": [
+    "lensouls_mirror_echo"
+  ],
+  "thedecay:black": [
+    "thedecay_hero_eclipse"
+  ],
+  "thedecay:luna": [
+    "thedecay_hero_eclipse"
+  ],
+  "thedecay:mirror_of_rancor": [
+    "thedecay_shadow_thorn"
+  ],
+  "thedecay:sylvaneth": [
+    "thedecay_shadow_thorn"
+  ],
+  "thedecay:the_decay": [
+    "thedecay_shadow_thorn"
+  ],
+  "twilightforest:death_tome": [
+    "spirit_storm_choir"
+  ],
+  "wrathofpaimon:cursed_book": [
+    "paimon_imperial_halo"
+  ],
+  "wrathofpaimon:paimon": [
+    "paimon_imperial_halo"
+  ]
+}

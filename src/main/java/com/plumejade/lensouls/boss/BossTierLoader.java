@@ -53,17 +53,19 @@ public class BossTierLoader {
         put("cataclysm:ender_guardian", 4);
         put("minecraft:ender_dragon", 4);
         put("legendary_monsters:the_obliterator", 4);
-        // 暮色先驱：终局人形 BOSS，配 4 级镜头才能削韧
-        put("lensouls:twilight_harbinger", 4);
     }
 
     private static void put(String id, int tier) {
         TIER_MAP.put(id, tier);
     }
 
-    /** 获取实体的阶层（0 = 无阶层/未知） */
+    /** 获取实体的阶层（0 = 无阶层/未知）：优先读数据包 {@link BossToughnessLoader} */
     public static int getTier(Entity entity) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        return TIER_MAP.getOrDefault(id.toString(), 0);
+        if (id == null) return 0;
+        String key = id.toString();
+        BossToughnessLoader.Entry loaded = BossToughnessLoader.get(key);
+        if (loaded != null && loaded.tier() > 0) return loaded.tier();
+        return TIER_MAP.getOrDefault(key, 0);
     }
 }

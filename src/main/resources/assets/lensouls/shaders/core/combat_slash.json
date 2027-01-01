@@ -1,0 +1,18 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "one",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "lensouls:combat_slash",
+    "fragment": "lensouls:combat_slash",
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat",      "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "CsTime",       "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "CsProgress",   "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "CsPalette",    "type": "float",     "count": 1,  "values": [ 0.0 ] },
+        { "name": "CsIntensity",  "type": "float",     "count": 1,  "values": [ 1.0 ] }
+    ]
+}

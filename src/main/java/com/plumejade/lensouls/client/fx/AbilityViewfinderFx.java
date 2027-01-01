@@ -270,6 +270,8 @@ public final class AbilityViewfinderFx {
             case SOUL_SEVER      -> rgb(0x56357C); // life_kill.png
             case ABILITY_STEAL   -> rgb(0xE130B8); // ability_leech.png（能力窃取：品红 / 粉）
             case WILD_GLIMPSE    -> rgb(0x7C5A34); // wild_glimpse.png
+            case RECORD          -> rgb(0x76B8A6);
+            case INVESTIGATE     -> rgb(0xD6A84B);
         };
     }
 

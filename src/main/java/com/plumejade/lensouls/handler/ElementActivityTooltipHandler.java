@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.handler;
 
+import com.plumejade.lensouls.config.ArmorElementDefenseLoader;
 import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.damage.ElementDamage;
 import com.plumejade.lensouls.util.WeaknessLensPhoto;
@@ -13,11 +14,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.Map;
 
 /**
- * 武器元素活性 tooltip 处理器。
+ * 武器元素活性 + 护甲元素防护 + 融合次数 tooltip 处理器。
  * <p>
- * 等级 = max(物品在 {@code item_element_activity} 数据包里配置的活性,
- * 已装弱点透镜照片提供的 2 级活性)，在 tooltip 末尾添加一行绿色提示，格式如 "§a火 II"。
- * 支持 {@code /reload} 热重载。
+ * 支持 TaCZ 真实 GunId、季沧癸元素融合 NBT、白板抽干提示以及护甲四槽聚合防抗。
  */
 public class ElementActivityTooltipHandler {
 
@@ -26,24 +25,47 @@ public class ElementActivityTooltipHandler {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()) return;
 
-        // 从注册名查活性配置
-        var itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        Map<ElementDamage, Integer> levels = ItemElementActivityLoader.getLevels(itemId);
+        // 1) 武器元素活性（支持 TaCZ GunId 与元素融合）
+        if (ItemElementActivityLoader.isElementDrained(stack)) {
+            event.getToolTip().add(Component.translatable("item.lensouls.element_drained_tooltip")
+                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        } else {
+            var itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            Map<ElementDamage, Integer> levels = ItemElementActivityLoader.getLevels(stack);
+            ElementDamage lens = WeaknessLensPhoto.inspectActive(stack, registryAccess(event)).element();
+            if (!levels.isEmpty() || lens != null) {
+                for (ElementDamage element : ElementDamage.values()) {
+                    if (element == ElementDamage.PROJECTILE) continue;
+                    int level = WeaknessLensPhoto.getActivityLevel(stack, itemId, element);
+                    if (level > 0) {
+                        String elementKey = "element.lensouls." + element.getSerializedName() + ".short";
+                        event.getToolTip().add(Component.translatable("item.lensouls.element_activity_tooltip",
+                                Component.translatable(elementKey),
+                                String.valueOf(level)).copy().withStyle(ChatFormatting.GREEN));
+                    }
+                }
+            }
+        }
 
-        // 装了弱点透镜照片的武器：照片记录的元素按 2 级活性计入（武器自身更高则按自身的）。
-        // 需要注册表做「武器是否还附有摄魂术」判定；玩家缺席（JEI/创造搜索渲染）时退回 tooltip 上下文。
-        ElementDamage lens = WeaknessLensPhoto.inspectActive(stack, registryAccess(event)).element();
-        if ((levels == null || levels.isEmpty()) && lens == null) return;
+        int fusionCount = ItemElementActivityLoader.getFusionCount(stack);
+        if (fusionCount > 0) {
+            event.getToolTip().add(Component.translatable("item.lensouls.element_fusion_count_tooltip",
+                    fusionCount, com.plumejade.lensouls.combat.ElementFusionHelper.MAX_FUSIONS)
+                    .withStyle(ChatFormatting.GOLD));
+        }
 
-        // 按元素顺序添加 tooltip（等级取 max(物品自身活性, 照片提供的 2 级活性)）
-        for (ElementDamage element : ElementDamage.values()) {
-            if (element == ElementDamage.PROJECTILE) continue;
-            int level = WeaknessLensPhoto.getActivityLevel(stack, itemId, element);
-            if (level > 0) {
-                String elementKey = "element.lensouls." + element.getSerializedName() + ".short";
-                event.getToolTip().add(Component.translatable("item.lensouls.element_activity_tooltip",
-                        Component.translatable(elementKey),
-                        String.valueOf(level)).copy().withStyle(ChatFormatting.GREEN));
+        // 2) 护甲元素防护（单件防护等级，四槽位求和）
+        Map<ElementDamage, Integer> defs = ArmorElementDefenseLoader.getPieceLevels(stack);
+        if (!defs.isEmpty()) {
+            for (ElementDamage element : ElementDamage.values()) {
+                if (element == ElementDamage.PROJECTILE) continue;
+                int defLvl = defs.getOrDefault(element, 0);
+                if (defLvl > 0) {
+                    String elementKey = "element.lensouls." + element.getSerializedName() + ".short";
+                    event.getToolTip().add(Component.translatable("item.lensouls.armor_element_defense_tooltip",
+                            Component.translatable(elementKey),
+                            String.valueOf(defLvl)).copy().withStyle(ChatFormatting.AQUA));
+                }
             }
         }
     }

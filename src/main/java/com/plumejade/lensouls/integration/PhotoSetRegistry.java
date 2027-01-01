@@ -396,6 +396,50 @@ public class PhotoSetRegistry {
                         + pct(Double.parseDouble(p[2])) + " 增伤（" + p[3] + " 秒）";
                 case "barrage_trigger" -> "弹幕额外触发 " + p[1] + " 次";
                 case "barrage_dmg" -> "弹幕伤害 ×" + p[1];
+                case "barrage_mutator" -> "弹幕变体：" + mutatorCn(p[1]);
+                case "waive_drawback" -> "豁免 " + entityName(inner.substring(inner.indexOf(':') + 1)) + " 照片的负面词条";
+                case "armor_pen" -> "物理护甲穿透 " + signedPct(Double.parseDouble(p[1]));
+                case "toughness_pen" -> "非物理韧性穿透 " + signedPct(Double.parseDouble(p[1]));
+                case "barrage_slots" -> "弹幕并发上限 " + signedNum(Double.parseDouble(p[1]));
+                case "barrage_stamina_cost" -> "弹幕精力消耗 " + signedPct(Double.parseDouble(p[1]));
+                case "barrage_damage" -> "弹幕伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "dot_damage" -> "持续伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "dot_tick_rate" -> "持续伤害跳频 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_damage" -> "镜魂幻灵伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_duration" -> "镜魂幻灵持续时长 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_cooldown" -> "镜魂冷却 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_max_active" -> "幻灵并发上限 " + signedNum(Double.parseDouble(p[1]));
+                case "phantom_aoe_mult" -> "幻灵入场冲击 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_elem_bonus" -> "幻灵元素活性等级 " + signedNum(Double.parseDouble(p[1]));
+                case "phantom_owner_dmg" -> {
+                    double v = Double.parseDouble(p[1]);
+                    yield "场上有自家幻灵存活时，自身伤害 +" + pct(v > 1.0 ? v / 100.0 : v);
+                }
+                case "phantom_hit_cdr" -> "集火自家幻灵目标时，所有冷却中镜魂缩减 " + p[1] + " 秒（内置冷却 1 秒）";
+                case "phantom_taunt" -> "幻灵入场 " + String.format(java.util.Locale.ROOT, "%.1f", Integer.parseInt(p[1]) / 20.0) + " 秒内强制嘲讽周围非首领敌怪（16 格）";
+                case "phantom_phase2_sync" -> "同源二阶段觉醒：佩戴同源 Boss 照片时直接以二阶段降临（无二阶段则驻场 +20%、入场冲击 +25%）";
+                case "switch_cooldown" -> "虚与实切换冷却 " + signedPct(Double.parseDouble(p[1]));
+                case "switch_skill_damage" -> "虚与实切换技伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "switch_red_duration" -> "虚与实红槽增伤时长 " + signedPct(Double.parseDouble(p[1]));
+                case "switch_parry_bonus" -> "虚与实蓝槽弹反增幅 " + signedPct(Double.parseDouble(p[1]));
+                case "dg_damage" -> "次元枪伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "dg_fire_rate" -> "次元枪射速与蓄力耗时 " + signedPct(Double.parseDouble(p[1]));
+                case "dg_ammo_regen" -> "次元枪回弹速度 " + signedPct(Double.parseDouble(p[1]));
+                case "max_stamina_bonus" -> "最大精力 " + signedNum(Double.parseDouble(p[1]));
+                case "stamina_regen_bonus" -> "精力回复 " + signedNum(Double.parseDouble(p[1]));
+                case "ronin_charge_speed" -> "浪人剑技蓄力速率 " + signedPct(Double.parseDouble(p[1]));
+                case "ronin_perfect_mult" -> "浪人力击完美倍率 " + signedPct(Double.parseDouble(p[1]));
+                case "ronin_speed_damage" -> "浪人迅击移速转伤 " + signedPct(Double.parseDouble(p[1]));
+                case "ronin_stance_cost" -> "浪人架势精力消耗 " + signedPct(Double.parseDouble(p[1]));
+                case "gy_construct_damage" -> "构造体伤害 " + signedPct(Double.parseDouble(p[1]));
+                case "gy_shield_capacity" -> "光点护盾上限 " + signedPct(Double.parseDouble(p[1]));
+                case "gy_shield_cooldown" -> "光点护盾冷却 " + signedPct(Double.parseDouble(p[1]));
+                case "irons_artifice" -> p.length >= 3
+                        ? formatDynamicAttrText("irons_artifice", p[1], Double.parseDouble(p[2]), p.length >= 4 ? p[3] : null)
+                        : inner;
+                case "attr" -> p.length >= 4
+                        ? formatDynamicAttrText(p[1], p[2], Double.parseDouble(p[3]), p.length >= 5 ? p[4] : null)
+                        : inner;
                 default -> inner;
             };
         } catch (Exception e) {
@@ -412,9 +456,33 @@ public class PhotoSetRegistry {
     private static ChatFormatting effectColor(String inner) {
         String[] p = inner.split(":");
         if (p[0].startsWith("immune_")) return ChatFormatting.GREEN;
+        try {
+            if ("irons_artifice".equals(p[0]) && p.length >= 3) {
+                double amt = Double.parseDouble(p[2]);
+                if ("force_auto_fire".equals(p[1])) return amt > 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
+                boolean lowerIsBetter = isLowerBetterIronAttr(p[1]);
+                return (lowerIsBetter ? amt < 0 : amt > 0) ? ChatFormatting.GREEN : ChatFormatting.RED;
+            }
+            if ("attr".equals(p[0]) && p.length >= 4) {
+                double amt = Double.parseDouble(p[3]);
+                if ("irons_artifice".equals(p[1])) {
+                    if ("force_auto_fire".equals(p[2])) return amt > 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
+                    boolean lowerIsBetter = isLowerBetterIronAttr(p[2]);
+                    return (lowerIsBetter ? amt < 0 : amt > 0) ? ChatFormatting.GREEN : ChatFormatting.RED;
+                }
+                return amt >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
+            }
+            if (isLowerBetterLensoulsAttr(p[0]) && p.length >= 2) {
+                return Double.parseDouble(p[1]) <= 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
+            }
+            if (isHigherBetterLensoulsAttr(p[0]) && p.length >= 2) {
+                return Double.parseDouble(p[1]) >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
+            }
+        } catch (NumberFormatException ignored) {}
         return switch (p[0]) {
-            case "dmg_mod", "dmg_taken", "barrage_trigger", "barrage_dmg", "on_hit_effect", "on_hit_suppress",
-                 "dmg_element", "dot_mult" -> ChatFormatting.GREEN;
+            case "dmg_mod", "dmg_taken", "barrage_trigger", "barrage_dmg", "barrage_mutator", "waive_drawback",
+                 "on_hit_effect", "on_hit_suppress", "dmg_element", "dot_mult",
+                 "phantom_owner_dmg", "phantom_hit_cdr", "phantom_taunt", "phantom_phase2_sync" -> ChatFormatting.GREEN;
             case "maxhp", "armor", "kb_resist", "immune", "dodge", "death_revive" -> ChatFormatting.GREEN;
             case "speed", "speed_mult", "env", "infusion_boost", "elem_activity" -> ChatFormatting.BLUE;
             case "convert_eff", "convert_heal", "convert_buff" -> ChatFormatting.DARK_PURPLE;
@@ -422,8 +490,115 @@ public class PhotoSetRegistry {
         };
     }
 
+    private static boolean isLowerBetterLensoulsAttr(String key) {
+        return switch (key) {
+            case "phantom_cooldown", "switch_cooldown", "barrage_stamina_cost",
+                 "ronin_stance_cost", "gy_shield_cooldown", "dg_fire_rate" -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isHigherBetterLensoulsAttr(String key) {
+        return switch (key) {
+            case "armor_pen", "toughness_pen", "barrage_slots", "barrage_damage",
+                 "dot_damage", "dot_tick_rate", "phantom_damage", "phantom_duration",
+                 "phantom_max_active", "phantom_aoe_mult", "phantom_elem_bonus",
+                 "switch_skill_damage", "switch_red_duration", "switch_parry_bonus",
+                 "dg_damage", "dg_ammo_regen", "max_stamina_bonus", "stamina_regen_bonus",
+                 "ronin_charge_speed", "ronin_perfect_mult", "ronin_speed_damage",
+                 "gy_construct_damage", "gy_shield_capacity" -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isLowerBetterIronAttr(String path) {
+        return switch (path) {
+            case "spread", "camera_recoil_multiplier", "in_air_penalty",
+                 "ammo_consume_chance", "character_blowback" -> true;
+            default -> false;
+        };
+    }
+
+    private static String formatDynamicAttrText(String ns, String path, double amount, String opStr) {
+        if ("irons_artifice".equals(ns) && "force_auto_fire".equals(path)) {
+            return amount > 0 ? "火器强制开启全自动开火" : "火器关闭强制全自动开火";
+        }
+        String name;
+        if ("irons_artifice".equals(ns)) {
+            name = ironAttrCn(path);
+        } else {
+            ResourceLocation rl = ResourceLocation.tryParse(ns + ":" + path);
+            var holderOpt = rl != null ? BuiltInRegistries.ATTRIBUTE.getHolder(rl) : java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.entity.ai.attributes.Attribute>>empty();
+            name = holderOpt.map(h -> Component.translatable(h.value().getDescriptionId()).getString())
+                    .orElse(ns + ":" + path);
+        }
+        boolean isAdd = opStr != null
+                ? ("add".equalsIgnoreCase(opStr) || "add_value".equalsIgnoreCase(opStr))
+                : ("irons_artifice".equals(ns) && isIronAddValueDefault(path));
+        return name + " " + (isAdd ? signedNum(amount) : signedPct(amount));
+    }
+
+    private static boolean isIronAddValueDefault(String path) {
+        return switch (path) {
+            case "projectile_count", "piercing", "ricochet", "leech", "force_auto_fire", "breaks_blocks" -> true;
+            default -> false;
+        };
+    }
+
+    private static String ironAttrCn(String path) {
+        return switch (path) {
+            case "reload_speed_multiplier" -> "火器装填速度";
+            case "fire_rate" -> "火器射速";
+            case "camera_recoil_multiplier" -> "火器后坐力";
+            case "spread" -> "火器散布";
+            case "in_air_penalty" -> "火器空中射击惩罚";
+            case "character_blowback" -> "火器开火击退反作用";
+            case "damage" -> "火器弹丸伤害";
+            case "projectile_count" -> "火器单发弹丸数";
+            case "ammo_consume_chance" -> "火器耗弹概率";
+            case "bullet_speed" -> "火器弹速";
+            case "piercing" -> "火器弹丸穿透";
+            case "ricochet" -> "火器弹丸跳弹";
+            case "seeking" -> "火器弹丸追踪强度";
+            case "leech" -> "火器吸血弹上限";
+            case "force_auto_fire" -> "火器强制全自动开火";
+            default -> "irons_artifice:" + path;
+        };
+    }
+
+    private static String mutatorCn(String id) {
+        return switch (id) {
+            case "split_fan" -> "扇形分裂";
+            case "homing_lock" -> "追踪锁定";
+            case "ricochet" -> "弹道跳弹";
+            case "orbital_guard" -> "环绕护卫";
+            case "echo_aftershock" -> "余震回响";
+            case "overcharge" -> "过载增幅";
+            case "siphon_stamina" -> "吸精回复";
+            case "focus_volley" -> "聚焦齐射";
+            case "elemental_imbue" -> "元素附魔";
+            case "frostfire_fusion" -> "霜焰共鸣";
+            case "switch_salvo" -> "切换齐射";
+            case "counter_riposte" -> "弹反破招";
+            default -> id;
+        };
+    }
+
     private static String pct(double x) {
         return ((int) Math.round(x * 100)) + "%";
+    }
+
+    private static String signedPct(double x) {
+        int v = (int) Math.round(x * 100);
+        return (v >= 0 ? "+" : "") + v + "%";
+    }
+
+    private static String signedNum(double x) {
+        if (Math.abs(x - Math.rint(x)) < 1e-6) {
+            long v = Math.round(x);
+            return (v >= 0 ? "+" : "") + v;
+        }
+        return String.format(java.util.Locale.ROOT, "%+.2f", x);
     }
 
     /** dmg_element 的四类伤害中文名 */

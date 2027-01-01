@@ -35,7 +35,7 @@ public abstract class GunBowAnimationMixin {
 
         // 次元枪：用动态蓄力时长作为除数
         if (stack.getItem() instanceof DimensionalGunItem gun) {
-            return Math.max(gun.getChargeTicks(stack), 1);
+            return Math.max(gun.getChargeTicks(stack, player), 1);
         }
         // 引力枪：0.3s = 6 ticks
         if (stack.getItem() instanceof GravityGunItem) {

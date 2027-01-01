@@ -63,24 +63,35 @@ public class BossToughnessManager {
 
     // ========== 韧性数据 API ==========
 
-    /** 注册实体为 BOSS（由外部识别 BOSS 后调用） */
+    /** 注册实体为 BOSS（由外部识别 BOSS 后调用；多体节/部件自动解析至根 Boss） */
     public BossToughnessData register(LivingEntity entity) {
+        entity = BossPartGroupResolver.resolveRootLiving(entity);
         BossToughnessData data = new BossToughnessData(computeRequiredHits(entity));
         data.setRecoveryFromSeconds(Config.TOUGH_RECOVERY_SECONDS.get());
         dataMap.put(entity.getUUID(), data);
         return data;
     }
 
+    /** 教学靶桩专用：以较低的指定削韧次数注册并立即同步韧性条。 */
+    public BossToughnessData registerTrainingDummy(LivingEntity entity, int requiredHits) {
+        entity = BossPartGroupResolver.resolveRootLiving(entity);
+        BossToughnessData data = new BossToughnessData(Math.max(1, requiredHits));
+        data.setRecoveryFromSeconds(Config.TOUGH_RECOVERY_SECONDS.get());
+        dataMap.put(entity.getUUID(), data);
+        broadcastToughness(entity);
+        return data;
+    }
+
     /** 获取实体的韧性数据，没有则返回 null */
     public BossToughnessData get(LivingEntity entity) {
-        if (dataMap.isEmpty()) return null;
-        return dataMap.get(entity.getUUID());
+        if (dataMap.isEmpty() || entity == null) return null;
+        return dataMap.get(BossPartGroupResolver.resolveRootLiving(entity).getUUID());
     }
 
     /** 实体是否有韧性数据 */
     public boolean has(LivingEntity entity) {
-        if (dataMap.isEmpty()) return false;
-        return dataMap.containsKey(entity.getUUID());
+        if (dataMap.isEmpty() || entity == null) return false;
+        return dataMap.containsKey(BossPartGroupResolver.resolveRootLiving(entity).getUUID());
     }
 
     /** 移除实体的韧性数据（实体死亡/卸载时） */
@@ -131,6 +142,7 @@ public class BossToughnessManager {
     public HitResult hitEx(LivingEntity entity, @javax.annotation.Nullable net.minecraft.server.level.ServerPlayer player,
                            boolean vitalStrike) {
         if (entity == null || entity.level() == null) return new HitResult(null, false);
+        entity = BossPartGroupResolver.resolveRootLiving(entity);
         BossToughnessData data = dataMap.get(entity.getUUID());
         if (data == null) return new HitResult(null, false);
 
@@ -216,6 +228,9 @@ public class BossToughnessManager {
         if (isBroken) {
             onToughnessBroken(entity, data, player);
         }
+        if (player != null && actuallyHit && (goldFactor > 0.05f || isBroken)) {
+            com.plumejade.lensouls.combat.CounterRiposteTracker.grant(player, 100);
+        }
         broadcastToughness(entity);
         return new HitResult(data, dealt);
     }
@@ -233,9 +248,12 @@ public class BossToughnessManager {
         }
         // 时停中破韧并存：全局冻结不解除，视觉由 resolveState 优先级（STUNNED > FROZEN）自动接管
         data.setStunTicks(stunTicks);
+        // 破刹奖赏窗：清空浓雾激增热量
+        MistHealSoftCapHandler.clearSurgeHeat(entity);
 
-        // 定身由「暂停实体刻」接管（BossStunTickMixin：AI/重力/移动全停），
-        // 无需迟缓 255；暂停期间实体刻不走，效果时长也会冻结，故不再施加任何效果
+        // 定身由「暂停实体刻」接管（BossStunTickMixin：AI/重力/移动全停）；
+        // 先快照原始 noGravity / noPhysics，防止汇流飞行 Boss 与神明吞噬者解除定身后坠地。
+        data.captureOriginalPhysics(entity);
         entity.setNoGravity(true);
 
     }
@@ -245,8 +263,8 @@ public class BossToughnessManager {
         BossToughnessData data = dataMap.get(entity.getUUID());
         if (data == null || !data.isBroken()) return;
 
-        // 解除定身：恢复重力（暂停实体刻期间重力不结算，解除后恢复正常）
-        entity.setNoGravity(false);
+        // 解除定身：按进入定身前的原值恢复重力与穿墙标志
+        data.restoreOriginalPhysics(entity);
 
         data.onStunEnd();
 

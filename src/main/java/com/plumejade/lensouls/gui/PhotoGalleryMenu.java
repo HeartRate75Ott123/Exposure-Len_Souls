@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.gui;
 
+import com.plumejade.lensouls.combat.TierSuppressionHandler;
 import com.plumejade.lensouls.photogallery.PhotoGalleryAttachments;
 import com.plumejade.lensouls.photogallery.PhotoGalleryData;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,9 +35,10 @@ public class PhotoGalleryMenu extends AbstractContainerMenu {
 
     private static final int DATA_RULE = 0;
     private static final int DATA_REVISION = 1;
+    private static final int DATA_STAGE = 2;
 
     private final Player player;
-    private final ContainerData data = new SimpleContainerData(2);
+    private final ContainerData data = new SimpleContainerData(3);
 
     public PhotoGalleryMenu(int id, Inventory playerInventory) {
         super(ModMenus.PHOTO_GALLERY.get(), id);
@@ -50,6 +52,7 @@ public class PhotoGalleryMenu extends AbstractContainerMenu {
         PhotoGalleryData gallery = PhotoGalleryAttachments.get(this.player);
         this.data.set(DATA_RULE, gallery.clickRule().ordinal());
         this.data.set(DATA_REVISION, gallery.revision());
+        this.data.set(DATA_STAGE, TierSuppressionHandler.unlockedStage(this.player));
         this.addDataSlots(this.data);
     }
 
@@ -66,6 +69,11 @@ public class PhotoGalleryMenu extends AbstractContainerMenu {
         return this.data.get(DATA_REVISION);
     }
 
+    /** 双端可读的玩家当前已解锁战斗阶段（1..5）。 */
+    public int unlockedStage() {
+        return Math.max(1, Math.min(5, this.data.get(DATA_STAGE)));
+    }
+
     /**
      * 服务端每 tick 都会调（以及开屏时 {@code addSlotListener} 调一次）：
      * 把附件里的规则/版本号对齐到 ContainerData，变化随这次广播一起下发。
@@ -76,6 +84,7 @@ public class PhotoGalleryMenu extends AbstractContainerMenu {
             PhotoGalleryData gallery = PhotoGalleryAttachments.get(this.player);
             this.data.set(DATA_RULE, gallery.clickRule().ordinal());
             this.data.set(DATA_REVISION, gallery.revision());
+            this.data.set(DATA_STAGE, TierSuppressionHandler.unlockedStage(this.player));
         }
         super.broadcastChanges();
     }

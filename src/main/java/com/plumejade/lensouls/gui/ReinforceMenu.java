@@ -161,6 +161,37 @@ public class ReinforceMenu extends AbstractContainerMenu {
         this.player.displayClientMessage(Component.translatable(translationKey), true);
     }
 
+    // ========== 元素融合结算 ==========
+
+    /** 教学关监听钩子：元素融合成功时回调 */
+    public static java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> trainingFusionHook = null;
+
+    /** 服务端：处理客户端的元素融合请求（基底与副武器均校验后免费执行，副武器保留并抽干为白板）。 */
+    public void onElementFuseRequest(int baseSlot, int donorSlot) {
+        if (this.player.level().isClientSide) return;
+        if (baseSlot < 0 || baseSlot >= PLAYER_SLOTS || donorSlot < 0 || donorSlot >= PLAYER_SLOTS || baseSlot == donorSlot) {
+            feedback("message.lensouls.fusion.invalid_stack");
+            return;
+        }
+        ItemStack base = this.player.getInventory().getItem(baseSlot);
+        ItemStack donor = this.player.getInventory().getItem(donorSlot);
+        var check = com.plumejade.lensouls.combat.ElementFusionHelper.canFuse(base, donor);
+        if (!check.ok()) {
+            feedback(check.reasonKey());
+            return;
+        }
+        if (!com.plumejade.lensouls.combat.ElementFusionHelper.performFuse(base, donor)) {
+            feedback("message.lensouls.fusion.no_upgrade");
+            return;
+        }
+        this.player.getInventory().setChanged();
+        this.broadcastChanges();
+        if (trainingFusionHook != null && this.player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            trainingFusionHook.accept(sp);
+        }
+        feedback("gui.lensouls.fusion.done");
+    }
+
     // ========== 同步 ==========
 
     @Override

@@ -1,0 +1,2835 @@
+{
+  "batch": "0",
+  "auditor": "DeepSeek",
+  "root": "E:\\volans\\Documents\\GitHub\\lensouls",
+  "repo": "E:\\volans\\Documents\\GitHub\\lensouls\\lensouls-template-1.21.1",
+  "instance": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer",
+  "rerun_command": "python docs/流程改写/DeepSeek/scan.py --root E:/volans/Documents/GitHub/lensouls --out docs/流程改写/DeepSeek",
+  "script": {
+    "path": "docs/流程改写/DeepSeek/scan.py",
+    "sha256": "2c24c2af9bf8dae83da9076d8192eb5bdacc8b6903cc5e1afa016e10e9724c13"
+  },
+  "git": {
+    "head": "b9c89cf6c5f8f29f2e89991b72da58789bdc13f2",
+    "status_porcelain_filtered": [
+      " M docs/流程重做.md",
+      " M docs/独特武装·EA16离线验收摘要.md",
+      " M docs/长期开发规划.md",
+      " M gradle.properties",
+      " M src/main/java/com/plumejade/lensouls/LenSoulsClient.java",
+      " M src/main/java/com/plumejade/lensouls/client/menu/ScreenTransition.java",
+      " M src/main/java/com/plumejade/lensouls/client/menu/WandererTitle.java",
+      " M src/main/java/com/plumejade/lensouls/entity/Level2StaffBossEntity.java",
+      " M src/main/resources/lensouls.mixins.json",
+      "?? docs/流程改写/GPT/nodes.csv",
+      "?? docs/流程改写/GPT/待决项.md",
+      "?? docs/流程改写/GPT/输入指纹.csv",
+      "?? docs/流程改写/GPT/首单契约.md",
+      "?? docs/流程改写/Gemini/entrances.csv",
+      "?? docs/流程改写/Gemini/待核.md",
+      "?? docs/流程改写/Gemini/首单与Sift.md",
+      "?? docs/流程改写/启动指令与交接.md",
+      "?? docs/流程改写/验收表.md",
+      "?? docs/流程改写执行方案.md",
+      "?? docs/长期规划细化清单.md",
+      "?? docs/首领制作与验收规范.md",
+      "M docs/AGENTS-索引与纠正清单.md"
+    ],
+    "diff_stat": "docs/AGENTS-索引与纠正清单.md                      |  1 +\n docs/流程重做.md                                   |  4 +--\n docs/独特武装·EA16离线验收摘要.md                  | 20 ++++++-------\n docs/长期开发规划.md                               | 24 +++++++++-------\n gradle.properties                                  |  2 +-\n .../com/plumejade/lensouls/LenSoulsClient.java     |  2 +-\n .../lensouls/client/menu/ScreenTransition.java     |  2 +-\n .../lensouls/client/menu/WandererTitle.java        |  2 +-\n .../lensouls/entity/Level2StaffBossEntity.java     | 33 ++++++++++++++++------\n src/main/resources/lensouls.mixins.json            | 10 -------\n 10 files changed, 56 insertions(+), 44 deletions(-)",
+    "mod_version": "1.8.376"
+  },
+  "files": [
+    {
+      "role": "copysoul_filter",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+      "bytes": 2656,
+      "sha256": "069042f4baaf8024a25a6cc0de6f43f14f227bf340803c80d7667d8ec2620147"
+    },
+    {
+      "role": "copysoul_filter",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_whitelist.json",
+      "bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2"
+    },
+    {
+      "role": "copysoul_filter",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_blacklist.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "role": "copysoul_filter",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_whitelist.json",
+      "bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/beyonddimensions/recipe/net_restocker_item.json",
+      "bytes": 501,
+      "sha256": "b5e449d233c8bb565ed3fce8bb74c72eaff6bdbe2e233f92eb750f7bb298a14d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/block_factorys_bosses/weapon_attributes/ice_gauntlet.json",
+      "bytes": 37,
+      "sha256": "7cd92c35aedf6a71ec9f4ca3b65bd443161a70e8753716c70298e4f6d6695818"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/adaptable.json",
+      "bytes": 241,
+      "sha256": "9faec9d03343a374300a04f96d3dcecdae6f411f74a0f62c9b076eb0c39a3bc6"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/dampening.json",
+      "bytes": 145,
+      "sha256": "5e99f3619d89283535e79d0bebf1015ea4d4e89add44ee2be305ee5512deb697"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/desecrating.json",
+      "bytes": 147,
+      "sha256": "c6d3a81137d4961f48a0e598217718dc1e552afaccbc4e57a28d96e27d1a3985"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/infested.json",
+      "bytes": 143,
+      "sha256": "1bc7853de436b8b41451fb6bf24fd0ea418fd8df9e237f1085d7c8eabb0afdf6"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/magnetic.json",
+      "bytes": 139,
+      "sha256": "8d295dd6b95598c40a34a20cdde76e6bd5676606f37e9fe946c6b3ffe1afc091"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/molten.json",
+      "bytes": 141,
+      "sha256": "7bc27273d5e98de84bd21aad8e605eec2604d5b061b06c3a5f67f57719b342f2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/plagued.json",
+      "bytes": 137,
+      "sha256": "028332771b4346a3aa7a036fd8a41820f39e706af483f432405365e3f5c02b5c"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/reflective.json",
+      "bytes": 144,
+      "sha256": "0cb4953f138bc2f359b8cc35e41abbcc3378dd66861f28d6d46d977f4c1b1be7"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/champions/affix_setting/shielding.json",
+      "bytes": 144,
+      "sha256": "d2b1e40a9ba61ff9913f96da6c5dfeb4259e27ce5a53892feb48270e801cea00"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_black.json",
+      "bytes": 277,
+      "sha256": "edf76927badb2a07bf2bacbc0e52fa881bce0d30d36518a2c753054cce288c8e"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_blue.json",
+      "bytes": 275,
+      "sha256": "06e0394596e193d8f849b026428b3b887b65bbc8607b37b23ab3cd05b771efd3"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_brown.json",
+      "bytes": 277,
+      "sha256": "dc227caab112a1ad09896e031a218520237276476a9ebcb94f64b6f0df115278"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_cyan.json",
+      "bytes": 275,
+      "sha256": "5614f11dc179488e62c39c0ba25dbfcc1903223f43bd02b79c09bb457c3e25c9"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_gray.json",
+      "bytes": 275,
+      "sha256": "a9801b382e1abb7442a17e741581869621040b3cf5176a1f2b5a68f35d083f5a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_green.json",
+      "bytes": 277,
+      "sha256": "40c5ea7a37691ea3766e1558d9435e83b61063a93aa3198d6262facd14e03f56"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_light_blue.json",
+      "bytes": 287,
+      "sha256": "a2ba569f133d8bd0325408e2ec113b04fa3852ad27bc6746b97ae682875ec272"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_light_gray.json",
+      "bytes": 287,
+      "sha256": "8e676023bc86d0010b4b30038580d01d706074919dd5ba13bf13fd8b77cf8ba2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_lime.json",
+      "bytes": 275,
+      "sha256": "ad7d717352766115f2d30a3f6d2843740cc6ea0cff2d8b1f98ce7913e7f7c3d2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_magenta.json",
+      "bytes": 281,
+      "sha256": "646c80eed822f0f8f5b1569993f4de7d050b402e3766dbe989dd9e33970c1f39"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_orange.json",
+      "bytes": 279,
+      "sha256": "cb75858c4ae23d88013eff645c3daba58ba75b3607c93cc85759985a8b26d2f1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_pink.json",
+      "bytes": 275,
+      "sha256": "cdac32b2f7616137a89ef0ba5ad4e8a11b8d1e2f0ebf8475146c405aa586e384"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_purple.json",
+      "bytes": 279,
+      "sha256": "8b8007a60b3eacca58fd66fad8278a7c7172b92491fd8ed16f2b7f37db478c29"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_red.json",
+      "bytes": 273,
+      "sha256": "627b5ae7ba2f103cb03fe59daf3e145ea05add9d5d2c61299979633f67fcf646"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_white.json",
+      "bytes": 277,
+      "sha256": "d50087e680346a7c0a205f401da29a1a2c68c1538d305eaf442be4c71fd58f21"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/comforts/recipe/sleeping_bag_yellow.json",
+      "bytes": 279,
+      "sha256": "59dd983e7f0d9f943dcf21304dfeface7f00889a958e456adc9696f3dd3e658e"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/custom_building/custom_building/blueprint/sakura_cottage.json",
+      "bytes": 295,
+      "sha256": "92ef80d74759a7dd49beff046aa1fea925203f1166b35411a08fcf375ca5863c"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/deeperdarker/recipe/bloom_chest_boat.json",
+      "bytes": 362,
+      "sha256": "636e5e7385fda6a9b238f783ae6ae7897b9a20e98e671cdf05ab3c5563a0c73e"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/deeperdarker/recipe/echo_chest_boat.json",
+      "bytes": 360,
+      "sha256": "206103930fc09effb3d6038f49d5f83bf1fa01d6f52a7a3a3bfb3d20bdbdb96b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/enchantment_custom_table/recipe/enchantment_conversion_table.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/banyin_chest_boat.json",
+      "bytes": 374,
+      "sha256": "6a0626d8ef0f0bef4ffb3ea902094e5e9ee63552e487c1e6aaf621dafa9372b8"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/golem_steel_crate.json",
+      "bytes": 508,
+      "sha256": "18a88b76555cba61a8ff5630cd997de177fb713690203baa1a0d9b1700556b1f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/jinglestem_chest_raft.json",
+      "bytes": 382,
+      "sha256": "4f1db2492f5925c2c5e8ffa6a64a8d9f977538106fa7450f581239b6186932bd"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/lunar_chest_boat.json",
+      "bytes": 372,
+      "sha256": "e98d2010d39dbd5ae7b01dab7f9e20f1369719097ea515f1b65cb6facb4e0a90"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/northland_chest_boat.json",
+      "bytes": 380,
+      "sha256": "13295bae041f3fb72be64732d86ccfae07102f1371fa2d9286b6d61d16d79555"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/scarlet_chest_boat.json",
+      "bytes": 376,
+      "sha256": "4ffbe8dbe2a0df6b16b2663fbab5fc9392d13d6034e380a121afa9e1046dff8f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/eternal_starlight/recipe/torreya_chest_boat.json",
+      "bytes": 376,
+      "sha256": "cd02941a03fbdfc955db1a12b073b58acee674d071e563d50b2de850d1b3508a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/gytrinket/gytrinket/item_definitions/photo_wanderer_migration.json",
+      "bytes": 168960,
+      "sha256": "3741a2b429759b944e6acf9ab535ec12756eb4ef3fe6ea572d0c8edc35e25e89"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/harsh_encounters/advancement/harsh_encounters_advancement.json",
+      "bytes": 513,
+      "sha256": "d2c0ff57c572ac4e0968ca4b08af24e365e7281e6ce6e1fe4f0e7ffdb7225332"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/kaleidoscope_cookery/recipe/fruit_basket.json",
+      "bytes": 458,
+      "sha256": "e553a7ec83b16851115b9e1c1df18deff13607ec947479abb779466b090a95f7"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/1stage.json",
+      "bytes": 683,
+      "sha256": "dbd939c288d76c3c7de75a28dbb2ce92e7555a6a32e49c0043e15e19463acbc4"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/2stage.json",
+      "bytes": 376,
+      "sha256": "c6a4e92705a4b7572186f84166013615797d368a85db65eadf5e79d6f15c1eb7"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/3stage.json",
+      "bytes": 540,
+      "sha256": "cf8e9565b7e76e27490c081a8be4cd7eeaa185375f82aabd565703df88581a7d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/4stage.json",
+      "bytes": 747,
+      "sha256": "9cf358e3f2075bcdc0d3fd7a446585f849291fb353e100416d388fbe8b2a59fe"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/all_mobs.json",
+      "bytes": 14037,
+      "sha256": "47d6841b1ca810eb04d405ff5e200204bc596ae75cf7f8c5bf2837f2b2c9435a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/archaion.json",
+      "bytes": 524,
+      "sha256": "47ac9b3057aa5d8f2704020e63fb9d640411d76fdf745d9d617b759392b200be"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/attacker_element/no_tier.json",
+      "bytes": 1182,
+      "sha256": "6bf165b3d33f7c1cf60da7dade1db56dc8d0d49f773f5df4268cd459e59cbef1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+      "bytes": 2656,
+      "sha256": "069042f4baaf8024a25a6cc0de6f43f14f227bf340803c80d7667d8ec2620147"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_whitelist.json",
+      "bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_blacklist.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/drop_whitelist.json",
+      "bytes": 8,
+      "sha256": "9355d514e0d0851375d5a6d64ef8e308a5855fcb67704a63f3a9f73c77e9d8b2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/damage_type_element/example.json",
+      "bytes": 169,
+      "sha256": "3e2bb727a6a465927fa1c5b65694081e04d95f69f7a535ddfd0c17e3b5d3dd48"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/1tier.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/2tier.json",
+      "bytes": 68,
+      "sha256": "8b357bf2c25cbba20f0bc402bd06e2b8df27334f879c93b3abdd6f532941c914"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/3tier.json",
+      "bytes": 506,
+      "sha256": "a67958740eda7167f73e2009c40729571df982de4d7fc2f83afc2b915ecfa3b3"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/4tier.json",
+      "bytes": 311,
+      "sha256": "a9ca6dcb294557d7304cbc049004ae83feccc0dd14dffedcb68637184f642819"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/5tier.json",
+      "bytes": 268,
+      "sha256": "988fb7d830a212c1db4ce38c838a3c348daa90b073fe0c7507a23027df3c725b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/6tier.json",
+      "bytes": 138,
+      "sha256": "bcdf7b0950b29856d3b9b50428a34fe456e2e5b554c3421c30cc064aa875a908"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/7tier.json",
+      "bytes": 385,
+      "sha256": "b48e0daca1ecf1b3f78ad1ba77d3fe225c9b3fba2a2b1e1e02e7cf610963be7b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/8tier.json",
+      "bytes": 524,
+      "sha256": "1066849c94331ca6552c41c0599f1c21666a18ade9287cc77026f1e0a7091975"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/9tier.json",
+      "bytes": 567,
+      "sha256": "be12c262ccb60258d055dea2fc1cd859a610cf9545027abc7d06190fa9de6e11"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/all_mobs.json",
+      "bytes": 9977,
+      "sha256": "417ada7ce40dfabeced77ce5d0c7319511ea9a5a1e09a9dfbf697ba702ef2545"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/archaion.json",
+      "bytes": 363,
+      "sha256": "797c3c41a92c577536b9b0a7278c2c16862e6248410f7eb64514668056490398"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/no_tier.json",
+      "bytes": 875,
+      "sha256": "326e57b20245be89fd1441e263f5af829ae40a4eac1716bd2e8be415745fa529"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/entity_weakness/player.json",
+      "bytes": 253,
+      "sha256": "5039559a8e32b4d3f0454b6507903c50c1e288fbacfae53b1c7deaaf3e55e4a9"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/1tier.json",
+      "bytes": 410,
+      "sha256": "d74ad15c1f6ed1ed0c89c75ac2b6e4ec334fc18923b66175a23f106879ed8299"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/2tier.json",
+      "bytes": 1167,
+      "sha256": "41ba31e282afc0f9426e67fa116876b8d67fd7fb366efec7f8b4abcb54ff3651"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/3tier.json",
+      "bytes": 1436,
+      "sha256": "43d8cc445dce78d5198a75439e3e892c6bee52a5e2fbb3695e6a06d5c6f54b05"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/4tier.json",
+      "bytes": 1188,
+      "sha256": "6dfcbf6c1e696cdab756624b0aa7e030545c48d574f871d11fe974720e420fcd"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/5tier.json",
+      "bytes": 1257,
+      "sha256": "7c81126e446f5c6c314d34538f23695975180bbe88629a2dba061f5ba74a3d9b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/6tier.json",
+      "bytes": 797,
+      "sha256": "db78edb8404a58217f14508f325732bc1bcb41458de949ada988e0f749fe8121"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/7tier.json",
+      "bytes": 740,
+      "sha256": "510e9f28de6599d18c7a80a41467ed666782583dcccb95be6bf58b01da2e94b2"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/8tier.json",
+      "bytes": 925,
+      "sha256": "aead72a8e780a98c8b6d45d16327ccc77034414b32f342e2e043de9ca65c157b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/9tier.json",
+      "bytes": 1521,
+      "sha256": "2e90606407764878028b9496991bb055292bbd412f8fda3836e0c2305e0ece52"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/archaion.json",
+      "bytes": 219,
+      "sha256": "7c5a50c4a649df0976ece954bd07b6f064b74df1993e1ac284b0217af9debe53"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/l2.json",
+      "bytes": 2564,
+      "sha256": "0c2b62d7911432ebf1ba0ee7c58f882465bdfc1261a416f1f78f099fbc5800d1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/staff.json",
+      "bytes": 1455,
+      "sha256": "b33f1455be83320c0fe5a52d5a60ddc97b6221993f4acddf005955ce4bece7eb"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json",
+      "bytes": 239,
+      "sha256": "300a7614357ae7b7f918bd9d2398ba163a4f1027371248f420e5a4c2b6dcc7c1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/materials.json",
+      "bytes": 1435,
+      "sha256": "a9a37341f1e09602dfc2c160f72b1dfaa5f825f16b4860ae2851a3ef8384f97b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/staff_item/staffs.json",
+      "bytes": 524,
+      "sha256": "7adb5c934916795737eba76aaefd255d1e69b0b6081a75c85d0fe29d57995e0d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_desert_house.json",
+      "bytes": 915,
+      "sha256": "22ec73056bc16bbaac55865da335a87f9ae1becca5e9773c423aadcd592b1a80"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_plains_house.json",
+      "bytes": 915,
+      "sha256": "237cd1b242d7e1d05f14bc29d1f322cc2c7f720666192f614f74c659c047a0ba"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_savanna_house.json",
+      "bytes": 916,
+      "sha256": "16e6c8f1d1f07c989bdf7e2953d40c51d0868ec2ce2c58f9657c9a2ff4a45a7f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_snowy_house.json",
+      "bytes": 914,
+      "sha256": "90886ef5240d219df8bfe8d2b5e5e2f1977c0b4d20902ebbe8bf743d558845d8"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/loot_table/chests/village/village_taiga_house.json",
+      "bytes": 914,
+      "sha256": "5d5954b7c12bae8827c9225410b4bab9d1ad1b3612b442490bdeebdb7537fc4f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.armor.json",
+      "bytes": 335,
+      "sha256": "f764f7e00da9a5c786bd9580e00031fc4ed4e7ad217ad78c138f9d1eab7cd47a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.armor_toughness.json",
+      "bytes": 345,
+      "sha256": "6c8bb39b8f5c1d40d35effb4ccd283fd0608dc9ecae59b83bea94d6761bdfc9d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.attack_damage.json",
+      "bytes": 356,
+      "sha256": "1398eedab240a09b63eb80f7f534f8649fa9ff3b9117764483a8b5a94bc076a0"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.knockback_resistance.json",
+      "bytes": 352,
+      "sha256": "04a2b0ccc6ba6d8b39c4f75629d2cd171bba2b18874c1faeae806ceebe31953b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/minecraft/modifier_setting/generic.max_health.json",
+      "bytes": 350,
+      "sha256": "f2cce466137a0d2160901178fbe4a01edc3dd017582feea8f9cae971f0c7e87d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/advancement/first_welcome.json",
+      "bytes": 216,
+      "sha256": "b23711cecb11971802bbcb18bb1dcffdfb3f2b648f52cd046ae595a368c92437"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/lang/en_us.json",
+      "bytes": 181,
+      "sha256": "839f35df7f5bcc84d0f10c97748eef0d67595cbc1b058476989b2ec4ea8b6cd6"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/lang/zh_cn.json",
+      "bytes": 177,
+      "sha256": "9a5de190c2eb057b48a1e1d24bf15ca94c8ef7726ad700758bb3e9ec34ed1f20"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_crops.json",
+      "bytes": 248,
+      "sha256": "5bafbd95dabd037dfacbd6001cef143d981a6b605a53e744b8bac2b6ebc74c41"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_dishes.json",
+      "bytes": 2047,
+      "sha256": "fbc3bc83e2c5f6a135d9d05e50b6a9a2095fe604cd5e243b37ec7f9cbf5bb9c0"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_food.json",
+      "bytes": 432,
+      "sha256": "4045a3e7b56651f49fae41f51d689168b4b8d5212daf8c068d761cb9c11935f3"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/photo_wanderer/tags/item/village_seeds.json",
+      "bytes": 357,
+      "sha256": "0e4f383a14ef0405176ae39eb54b0982ccd0d81d54554341e0c3810aac64b26b"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/plume_summoner/summon_limits/bosses.json",
+      "bytes": 6431,
+      "sha256": "820ddec9b66a04d73db1474904614e440fb2512a5d6c919712497911f7e815a4"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/simple_enhancement/recipe/upgrade_orb_base.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/acacia_barrel.json",
+      "bytes": 1037,
+      "sha256": "cbe5fd70f5d9b306c37972dacde922001dae867737028a2535b866865f920713"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/acacia_chest.json",
+      "bytes": 924,
+      "sha256": "7e3bfc843d5551a3163ce40ef77a32f4f23e4e6e9f46c3244a82e8ea2c9eec36"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/bamboo_barrel.json",
+      "bytes": 1037,
+      "sha256": "e7da61706be57cbfcdd2bbf6b9b819e0c3f38e1a8811aa8c5c3f6bf334d84e19"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/bamboo_chest.json",
+      "bytes": 924,
+      "sha256": "a7271b5cf03a2c1d19c7ccbf781491308ed869b5e38adf0a2c4e07eb8e67d638"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/birch_barrel.json",
+      "bytes": 1034,
+      "sha256": "31b8a4162540d8a1115a5ceb56781a43c291540bc289696a4a9651953d3e7354"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/birch_chest.json",
+      "bytes": 922,
+      "sha256": "2d80630562b47045c13a0aa0bd9346172a9985a873831c3331cc46b4a4eab872"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/cherry_barrel.json",
+      "bytes": 1037,
+      "sha256": "80085c34eaba29f60bd20d6d623e4891b81d40e7ed3cd26fb1f1a94907d4d5f1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/cherry_chest.json",
+      "bytes": 924,
+      "sha256": "58b389d88b02119e5c73793522a0b729c48b5c34951b3846a6316376368d1c48"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/crimson_barrel.json",
+      "bytes": 1040,
+      "sha256": "cbc888f7fc026c86aa17750d057ee22ed9c97f0923c93d71cb2b116c490304ae"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/crimson_chest.json",
+      "bytes": 926,
+      "sha256": "0802671ecfe0ca3ab51549c077688a0a9ee6c0162d6e48e78f78e82755800cad"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/dark_oak_barrel.json",
+      "bytes": 1043,
+      "sha256": "e4402d29f307d0703cfb188f6fa62835287a1ba4c824ed94c271a7652c74b7ef"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/dark_oak_chest.json",
+      "bytes": 928,
+      "sha256": "17fc544dc2e0a545c50a04496996fc16b7568c6bdb806e5438e2fa5c2e3a218e"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/generic_barrel.json",
+      "bytes": 1045,
+      "sha256": "4151e45b62d44645d0c7b29141458dd29198549b7a33717b86ade607f8defc33"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/generic_chest.json",
+      "bytes": 929,
+      "sha256": "70176d4b0a7b0f9a7463c30ded3e8eed7a088a1bab91af390bde3534459176af"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/jungle_barrel.json",
+      "bytes": 1037,
+      "sha256": "2911c3f0bf2d36986bfcd6765de265b8dfcf88f6d28f1bbb1a4d421f4c4a8dea"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/jungle_chest.json",
+      "bytes": 924,
+      "sha256": "9edfed9e49baec0d869928a1f714b73391800ebbe464acdfd4dd1f3010c5a4a3"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/mangrove_barrel.json",
+      "bytes": 1043,
+      "sha256": "78ceb7dfc36b402e97f585249c0c26ff64ff7bd5fca1357c3d57c6c0aeb5b161"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/mangrove_chest.json",
+      "bytes": 928,
+      "sha256": "023af53575d96f4c926f702fa5119b889ef0b4cc8221042a562e09f79b02f004"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_barrel.json",
+      "bytes": 1028,
+      "sha256": "965f065528ed9983ffb9a8608c993136c47f87023fcd12b5006c3fd50ac41456"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_chest.json",
+      "bytes": 918,
+      "sha256": "d72efb2ba885a9f632c9aa5aaa13c9b7fc45131335da59ad12c97f3e03d4eae3"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/oak_chest_from_vanilla_chest.json",
+      "bytes": 816,
+      "sha256": "9bb7f3111b6b9ef88804b2d4595bf7f4f7e1d60bb460d3eea228f644d41a7e71"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_barrel.json",
+      "bytes": 1037,
+      "sha256": "617f7fd28a3c0fa5fa0fe99a892f6768e7435a46c62fb4900730d2c6f8c1e200"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_barrel_from_vanilla_barrel.json",
+      "bytes": 822,
+      "sha256": "489c3644db6b1ad73fc2cbc6c530580fa56c6c83589b943c76f7eb557c33cd27"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/spruce_chest.json",
+      "bytes": 924,
+      "sha256": "f65263aed2bf905741a611481d416e609cb7426933a6de34c3007d2cb4d63b5d"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/warped_barrel.json",
+      "bytes": 1037,
+      "sha256": "f1cde0fdea87869a7ac50ba448aeccd89071e58aceb8b94596d7771910c9cd2f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/sophisticatedstorage/recipe/warped_chest.json",
+      "bytes": 924,
+      "sha256": "e7140ebee322265a07f8708c180f65cf3d65c92976047a514b8452547d7ee0c5"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/threateningly_mobs/advancement/the_threateningly_mobs.json",
+      "bytes": 535,
+      "sha256": "737d34a2a67258e791c1e0f070e3d34a5be0fef3ab8a90f6c67d101a8244329e"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/uncrafting_table.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/canopy_chest.json",
+      "bytes": 435,
+      "sha256": "dace34c41dea4ce375d94677c5cc8e66d924da1a1f2ff07629f9486857f52a7f"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/dark_chest.json",
+      "bytes": 431,
+      "sha256": "1fe7b10ffcadce5c3edc99e5f27824b8cb05a021de2f536148104ae5861570e1"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/mangrove_chest.json",
+      "bytes": 439,
+      "sha256": "6669f8ded1e8fc9feb3b0461b6ae99860f7ac10786c44dfe488164d53f728682"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/mining_chest.json",
+      "bytes": 435,
+      "sha256": "6ba4afc3e979b7adf7e78fcfe40cc648b52c6f619241f8cf1d03aae3d7115d71"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/sorting_chest.json",
+      "bytes": 437,
+      "sha256": "b96b5a2618e1140515a7e69bc48be5b52e87e9efec9d03b97689231a0df273b7"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/time_chest.json",
+      "bytes": 431,
+      "sha256": "35ebfd82f236a6d82b2fb8cfd4bd117f431091a4822f2ca251343d913c405184"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/transformation_chest.json",
+      "bytes": 451,
+      "sha256": "3ed210dcdf13e7692dcdd6b823519b27027af0c6792a1badf7025317b40c655c"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/twilightforest/recipe/wood/twilight_oak_chest.json",
+      "bytes": 447,
+      "sha256": "654b22caa52887f47a9dbf00871996ff3be2bd89314ad30b9107e1ea9c048381"
+    },
+    {
+      "role": "datapack_json",
+      "path": "instance/global_packs/required_data/photo_wanderer/data/xbbsroaringknightmod/advancement/root_roaring_knight.json",
+      "bytes": 636,
+      "sha256": "13839fe80896d24fe4925b94866be6b184307b024992250c102a0deb8bf3c65e"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/00b2554c6c48f4a8.snbt",
+      "bytes": 6231,
+      "sha256": "4d126bb66d9ebb63e89ccb067235a41c57cc370d7c794a3b5fb91b16aa0172b6"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/1375342873391cc6.snbt",
+      "bytes": 7082,
+      "sha256": "7d82bb1283eb96d8322ad13bc86c0d1ca8dd3018120356627f1febef2fe7eaed"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/239649a9e1fac2c5.snbt",
+      "bytes": 4527,
+      "sha256": "1ee414b3cdda5ecba44dab97926f764cb98e073e7460ca6a1f52c162f260b7a5"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/23cdc25b85c011e7.snbt",
+      "bytes": 1234,
+      "sha256": "a3ba986c2898ef168f83b74ba399ccb68274e7d966c694d2c900154e1345e421"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/2c40650cce0a8e58.snbt",
+      "bytes": 4271,
+      "sha256": "cbb59753d8264fa8710e03d5a095d80d768d68a54f7fad1cc4bf99a2e63be324"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/39a3ef1816dd2d63.snbt",
+      "bytes": 85407,
+      "sha256": "cdbcc32ca0b13642f465fa8c353da7e2c4ce85c9009ce0f1b19fbe345800ddb7"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/3a8e81bf227893ee.snbt",
+      "bytes": 71029,
+      "sha256": "2df1a2ec53fe0b8c3ad659a404ca3b47224e193f61ad66bf961b21eb32a476c9"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/3e980e58b78856e1.snbt",
+      "bytes": 48987,
+      "sha256": "ae747edfa3828c43af65bd904830f61f729d504d14b1e192c09326f3ebb1a44e"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/3f8afc959ba37b48.snbt",
+      "bytes": 4973,
+      "sha256": "422178183efb2e23ae621c44c224c6e10e7466fb405077ee05c017ec20405373"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/5b3ccef0023d1d1c.snbt",
+      "bytes": 13820,
+      "sha256": "340082e4956c6ee2fe9e581bafb88f8fce03a4811bf0124e3da6669a53ffd389"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/5e4ce66b2c28acab.snbt",
+      "bytes": 15718,
+      "sha256": "1542ed7ff20833cbda0f0bc11d765f42599193ec5fa720505214b73482ef23bf"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/5e9f4b8be32e28c9.snbt",
+      "bytes": 10870,
+      "sha256": "89b3fc8e47578e8faad0bc6e4d8d2ab119af35b37ce43956e00397e0c9f07e29"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/5f9aad77729e55a4.snbt",
+      "bytes": 2804,
+      "sha256": "8535a936d96c074221fd8ea860216328fbc7e8f92cda415c6187e38d9d7f8c59"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/69f8cb4711ecc16f.snbt",
+      "bytes": 6584,
+      "sha256": "36a728b939562ec7eda3a721e254f926360e6d327be86cb55bbd2ade31d73f39"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/6ba43d21294a2e53.snbt",
+      "bytes": 999,
+      "sha256": "30ea78af3b8ca9401f71df29796fe271fd70e4da2bd656103c06c50ba978ccdc"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/6d176ba9b3d47ce2.snbt",
+      "bytes": 30488,
+      "sha256": "5b2b8e47a1f755b0af8e4272ba28b8b173c0a2ccf92acbaaac1dc9df053663b8"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/6e8a8a0f6daf81d5.snbt",
+      "bytes": 564,
+      "sha256": "f434a4accbb4f07bcff47adf233a4ac39c071067a685f5d9babbd00f23b491fd"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/7d7e3c1656cbba02.snbt",
+      "bytes": 98596,
+      "sha256": "b6dbd8f734a9858525512967f726fece804e4e4cef573ccbcb5908a83663c6af"
+    },
+    {
+      "role": "ftb_chapter",
+      "path": "instance/config/ftbquests/quests/chapters/7d9344deff03f3fc.snbt",
+      "bytes": 25080,
+      "sha256": "bb0b28994ac21bfc36ef73aeb94f78f50506321be6fe4b6ffcca189fd6f8fe70"
+    },
+    {
+      "role": "ftb_chapter_groups",
+      "path": "instance/config/ftbquests/quests/chapter_groups.snbt",
+      "bytes": 90,
+      "sha256": "ca64b69e57d760886128b8ff0f88df123423b68cabb537d4e31a6a2f5bdb2ee0"
+    },
+    {
+      "role": "ftb_data",
+      "path": "instance/config/ftbquests/quests/data.snbt",
+      "bytes": 900,
+      "sha256": "07d660aeec76416ff14d1e2117c377af862965e7f8f7ceab900e15492c46db56"
+    },
+    {
+      "role": "ftb_lang",
+      "path": "instance/config/ftbquests/quests/lang/zh_cn.snbt",
+      "bytes": 147956,
+      "sha256": "d8799c714951c288339210a8806068b86b66eb6610793540e7f9b41ef9ff2a98"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/1e1840b1fac0a71b.snbt",
+      "bytes": 237,
+      "sha256": "0a961c3d37c6d57c7cc442f567f07de97b546335b6d5959282f2afda6c134c1c"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/21e23ecd4debe9c3.snbt",
+      "bytes": 545,
+      "sha256": "15865761ac19da36b288e63b9ec25d7b157cfbe1eb83d4beb4f49a1de88002d0"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/287a0d7702d31cfa.snbt",
+      "bytes": 745,
+      "sha256": "a19dbdf58ab67fd698eed6d61789e9bdddcbe9464b6234413bc949d1d5d834b3"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/3402e12182b11193.snbt",
+      "bytes": 444,
+      "sha256": "ca5f3a96d9f081741447a448a9fc2daad91f059f5e59905606b54c0b2bcd73c6"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/3e06d6d7b4813483.snbt",
+      "bytes": 5070,
+      "sha256": "b53a54a380c759ddfcb29f7179d6b1c50240bc6f281c262220de932691ee228f"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/40e44feb3760b5f5.snbt",
+      "bytes": 411,
+      "sha256": "ee13a3f2aa0dc9313d561e8cfe67a5520af2ece5bd52508a44d5f2bc272bb788"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/5a0cd255ed42173b.snbt",
+      "bytes": 503,
+      "sha256": "268d5e126e9381bfa8663c19a2c1051a4cd5901727eae7fecbb1a78a9e62f5cd"
+    },
+    {
+      "role": "ftb_reward_table",
+      "path": "instance/config/ftbquests/quests/reward_tables/6b9b8c5e591e6e16.snbt",
+      "bytes": 1917,
+      "sha256": "7af4645853d35377b4769035d75b1684571613fbe17d2e43bfe1a812534cf00a"
+    },
+    {
+      "role": "gemini_entrances",
+      "path": "docs/流程改写/Gemini/entrances.csv",
+      "bytes": 28367,
+      "sha256": "b9a5cd71a49b8dc028c60cf30539e255125f7b6dff0011b08c905b31b0a7da0e"
+    },
+    {
+      "role": "gemini_first_sift",
+      "path": "docs/流程改写/Gemini/首单与Sift.md",
+      "bytes": 25377,
+      "sha256": "5e2f8e6a13551f8f524107185de539c21b30a0984bff2f3bfa69149601715033"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/all_effects.js",
+      "bytes": 15278,
+      "sha256": "e7c6adedbbb179dd3664e8eecc43e050fbac96d57a6e34b473af4cf3dfbd0102"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "bytes": 8652,
+      "sha256": "a498188cf4a2f05010cb6064bb9e9fa367015bcedd6571467f9c79559d5ca929"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "bytes": 2960,
+      "sha256": "9bdc2b1f054351d862b7423272581299433cc92ab444f711b7b6e302deb1f534"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/health_threshold_effects.js",
+      "bytes": 6417,
+      "sha256": "30aed6311e75c10b869d02128060ef943c6199433a8c1a3da8a43326a64f9b8f"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "bytes": 9816,
+      "sha256": "64792b5f7b12a8042c0ba23844ac3c72b389806a7e78d2bd6695462fa35f1be7"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/morejs_brewing.js",
+      "bytes": 671,
+      "sha256": "24455a1b968d0cc91369b8153f524ff06b485a6ac9a45061be22caa13edd61f2"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/packprobe.js",
+      "bytes": 5434,
+      "sha256": "860b298c3444da0a91da095206012e1b097f9f0cceb86db2f27a787bc43fbb3e"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/recipes.js",
+      "bytes": 24097,
+      "sha256": "242916c55ed6608a78b5aa39dc3266a7df36f9a5189428cb2019d4543e0285f9"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "bytes": 11930,
+      "sha256": "d3692e241b92a684bede4e0054c05e5dd482f3c88baab162fa482b403c6ba81c"
+    },
+    {
+      "role": "kubejs_server_script",
+      "path": "instance/kubejs/server_scripts/terra_curio_shears.js",
+      "bytes": 2029,
+      "sha256": "d4bd11216043e02dd7a27f392c7088d8ec16a3f047d5f25d894fc32bd1d7fa8d"
+    },
+    {
+      "role": "lensouls_config",
+      "path": "instance/config/lensouls-common.toml",
+      "bytes": 7259,
+      "sha256": "9b629e753c2e1d85c64340a9364c6aa20f887e8136fd1f001ea483e075ede76c"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/ability/handler/VitalStrikeHandler.java",
+      "bytes": 8338,
+      "sha256": "5f87e22356a1f096660c81a33da230cfa155d0cfeb3c9caf46b2191421c73b62"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/boss/ToughnessPhotoHandler.java",
+      "bytes": 6426,
+      "sha256": "f141d12bbc74eed05021c4f4050bad84b71435b2bb5ca9884b91cb147cc4318d"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "bytes": 31626,
+      "sha256": "fbacd6b98cdfe8a72a7dfa9db89aa542d0ccd344f682cbe172fcb94c4e735948"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "bytes": 4593,
+      "sha256": "e6650472a5a00ee73b8ab084f399b433d599952c95f9f6487c1e38145aab137e"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "bytes": 5078,
+      "sha256": "52622e23d527f163d120305ebaa5b3c3d3e2d0dcc4599fab94f5ef605a87c98c"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "bytes": 18188,
+      "sha256": "7fc4a4bcd47162d21faf0808e893ab9f1533ca8e370b095bb18ad35934531255"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "bytes": 84418,
+      "sha256": "2e2c22b0734b4875ceb1cbac188be0fb23c4646f873d57b5a838e15289c92faf"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "bytes": 2784,
+      "sha256": "039eea7a48cd30cddc80a07c6ef8ef046074b2a05861b5606f266505fb717b5c"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/ResultSlotMixin.java",
+      "bytes": 2298,
+      "sha256": "69ba0453ccf0daaf9405ba9b1d470c2ab43e125211f863d730ae813cfd147580"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java",
+      "bytes": 3818,
+      "sha256": "084a8beb9eb808e0c104b40d115204f66a9f482aaecb2c13ea9daa0f05b66ebb"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "bytes": 4172,
+      "sha256": "9190f08c740f34031e6b454a070e5e784099609274c58bd6f1111b3598d82378"
+    },
+    {
+      "role": "main_repo_source",
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "bytes": 29430,
+      "sha256": "018c1a8091098f51a671d754a14795eff205727dbb928c88d1817de56c3a8774"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/0Pack2Reload-NeoForge-1.21.1-1.0.1.jar",
+      "bytes": 5561,
+      "sha256": "a0c5e1558db5c5bab7547cfe68f75b84ddaad3abcbe7b6a0eb72238e61ff610d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/AdvancedCoreInfo-neoforge-1.21.1-1.6.0.jar",
+      "bytes": 276565,
+      "sha256": "1368ff938b4b54abcbe54f3a45ab6d60c6fd5c6fc80f2cddca5a3ffc11750a3a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/AlwaysEat-neoforge-1.0.0.jar",
+      "bytes": 5036,
+      "sha256": "ed6b9bfedaddb5c15c592a83af9a4c76815d94fd70718718be1722a34e5f93ed"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/BS_addon_neoforge-1.21.1-1.4.0.jar",
+      "bytes": 49029,
+      "sha256": "3013f7ae48262d334ef950c5ef2706588d54c2530510a54dcebb66afcf53c748"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/CosmicEntropy-0.0.6-1.21.1-NeoForge.jar",
+      "bytes": 476783,
+      "sha256": "a16d6790a5a424b2136458ccce4e69aa6cac3e90057fec4898983230226c0913"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Curios-9.6.1-1.21.1-NeoForge.jar",
+      "bytes": 411934,
+      "sha256": "84188457b9ef22e74113f1856fca7ffeb1195445627bfdf976f2e3006f0f3f5b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/DwarfsTyranny-1.0.9-1.21.1-NeoForge.jar",
+      "bytes": 4688552,
+      "sha256": "8c395e8ce0a080041cd6c6fd6e2b5226f9969181497a577a05996f657823fc44"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Explorify v1.6.5.mod.jar",
+      "bytes": 767884,
+      "sha256": "2dc76398b48b2aae9b4024642da098b0880125572de160cb5ecf91d102890cad"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/FastMove-Enhanced-NeoForge-1.21.1-v1.1.0.jar",
+      "bytes": 861163,
+      "sha256": "2ec33fcb524d4e64e08474e9bc1f3a70ffbdad9381d0c879b8824ed15ad88b7d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/GeckoLib-4.9.6-1.21.1-NeoForge.jar",
+      "bytes": 639024,
+      "sha256": "f1d8bb6beb736d566e1ef5f9cf53ffe32d820668c79ca4599c856c61f4aed9ee"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar",
+      "bytes": 2848518,
+      "sha256": "a5c4dc5d0dfc787d7afe441f05c5ea14ba179728e6c2005e17d8820cd2cfd4d4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Ixeris-4.5.2+1.21.1-neoforge.jar",
+      "bytes": 635668,
+      "sha256": "6f0e58055dbf1fefa486c44a4d00b7cff0ca9d70bc9eb8f089fe870cf15a87b1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/LesRaisins-Tactical-Equipements-1.21.1-0.4.3.jar",
+      "bytes": 6612829,
+      "sha256": "b492f2d37a993d76a8ffd6b79bea89a64de91d4710b1b4841f63d65982f610ac"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar",
+      "bytes": 80626002,
+      "sha256": "a47a9d70036050daab6aa7ec0871ee80f0c543a6657a15b7ade644f766405328"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/OverflowingBars-v21.1.1-1.21.1-NeoForge.jar",
+      "bytes": 78482,
+      "sha256": "5f856c47156915fd13ff42917401e488212bb5e2df25fde41f6ec1b032e383db"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/ParticleEffects-1.5.0+1.21.1+neoforge.jar",
+      "bytes": 309141,
+      "sha256": "496ae9069eaa766921fa10b042579898d561bf2659a02b8cc47d72983e51a7b2"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Prism-1.21.1-neoforge-1.0.11.jar",
+      "bytes": 62031,
+      "sha256": "b6a1e585416c48d7d9fa53fc12c67122ad1f3a6965202b51d4e2c643ffca61c2"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+      "bytes": 1425176,
+      "sha256": "00069866c4c6bb67ee5192d1b425d46e6a1601dc598e61bd10b67ba5fa8b029c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Stackable Potions-neoforge-1.21.1-1.0.0.jar",
+      "bytes": 7051,
+      "sha256": "98748185796fa8091b890fbe50d05e96f81908292a5821853914542d2c51f641"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/StellarRTP-mc1.21.1-neoforge-1.0.2.jar",
+      "bytes": 254198,
+      "sha256": "67eda024d7ed5e675cdcdaca23f252199ec7e337114e1a2873f7e90ef3f2abe8"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/StylishEffects-v21.1.3-1.21.1-NeoForge.jar",
+      "bytes": 122436,
+      "sha256": "3ca34d58433125748ae348e952669c6de043bad4bf055ac7b593e9cfda035778"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Sus_InstantSwap-3.0.0-NF1.21.1.jar",
+      "bytes": 71916,
+      "sha256": "77c090790d733aa8267aab9ceeb96d46452c33f49cd829e48c0523b4abe27012"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/Terralith_1.21.x_v2.6.2.jar",
+      "bytes": 2814865,
+      "sha256": "d38bd304897731b42f6c013cdc07e082e74411e80c74aabcee385251beb3b546"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[Blackey的Boss战] BlackeysBossBattle-1.7.2-1.21.1-NeoForge.jar",
+      "bytes": 127852815,
+      "sha256": "5e060a9e88a91497684df13599d1ad17d3cb1e0cffc47660e07947d7e73a1576"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[FTB任务书增强] quest_enhance-1.21.1-neoforge-3.11.jar",
+      "bytes": 377363,
+      "sha256": "e66c03e314f12c8edb8fcdc9e9f1d68ab20af92a9f5b522c24293e6be88136f4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[JEI 纹饰模板隐藏] jei_trim_hider-1.0.2-NeoForge-1.21.1.jar",
+      "bytes": 22227,
+      "sha256": "652eb3be34838061641e9df35d7b81d7ac68c38990d920925ef8c4e39efeede0"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[JEI物品管理器] jei-1.21.1-neoforge-19.64.0.455.jar",
+      "bytes": 2375741,
+      "sha256": "f7a9de3d7ee07eed8d293a1a1a0f6afaac556eb43c103523457bd07ebb551e7b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[JEI迅速复制] jei_swift_copy-1.0.1-1.21.1.jar",
+      "bytes": 31222,
+      "sha256": "e895ebfb7688f09e2f6cf11af31b146d824aaa9c30638e1700defade1672c38f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[Lambd的动态光源] lambdynamiclights-4.8.10+1.21.1.jar",
+      "bytes": 2022585,
+      "sha256": "94e955443ce3817f798c74cbbbb4973e7b55c8b6dec12808b9378e74376b2eb9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[MC百科搜索] searchonmcmod-neoforge-1.21-1.21.8-0.1.0.jar",
+      "bytes": 25721,
+      "sha256": "54bd4754bce2112f7995370a984602daffe5a88185f408bb5bb672d53993434d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]CreativeCore_NEOFORGE_v2.13.41_mc1.21.1.jar",
+      "bytes": 1218640,
+      "sha256": "bd4164b9ec8e21775e34a99a8d21e5280ee8cc6d3bd003a1b32dc3ada59ae887"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]LibX-1.21.1-6.0.13.jar",
+      "bytes": 1262251,
+      "sha256": "31f0ecb1c890849bc2e4c430e03cc28cdf696326501d5b83e2e3458add916dd8"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]OctoLib-NEOFORGE-0.6.2+1.21.jar",
+      "bytes": 544378,
+      "sha256": "92ba07d9d9e55a65421f3c3f203c72fe5149cb024d5277267e81d812e11a7f38"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]Searchables-neoforge-1.21.1-1.0.2.jar",
+      "bytes": 77326,
+      "sha256": "ca193f0c69033d8f709f9e073a7c1ef4ea46714e5c2f94eb23ace12781c6aa68"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]Zeta-1.1-40.jar",
+      "bytes": 763725,
+      "sha256": "4f17d1a2b9fd6d18ddb7697aa451db7fb154053b8648f79de279ae0d7e68a2fa"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api][冰山] Iceberg-1.21.1-neoforge-1.3.2.jar",
+      "bytes": 213853,
+      "sha256": "0d620c975619b04110b94a73d5b42d252563ff59c1eae9d21ab2ee7e38460a3c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]architectury-13.0.11-neoforge.jar",
+      "bytes": 584734,
+      "sha256": "9cc92f2c09533fc5482c60f993bd891c655a0e32b637037cdcb7c2b23adedeeb"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]balm-neoforge-1.21.1-21.0.62.jar",
+      "bytes": 782318,
+      "sha256": "c4c3d4bd1d36fe8c2fb0bf3980b5a25490727f95dadc39e265b95460b5a58774"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]bookshelf-neoforge-1.21.1-21.1.81.jar",
+      "bytes": 328813,
+      "sha256": "19e88d40da2b6a114c2b808f7fb469d96e66a5379df0a8a43fcb7834498b3e76"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]cloth-config-15.0.140-neoforge.jar",
+      "bytes": 1163890,
+      "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]fragmentum-neoforge-1.21.1-2.2.4.jar",
+      "bytes": 1936521,
+      "sha256": "15951685cdf983b3ddd4118d64aa87fe2715ba13492866c339e5a7ab77b7e52a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]ftb-library-neoforge-2101.1.36.jar",
+      "bytes": 1439427,
+      "sha256": "5122579e4d55d77057e98a1403b6006dde95d397976fc3c2ee7dd066747c696f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]fzzy_config-0.7.6+1.21+neoforge.jar",
+      "bytes": 2369895,
+      "sha256": "4e5cc1438087b0bc0276969e88b9ad0bdf2bcc60d6caf5fe79e18947d7a29050"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]kotlinforforge-5.12.0-all.jar",
+      "bytes": 7279264,
+      "sha256": "2785a4dd6de5c6c56065fd8eb789c82771bd2ee773c30794c23160a3b2c39139"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]libraryferret-neoforge-1.21.1-4.0.0.jar",
+      "bytes": 139464,
+      "sha256": "fcc7cbe7ec7d2e5bce6a9d24c14d94bc27a577c293311077476e5f43937be1a2"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[api]prickle-neoforge-1.21.1-21.1.11.jar",
+      "bytes": 84812,
+      "sha256": "ccf46c442ed3c7fe41ad056f0940560829ec4dd88360985dfacd78f4614eb167"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[丰富的饰品：重铸] bountifulbaubles-1.2.5.jar",
+      "bytes": 617077,
+      "sha256": "36079a968007b8aa284e206472752e1843cc6bdc3415ffb4645996e353569815"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[仁慈的虚空] forgivingvoid-neoforge-1.21.1-21.1.7.jar",
+      "bytes": 76432,
+      "sha256": "49073587e3650bbf53b76476c65128715b31559fe21d4ff58bb8c738d08cbcb3"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[传奇怪物] legendary_monsters-2.2.4 MC 1.21.1.jar",
+      "bytes": 44757511,
+      "sha256": "5a659453d7f439f36a1cdf0cb74eb29cfa98d2b6c693424157e2b67ecb16e136"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[传送石碑／指路石] waystones-neoforge-1.21.1-21.1.40.jar",
+      "bytes": 1210134,
+      "sha256": "3d5d0e9fc2715da8eab9fee5ba56e6b900e1f2e9c68586ed19762cb3a01b1781"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[伤害引擎] damage-engine-2.2.2.1-NeoForge-1.21.1.jar",
+      "bytes": 876884,
+      "sha256": "23e32f2d912bb49a84a460d8c00c345b39a8aeb32080745c68b5b17e51b43618"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[光子] photon-neoforge-1.21.1-2.2.11.a-all.jar",
+      "bytes": 7519935,
+      "sha256": "fd734735463018bfbb2fd3e9d6ce6b77685a75beb5b6a096e6b42abd123097ac"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[冠军／强敌再续] champions-neoforge-1.21.1-2.1.11.3.jar",
+      "bytes": 401075,
+      "sha256": "f30bc2bf0c1be1d11c0adcf0b4baaa08c7dcc362e8095e82578be4efeb70ae70"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[图书馆] librarianlib-5.0.0-neoforge.jar",
+      "bytes": 1761501,
+      "sha256": "6bd6ccfe2ddf74e0f0f3fac31b22da32380ae0345938ae8c9df85d44a9c7bb3b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar",
+      "bytes": 11842679,
+      "sha256": "7eee1eca7e3b2c6c1bede055934f391ae2e8349ffe33e106f451176d2cfcf0e4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[奇异饰品] artifacts-neoforge-13.2.3.jar",
+      "bytes": 1086882,
+      "sha256": "5841434f9ac404de3d3fdd05880f699b41d4388c4047aba4eccc70e356892e48"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[实用][客户端微调] clienttweaks-neoforge-1.21.1-21.1.13.jar",
+      "bytes": 174325,
+      "sha256": "7d6a59392fd95deed42d9a47041c4fcd2b8c8fb9ab1ad70dbd2aa1674305630a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[实用][更多熔炉] ironfurnaces-neoforge-1.21.1-4.3.2.jar",
+      "bytes": 576866,
+      "sha256": "97c0d7c323fda4aa852fdce69bf1250a40323bb9d34ef6c87790e07334d1c2de"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[幽邃黑暗] DeeperAndDarker-1.4.1-1.21.1-NeoForge.jar",
+      "bytes": 3906057,
+      "sha256": "eee3f51222b0bcc714def002ff089ac9e131d3cae4575b542fd0a7dd101fe0af"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[建筑手杖-耕云钓月版] constructionwand-kots-1.21.1-2.16.9.jar",
+      "bytes": 202805,
+      "sha256": "cf6ed4cf33d7cd44e026c4e6d2d337d022db7050a861ee11cae92c6bb3507b8f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[异步日志] asynclogger-2.2.3+1.21.1-neoforge.jar",
+      "bytes": 589640,
+      "sha256": "66904d62fd6831a5b41e079556acfbf696346d362d8bb55da83d6d10ba85f0a2"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][全局数据包] globalpacks-neoforge-1.21.1-21.0.6.jar",
+      "bytes": 27239,
+      "sha256": "598781933726c596ac95a4dc960861af0746d5713a12fb8a05d4b8cef45ec48d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][多态合成] polymorph-neoforge-1.1.0+1.21.1.jar",
+      "bytes": 174972,
+      "sha256": "bec8118978adeb052de9c4eaf9a595830621d82515a764f32f9c8a4dd52ab94b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][通用拼音搜索] jecharacters-1.21.1-neoforge-4.5.30.jar",
+      "bytes": 255428,
+      "sha256": "1b8e41c97fe4bc3b569475c2adb1351a38547e25bfda322a6ab80e44efd992e1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][配置界面] configured-neoforge-1.21.1-2.6.3.jar",
+      "bytes": 428793,
+      "sha256": "421ffd2604b5487cbdb284d1eb5d1cb8a7d28f3ff84d5b4bda25e0a579282a15"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][键位冲突显示] Controlling-neoforge-1.21.1-19.0.5.jar",
+      "bytes": 77555,
+      "sha256": "cc525fb6b030d9e4d33176983f278919e17b33935e2ca568929bdfa98f2b44a0"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[必装][鼠标手势] MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "bytes": 73938,
+      "sha256": "68e6f4201c5de97b77929a7215c9552495696ca6a3bf3ae4eacc34e135f6cc8b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化]Not Enough Recipe Book-NEOFORGE-0.4.3+1.21.jar",
+      "bytes": 23830,
+      "sha256": "ad4abc829b00061d4e162dee0dfa74219b3474d7f21385388aca8d5f27bf23d0"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化][现代化修复] modernfix-neoforge-5.27.15+mc1.21.1.jar",
+      "bytes": 597318,
+      "sha256": "60bad0cb2436b8f5dd277d752e83f05b244477da85ba01456b2bfe01f1ede850"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化][经验机制改革] Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "bytes": 18382,
+      "sha256": "b524ccdace2ef8fd19f5b2074f7de1103ac5065c52553f064c00e098346c293e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化][锂] lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "bytes": 774220,
+      "sha256": "488f33216030c1cb0baa33e59de3d657d08d5795a6c2080c8c8bbbc133fc8757"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化]noseenotick-2.0.0.jar",
+      "bytes": 145823,
+      "sha256": "d6a5a0304e4349bd2b23c98c429141bf0edc72dcd90997c1cdc6491add71f582"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[性能优化]yeetusexperimentus-neoforge-87.0.0.jar",
+      "bytes": 570057,
+      "sha256": "9117db8b5905abf18f64fdf8f8d8ca5a91c23abd0a7fa2c9986c21aa17d74e75"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar",
+      "bytes": 493736,
+      "sha256": "93789765b76c6be6c560993fb1359a9e0e4a9779d3f1ed0872e7020ac7a31b5d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[探险者指南针] ExplorersCompass-1.21.1-3.4.0-neoforge.jar",
+      "bytes": 174668,
+      "sha256": "71e7b47bd88c9c210d7c06fe5276736fc2e225e869778216537d584e6d1faf24"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[救救我的答辩网络] smsn-neoforge-1.4.3-1.21.1.jar",
+      "bytes": 116160,
+      "sha256": "52af12f26e469759aa073a1d9d0badab4ae54b2994441f914d29fdb04e3fe4e6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[暮色森林] twilightforest-1.21.1-4.8.3345-universal.jar",
+      "bytes": 27154121,
+      "sha256": "493da16d10210f9f53a3c33b3d8fcb4ae9b14016ee420d753c894562bd9aba35"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[更好的图腾] inventorytotem-1.21.1-3.4.jar",
+      "bytes": 24904,
+      "sha256": "f5204f53a4a13366794b492ba71b6a3c2091a7cced6e267c257130f7935cde54"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[更好的夜视] betternightvision-1.0.4+1.21.1-neoforge.jar",
+      "bytes": 111933,
+      "sha256": "ae886253b47886b05892ec206b8eb8089f29a175ae6b6d20e5c7b5b88f8084d1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[更好的攀爬] better_climbing-neoforge-4.jar",
+      "bytes": 7127,
+      "sha256": "5b3467bab819272eebea599410e940736d302f18332097e9a2d34193b4189b80"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[机制优化][免税附魔] TaxFreeLevels-1.4.23-neoforge-1.21.1.jar",
+      "bytes": 36871,
+      "sha256": "4ceb608924c7795422298fdb3b96e6533534212440ae2326a6313a2eae2c8810"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[机制优化][属性修复] attributefix-neoforge-1.21.1-21.1.3.jar",
+      "bytes": 19809,
+      "sha256": "b2b20f3d44e824071284c14de3f4d3323d420e1c450040b339a5c37d2c382ad4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[森罗物语：兼容] kaleidoscope_compat-2.9.4-neoforge+mc1.21.1.jar",
+      "bytes": 1440127,
+      "sha256": "732ca2ec6deab86e6514a6d20b694613865c8a5ac2751d4f9a0afe7bf378f38a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[森罗物语：厨房] kaleidoscopecookery-1.4.1-neoforge+mc1.21.1.jar",
+      "bytes": 5018991,
+      "sha256": "04dd114f975df57fb8bb3f09e8c96d6de18587838ab5a019271b51a2aec24f74"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[森罗物语：暮色] kaleidoscope_twilight-1.0.6-neoforge+mc1.21.1.jar",
+      "bytes": 531140,
+      "sha256": "5db88c0b0a3cba3952a03b300274273a34056d4f487a586dc53999a57792ad19"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[模组目录] catalogue-neoforge-1.21.1-1.11.2.jar",
+      "bytes": 302750,
+      "sha256": "b3c958772c61354fccf04b52264f2e398c8bf9a28d192d675bf82359b647ef43"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[永恒星光] eternalstarlight-0.9.0+1.21.1+neoforge.jar",
+      "bytes": 53135932,
+      "sha256": "73e1b5e0f07c4e7962351250c2e597e735930df6e9161cd366469f8603146f38"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "bytes": 39191028,
+      "sha256": "3269b27304b512dbe6631a7c7850c4ebfbb86e56c00ff9ad71c37b175a462b6a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[派蒙之怒] WrathOfPaimon-0.0.4-1.21.1-NeoForge.jar",
+      "bytes": 9544302,
+      "sha256": "545cf0ac9bdc94ca0a0d43d23f40688bc5e826a5648c8784e03d21a3147e029e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[滑翔伞] Paraglider-neoforge-21.1.5.jar",
+      "bytes": 658184,
+      "sha256": "2f084b728383d9de7e9c652c3a92cad086e0b38f131b61f8900d25ba18734e44"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[灾变] L_Ender's Cataclysm 1.21.1-3.33.jar",
+      "bytes": 73375667,
+      "sha256": "371956d0c2e3b56729ee93b955e936875d210e372fe734cdb74326d89ef79875"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[烟花苦力怕] CreeperFirework-neoforge-2.2.0.jar",
+      "bytes": 41106,
+      "sha256": "f047bbfaab90995c51311464d9a277008d92c3689be26cc2400f28aef813a760"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[物品栏HUD+] inventoryhud.neoforged.1.21.1-3.4.28.jar",
+      "bytes": 236206,
+      "sha256": "1bbd368273b299857ccdb236d096169d289513f67e7561d4743375b55f5a584a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[玩法][夸克] Quark-4.1-481.jar",
+      "bytes": 15568423,
+      "sha256": "9743a8d319832547ca76b1ae509a86233a19a395c91b2889567a533e63b46ac9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar",
+      "bytes": 2192415,
+      "sha256": "674c537a99f69b2bae53521c95dae59bc5f4eb2eb15418eec0ecbaf36b53d888"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[现代化 UI] ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar",
+      "bytes": 25228113,
+      "sha256": "258623778012daad6fdd8793add3324b970df62a07c477697c43fe85deef1db6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[生活调味料：胡萝卜版] solcarrot-1.21.1-1.16.6.jar",
+      "bytes": 105355,
+      "sha256": "ae3e73a08c8373fbee639b2feaf21c2e08caf9e4a44f8dfa610f44a5143f2fd1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[甲哇！／盔甲耐久损失限制] ArmorDamageLimit-neoforge-1.21.1-1.21.4-1.0.1.jar",
+      "bytes": 7903,
+      "sha256": "8da841436c7a25a8447f1c36576fdf8ec3c49d2820c3b8246e924e5b8020e396"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[砂轮增强] grind-enchantments-4.0.1+neoforge-1.21.1.jar",
+      "bytes": 223970,
+      "sha256": "e69e677570df1e655532beddf9269368b420a150254b8d83910e0ed317466262"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[神明吞噬者] DevourerOfGods-1.2.0-hotfix2-1.21.1-NeoForge.jar",
+      "bytes": 20503416,
+      "sha256": "cb254f8a6a2d7481e8612bcaf23097657648b9dadeedac452fb96f3944ceaac9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[简易铁砧] EasyAnvils-v21.1.0-1.21.1-NeoForge.jar",
+      "bytes": 152297,
+      "sha256": "dcd0e562710a639b4fdd60a7500dc9404c6fbd1007215a088248ce1c57ccc6dc"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[精妙存储] sophisticatedstorage-1.21.1-1.5.83.2017.jar",
+      "bytes": 1828640,
+      "sha256": "bab1af711e9e9152569e2c8a6bd5e777198d989ea126f6daecced2ea13183b04"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[精妙核心] sophisticatedcore-1.21.1-1.4.80.2194.jar",
+      "bytes": 1673669,
+      "sha256": "759da116d317f0edbfff6c2bcdd976f3f458c430c86262b68766c9a7f3861768"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[精妙背包] sophisticatedbackpacks-1.21.1-3.25.73.2020.jar",
+      "bytes": 1144238,
+      "sha256": "e2608ff671b38937ae4f92195be1393bd421a262dc6ca2bfacc735fe5ec2928b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]ItemPhysicLite_NEOFORGE_v1.6.11_mc1.21.1.jar",
+      "bytes": 20181,
+      "sha256": "f6ed887d2e0a43eeb4617080f7617e368614beaa2ae80f7532a05d1b8c3da3d7"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化][3D 皮肤层] skinlayers3d-neoforge-1.11.2-mc1.21.1.jar",
+      "bytes": 1979027,
+      "sha256": "21724b7f676696f8d3716142406440adba9e63fc6519eeadc2b7ee8aae64c760"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化][物品高亮] Highlighter-1.21-neoforge-1.1.11.jar",
+      "bytes": 30417,
+      "sha256": "cc9480a383a8f9bcf2c6c3bfc913aa7e3b1b9ad1062c5180c4d0d281000c9f8b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]constantmusic-neoforge-1.0.6+mc1.21.1.jar",
+      "bytes": 790358,
+      "sha256": "441eb69dd3f4c2665e0e93a4931c27f79c8c1221c5b4a6ca9b91eb560f9e4f2c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]extrasounds-1.5.6+1.21.1-neoforge.jar",
+      "bytes": 376588,
+      "sha256": "24f81dcf0965503733ec110b107b8180f0a80a489fe70554734bd01c947f311e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]fusion-1.3.5-neoforge-mc1.21.1.jar",
+      "bytes": 893204,
+      "sha256": "848b618be23ad4d02686285d640de6ac44e5b22ebcf25bcc2957fb7530ddccef"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+      "bytes": 2540723,
+      "sha256": "60d5f8bf52f25e9986440f4a4270a6bd986d9cff994510e1108ac1547063b314"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[美化]particular-1.21.1-NeoForge-1.5.5.jar",
+      "bytes": 314940,
+      "sha256": "9911906ae0d883a617ce950ff4f1833bd9e379c5b221df18a2b3e09556f84b2a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[群系间谍] biomespy-neoforge-1.21.1-1.3.3.jar",
+      "bytes": 38566,
+      "sha256": "2207ccff37f0631ebfaf692cf5aed9304835298c34df31c39b8558fd8c568acb"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[联机][自定义局域网联机] lanserverproperties-1.13.2-neoforge.jar",
+      "bytes": 44799,
+      "sha256": "7a0a065c7412116d8202d48ed05a475e6ac096cff798c99948f17b7140afdb10"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[自定义游戏加载界面] drippyloadingscreen_neoforge_3.1.5_MC_1.21.1.jar",
+      "bytes": 168632,
+      "sha256": "f1fcb6cf3cbc7a6055fed0912bf284a7c455a0830de42460943fc5e130072759"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[自定义附魔台] enchantment_custom_table-2.0.1-neoforge-mc1.21.1.jar",
+      "bytes": 538084,
+      "sha256": "66fa0679b7f59679a1d17fce629d1b71a75d394afa410339da7bb8615fb480f0"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[舒适用品] comforts-neoforge-9.0.5+1.21.1.jar",
+      "bytes": 422658,
+      "sha256": "6b0fd35a1349107e08a45539adbde9683bb203febc43a3305f6fc4ac73e59615"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[莱特兰-弓艺] l2archery-3.0.4.jar",
+      "bytes": 443402,
+      "sha256": "11e4cc13c3435e75492ae10634bc91ae5542c8292fd8b5c9ec963b20b01254cc"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[莱特兰-扩充] l2complements-3.1.3.jar",
+      "bytes": 1129976,
+      "sha256": "111968216d2088eda26eaee34619656c5a3e570f08da0f9c270e923130d20334"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[试验假人] dummmmmmy-neoforge-1.21-2.1.0.jar",
+      "bytes": 214030,
+      "sha256": "0b9aebae5437545681aa9931223f987f6b8c3019dd0157ec0a1b6cee227b46af"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[资源下载机] Resourcify (1.21.1-neoforge)-1.8.3.jar",
+      "bytes": 2624797,
+      "sha256": "bcd34c462e72b764bce8f139e7dd2bf4ae6e234bc8bf7cc63cbe536e3d410257"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[超越维度] beyonddimensions-1.21.1-neoforge-0.7.24.jar",
+      "bytes": 3520947,
+      "sha256": "eb58c522f3ed76cbdf71ad8d1f8c6831ed21b28aeaf8d180877b7e1431c1143d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-5.0.10.jar",
+      "bytes": 399811,
+      "sha256": "28be648d5606989a40e9937f5ae7af68edbb1cc0768b299dc38bb58737cbb2f7"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[跳过剧情等于跳过人生] bosses_rise_intro_skipper-1.0-neoforge.jar",
+      "bytes": 17859,
+      "sha256": "d66a6f98f1b73795275925c5b93c26e79d562df4f89ebc69f7ecacdbd2e6244a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][Xaero的世界地图] xaeroworldmap-neoforge-1.21.1-1.42.0.jar",
+      "bytes": 1407266,
+      "sha256": "8b200d28b9f3d05712f892f968d54ad70fe8bd99335da176a62b2b98d94df373"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][Xaero的小地图] xaerominimap-neoforge-1.21.1-26.2.1.jar",
+      "bytes": 2173497,
+      "sha256": "eed76adc65e4d19a0c1d11657877f68ad81699006c0b9cbda9b60bdfb7d30b15"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][垃圾槽] trashslot-neoforge-1.21.1-21.1.11.jar",
+      "bytes": 77535,
+      "sha256": "61fdb5de0fc3d36db0e5dd82c2e03341e449bbc47ce13eeab834b05596b7bb5b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][存档置顶] cherishedworlds-neoforge-10.1.1+1.21.1.jar",
+      "bytes": 61728,
+      "sha256": "73a352263e4d21dc4eaa9d52b31f949b896c507aec373e4218b0942fff8f73a3"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][搬运] carryon-neoforge-1.21.1-2.2.5.8.jar",
+      "bytes": 357508,
+      "sha256": "467a03769cb981d57f3deff07f65625849a56949e84191e4d4e11ae91d2753ee"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][玉 🔍] Jade-1.21.1-NeoForge-15.10.5.jar",
+      "bytes": 725742,
+      "sha256": "067bb4b007e1d6f6b79f0afe99c91252aa825472b99a76d33a60d24442f9e92d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][自然罗盘／生物群系指南针] NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+      "bytes": 224643,
+      "sha256": "e54bb52146da6fb324ea8a51ad964ee0ad34c0467604fba01b36ccd77829637c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][苹果皮] appleskin-neoforge-mc1.21-3.0.9.jar",
+      "bytes": 75804,
+      "sha256": "38b48dd6231341c9f964ce6e42c57ec866c6cc8f72bec938390a59bafb3922df"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辅助][连锁破坏] ftb-ultimine-neoforge-2101.1.15.jar",
+      "bytes": 177109,
+      "sha256": "1393a85ceb6e4794450d5f06043e3a033278e31b86de8e03950d8b87604b2213"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[辐射荒原] RadiationZoneReborn-1.2.3.1-1.21.1-NeoForge.jar",
+      "bytes": 2751462,
+      "sha256": "959ba96d6e03194dce5d8492f04af08fc93836883189bcbbbc5e0740f90c054a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[逆卡巴拉：觉醒] fdbosses-3.2-1.21.1.jar",
+      "bytes": 25979434,
+      "sha256": "b388d0e1c4987dff41eadac5e236ebc16d41b18bb06b9bbcbf7c40a53fdef78c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[鈇] flerovium-neoforge-1.21.1-1.1.2-all.jar",
+      "bytes": 182579,
+      "sha256": "2274b5c3e66cda6958b17a968ef8e6ef8710ff8a0a8bb99050fb5a167ba07928"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[钠] sodium-neoforge-0.8.12+mc1.21.1.jar",
+      "bytes": 1291418,
+      "sha256": "2f9e69ec9521e657100ef83b3bdf3f18dba6078d57f9853722d7643a577b2266"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[铁氧体磁芯] ferritecore-7.0.3-neoforge.jar",
+      "bytes": 121559,
+      "sha256": "d87ea28262715ebff45b8a82d493e6b468e7a4521bc021df5d88302196d030a8"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[阿撒泻勒] CultOfAzazel-1.1.4.12-1.21.1-NeoForge.jar",
+      "bytes": 10920502,
+      "sha256": "e633ff5fd6ecf5dd36eccfdddb8ded606fbb33ba3ea9e5730f11446b18aa351a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[附魔灌注台] EnchantingInfuser-v21.1.4-1.21.1-NeoForge.jar",
+      "bytes": 200056,
+      "sha256": "8f0d315de1e404e5760297b862ab13f1d0f16246f9e6ce1db612ac332c4a2089"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[鞘翅插槽 ／ 鞘翅槽位] elytraslot-neoforge-9.0.2+1.21.1.jar",
+      "bytes": 65086,
+      "sha256": "d86adf384390c40b144a296ef4fc11b72fd81e2780b264bd9ceb7b5ab9147399"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[首领崛起] block_factorys_bosses-2.1.2-neo-1.21.1.jar",
+      "bytes": 23943105,
+      "sha256": "9e230bd509e7aeb3af4c08125db0340734c0179d83483649a16e45c0ea085e8c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[高级战利品信息显示] AdvancedLootInfo-neoforge-1.21.1-2.6.0.jar",
+      "bytes": 767058,
+      "sha256": "d296d55dc3f206ad841c1da0e0364516a1498a51e089a5aaed2372f5b96bf88e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改][FTB 任务] ftb-quests-neoforge-2101.1.36.jar",
+      "bytes": 1609984,
+      "sha256": "6a39982c4b3afc00b1e788041a4f0d394e1659e3b3a6e5d078cd790bc36d0018"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改][FTB 团队] ftb-teams-neoforge-2101.1.11.jar",
+      "bytes": 308236,
+      "sha256": "e6bcd670493624e6906df872a9c6af4a33fe6405cac57a32c59cd4cd5838c655"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改][犀牛] rhino-2101.2.7-build.85.jar",
+      "bytes": 882075,
+      "sha256": "95df92ce578b2504cb16d8c9fc285303bf062eb15452246a18e57b7cf091c19a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改]ftb-filter-system-neoforge-21.1.4.jar",
+      "bytes": 211671,
+      "sha256": "b8700e8bfd9c78b09bc7819cb28a6318b20d2bf68969bc6894a0bfa39581a99b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改]ftb-xmod-compat-neoforge-21.1.11.jar",
+      "bytes": 153045,
+      "sha256": "0bfa6513c51b697a81ab2afc1b25983d3e39fe4a33ec334b57e6384b25a17450"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "bytes": 2281720,
+      "sha256": "28867299e7a9f02cfd74e34745fdbbb073fe4887fddbc98fd6c1ed2e87b01482"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/aaa_particles-neoforge-1.21.1-2.2.3.jar",
+      "bytes": 5067291,
+      "sha256": "a8fedf88f0bdfd9c6a55f846de4ec899bef2257905aaf09c909cf2beda7af451"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/accelerated-decay-neoforge-21.0.0.jar",
+      "bytes": 10478,
+      "sha256": "808cd7c554ca5953aa7b3ee54da15cabe9bbad7cdb8b2d9133929269cf8a00ac"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/accessible-step-neoforge-mc1.21.1-2.2.2+1.21.1.jar",
+      "bytes": 127290,
+      "sha256": "0bb3c3379104d5bdf1eaf64305302fe60e08d16d2beb3d697e6601f1e84abdbd"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/alltheleaks-1.1.10+1.21.1-neoforge.jar",
+      "bytes": 538832,
+      "sha256": "43bf78569341397ac67901029bf199aa98cd11db70373bccfc87975b4a9c53bb"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/archaion-1.21.1-1.4.3.jar",
+      "bytes": 7254266,
+      "sha256": "86e7e9a0b8911b2a38fb8227ecf1b06e65cfaff5710068a3c01086293b14a521"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/baguettelib-1.21.1-NeoForge-2.0.3.jar",
+      "bytes": 74380,
+      "sha256": "98addfb68b1e92d4f40ef37cdea8f46217bf7188991cc7347a3fc510a410f1e5"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/bettercombat-neoforge-2.3.2+1.21.1.jar",
+      "bytes": 1041845,
+      "sha256": "afb1f28271ee3b622947f533aa754bb22ed67edd4940a3e9fdf2cca1edb7b8a9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/bfb_glow_outline_fix-1.0.0.jar",
+      "bytes": 2910,
+      "sha256": "7ba06aa7aa7fcab77d0c9a944137cf0d24d6d78fb904e2d592c483d06a2f5575"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/boss_checklist-neoforge-5.1.0.jar",
+      "bytes": 819502,
+      "sha256": "3438f0c765865038ceffbc59fca7550fe5873778d13153d6074288c203c85753"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/byepregen-1.21.1-1.1.2.4.jar",
+      "bytes": 885769,
+      "sha256": "6f744695dc13d4c3af6c533245cfd70745acf528a92396a973bfff0d11a4afb6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/caelus-neoforge-7.0.1+1.21.1.jar",
+      "bytes": 50235,
+      "sha256": "432a645557f29de159d9edde2fd109f8e3b32ff30895b4fede04ee5f1a1a682f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/cataclysm_curios_edited-1.1.jar",
+      "bytes": 35621,
+      "sha256": "5ae09a157f63d67b546267b561d2180456af9f26aa481c194840a399c84914b8"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/certain_questing_additions-neoforge-1.2.0.4+mc1.21.1.jar",
+      "bytes": 589716,
+      "sha256": "a16b5f93cf55ef0966b659a714c80e0740fbf36fd528b84c03a1813890350151"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/chloride-NEOFORGE-mc1.21.1-v1.8.1.jar",
+      "bytes": 527889,
+      "sha256": "d0b0a80a241078f917afb96e53821d7c70c38faebaca9adee0c86a9a8cb482c1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/clangor-2.1.2-neoforge-1.21.1.jar",
+      "bytes": 130178,
+      "sha256": "aadcc4ab6bef9375b772deeee26fa3109efa4565342bed1cc4a1119bb66cdd6a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/collective-1.21.1-8.39.jar",
+      "bytes": 1061931,
+      "sha256": "ae59b63790c3097fb01e7801c21f3e7feed13b151c2ad993895196c74381a8fe"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/comfortable_campfires-2.0.1+1.21.1-neoforge.jar",
+      "bytes": 322032,
+      "sha256": "17ed8952aa6d43546fee2b208b0758f6ea736c6501b79811ed18e02fc4c10aa0"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/configuration-neoforge-1.21.1-3.1.1.jar",
+      "bytes": 423189,
+      "sha256": "b903cc326e10af63226c7a45571bda1e0cf88b978c9920275806e852bcd92bc1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/coroutil-neoforge-1.21.0-1.3.9.jar",
+      "bytes": 65716,
+      "sha256": "097434e256a428335cc4e9b718ad7bb9c6804c2c775aa3dd7149a6904adca2bc"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/cupboard-1.21.1-4.1.jar",
+      "bytes": 30206,
+      "sha256": "7d3f1bcca3acf2e7b1f3d359d5e0691cbb5a0f95869064752e7612b2d13e5b9e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/custom_building-1.21.1-1.0.1.jar",
+      "bytes": 2048037,
+      "sha256": "1d0b465a3026195f33f33e1aa7e15232ed7c1658edbf3fea9b0b2ad181b5a30c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/eatinganimation-1.21.0-6.0.1.jar",
+      "bytes": 289863,
+      "sha256": "3b222ada8de0cd982b755019cb9ada012d0f8a440fb67f2bdc634c241b7481cb"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/enchantmentdisabler-3.4.3+1.21.1-neoforge.jar",
+      "bytes": 135113,
+      "sha256": "969335f5b5a6adbd49937eda03252785ed2260fc3e1ff9e7aa2c9ebb43a8857f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/exception_api_extension-1.1.0-1.21.1_neoforge.jar",
+      "bytes": 106951,
+      "sha256": "8b05ef8c44660ddd2153176dc7a9051d9410597ed77fc51ae85be8723a4e2c64"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/exception_melee_animation-1.21.1-neoforge-1.0.6s-sourcepoint.jar",
+      "bytes": 713316,
+      "sha256": "82c448cba40e6654cc7bd3312f360c3d953596bc4acb74441b0f393177ef6916"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/exposure_expanded-neoforge-1.0.1.jar",
+      "bytes": 948607,
+      "sha256": "41b872bfdbac1adf02fe44c31515c7f620364aecb65303b5f9b434859d1ddf8c"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar",
+      "bytes": 361361,
+      "sha256": "6585f7c8764d798ec05a5dce09dec6cd6b9a8367b4529169de98d42b5190dcea"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/ezactions-neoforge-1.21.1-2.0.3.5.jar",
+      "bytes": 498920,
+      "sha256": "82d9c555180298970c1bf011e785c5cff006feb6e54e675b5b0ba5ca5a983017"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/fancymenu_neoforge_3.9.10_MC_1.21.1.jar",
+      "bytes": 25905546,
+      "sha256": "e7c425718ca40a39128b690ae22ea069d30e8136aca9c33238589cb17114a63a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/fancytoasts-neoforge-1.21.1-1.4.7.jar",
+      "bytes": 372782,
+      "sha256": "a352f25089c0c2402040068a8d07ab465a522520e5a6150bbbaabbe530ace551"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/fastboot-1.21.x-v1.3neo.jar",
+      "bytes": 9085,
+      "sha256": "23f44f8b2c479a4242f070e118c6dfe8084942b12d125743e784e121d076ad8d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/fdlib-1.0.9-1.21.1.jar",
+      "bytes": 973335,
+      "sha256": "84c2ba547695abbe488533681714ee53bc4412c6983f305d2d9deaa3ada0a710"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/fieldguide-1.27.6-1.21.1-neoforge.jar",
+      "bytes": 1346849,
+      "sha256": "fba16292ed7b41c7214867ae0ca2adfae57353b50ade16a68d609896700f72ed"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/firstgulp-1.0.0.jar",
+      "bytes": 335324,
+      "sha256": "d86357a4f47520f12e4fd4330be84530d83309737efec15463a2eaf93e3d486d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/forgified-fabric-api-0.116.14+2.3.0+1.21.1.jar",
+      "bytes": 5592546,
+      "sha256": "4a2487dac22314075b0c2f4baf61a08b332d38b706fb0bb3fadfb060a8ca05a3"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/gml-6.0.2.jar",
+      "bytes": 10981280,
+      "sha256": "c508464433fc7739c1aa6a7208c5dbf2c02038fe9813f98187b3fb10e457d2bd"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/gunsmithlib-neoforge-1.21.1-tacz1.2.0_hotfix-7.5.0.jar",
+      "bytes": 1293243,
+      "sha256": "0aa3972a230c952ba0330ab118d6818c74308e8129e7f740777c758d9db01d00"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/gytrinket-1.2.4.jar",
+      "bytes": 5139551,
+      "sha256": "4be78d174f1c28d8b168c8105725e6550d91a30ff4dcfe8edf4199d9c2ac9d54"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/hold_to_whip-1.0.0.jar",
+      "bytes": 6829,
+      "sha256": "ede14b0b88c39e870ce6c31c4d6c30a3439dce4cb473f8456ac897e35924ea0b"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/irons_artifice-1.21.1-1.2.0.jar",
+      "bytes": 1612273,
+      "sha256": "cb964bd83e283d5889a9f12ab93ed192104a35361997908764ca6f091a84f41a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/irons_lib-1.21.1-2.5.1.jar",
+      "bytes": 502402,
+      "sha256": "b43b88c870ba4f7efa4c27f73b61da89a5b4830970ad9662f25f3258023f1472"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/keybindbundles-1.4.0.jar",
+      "bytes": 89565,
+      "sha256": "2098f7aa403d560d0da11cff33e122ca91c34122686a0fd61a675a51ffcdbbd1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/kilagraph-neoforge-1.21.1-21.1.0.17.jar",
+      "bytes": 2426019,
+      "sha256": "10881349bb10c8ee4194229bc9d5db768ffa0f2e18d49fad9e9371293f611a97"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/konkrete_neoforge_1.9.9_MC_1.21.jar",
+      "bytes": 618842,
+      "sha256": "791c5538751dd3015ef3a2ce92d98719e1a28a48ebbd817b78506771256654cd"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/l2curiospagefix-1.0.0.jar",
+      "bytes": 11796,
+      "sha256": "f5b636aa57f1eee65d787916d2c1f8bca7737ad4b668be29ee134828a0052ebe"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/l2library-3.0.8.jar",
+      "bytes": 973882,
+      "sha256": "26038e30873cf505bc289e28f9dcf084561b8a4929b294dd0552ba5e52505dd6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/ldlib2-neoforge-1.21.1-2.2.43-all.jar",
+      "bytes": 7698839,
+      "sha256": "ea8dbfb2116cd22a056b8e801235c8b5e91e80d6aef0d36d6c0159bb3d9fd9e7"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/lensouls-1.8.376.jar",
+      "bytes": 42962398,
+      "sha256": "f8b611358d6824807481d7a5bd3ad3347da28dcd1898a768d4ef20ef06832f98"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/lightspeed-1.21.1-1.2.0hotfix4.jar",
+      "bytes": 73680,
+      "sha256": "2b19ad1df04e9e88d32d7233ec16668c3320ee1b0f1d0c7bedeb53013a8ab280"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/lionfishapi-3.1.jar",
+      "bytes": 91596,
+      "sha256": "aeebf0692650afbbc78259c0d4e3d5b7edf037707e8ae5d56045066d83a19cf6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/lithostitched-1.7.13-neoforge-21.1.jar",
+      "bytes": 852541,
+      "sha256": "a90b1d485b138328ceaa156b7897b0829eb1ee1522b997870a53129ae65e5512"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/lootjs-neoforge-1.21.1-3.7.0.jar",
+      "bytes": 247689,
+      "sha256": "d168fd80f45e5f23dced8a54fdee87347a4c7fc6ccd9c76d30ae4d067ba9c60a"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/melody_neoforge_1.0.10_MC_1.21.jar",
+      "bytes": 36096,
+      "sha256": "6b973a4564703c531fc0eae09db08b07a38091e0a743c687b8d2049457e84871"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/midnight_thoughts_xp_gift-1.0.0.jar",
+      "bytes": 152799,
+      "sha256": "7bd3f4619d69cb1d8791ce79c29364f011d9dc8d3f206fbffe8ee0f15398946d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/midnightthoughts-1.4.2+neoforge.1.21.1.jar",
+      "bytes": 387128,
+      "sha256": "179d3dc62ab5aa5549eefbbdc4e32be1ef8f59e14242482147412207b59ee66f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/monster_checklist_mod-1.2.5.jar",
+      "bytes": 51050,
+      "sha256": "7409729f164f848089505c287613ad6ed5452946feb53e6409c2107d4db72965"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/moonlight-1.21.1-3.5.0-neoforge.jar",
+      "bytes": 2182870,
+      "sha256": "41f071e09f1cddaf6ce0b366798388f3a3e58d5ed8e56b789c3688a797d7f602"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/morearrows-1.0.0.jar",
+      "bytes": 88006,
+      "sha256": "97bffd1b586cd8e5aaa4655af4535530337baa68e94585b35a98c93d14cc5c33"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/morejs-neoforge-1.21.1-0.16.0.jar",
+      "bytes": 157690,
+      "sha256": "0d25215db6f4ba53a1ac69eddcbc3ef4fd5e9834947317a01925eaa49fc17ab7"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/omni-1.2-OVERHAUL+1.21.1-neoforge.jar",
+      "bytes": 55636,
+      "sha256": "e1ee4c143de38f68f3fc8336a991dff29c46e8d47b8d46ea1636140a58294327"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/packed_packs-neoforge-2.2.1+1.21.1.jar",
+      "bytes": 781271,
+      "sha256": "3affcc0b26056993139d226f9e1c8ad32109bbe6c11f12b9862f05e55803dd61"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/packetfixer-3.3.1-1.20.5-1.21.X-merged.jar",
+      "bytes": 46623,
+      "sha256": "2979a8a3f44e5d5df4f9f6315d18c220f3debf736bb8a2c2740acdfb13bd820f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "bytes": 203149,
+      "sha256": "dbe5de45f5cd60c0e5e47af14e6d564534a98456e973cf670cb881f6938eee92"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/plume_smithing_fix-1.0.0.jar",
+      "bytes": 217730,
+      "sha256": "f90c165ca3af22449cab6a245426e8d30a2a76ee89eed40b29dd0c27ab738f77"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/plume_summoner-1.1.3-1.21.1-neoforge.jar",
+      "bytes": 411066,
+      "sha256": "2c7b84356e91a29e0c798ab1945a2a585eb9a98ef2d20cd85e7a42756fa934a9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/plumes_ftb_compat-1.0.4.jar",
+      "bytes": 47095,
+      "sha256": "043e75f0050376eb1ebdb2f2910a96b0a4b7483016d1e23c73ae79c7090dc326"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/plumestweaks-1.0.3.jar",
+      "bytes": 1741834,
+      "sha256": "59c96810212fdfd7fbe563a80d52e71b718888600ecfd009166333c8ccd97d11"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/portableworkstations-1.2.0.jar",
+      "bytes": 172136,
+      "sha256": "8c5a645ef55e96e51a6c90f4acc686ffbdeab0a498318895a391b5b5a47e7aa1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/quick-pack-neoforge-1.3.3+1.21.8.jar",
+      "bytes": 11581,
+      "sha256": "9d5de9bfd86a65c90159b67eb0358a1023892f12878a4647d5a9b23017404bd6"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/reliable_recipes-neoforge-1.21.1-2.2.0.jar",
+      "bytes": 106743,
+      "sha256": "cda8b816e68b795cf3c228c0190fb34d15a2c30011effb9a550a76cb9fd5d452"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/reliable_remover-neoforge-1.21.1-2.9.2.jar",
+      "bytes": 108359,
+      "sha256": "866931367ff4019447797c197aa642986efd32a29181a1fcfcb79ec848d48be5"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/resourcefulconfig-neoforge-1.21-3.0.11.jar",
+      "bytes": 341009,
+      "sha256": "25b4f3502d25c535004acd4a9420272fff01d2f1e2df352239fec93fdab005d4"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/saturation_plus-1.1.0-neoforge-1.21.jar",
+      "bytes": 26401,
+      "sha256": "522611a5804d7c4a045a06012be75c1dca9467ea256a47faed37298156c926d1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/sbnetjeiindex-1.0.0.jar",
+      "bytes": 46708,
+      "sha256": "45757b31fd20669f69c5e75a4c1c4dc78df7fa1a09cfff0aa35cac60e6aeaa31"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/searchable_ftbquests-1.0.0+1.21.1-neoforge.jar",
+      "bytes": 691499,
+      "sha256": "74f989e3c0326f5e09ee258fddb5d88db1ffc0b35473692e00d35a289b312742"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/simple_enhancement-1.1.11.jar",
+      "bytes": 224224,
+      "sha256": "b02013f3731bd9d366718dc91012718c04edb24d04e08ef85d35379c7f7400d5"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/smooth_steps-neoforge-1.1.0.jar",
+      "bytes": 63265,
+      "sha256": "0252b2c99e509fb4a59086370ae0966ca9c4d61f801df0c68b78b91feaabf3ba"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/smoothscrolling-1.21.1-NeoForge-1.0.1.jar",
+      "bytes": 40161,
+      "sha256": "71aa542af4d15a23dea6fb4726861f329266d6e0fc890bcd615d3e8be873df31"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/speedcap-neoforge-1.1.3-1.21.1.jar",
+      "bytes": 93569,
+      "sha256": "dce903d7a43f26282d416109765aca413c3e31008371f37621e8b76521b69e68"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/structure_layout_optimizer-neoforge-1.0.12.jar",
+      "bytes": 61777,
+      "sha256": "ef8eb29c5c4f111c74a49d379843e4c2f51d11b28c8116a49be13636c83f4385"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/structureessentials-1.21.1-5.0.jar",
+      "bytes": 60833,
+      "sha256": "7ecb6c9d04e20a6803ba6e51dd226eaa289ba2c2c095248f3645222a8bfc1c8d"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/superdog-1.0.5.jar",
+      "bytes": 192653,
+      "sha256": "78314d4a4e9ab5d464da3878be0e108b35e41fbc413a1a91241ede2d1027b7f1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/tacz-bcn-neoforge-1.21.1-1.0.1.jar",
+      "bytes": 158187,
+      "sha256": "3286fd5bf0064098db1c8f48b0d64ba88b264bce88607677d3817e9812298dbd"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar",
+      "bytes": 68563537,
+      "sha256": "b7e1ce718ae38d62fa20d50708038265128350c1f9b363c21ca084613c8d6ce1"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/tectonic-neoforge-1.21.1-2.4.3.jar",
+      "bytes": 223655,
+      "sha256": "aa14e95c144f9519d0a66f30bb15549b0634d05a72ca4e5a32307290dd2c29cb"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/walljump-1.21.1-1.3.8-neoforge.jar",
+      "bytes": 189780,
+      "sha256": "6450433f7785277ecee8553b7e057867473524cf2027830bd2785a8fbeb1b1a9"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/watermedia-3.0.0.23.jar",
+      "bytes": 3434482,
+      "sha256": "9b6526fa9d072b1fbf34ac40c8f44f8276dd0b31d6d537eeb29218553a043886"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/watermedia_binaries-3.0.0.6.jar",
+      "bytes": 143725808,
+      "sha256": "2d9333061c3d2330033fe68837a31f546dbf58984455b0cfec0deeff6b1f121e"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/worldplaytime-1.2.2-1.21-NEOFORGE.jar",
+      "bytes": 80646,
+      "sha256": "6c8a98a6d9183afa4e96900dc6f91b79f6bb01ffddb19155b37081d26fa4e365"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "bytes": 1118651,
+      "sha256": "b5c30321b46cfaa521645a04aff89d2804d8167a25bb23ad4b1ae8da73093a2f"
+    },
+    {
+      "role": "mod_jar",
+      "path": "instance/mods/zfastnoise-1.0.13+1.21.1+neoforge.jar",
+      "bytes": 39526,
+      "sha256": "36ee58475c46c56e76c199eebe48dc95aacaa1133512617dcc46053339c2fb5d"
+    },
+    {
+      "role": "new_graph_contract",
+      "path": "docs/流程改写/GPT/首单契约.md",
+      "bytes": 14884,
+      "sha256": "95634c14fd9929a6669e3a23e6f24e5d45167383f2b55caccbc74821686fd4cd"
+    },
+    {
+      "role": "new_graph_nodes",
+      "path": "docs/流程改写/GPT/nodes.csv",
+      "bytes": 26398,
+      "sha256": "15190c9d0caa51d93e7947973dd14f281b6157b673cb7b3895226a36b7088b3c"
+    },
+    {
+      "role": "new_graph_pending",
+      "path": "docs/流程改写/GPT/待决项.md",
+      "bytes": 10939,
+      "sha256": "3d850adb7e7125d26fffa50be02ecb37de1267d7cddd56098d06fe86f96bb9e4"
+    },
+    {
+      "role": "reliable_remover",
+      "path": "instance/config/reliable_remover/confluence_purge.json",
+      "bytes": 3135,
+      "sha256": "0eab112559a6ddf26f3c6d28da648839e33b59eaeaac1623bb658a6ad32d8813"
+    }
+  ],
+  "mods_count": 240,
+  "key_jars": [
+    "instance/mods/DwarfsTyranny-1.0.9-1.21.1-NeoForge.jar",
+    "instance/mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar",
+    "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar",
+    "instance/mods/[Blackey的Boss战] BlackeysBossBattle-1.7.2-1.21.1-NeoForge.jar",
+    "instance/mods/[传奇怪物] legendary_monsters-2.2.4 MC 1.21.1.jar",
+    "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar",
+    "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+    "instance/mods/[派蒙之怒] WrathOfPaimon-0.0.4-1.21.1-NeoForge.jar",
+    "instance/mods/[灾变] L_Ender's Cataclysm 1.21.1-3.33.jar",
+    "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar",
+    "instance/mods/[神明吞噬者] DevourerOfGods-1.2.0-hotfix2-1.21.1-NeoForge.jar",
+    "instance/mods/[辐射荒原] RadiationZoneReborn-1.2.3.1-1.21.1-NeoForge.jar",
+    "instance/mods/[魔改][FTB 任务] ftb-quests-neoforge-2101.1.36.jar",
+    "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+    "instance/mods/archaion-1.21.1-1.4.3.jar",
+    "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar",
+    "instance/mods/lensouls-1.8.376.jar",
+    "instance/mods/plumes_ftb_compat-1.0.4.jar"
+  ],
+  "nested_jars": [
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/DataTip-neoforge-1.21.1-1.2.8.2-neoforge.jar",
+      "bytes": 707616,
+      "sha256": "aeddc1637c62fd4bf280dcb40def19c2b5bff0a85a4af9b37e456dbb443092c9"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/LanguageFixer.jar",
+      "bytes": 7187,
+      "sha256": "ce87a6fbddcbcc09a050485bf492d66c11d634ad7e52b4e527adddd6ce2eb76c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/OpalLight-neoforge-1.21.1-1.3.2.jar",
+      "bytes": 482117,
+      "sha256": "707ee748f891cd782fdb6d1f1206eba4e0983a73551c6665e032beeeabd52e8f"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/ParticleStorm-neoforge-1.21.1-1.7.2.jar",
+      "bytes": 736808,
+      "sha256": "4e8597c2156894f7ad848f89a071e80a9f7528559837593293b55de1400a7729"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/TheTrackers-1.21.1-0.2.6.jar",
+      "bytes": 114935,
+      "sha256": "927075c02ed7870ae5e6d87939f3e569427d31524d53b3b4fec2073cc3327b0c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/ThreeDimensionParticle-neoforge-1.21.1-1.3.1.jar",
+      "bytes": 333488,
+      "sha256": "9372f7bac912539353debb98eedd758279067df0489eacb6aa9cd000bcd11d8c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.lib.confluence_magic_lib-1.3.4.jar",
+      "bytes": 698607,
+      "sha256": "18f89863839bc931b4be1b456f3a7f8a290cd8f30727664a043ca592d16a7b82"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.mod.TerraCurio-neoforge-1.3.4+1.21.1.jar",
+      "bytes": 1447377,
+      "sha256": "9168ee661260088ab6e331523507441aa7e8ee38a7afa216ff596c58464c25a8"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.mod.TerraFurniture-neoforge-1.3.0+1.21.1.jar",
+      "bytes": 794332,
+      "sha256": "9abc0aa00e9a20faaeb7b2559bef4e75ba5cdd59f09c75c55b26627b1f30e3b7"
+    },
+    {
+      "outer": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar",
+      "inner": "META-INF/jars/mixinextras-neoforge-0.4.1.jar",
+      "bytes": 207768,
+      "sha256": "85daddfe8b75b245c28258c32623fa4e4e6a1db59cfb6e078e55e9e979efa935"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/animated-gif-lib-for-java-animated-gif-lib-1.7.jar",
+      "bytes": 20816,
+      "sha256": "9bae7c1154cec27d65f0ab91e307255789a2c76b73fd3425c211b52c1de3a343"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/better-advanced-tooltips-2101.1.0-build.1.jar",
+      "bytes": 33167,
+      "sha256": "8fe810b03fd212720465956292a5a9b23b59259bbffe86b60fd65fe0558bcf5f"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/tiny-java-server-1.0.0-build.33.jar",
+      "bytes": 111618,
+      "sha256": "e5eb5d6dd6444cf99ecbbda7db0345e13d619b1e7ca87db7561ddf605d68b6bc"
+    },
+    {
+      "outer": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar",
+      "inner": "META-INF/jars/mixinextras-neoforge-0.4.1.jar",
+      "bytes": 207768,
+      "sha256": "f663344e09230970be83da8644c4e3d1984275ce4ecc455e86c6b9dd3732089f"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2core-3.0.8+1.jar",
+      "bytes": 391320,
+      "sha256": "6d41983253b074ead07eb69282339e75347040c91e8a82b3f4a72d175b3c42e0"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2library-3.0.3+1.jar",
+      "bytes": 69292,
+      "sha256": "3c3ac55885f95eba51fabcce4ebf4d26ff77026d7a1d08d46c22bc1684f58abb"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2menustacker-3.0.9.jar",
+      "bytes": 88864,
+      "sha256": "70dcc1cb9711b1c7f775cba90a4c45fda5413f088710baa20800657012a3140a"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2serial-3.0.9+5.jar",
+      "bytes": 115875,
+      "sha256": "d75a799e28c7976dd3e742578f0d673a9a1f577d4c709ae457922bc82c15230e"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2tabs-3.0.5+7.jar",
+      "bytes": 128864,
+      "sha256": "b3f8d5e4d9305a7ce703aae887e549c28e2f0fdc6ba04101c53f0589910b7b9f"
+    }
+  ],
+  "unread": [
+    "未逐项反汇编 240 个 mod jar；只对关键 jar 的 recipe/loot/advancement/tags JSON 与嵌套 jar 做文本扫描。",
+    "未启动游戏、未读取存档、未验证运行时注册表与 KubeJS 动态结果。",
+    "已读取 GPT/nodes.csv，做静态依赖演算；未验证新图实现、运行时或游戏内路径。",
+    "已读取 GPT/首单契约.md、待决项.md 与 Gemini/首单与Sift.md、entrances.csv；未逐行复核其全部外部证据。",
+    "未读取实例 logs/latest.log 与 debug.log；本批为静态审计。",
+    "未验证 FTB 任务实际取物范围（plumes_ftb_compat 的运行时容器桥接）。"
+  ],
+  "notes": [
+    "证据路径前缀：instance/ = 实例根；repo/ = 主仓根；jar 内路径用 ! 分隔。",
+    "old_edges 的 dependency 行：source_id=前置任务，target_id=依赖它的任务，quest_id=后者。",
+    "old_edges 的 task/reward 行：source_id=quest_id，target_id=task/reward id。",
+    "old_edges 的 text_link 行：source_id=含链接文本的任务，target_id=被链接任务。",
+    "rewards.csv 只列顶层奖励；random/choice 的展开条目在 old_edges 的 reward_table_item 行。"
+  ]
+}

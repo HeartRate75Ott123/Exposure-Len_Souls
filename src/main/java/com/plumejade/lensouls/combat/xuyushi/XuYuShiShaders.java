@@ -1,0 +1,69 @@
+package com.plumejade.lensouls.combat.xuyushi;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.plumejade.lensouls.LenSouls;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+
+import java.io.IOException;
+
+/**
+ * 「虚与实」配置界面动态面板着色器 + 「虚与实 / 浪人剑技」3D 挥斩刀光着色器注册器。
+ */
+public final class XuYuShiShaders {
+
+    public static final ResourceLocation PANEL_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xuyushi_panel");
+    public static final ResourceLocation SLASH_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_slash");
+
+    private static ShaderInstance panelShader;
+    private static ShaderInstance slashShader;
+    private static boolean registered;
+
+    private XuYuShiShaders() {}
+
+    public static ShaderInstance panel() {
+        return panelShader;
+    }
+
+    public static ShaderInstance slash() {
+        return slashShader;
+    }
+
+    public static void register(IEventBus modEventBus) {
+        if (registered) return;
+        registered = true;
+        modEventBus.addListener(XuYuShiShaders::onRegisterShaders);
+    }
+
+    private static void onRegisterShaders(RegisterShadersEvent event) {
+        try {
+            ShaderInstance panel = new ShaderInstance(
+                    event.getResourceProvider(), PANEL_ID, DefaultVertexFormat.POSITION_TEX);
+            event.registerShader(panel, loaded -> {
+                panelShader = loaded;
+                LenSouls.LOGGER.info("[XuYuShi] 动态面板着色器加载完成：{}", PANEL_ID);
+            });
+        } catch (IOException e) {
+            LenSouls.LOGGER.error("[XuYuShi] 动态面板着色器加载失败：{}", PANEL_ID, e);
+        } catch (Throwable t) {
+            LenSouls.LOGGER.error("[XuYuShi] 注册动态面板着色器异常", t);
+        }
+
+        try {
+            ShaderInstance slash = new ShaderInstance(
+                    event.getResourceProvider(), SLASH_ID, DefaultVertexFormat.POSITION_TEX_COLOR);
+            event.registerShader(slash, loaded -> {
+                slashShader = loaded;
+                LenSouls.LOGGER.info("[CombatArts] 3D 刀光着色器加载完成：{}", SLASH_ID);
+            });
+        } catch (IOException e) {
+            LenSouls.LOGGER.error("[CombatArts] 3D 刀光着色器加载失败：{}", SLASH_ID, e);
+        } catch (Throwable t) {
+            LenSouls.LOGGER.error("[CombatArts] 注册 3D 刀光着色器异常", t);
+        }
+    }
+}

@@ -1,0 +1,2477 @@
+{
+  "archaion:echo_mace": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "archaion:echos_grace": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "block_factorys_bosses:dagger": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "block_factorys_bosses:ice_gauntlet": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "block_factorys_bosses:knight_sword": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "block_factorys_bosses:kraken_cannon_item": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "block_factorys_bosses:kraken_trident": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "block_factorys_bosses:large_sword": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "block_factorys_bosses:pirate_saber": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "block_factorys_bosses:sandworm_gauntlet": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "block_factorys_bosses:warrior_sword": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "cataclysm:ancient_spear": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "cataclysm:astrape": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "cataclysm:athame": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "cataclysm:black_steel_axe": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "cataclysm:black_steel_sword": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "cataclysm:brontes": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "cataclysm:bulwark_of_the_flame": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "cataclysm:ceraunus": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "cataclysm:coral_bardiche": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "cataclysm:coral_spear": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "cataclysm:cursed_bow": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "cataclysm:gauntlet_of_bulwark": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "cataclysm:gauntlet_of_guard": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "cataclysm:gauntlet_of_maelstrom": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "cataclysm:infernal_forge": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "cataclysm:meat_shredder": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "cataclysm:soul_render": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "cataclysm:the_annihilator": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "cataclysm:the_immolator": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "cataclysm:the_incinerator": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "cataclysm:tidal_claws": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "cataclysm:void_forge": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "confluence:bee_keeper": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "confluence:breaker_blade": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "confluence:lucy_the_axe": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "confluence:the_axe": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "confluence:the_bees_knees": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "deeperdarker:resonarium_axe": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "deeperdarker:resonarium_sword": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "deeperdarker:warden_axe": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "deeperdarker:warden_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "dwarfs_tyranny:grapple_gun": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "dwarfs_tyranny:mythril_axe": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "dwarfs_tyranny:mythril_sword": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "dwarfs_tyranny:nail_gun": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "eternal_starlight:amaramber_axe": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "eternal_starlight:amaramber_sickle": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:amaramber_sword": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "eternal_starlight:aurora_deer_antler": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:battleaxe_pendant": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:bonemore": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "eternal_starlight:bow_of_blood": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "eternal_starlight:crescent_spear": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:crystal_crossbow": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:crystal_greatsword": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:dagger_of_hunger": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:deepsilver_axe": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:deepsilver_sickle": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "eternal_starlight:deepsilver_sword": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:doomeden_rapier": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:energy_sword": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "eternal_starlight:flowglaze_axe": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "eternal_starlight:flowglaze_bow": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:flowglaze_scythe": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "eternal_starlight:flowglaze_sword": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:glacite_axe": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:glacite_scythe": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:glacite_sword": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:glistering_bow": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:glistering_greatsword": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "eternal_starlight:glistering_morning_star": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:glistering_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:golem_steel_greatsword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "eternal_starlight:malarite_axe": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:malarite_sickle": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:malarite_spear": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "eternal_starlight:malarite_sword": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "eternal_starlight:mechanical_crossbow": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "eternal_starlight:moonring_bow": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:moonring_greatsword": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "eternal_starlight:petal_scythe": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "eternal_starlight:pungency_fruit_axe": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:pungency_fruit_spear": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:rage_of_stars": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:seeds_launcher": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "eternal_starlight:shattered_sword": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "eternal_starlight:shattered_sword_blade": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "eternal_starlight:starfall_longbow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:starfire_axe": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "eternal_starlight:starfire_crossbow": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "eternal_starlight:starfire_hammer": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:starfire_scythe": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:starfire_sword": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "eternal_starlight:starlit_diamond_axe": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "eternal_starlight:starlit_diamond_sword": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:thermal_springstone_axe": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "eternal_starlight:thermal_springstone_hammer": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:thermal_springstone_scythe": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:thermal_springstone_sword": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "eternal_starlight:underminer": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "eternal_starlight:unrealium_axe": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "eternal_starlight:unrealium_crossbow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:unrealium_sickle": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:unrealium_sword": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "eternal_starlight:warhammer_pendant": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "eternal_starlight:wilted_crossbow": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "gun:cataclysm_guns:abyss": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:cataclysm_guns:arson": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:cataclysm_guns:ghost": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:cataclysm_guns:remnant": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:cataclysm_guns:rocket": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:cataclysm_guns:sawblade_launcher": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:cataclysm_guns:storm": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:cataclysm_guns:void": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:3516": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:cyber_armorer:ajax": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:cyber_armorer:ajax_moron_labe": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:cyber_armorer:ajax_pit_bull": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:cyber_armorer:carnage": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:cyber_armorer:carnage_guts": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:cyber_armorer:copperhead": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:cyber_armorer:copperhead_psalm": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:cyber_armorer:g58_dian": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:g58_dian_yinglong": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:grad": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:cyber_armorer:grad_05": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:cyber_armorer:grad_borzaya": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:cyber_armorer:grad_overwatch": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "gun:cyber_armorer:grad_sparky": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:cyber_armorer:m2038": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:cyber_armorer:m2038_bloody_maria": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:m2038_the_headsman": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:cyber_armorer:mantis_blade": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:cyber_armorer:mantis_blade_maxtac": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:overture": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:cyber_armorer:overture_amnesty": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:cyber_armorer:overture_archangel": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:cyber_armorer:overture_crash": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "gun:cyber_armorer:overture_reliable": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:cyber_armorer:overture_rosco": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:saratoga": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:cyber_armorer:saratoga_fenrir": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:cyber_armorer:saratoga_problem_solver": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:cyber_armorer:unity": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:unity_cheetah": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:cyber_armorer:unity_her_majesty": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:cyber_armorer:yukimura": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:cyber_armorer:yukimura_genjiroh": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:cyber_armorer:yukimura_skippy": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:emx_re:draftsman": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:emx_re:enforcer": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:emx_re:kund50": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:emx_re:mac50": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:emx_re:mac50_flux": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:emx_re:mg57": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:emx_re:mk88": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:emx_re:mk951l": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:emx_re:mk951lmg": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:emx_re:pmg90": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:emx_re:pulse": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:emx_re:pulsex2": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:emx_re:re_draftsman_x2": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:emx_re:re_ex416": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:emx_re:re_kund50_x2": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:emx_re:re_umx32_x2": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:emx_re:rivet": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:emx_re:umx32": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:emx_re:xm07": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:exception_armorer:arc_maul": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:exception_armorer:blaze_force_greatsword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:exception_armorer:breakthrough_mk1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:exception_armorer:centumbrella_mk1": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:exception_armorer:composite_sword_mk1": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:exception_armorer:crescent_rose": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:exception_armorer:cruncher_mk1": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:exception_armorer:flame_thrower_mk1": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:exception_armorer:galvanic_rifle": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:exception_armorer:jumonji_yari_mk1": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:exception_armorer:losat_mk1": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:exception_armorer:paired_transonic_blades": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:exception_armorer:pump_shotgun_mk1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:exception_armorer:tactical_bow": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:exception_armorer:thermal_katana_mk1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:exception_armorer:twin_linked_hmg": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:416tech": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:pgp:acr": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:pgp:ak117": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:pgp:ak227": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:cf10": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:demeco": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:kn57": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:pgp:m3516": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:pgp:mg6l": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:pgp:mk1887": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:pgp:nekom": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:pgp:ns20": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:pgp:p50": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:pgp:sn10": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:pgp:type85": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:type97": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:pgp:xr3ion": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:pgpre:z750": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:tacz:aa12": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:tacz:ai_awp": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:ak12": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:tacz:ak47": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:tacz:ak74m": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:tacz:aug": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:b93r": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:cz75": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:tacz:db_long": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:db_short": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:tacz:deagle": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:tacz:deagle_golden": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:fn_evolys": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:fn_fal": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:tacz:g36k": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:tacz:glock_17": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:hcar": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:tacz:hk416d": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "gun:tacz:hk_g3": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:hk_mk23": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:tacz:hk_mp5a5": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:hk_mp7a1": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:hm50b": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:tacz:kar98": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:lonetrail": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:tacz:m1014": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:tacz:m107": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:m16a1": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:tacz:m16a4": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:m1866": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:m1897": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:m1911": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "gun:tacz:m249": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:tacz:m320": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:m4a1": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:m700": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:m870": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:m95": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:m9a4": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:tacz:mcx_spear_lt": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:minigun": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "gun:tacz:mk14": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:mk18": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:tacz:mrad": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "gun:tacz:p320": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:tacz:p90": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:pkm": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz:qbz_191": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:tacz:qbz_95": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:tacz:qr_24": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:tacz:rhino357": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:tacz:rpg7": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:tacz:rpk": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:scar_h": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:tacz:scar_l": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:tacz:scar_mk20": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:sks_tactical": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:tacz:spas_12": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:tacz:spr15hb": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:tacz:springfield1873": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:tacz:svd": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:tacz:taurus500": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:tacz:taurus943": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:tacz:tec_9": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:timeless50": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:tacz:type_81": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:tacz:ump45": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz:urgi": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:tacz:uzi": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:tacz:vector45": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:tacz_up:aa12_lv1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz_up:aa12_lv2": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:tacz_up:aa12_lv3": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:tacz_up:hk_g3_lv1": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "gun:tacz_up:kar98_lv1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:tacz_up:kar98_lv2": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:tacz_up:kar98_lv3": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:40ka1": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:6p61": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:trol:6p61a": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:trol:6p61b": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:trol:6p61s": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:a1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:trol:a2": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:trol:ak47_lv1": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:trol:ak47_lv2": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:trol:ak47_lv3": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:trol:ak47_s": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:trol:ak47_s2": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:trol:algamgun": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:ar_f1": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:trol:c99": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:trol:compound_bow": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:compound_bow_lv1": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:trol:compound_bow_lv2": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:trol:deagle_ace": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:trol:djsq": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:trol:djsq2": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:trol:dmr": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:doomgun1": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:freedom": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "gun:trol:glock_17c": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:halo_m249": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:trol:hk416ds": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:trol:iron_awp": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:trol:iron_usp": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:jc": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:jc2": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "gun:trol:katana_k1": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:trol:katana_k1s": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:trol:katana_k1x": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "gun:trol:m107s": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "gun:trol:m320rrm": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:trol:m4a1_lv1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:trol:m4a1_lv2": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "gun:trol:m4a1_lv3": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:m4b1": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "gun:trol:m870s": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:trol:m95s": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "gun:trol:mgn": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:trol:mgn2": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "gun:trol:mk14s": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "gun:trol:mp5a8": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "gun:trol:mp5a8s": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:trol:mp5s": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:trol:p90s": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "gun:trol:scar_l": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "gun:trol:t50": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:trol:timeless50s": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "gun:trol:vectorhy": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "gun:trol:yb01": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "gun:trol:yb02": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "gun:trol:yb03": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "gun:trol:yinlong": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "gun:trol:zq2g": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "gun:trol:zq2g_a": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "harsh_encounters:deviser_gauntlet": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "harsh_encounters:thunder_spear": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "harsh_encounters:voltaic_hammer": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "irons_artifice:arquebus": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "irons_artifice:blackpowder_revolver": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "irons_artifice:blunderbuss": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "irons_artifice:clockwork_rifle": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "irons_artifice:flintlock": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "irons_artifice:musket": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "irons_artifice:six_shooter": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "kaleidoscope_cookery:diamond_kitchen_knife": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "kaleidoscope_cookery:gold_kitchen_knife": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "kaleidoscope_cookery:iron_kitchen_knife": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "kaleidoscope_cookery:netherite_kitchen_knife": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "kaleidoscope_cookery:sickle": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "kaleidoscope_twilight:blazing_iron_kitchen_knife": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "kaleidoscope_twilight:ironwood_kitchen_knife": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "kaleidoscope_twilight:knight_kitchen_knife": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "kaleidoscope_twilight:steelleaf_kitchen_knife": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "l2archery:eagle_bow": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "l2archery:earth_bow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2archery:ender_aim_bow": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "l2archery:explosion_bow": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "l2archery:flame_bow": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "l2archery:froze_bow": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "l2archery:gaia_bow": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "l2archery:glow_aim_bow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2archery:iron_bow": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "l2archery:magnify_bow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2archery:master_bow": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "l2archery:slow_bow": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "l2archery:starter_bow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2archery:storm_bow": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "l2archery:sun_bow": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "l2archery:turtle_bow": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "l2archery:void_bow": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "l2archery:wind_bow": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "l2archery:winter_bow": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2complements:eternium_axe": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "l2complements:eternium_sword": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "l2complements:poseidite_axe": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "l2complements:poseidite_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "l2complements:sculkium_axe": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "l2complements:sculkium_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "l2complements:shulkerate_axe": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "l2complements:shulkerate_sword": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "l2complements:totemic_gold_axe": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "l2complements:totemic_gold_sword": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "legendary_monsters:axe_of_lightning": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "legendary_monsters:axe_of_lightning1": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "legendary_monsters:axe_of_lightning2": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "legendary_monsters:axe_of_lightning3": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "legendary_monsters:chorus_blade": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "legendary_monsters:chorus_cannon": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "legendary_monsters:dinosaur_bone_club": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "legendary_monsters:ender_hammer": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "legendary_monsters:enderitium_axe": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "legendary_monsters:enderitium_sickle": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "legendary_monsters:enderitium_sword": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "legendary_monsters:fiery_jaw": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "legendary_monsters:golden_halbert": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "legendary_monsters:knights_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "legendary_monsters:knights_sword_blade_half": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "legendary_monsters:monstrous_anchor": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "legendary_monsters:mossy_hammer": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "legendary_monsters:sand_cannon": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "legendary_monsters:sharp_battle_axe": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "legendary_monsters:shattered_greatsword": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "legendary_monsters:sickle_of_harvest": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "legendary_monsters:somber_key": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "legendary_monsters:somber_key_blade": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "legendary_monsters:soul_great_sword": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "legendary_monsters:spiky_spear": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "legendary_monsters:the_great_frost": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "legendary_monsters:the_tesseract": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "legendary_monsters:void_sword": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "legendary_monsters:withered_scythe": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "lensouls:dimensional_gun": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "lensouls:dimensional_hammer": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "lensouls:gravity_gun": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "lensouls:xu_yu_shi": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "lrtactical:dagger": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "minecraft:bow": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "minecraft:crossbow": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "minecraft:diamond_axe": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "minecraft:diamond_sword": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "minecraft:golden_axe": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "minecraft:golden_sword": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "minecraft:iron_axe": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "minecraft:iron_sword": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "minecraft:mace": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "minecraft:netherite_axe": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "minecraft:netherite_sword": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "minecraft:stone_axe": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "minecraft:stone_sword": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "minecraft:trident": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "minecraft:wooden_axe": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:wooden_sword": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "netherman:azazel_scythe": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "netherman:azazel_spear": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "quark:hammer": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:decayed_stone_axe": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "radiation_zone_reborn:decayed_stone_dagger": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "radiation_zone_reborn:decayed_stone_hammer": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "radiation_zone_reborn:decayed_stone_sword": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "radiation_zone_reborn:dustorm_greatsword": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "radiation_zone_reborn:dustorm_hammer": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "radiation_zone_reborn:dustorm_sword": {
+    "values": {
+      "lensouls:earth": 4
+    }
+  },
+  "radiation_zone_reborn:giantrock_axe": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "radiation_zone_reborn:giantrock_dagger": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "radiation_zone_reborn:giantrock_hammer": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:giantrock_sword": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "radiation_zone_reborn:radien_jawbone": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "radiation_zone_reborn:rat_tooth_dagger": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "radiation_zone_reborn:sedisilver_axe": {
+    "values": {
+      "lensouls:water": 3
+    }
+  },
+  "radiation_zone_reborn:sedisilver_dagger": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_hammer": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "radiation_zone_reborn:sedisilver_sword": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "simple_enhancement:netherite_diamond_axe": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "simple_enhancement:netherite_diamond_sword": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "the_sift:siftite_axe": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "the_sift:siftite_sword": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
+  "thedecay:blood_plasma_katana": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "thedecay:blood_stone_sword": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "thedecay:burning_pan": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "thedecay:butchers_knife": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "thedecay:decay_gauntlet": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "thedecay:double": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "thedecay:fire_dragon_blade": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "thedecay:gungnir": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "thedecay:joyful_scythe": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "thedecay:labject": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "thedecay:lords_blade": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "thedecay:mirror_sword": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "thedecay:moonlight": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  },
+  "thedecay:nihility": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "thedecay:silverblood_spear": {
+    "values": {
+      "lensouls:earth": 3
+    }
+  },
+  "thedecay:spike_thrower": {
+    "values": {
+      "lensouls:water": 5
+    }
+  },
+  "thedecay:star_sky_voyage": {
+    "values": {
+      "lensouls:fire": 5
+    }
+  },
+  "thedecay:starlight_sword": {
+    "values": {
+      "lensouls:earth": 5
+    }
+  },
+  "twilightforest:diamond_minotaur_axe": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "twilightforest:ender_bow": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "twilightforest:fiery_sword": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "twilightforest:giant_sword": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:glass_sword": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "twilightforest:gold_minotaur_axe": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:ice_bow": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
+  "twilightforest:ice_sword": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "twilightforest:ironwood_axe": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "twilightforest:ironwood_sword": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "twilightforest:knightmetal_axe": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "twilightforest:knightmetal_sword": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "twilightforest:seeker_bow": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "twilightforest:steeleaf_axe": {
+    "values": {
+      "lensouls:ender": 2
+    }
+  },
+  "twilightforest:steeleaf_sword": {
+    "values": {
+      "lensouls:fire": 4
+    }
+  },
+  "twilightforest:triple_bow": {
+    "values": {
+      "lensouls:ender": 5
+    }
+  }
+}

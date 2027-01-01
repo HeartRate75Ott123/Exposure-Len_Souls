@@ -1,6 +1,6 @@
 package com.plumejade.lensouls.client.photogallery;
 
-import com.plumejade.lensouls.client.feather.RoundedRect;
+import com.plumejade.lensouls.client.ui.SurveyUiKit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -156,8 +156,9 @@ public class PhotoGallerySearchWidget extends EditBox {
         int y = panelY();
         int w = panelWidth();
         int h = panelHeight();
-        // ★ 必须**不透明**：原来 0xE6（90%）会让下方网格的白字透上来，看着就是「列表和网格文字重叠」
-        RoundedRect.roundedRect(graphics, x, y, w, h, cornerRadius, 0xFF10161E, 0xFF0A0F16, 0x40FFFFFF, 1.0F);
+        // 白雾测绘平面不透明底板（零渐变、零阴影、与菜单互斥）
+        graphics.fill(x, y, x + w, y + h, SurveyUiKit.MATTE);
+        graphics.renderOutline(x, y, w, h, SurveyUiKit.INK);
 
         int hovered = indexAt(mouseX, mouseY);
         if (hovered >= 0) selected = hovered;
@@ -167,19 +168,14 @@ public class PhotoGallerySearchWidget extends EditBox {
             int index = scroll + row;
             if (index >= suggestions.size()) break;
             int rowY = y + row * ROW_HEIGHT;
-            if (index == selected) {
-                // 行高亮：圆角 + **内缩**。原来只内缩 1px，SDF 边缘的抗锯齿会溢到弹窗那 1px 描边上
-                // （反馈「悬停矩形稍微超出到两边底层矩形的描边上」）。左右 3px、上下 2px 内缩，
-                // 并且内圆角 = 外圆角 − 内缩量（保证两层圆角是同心的）。
-                RoundedRect.roundedRect(graphics, x + ROW_INSET_X, rowY + ROW_INSET_Y,
-                        w - ROW_INSET_X * 2, ROW_HEIGHT - ROW_INSET_Y * 2,
-                        Math.max(2, cornerRadius - ROW_INSET_X),
-                        0x40FFFFFF, 0x40FFFFFF, 0, 0.0F);
+            boolean isSel = index == selected;
+            if (isSel) {
+                graphics.fill(x + 1, rowY + 1, x + w - 1, rowY + ROW_HEIGHT - 1, SurveyUiKit.COBALT);
             }
             Suggestion suggestion = suggestions.get(index);
-            int color = suggestion.action() ? 0xFF7CFF9B : 0xFFE6ECF5;
+            int color = isSel ? SurveyUiKit.WHITE : SurveyUiKit.INK;
             graphics.drawString(Minecraft.getInstance().font, suggestion.label(),
-                    x + ROW_INSET_X + 3, rowY + 3, color, false);
+                    x + 6, rowY + 3, color, false);
         }
     }
 

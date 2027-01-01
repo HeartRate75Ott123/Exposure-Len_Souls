@@ -46,9 +46,11 @@ public class ToughnessPhotoHandler {
                 photoDamageMelee = (float) hitter.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
             }
 
-            for (LivingEntity entity : entities) {
+            for (LivingEntity rawEntity : entities) {
                 // 幻灵（借体 BOSS 及其召唤物）不参与削韧：玩家对幻灵不造成削韧伤害，也不出韧性条/音效
-                if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(entity)) continue;
+                if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(rawEntity)) continue;
+                // 多体节/多部件 Boss（神吞/世吞/骷髅王手/肉山）统一转发至根节点 Boss
+                LivingEntity entity = BossPartGroupResolver.resolveRootLiving(rawEntity);
 
                 // ① e2 反转的拍照伤害：对所有被拍到的敌对生物生效（与削韧等级无关）
                 if (photoDamage && entity != hitter

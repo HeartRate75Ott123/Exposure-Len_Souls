@@ -1,0 +1,165 @@
+{
+  "gpt_nodes_csv_present": true,
+  "path": "docs/流程改写/GPT/nodes.csv",
+  "sha256": "15190c9d0caa51d93e7947973dd14f281b6157b673cb7b3895226a36b7088b3c",
+  "rows": 137,
+  "columns": [
+    "node_id",
+    "title",
+    "batch",
+    "kind",
+    "scope",
+    "requires",
+    "event",
+    "grant",
+    "reward",
+    "legacy_id",
+    "recovery",
+    "evidence",
+    "case_id",
+    "status"
+  ],
+  "status_counts": {
+    "开放时点提案": 27,
+    "引导提案": 3,
+    "待制作": 26,
+    "待定": 1,
+    "待接入": 1,
+    "提案": 10,
+    "沿用提案": 28,
+    "设计已定": 41
+  },
+  "kind_counts": {
+    "A": 6,
+    "B": 10,
+    "世界事件": 1,
+    "主线": 71,
+    "任选": 6,
+    "可选": 30,
+    "引导": 3,
+    "战内": 7,
+    "普遍": 2,
+    "验证": 1
+  },
+  "batch_counts": {
+    "1": 7,
+    "3": 9,
+    "4": 43,
+    "5": 27,
+    "6": 20,
+    "7": 15,
+    "A": 5,
+    "B": 11
+  },
+  "reachability": {
+    "active_kinds": [
+      "主线",
+      "战内",
+      "任选"
+    ],
+    "choice_groups": [
+      [
+        "terra.worm",
+        "terra.brain"
+      ],
+      [
+        "terra.wall",
+        "terra.mountain"
+      ],
+      [
+        "decay.sylvaneth",
+        "decay.mirror"
+      ]
+    ],
+    "distinct_choice_combos": 8,
+    "order_labelled_combos": 16,
+    "active_nodes_per_combo": 81,
+    "final_end_reached_in_all_combos": true,
+    "node_disable_checks": 648,
+    "node_disable_failures": 0,
+    "order_note": "末影龙后神吞/猎影的两种先后不改变节点集合；16 = 8 种三组任选 × 2 种先后。",
+    "combo_details": [
+      {
+        "picks": [
+          "terra.brain",
+          "terra.mountain",
+          "decay.mirror"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.brain",
+          "terra.mountain",
+          "decay.sylvaneth"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.brain",
+          "terra.wall",
+          "decay.mirror"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.brain",
+          "terra.wall",
+          "decay.sylvaneth"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.worm",
+          "terra.mountain",
+          "decay.mirror"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.worm",
+          "terra.mountain",
+          "decay.sylvaneth"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.worm",
+          "terra.wall",
+          "decay.mirror"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      },
+      {
+        "picks": [
+          "terra.worm",
+          "terra.wall",
+          "decay.sylvaneth"
+        ],
+        "active": 81,
+        "reached": 81,
+        "final_end": true
+      }
+    ]
+  },
+  "note": "新图已到；本批只做静态依赖演算，未验证实现/运行时；cases 仍全部未测。"
+}

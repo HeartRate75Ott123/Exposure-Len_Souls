@@ -1,0 +1,683 @@
+﻿entity_id,mod_id,tier,dimension_or_biome,spawn_source,max_hp_if_known,notes
+archaion:brave,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:deepslate_sentinel,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:grimoray,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:haunter,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:last_of_deepslate,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:slated,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+archaion:wight,archaion,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+artifacts:mimic,artifacts,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=c:capturing_not_supported
+block_factorys_bosses:anchor,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:big_cage,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:big_cage_skelly,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:cage,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:cage_skelly,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:crate_pile,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+block_factorys_bosses:crossbow_pirate,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=block_factorys_bosses:pirate,minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:dragon_guard_sword,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:flaming_skeleton_guard_fireball,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:freeze_hurts_extra_types,minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:flaming_skeleton_guard_sword,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:freeze_hurts_extra_types,minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:ghost_tentacle,block_factorys_bosses,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:undead
+block_factorys_bosses:infernal_dragon,block_factorys_bosses,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=block_factorys_bosses:bf_boss
+block_factorys_bosses:kraken,block_factorys_bosses,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=block_factorys_bosses:bf_boss,minecraft:can_breathe_under_water"
+block_factorys_bosses:pile_of_bones,block_factorys_bosses,normal,unknown,summon,unknown,LS:photo; spawn_egg
+block_factorys_bosses:pirate_captain,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=block_factorys_bosses:pirate,minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:pirate_rook,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=block_factorys_bosses:pirate,minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:sandworm,block_factorys_bosses,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=block_factorys_bosses:bf_boss
+block_factorys_bosses:soul_knight_wither_skeleton,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:soul_skeleton,block_factorys_bosses,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:skeletons,minecraft:undead"
+block_factorys_bosses:underworld_knight,block_factorys_bosses,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override+toughness_blacklist; spawn_egg; tags=block_factorys_bosses:bf_boss,minecraft:undead"
+block_factorys_bosses:yeti,block_factorys_bosses,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=block_factorys_bosses:bf_boss,minecraft:powder_snow_walkable_mobs"
+cataclysm:amethyst_crab,cataclysm,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=minecraft:arthropod,minecraft:fall_damage_immune"
+cataclysm:ancient_remnant,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:resists_radiation,alexscaves:resists_totem_of_possession,alexscaves:r"
+cataclysm:aptrgangr,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_maledictus,minecraft:fall_damage_immune,minecraft:powder_snow_wal"
+cataclysm:cindaria,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_scylla,minecraft:aquatic,minecraft:can_breathe_under_water,minecr"
+cataclysm:clawdian,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_scylla,minecraft:aquatic,minecraft:arthropod,minecraft:can_breath"
+cataclysm:coral_golem,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:can_breathe_under_water"
+cataclysm:coralssus,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:deepling,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:deepling_angler,cataclysm,npc,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:deepling_brute,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:deepling_priest,cataclysm,npc,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:deepling_warlock,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:draugr,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_maledictus,minecraft:powder_snow_walkable_mobs,minecraft:undead"
+cataclysm:elite_draugr,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_maledictus,minecraft:powder_snow_walkable_mobs,minecraft:undead"
+cataclysm:ender_golem,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_ender_guardian,cataclysm:trap_block_not_detected,minecraft:fall_d"
+cataclysm:ender_guardian,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:resists_radiation,alexscaves:resists_totem_of_possession,alexscaves:r"
+cataclysm:endermaptera,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_ender_guardian,cataclysm:trap_block_not_detected"
+cataclysm:hippocamtus,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_scylla,minecraft:aquatic,minecraft:can_breathe_under_water,minecr"
+cataclysm:ignis,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:glowing_entities,alexscaves:resists_radiation,alexscaves:resists_tote"
+cataclysm:ignited_berserker,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:elemental,cataclysm:team_ignis,minecraft:fall_damage_immune,minecraft:"
+cataclysm:ignited_revenant,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:elemental,cataclysm:team_ignis,minecraft:fall_damage_immune,minecraft:"
+cataclysm:kobolediator,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:sandstone_trap_not_detected,cataclysm:team_ancient_remnant,minecraft:f"
+cataclysm:koboleton,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:sandstone_trap_not_detected,cataclysm:team_ancient_remnant,minecraft:f"
+cataclysm:lionfish,cataclysm,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_the_leviathan
+cataclysm:maledictus,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:glowing_entities,alexscaves:resists_radiation,alexscaves:resists_tote"
+cataclysm:modern_remnant,cataclysm,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:undead"
+cataclysm:nameless_sorcerer,cataclysm,normal,unknown,summon,unknown,LS:blank; spawn_egg
+cataclysm:netherite_ministrosity,cataclysm,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=cataclysm:team_monstrosity
+cataclysm:netherite_monstrosity,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:glowing_entities,alexscaves:resists_radiation,alexscaves:resists_tote"
+cataclysm:octohost,cataclysm,normal,unknown,summon,unknown,LS:blank; spawn_egg
+cataclysm:onyx,cataclysm,normal,unknown,summon,unknown,LS:blank; spawn_egg
+cataclysm:royal_draugr,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_maledictus,minecraft:powder_snow_walkable_mobs,minecraft:undead"
+cataclysm:scylla,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=c:bosses,cataclysm:team_scylla,minecraft:can_breathe_under_water,minecraft:fall_"
+cataclysm:symbiocto,cataclysm,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=cataclysm:team_scylla,minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:the_baby_leviathan,cataclysm,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=minecraft:aquatic,minecraft:can_breathe_under_water"
+cataclysm:the_harbinger,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:resists_radiation,alexscaves:resists_totem_of_possession,alexscaves:r"
+cataclysm:the_leviathan,cataclysm,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=alexscaves:glowing_entities,alexscaves:resists_radiation,alexscaves:resists_tote"
+cataclysm:the_prowler,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:harbinger_none_targets,cataclysm:team_the_harbinger,minecraft:fall_dam"
+cataclysm:the_watcher,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:harbinger_none_targets,cataclysm:team_the_harbinger,minecraft:fall_dam"
+cataclysm:urchinkin,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:team_scylla,minecraft:aquatic,minecraft:can_breathe_under_water,minecr"
+cataclysm:wadjet,cataclysm,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=cataclysm:sandstone_trap_not_detected,cataclysm:team_ancient_remnant,minecraft:f"
+confluence:anger_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:anger_goblin,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:angler,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:angler_fish,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:angry_dandelion,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:no_blood"
+confluence:angry_nimbus,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:angry_tumbler,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:no_blood
+confluence:antlion,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:antlion_charger,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:antlion_larva,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:antlion_swarmer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:arapaima,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=minecraft:aquatic,minecraft:axolotl_always_hostiles,minecraft:axolotl_hunt_targe"
+confluence:arch_wyvern,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:armored_skeleton,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+confluence:armored_viking,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=minecraft:skeletons"
+confluence:arms_dealer,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:base_bones,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+confluence:basilisk,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:big_anger_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:big_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:big_helmet_anger_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:big_muscle_anger_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:bird,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters"
+confluence:black_recluse,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:black_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:blood_crawler,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:blood_feeder,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:blood_jelly,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:jelly_fish
+confluence:blood_mummy,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:blood_tumors,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:blood_zombie,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:bloody_spore,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:blue_jay,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters"
+confluence:blue_jellyfish,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:jelly_fish,minecraft:aquatic,minecraft:axolotl_always_hostiles"
+confluence:blue_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:bone_biter,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:bone_lee,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+confluence:bone_serpent,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg; tags=minecraft:undead"
+confluence:brain_of_cthulhu,confluence,boss,unknown,summon,553,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:brain_scrambler,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:buggy,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:bunny,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters"
+confluence:butterfly,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters,mi"
+confluence:cardinal,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters"
+confluence:cave_bat,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:chaos_elemental,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:the_hallow""; spawn_egg"
+confluence:clinger,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:clothier,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:cloud_sheep,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:cluckshroom,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:clumsy_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:cool_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:corrupt_goldfish,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:corrupt_mimic,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+confluence:corrupt_penguin,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:corrupt_slime,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:corruptor,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:crab,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:critter_companionship_blacklist,minecraft:arthropod"
+confluence:crawdad,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:arthropod,minecraft:axolotl_always_hostiles,minecraft:axolotl_hunt_tar"
+confluence:crimera,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:crimslime,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:crimson_mimic,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+confluence:crystal_thresher,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:cursed_skull,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+confluence:cyborg,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:dark_caster,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:dark_lamia,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:dark_mummy,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:decayeder,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:corrupt,minecraft:skeletons"
+confluence:deerclops,confluence,boss,unknown,summon,3094,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:demolitionist,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:demon,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg"
+confluence:demon_eye,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:spawn_at_graveyard"
+confluence:derpling,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=minecraft:arthropod,minecraft:fall_damage_immune"
+confluence:desert_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:desert_spirit,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:devourer,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence:corrupt
+confluence:diabolist,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:digger,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:diva_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:doctor_bones,confluence,npc,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:zombies"
+confluence:dragonfly,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters,mi"
+confluence:dreamer_ghoul,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:drippler,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:dryad,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:duck,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters,minecraft:aquatic"
+confluence:duke_fishron,confluence,boss,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+confluence:dungeon_guardian,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:dungeon_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:dungeon_spirit,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:dye_trader,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:eater_of_souls,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence:corrupt
+confluence:eater_of_worlds,confluence,boss,unknown,summon,55/节(另+60节),"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:elder_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:enchanted_sword_monster,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:explosive_bunny,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:fealing_transmutation
+confluence:eye_of_cthulhu,confluence,boss,unknown,summon,947,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:face_monster,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard
+confluence:fairy,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters"
+confluence:fealing,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters"
+confluence:female_angler,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:fire_imp,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg"
+confluence:firefly,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:flesh_reaver,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:flying_fish,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:fungi_bulb,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:no_blood
+confluence:fungo_fish,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:jelly_fish
+confluence:gastropod,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:ghost,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:undead"
+confluence:ghoul,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:giant_antlion_swarmer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:giant_bat,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:giant_flying_fox,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg"
+confluence:giant_fungi_bulb,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:no_blood
+confluence:giant_shelly,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:fall_damage_immune"
+confluence:giant_tortoise,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg"
+confluence:giant_worm,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:gigazapper,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:gigazapper_af2,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:glowing_cluckshroom,confluence,normal,overworld,biome,unknown,"LS:blank; modifier=""confluence:glowing_mushroom""; spawn_egg"
+confluence:glowing_mooshroom,confluence,normal,overworld,biome,unknown,"LS:blank; modifier=""confluence:glowing_mushroom""; spawn_egg"
+confluence:glowing_snail,confluence,passive,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_suppressed_"
+confluence:gnome,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:goblin_archer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_peon,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_scout,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_sorcerer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_thief,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_tinkerer,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:goblin_warlock,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:goblin_warrior,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:golden_mimic,confluence,normal,overworld,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:fall_damage_immune"
+confluence:golden_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:goldfish,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:town_critters
+confluence:golfer,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:granite_elemental,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:granite_golem,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:grasshopper,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters,mi"
+confluence:gray_grunt,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:green_dumpling_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence_magic_lib:slime"
+confluence:green_jellyfish,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:jelly_fish,minecraft:aquatic,minecraft:axolotl_always_hostiles"
+confluence:green_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:grubby,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:guide,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:hallowed_mimic,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+confluence:harpy,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:hat_spore_zombie,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:hell_bat,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg"
+confluence:hell_butterfly,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg; tags=confluence:fealing_transmutation,confluence:lava_bug_net_allows,confluence:no_bl"
+confluence:herpling,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+confluence:hill_of_flesh,confluence,boss,unknown,summon,3824,"LS:blank; spawn_egg; tags=c:bosses,confluence:flesh_alliance,minecraft:can_breathe_under_water"
+confluence:hoplite,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:hornet,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=minecraft:arthropod"
+confluence:hostile_bunny,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:ice_bat,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg"
+confluence:ice_elemental,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg"
+confluence:ice_golem,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg"
+confluence:ice_mimic,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+confluence:ice_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=confluence_magic_lib:slime"
+confluence:ice_tortoise,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg"
+confluence:icy_merman,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg"
+confluence:illuminant_bat,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:the_hallow""; spawn_egg"
+confluence:inverse_enderman,confluence,normal,end,biome,unknown,LS:blank
+confluence:jungle_bat,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg"
+confluence:jungle_creeper,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=minecraft:arthropod"
+confluence:jungle_mimic,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+confluence:jungle_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:king_slime,confluence,boss,unknown,summon,728,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:ladybug,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:lava_bat,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg"
+confluence:lava_slime,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg; tags=confluence_magic_lib:slime"
+confluence:light_lamia,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:light_mummy,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:lightning_bug,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:little_hornet,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:luminous_slime,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:lunatic_cultist,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:maggot,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters,mi"
+confluence:magma_snail,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg; tags=confluence:fealing_transmutation,confluence:lava_bug_net_allows,confluence:no_bl"
+confluence:man_eater,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:no_blood"
+confluence:martian_engineer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:martian_officer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:martian_probe,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:martian_walker,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:mechanic,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:merchant,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:meteor_head,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:moss_hornet,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=minecraft:arthropod"
+confluence:mother_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; tags=confluence:do_not_drops_evil_soul,confluence_magic_lib:slime"
+confluence:mummy,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:mystic_frog,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:town_critters"
+confluence:mystic_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:necromancer,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:nerdy_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:nurse,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:nymph,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:old_man,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:painter,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:paladin,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:party_girl,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:penguin,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=confluence:town_critters"
+confluence:pink_jellyfish,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:jelly_fish,minecraft:aquatic,minecraft:axolotl_always_hostiles"
+confluence:pink_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence_magic_lib:slime"
+confluence:piranha,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:critter_companionship_blacklist,minecraft:aquatic,minecraft:axolotl_a"
+confluence:pirate_captain,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirate_corsair,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirate_crossbower,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirate_deadeye,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirate_deckhand,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirate_parrot,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pirates_curse,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:pixie,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence:no_blood
+confluence:plantera,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,confluence:no_blood,minecraft:can_breathe_under_water"
+confluence:possessed_armor,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:fall_damage_immune"
+confluence:prime_ender_dragon,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+confluence:prismatic_lacewing,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:the_hallow""; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_suppressed_"
+confluence:purple_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:queen_bee,confluence,boss,unknown,summon,1238,"LS:blank; spawn_egg; tags=c:bosses,minecraft:arthropod,minecraft:can_breathe_under_water"
+confluence:queen_slime,confluence,boss,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+confluence:ragged_caster,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:rainbow_sheep,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:ray_gunner,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:red_devil,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg"
+confluence:red_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:retinazer,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,confluence:no_blood,minecraft:can_breathe_under_water"
+confluence:rock_golem,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:rune_wizard,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:sand_poacher,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=minecraft:arthropod,minecraft:fall_damage_immune"
+confluence:sand_shark,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:scorpion,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters,mi"
+confluence:scutlix,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:shadow_mimic,confluence,normal,nether,biome,unknown,"LS:blank; modifier=""#c:is_nether""; spawn_egg; tags=minecraft:fall_damage_immune"
+confluence:shadowflame_apparition,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:shark,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:short_bones,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_dungeon,minecraft:skeletons"
+confluence:skeleton_merchant,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:skeletron,confluence,boss,unknown,summon,2288,"LS:blank; spawn_egg; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:skeletron_hand,confluence,boss,unknown,event,unknown,"LS:blank; tags=c:bosses,minecraft:can_breathe_under_water"
+confluence:skeletron_prime,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,confluence:no_blood,minecraft:can_breathe_under_water"
+confluence:slimeling,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:slimer,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:sluggy,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters"
+confluence:snail,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_suppressed_"
+confluence:snatcher,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:no_blood"
+confluence:snow_flinx,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=minecraft:freeze_immune_entity_types,minecraft:powder_snow_walkable_mobs"
+confluence:spazmatism,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,confluence:no_blood,minecraft:can_breathe_under_water"
+confluence:spiked_ice_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence_magic_lib:slime"
+confluence:spiked_jungle_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_jungle"", ""#c:is_lush""]}; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence_magic_lib:slime"
+confluence:spiked_slime,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence_magic_lib:slime"
+confluence:spore_bat,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:spore_skeleton,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+confluence:spore_zombie,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:squire_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:squirrel,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:town_critters"
+confluence:steampunker,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:stinkbug,confluence,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=confluence:no_blood,confluence:town_critters,minecraft:arthropod"
+confluence:stylist,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:surly_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:swamp_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:sweet_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:tainted_ghoul,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:tax_collector,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:tesla_turret,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:the_bride,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:zombies"
+confluence:the_destroyer,confluence,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=c:bosses,confluence:no_blood,minecraft:can_breathe_under_water"
+confluence:the_groom,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:zombies"
+confluence:the_twins,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:tim,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg"
+confluence:tomb_crawler,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:traveling_merchant,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:tropic_slime,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence_magic_lib:slime
+confluence:truffle,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:truffle_worm,confluence,npc,overworld,biome,unknown,"LS:blank; modifier=""confluence:glowing_mushroom""; spawn_egg; tags=confluence:no_blood,confluence:town_suppressed_critters"
+confluence:undead_viking,confluence,normal,unknown,biome,unknown,"LS:blank; modifier={""type"": ""neoforge:or"", ""values"": [""#c:is_snowy"", ""#c:is_icy""]}; spawn_egg; tags=minecraft:freeze_immune_entity_types,minecraft:powder_snow_walkable_mobs,minecra"
+confluence:unicorn,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:vicious_goldfish,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:vicious_penguin,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:vile_ghoul,confluence,normal,overworld,biome,unknown,"LS:blank; spawn_egg; tags=confluence:spawn_at_graveyard,minecraft:zombies"
+confluence:voodoo_demon,confluence,normal,nether,biome,unknown,LS:blank; spawn_egg
+confluence:wall_creeper,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:arthropod
+confluence:wall_of_flesh,confluence,boss,unknown,summon,2912,"LS:blank; spawn_egg; tags=c:bosses,confluence:flesh_alliance,minecraft:can_breathe_under_water"
+confluence:wandering_eye_fish,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:water_bolt_mimic,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:werewolf,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:windy_balloon,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest"""
+confluence:witch_doctor,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:wither_bone_serpent,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""minecraft:soul_sand_valley""; spawn_egg; tags=minecraft:undead"
+confluence:wizard,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+confluence:wooden_mimic,confluence,normal,overworld,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:fall_damage_immune"
+confluence:world_feeder,confluence,normal,overworld,biome,unknown,LS:blank; spawn_egg
+confluence:worm,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:fealing_transmutation,confluence:no_blood,confluence:town_critters"
+confluence:wraith,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=minecraft:undead"
+confluence:wyvern,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg
+confluence:yellow_slime,confluence,normal,unknown,biome,unknown,"LS:blank; modifier=""#confluence:is_forest""; spawn_egg; tags=confluence:do_not_drops_evil_soul,confluence:golden_slime_replaceable,confluence"
+confluence:zombie_merman,confluence,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:zombies
+confluence:zoologist,confluence,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=confluence:npc_invulnerable_to_player
+deeperdarker:anger_pot,deeperdarker,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=deeperdarker:sculk
+deeperdarker:angler_fish,deeperdarker,npc,未判定,biome,unknown,LS:weakness+attacker_element; spawn_egg; tags=deeperdarker:sculk
+deeperdarker:fear_pot,deeperdarker,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=deeperdarker:sculk
+deeperdarker:sculk_centipede,deeperdarker,normal,未判定,biome,unknown,"LS:weakness+attacker_element; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,deeperda"
+deeperdarker:sculk_leech,deeperdarker,normal,unknown,summon,unknown,"LS:weakness; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,deeperda"
+deeperdarker:sculk_snapper,deeperdarker,normal,未判定,biome,unknown,"LS:weakness; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,deeperda"
+deeperdarker:shattered,deeperdarker,normal,未判定,biome,unknown,"LS:weakness; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,deeperda"
+deeperdarker:shriek_worm,deeperdarker,normal,unknown,summon,unknown,"LS:weakness; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,carryon:"
+deeperdarker:sludge,deeperdarker,normal,未判定,biome,unknown,LS:weakness+attacker_element; spawn_egg; tags=deeperdarker:sculk
+deeperdarker:sorrow_pot,deeperdarker,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=deeperdarker:sculk
+deeperdarker:stalker,deeperdarker,boss,unknown,summon,unknown,"LS:weakness; spawn_egg; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,carryon:"
+dog:devourer_head,dog,boss,unknown,event,500,LS:blank; tags=neoforge:bosses
+dwarfs_tyranny:dwarf_blacksmith,dwarfs_tyranny,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:dwarf_guard,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:dwarf_innkeeper,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:dwarf_jeweler,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:dwarf_king,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:dwarf_villager,dwarfs_tyranny,npc,unknown,summon,unknown,LS:blank; spawn_egg; tags=dwarfs_tyranny:dwarves
+dwarfs_tyranny:golem_mole,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg
+dwarfs_tyranny:skeleton_dwarf_blacksmith,dwarfs_tyranny,npc,unknown,summon,unknown,"LS:blank; spawn_egg; tags=dwarfs_tyranny:skeleton_dwarves,minecraft:skeletons"
+dwarfs_tyranny:skeleton_dwarf_guard,dwarfs_tyranny,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=dwarfs_tyranny:skeleton_dwarves,minecraft:skeletons"
+dwarfs_tyranny:skeleton_dwarf_innkeeper,dwarfs_tyranny,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=dwarfs_tyranny:skeleton_dwarves,minecraft:skeletons"
+dwarfs_tyranny:skeleton_dwarf_jeweler,dwarfs_tyranny,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:skeletons
+dwarfs_tyranny:skeleton_dwarf_king,dwarfs_tyranny,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=dwarfs_tyranny:skeleton_dwarves,minecraft:skeletons"
+dwarfs_tyranny:skeleton_dwarf_villager,dwarfs_tyranny,npc,unknown,summon,unknown,"LS:blank; spawn_egg; tags=dwarfs_tyranny:skeleton_dwarves,minecraft:skeletons"
+eternal_starlight:aethersent_golem,eternal_starlight,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:astral_golem,eternal_starlight,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:aurora_deer,eternal_starlight,passive,未判定,biome,unknown,LS:photo; spawn_egg
+eternal_starlight:boarwarf,eternal_starlight,normal,unknown,summon,unknown,LS:blank; spawn_egg
+eternal_starlight:creteor,eternal_starlight,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:crystallized_moth,eternal_starlight,normal,未判定,biome,unknown,LS:photo; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:ent,eternal_starlight,passive,未判定,biome,unknown,LS:photo; spawn_egg; tags=eternal_starlight:solaris_isles_inhabitants
+eternal_starlight:freeze,eternal_starlight,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:affects_progression,eternal_starlight:starlight_golem_allies,m"
+eternal_starlight:gleech,eternal_starlight,normal,未判定,biome,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:gleech_immune,minecraft:arthropod,minecraft:immune_to_infested"
+eternal_starlight:grimstone_golem,eternal_starlight,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:lonestar_skeleton,eternal_starlight,normal,未判定,biome,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:skeletons,minecraft:undead"
+eternal_starlight:luminaris,eternal_starlight,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:abyssal_fire_immune,minecraft:aquatic,minecraft:can_breathe_un"
+eternal_starlight:luminofish,eternal_starlight,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:abyssal_fire_immune,minecraft:aquatic,minecraft:can_breathe_un"
+eternal_starlight:lunar_monstrosity,eternal_starlight,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=c:bosses,eternal_starlight:lunar_monstrosity_allies,minecraft:fall_damage_immune"
+eternal_starlight:nightfall_spider,eternal_starlight,normal,未判定,biome,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:gleech_immune,minecraft:arthropod"
+eternal_starlight:permafrost,eternal_starlight,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:affects_progression,eternal_starlight:starlight_golem_allies,m"
+eternal_starlight:ratlin,eternal_starlight,passive,未判定,biome,unknown,LS:photo; spawn_egg; tags=eternal_starlight:solaris_isles_inhabitants
+eternal_starlight:rookfish,eternal_starlight,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:aquatic,minecraft:can_breathe_under_water"
+eternal_starlight:seeker,eternal_starlight,normal,未判定,biome,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:aethersent_golem_targets,minecraft:fall_damage_immune"
+eternal_starlight:shadow_snail,eternal_starlight,passive,未判定,biome,unknown,LS:photo; spawn_egg; tags=eternal_starlight:solaris_isles_inhabitants
+eternal_starlight:shimmer_lacewing,eternal_starlight,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:affects_progression,minecraft:fall_damage_immune"
+eternal_starlight:solar_creeper,eternal_starlight,boss,unknown,event,unknown,"LS:blank; tags=c:bosses,minecraft:fall_damage_immune"
+eternal_starlight:starfire_bird,eternal_starlight,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=minecraft:fall_damage_immune
+eternal_starlight:starlight_golem,eternal_starlight,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=c:bosses,eternal_starlight:starlight_golem_allies,minecraft:fall_damage_immune"
+eternal_starlight:stranghoul,eternal_starlight,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:affects_progression
+eternal_starlight:tangled,eternal_starlight,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:affects_progression,eternal_starlight:lunar_monstrosity_allies"
+eternal_starlight:tangled_skull,eternal_starlight,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:lunar_monstrosity_allies,minecraft:fall_damage_immune,minecraf"
+eternal_starlight:the_gatekeeper,eternal_starlight,boss,unknown,summon,unknown,"LS:photo+toughness_blacklist; spawn_egg; tags=c:bosses,minecraft:fall_damage_immune"
+eternal_starlight:thirst_walker,eternal_starlight,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=eternal_starlight:affects_progression
+eternal_starlight:tiny_creteor,eternal_starlight,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:aethersent_golem_targets,minecraft:fall_damage_immune"
+eternal_starlight:twilight_gaze,eternal_starlight,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=eternal_starlight:abyssal_fire_immune,eternal_starlight:affects_progression,mine"
+eternal_starlight:yeti,eternal_starlight,passive,未判定,biome,unknown,LS:photo; spawn_egg
+eternal_starlight:zombified_ratlin,eternal_starlight,passive,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:zombies
+fdbosses:chesed,fdbosses,boss,unknown,event,unknown,LS:photo+weakness
+fdbosses:geburah,fdbosses,boss,unknown,event,unknown,LS:photo+weakness
+fdbosses:malkuth,fdbosses,boss,unknown,event,unknown,LS:photo+weakness
+fdbosses:malkuth_fire_warrior,fdbosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+fdbosses:malkuth_ice_warrior,fdbosses,normal,unknown,summon,unknown,LS:blank; spawn_egg
+harsh_encounters:deviser,harsh_encounters,boss,unknown,summon,440,LS:weakness+attacker_element; spawn_egg; tags=harsh_encounters:team_voltaic
+harsh_encounters:voltaic_seeker,harsh_encounters,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=harsh_encounters:team_voltaic
+harsh_encounters:voltaic_spark,harsh_encounters,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=harsh_encounters:team_voltaic
+harsh_encounters:voltaic_storm_elemental,harsh_encounters,boss,unknown,summon,280,LS:weakness+attacker_element; spawn_egg; tags=harsh_encounters:team_voltaic
+irons_artifice:illificer,irons_artifice,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=minecraft:illager,minecraft:raiders"
+legendary_monsters:ambusher,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+legendary_monsters:ancient_guardian,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:annihilation_pursuer,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=legendary_monsters:annihilation_team
+legendary_monsters:beheaded_knight,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:bomber,legendary_monsters,normal,overworld,biome,unknown,"LS:photo+weakness+attacker_element; modifier=""minecraft:desert""; spawn_egg"
+legendary_monsters:chorusling,legendary_monsters,normal,unknown,biome,unknown,"LS:photo+weakness+attacker_element; modifier=[""minecraft:end_highlands"", ""minecraft:end_midlands"", ""minecraft:small; spawn_egg"
+legendary_monsters:cloud_golem,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=c:bosses
+legendary_monsters:dune_sentinel,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:endersent,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:fatal_mortar,legendary_monsters,normal,unknown,summon,unknown,LS:blank; spawn_egg
+legendary_monsters:flame_drifter,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:annihilation_team
+legendary_monsters:flameborn_guard,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:annihilation_team
+legendary_monsters:flameborn_warrior,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:annihilation_team
+legendary_monsters:fractured,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:fractured_apostle,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:frostbitten_golem,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:haunted_guard,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:haunted_knight,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:hovering_hurricane,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+legendary_monsters:lava_eater,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:mossy_golem,legendary_monsters,normal,unknown,summon,unknown,LS:photo; spawn_egg
+legendary_monsters:overgrown_colossus,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:posessed_paladin,legendary_monsters,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=c:bosses,legendary_monsters:possessed_armor_team"
+legendary_monsters:resurrected_knight,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:possessed_armor_team
+legendary_monsters:shulker_mimic,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg
+legendary_monsters:skeletosaurus,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=minecraft:undead
+legendary_monsters:skeloraptor,legendary_monsters,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=minecraft:can_breathe_under_water,minecraft:undead"
+legendary_monsters:spike_bug,legendary_monsters,normal,unknown,summon,unknown,LS:blank; spawn_egg
+legendary_monsters:stratling,legendary_monsters,normal,unknown,summon,unknown,LS:photo; spawn_egg
+legendary_monsters:the_obliterator,legendary_monsters,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=c:bosses,legendary_monsters:annihilation_team"
+legendary_monsters:wandering_eye,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=legendary_monsters:annihilation_team
+legendary_monsters:warped_fungussus,legendary_monsters,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+legendary_monsters:withered_abomination,legendary_monsters,boss,unknown,summon,unknown,LS:photo+weakness+attacker_element+toughness_override; spawn_egg; tags=minecraft:undead
+lensouls:level2_staff_boss,lensouls,boss,unknown,event,unknown,LS:photo+toughness_override
+lensouls:twilight_harbinger,lensouls,boss,unknown,event,unknown,LS:toughness_override
+lensouls:twilight_twisted_jicanggui,lensouls,boss,unknown,event,unknown,LS:blank
+lensouls:wen_jing,lensouls,boss,unknown,event,unknown,LS:toughness_override
+minecraft:armadillo,minecraft,passive,overworld,biome,unknown,LS:photo
+minecraft:axolotl,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=cataclysm:leviathan_target,fieldguide:passive,kaleidoscope_cookery:rice_growth_b"
+minecraft:bat,minecraft,passive,未判定,biome,unknown,"LS:photo; tags=confluence:critter_companionship_whitelist,eternal_starlight:vulnerable_to_sonar"
+minecraft:bogged,minecraft,elite,overworld,biome,unknown,LS:photo+weakness+attacker_element; tags=champions:allow_champions
+minecraft:camel,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,tacz:interact_key/whitelist"
+minecraft:cave_spider,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,eternal_starlight:gleech_immune,fieldguide:hostile"
+minecraft:chicken,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,lensouls:flow/wish1_surface"
+minecraft:cod,minecraft,passive,未判定,biome,unknown,"LS:photo; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,confluence:fealing_tr"
+minecraft:cow,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable"
+minecraft:creeper,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=artifacts:creepers,champions:allow_champions,fieldguide:hostile,twilightforest:l"
+minecraft:dolphin,minecraft,passive,未判定,biome,unknown,"LS:photo; tags=cataclysm:leviathan_target,confluence:fealing_transmutation,fieldguide:neutral"
+minecraft:donkey,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable,twilightforest:sortab"
+minecraft:drowned,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,champions:allow_champ"
+minecraft:elder_guardian,minecraft,boss,unknown,biome,unknown,"LS:photo+weakness+attacker_element; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,champions:allow_champ"
+minecraft:ender_dragon,minecraft,boss,unknown,biome,unknown,"LS:photo+weakness+attacker_element+toughness_override+toughness_blacklist; tags=cataclysm:ignis_cant_poke,cataclysm:trap_block_not_detected,champions:allow_cham"
+minecraft:enderman,minecraft,elite,end,biome,unknown,"LS:photo+weakness+attacker_element; modifier=""warped_forest""; tags=cataclysm:trap_block_not_detected,champions:allow_champions,champions:is_ender,f"
+minecraft:fox,minecraft,passive,overworld,biome,unknown,LS:photo; tags=fieldguide:neutral
+minecraft:frog,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=confluence:fealing_transmutation,fieldguide:passive"
+minecraft:glow_squid,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,fieldguide:passive"
+minecraft:goat,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:neutral,kaleidoscope_cookery:millstone_bindable"
+minecraft:horse,minecraft,passive,overworld|未判定,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable,tacz:interact_key/whi"
+minecraft:husk,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=cataclysm:sandstone_trap_not_detected,champions:allow_champions,confluence:spawn"
+minecraft:llama,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:neutral,kaleidoscope_cookery:millstone_bindable,twilightforest:sortab"
+minecraft:mooshroom,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable"
+minecraft:ocelot,minecraft,passive,overworld,biome,unknown,LS:photo; tags=fieldguide:passive
+minecraft:panda,minecraft,passive,overworld,biome,unknown,LS:photo; tags=fieldguide:neutral
+minecraft:parrot,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=confluence:fealing_transmutation,fieldguide:passive"
+minecraft:phantom,minecraft,elite,未判定,biome,unknown,"LS:photo+weakness+attacker_element; tags=ad_astra:entities/lives_without_oxygen,alexsmobs:sunbird_scorch_targets,champion"
+minecraft:pig,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:pig_oil_source"
+minecraft:polar_bear,minecraft,passive,overworld,biome,unknown,LS:photo; tags=fieldguide:neutral
+minecraft:pufferfish,minecraft,passive,未判定,biome,unknown,"LS:photo; tags=fieldguide:neutral,kaleidoscope_cookery:rice_growth_booster"
+minecraft:rabbit,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=confluence:fealing_transmutation,fieldguide:passive"
+minecraft:salmon,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,confluence:fealing_tr"
+minecraft:sheep,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable,lensouls:flow/wish1_s"
+minecraft:skeleton,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,confluence:no_blood,fieldguide:hostile"
+minecraft:slime,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=cataclysm:ignis_cant_poke,champions:allow_champions,confluence:golden_slime_repl"
+minecraft:sniffer,minecraft,passive,未判定,biome,unknown,"LS:photo; tags=cataclysm:ancient_remnant_target,cataclysm:modern_remnant_target,fieldguide:pass"
+minecraft:spider,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,eternal_starlight:gleech_immune,fieldguide:hostile,twi"
+minecraft:squid,minecraft,passive,overworld|未判定,biome,unknown,"LS:photo; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,fieldguide:passive"
+minecraft:stray,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,fieldguide:hostile"
+minecraft:tropical_fish,minecraft,passive,overworld|未判定,biome,unknown,"LS:photo; tags=cataclysm:baby_leviathan_target,cataclysm:leviathan_target,confluence:fealing_tr"
+minecraft:turtle,minecraft,passive,overworld,biome,unknown,"LS:photo; tags=cataclysm:leviathan_target,confluence:fealing_transmutation,fieldguide:passive"
+minecraft:villager,minecraft,npc,unknown,biome,unknown,"LS:photo; tags=fieldguide:passive,kaleidoscope_cookery:millstone_bindable,legendary_monsters:kn"
+minecraft:warden,minecraft,boss,unknown,biome,unknown,"LS:photo+weakness+attacker_element+toughness_override; tags=carryon:entity_blacklist,cataclysm:elemental,champions:allow_champions,deeperdar"
+minecraft:witch,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,fieldguide:hostile"
+minecraft:wither,minecraft,boss,unknown,biome,unknown,"LS:photo+weakness+attacker_element+toughness_override+toughness_blacklist; tags=cataclysm:ignis_cant_poke,champions:allow_champions,confluence:no_blood,exposure"
+minecraft:wolf,minecraft,passive,overworld,biome,unknown,LS:photo+toughness_blacklist; tags=fieldguide:neutral
+minecraft:zombie,minecraft,elite,overworld,biome,unknown,"LS:photo+weakness+attacker_element; tags=champions:allow_champions,confluence:spawn_at_graveyard,fieldguide:hostile,twili"
+minecraft:zombie_villager,minecraft,elite,overworld,biome,unknown,"LS:weakness+attacker_element; tags=champions:allow_champions,confluence:spawn_at_graveyard,fieldguide:hostile"
+netherman:azazel,netherman,boss,unknown,summon,800,LS:weakness; spawn_egg
+netherman:azazel_human,netherman,boss,unknown,event,1000,LS:weakness+attacker_element
+netherman:believer,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:believer_villager,netherman,npc,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:blacksmith,netherman,npc,unknown,summon,unknown,LS:blank; spawn_egg
+netherman:doctor,netherman,npc,unknown,summon,unknown,LS:blank; spawn_egg
+netherman:ghastly,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:gilded_golem,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:guardian,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:manipulator,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:statue_bossunit,netherman,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg
+netherman:statue_entity,netherman,normal,unknown,summon,unknown,LS:blank; spawn_egg
+netherman:trader,netherman,npc,unknown,summon,unknown,LS:blank; spawn_egg
+quark:crab,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+quark:forgotten,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:undead
+quark:foxhound,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg
+quark:shiba,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg
+quark:stoneling,quark,passive,overworld,biome,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+quark:toretoise,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water
+quark:wraith,quark,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=minecraft:undead
+radiation_zone_reborn:decayed_giant,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=[""radiation_zone_reborn:radiation_plain"", ""radiation_zone_reborn:waste; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:decayed_stone_creeper,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:radiation_plain""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:decayed_totem,radiation_zone_reborn,boss,unknown,summon,180,"LS:weakness; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:desert_rain_frog,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:blank; modifier=""radiation_zone_reborn:waste_desert""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:dustorm,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:waste_desert""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:fluorescence,radiation_zone_reborn,normal,unknown,biome,unknown,"LS:weakness+attacker_element; modifier=""#radiation_zone_reborn:is_radiation_zone""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:frost_tortoise,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:frostbite_snowfield""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:fumeshroom_thrower,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:fumeshroom_warrior,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:gentle_irradiant,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:giant_rat,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:giant_rat_spawn_entity,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:blank; modifier=""radiation_zone_reborn:radiation_plain""; spawn_egg"
+radiation_zone_reborn:giantrock_golem,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:greater_dustorm,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:waste_desert""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:irradiant,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:weakness; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:little_fluorescence,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:little_walking_fumeshroom,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg
+radiation_zone_reborn:minotaur_skeleton,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:minotaur_skeleton_crossbower,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:radiation_skeleton,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:radiation_plain""; spawn_egg; tags=minecraft:undead,radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:radien,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=[""radiation_zone_reborn:radiation_plain"", ""radiation_zone_reborn:waste; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:sandstone_wither,radiation_zone_reborn,boss,unknown,summon,320,"LS:weakness; spawn_egg; tags=c:bosses,radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mo"
+radiation_zone_reborn:sedisilver_golem,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:silver_calamity,radiation_zone_reborn,normal,unknown,summon,unknown,"LS:weakness+attacker_element; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:stonecraw_crab,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=""radiation_zone_reborn:frostbite_snowfield""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mob"
+radiation_zone_reborn:tall_tall_tall_tall_tall_walking_fumeshroom,radiation_zone_reborn,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:tall_walking_fumeshroom,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:blank; modifier=""radiation_zone_reborn:frostbite_snowfield""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:vesicabomb,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:blank; modifier=[""radiation_zone_reborn:radiation_plain"", ""radiation_zone_reborn:waste; spawn_egg; tags=minecraft:arthropod,radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:vesicabug,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:weakness+attacker_element; modifier=[""radiation_zone_reborn:radiation_plain"", ""radiation_zone_reborn:waste; spawn_egg; tags=minecraft:arthropod,radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:vesicabug_leader,radiation_zone_reborn,normal,unknown,summon,unknown,LS:weakness+attacker_element; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob
+radiation_zone_reborn:walking_fumeshroom,radiation_zone_reborn,normal,未判定,biome,unknown,"LS:blank; modifier=""radiation_zone_reborn:frostbite_snowfield""; spawn_egg; tags=radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:wasteland_scallop,radiation_zone_reborn,normal,unknown,biome,unknown,"LS:weakness+attacker_element; modifier=""#radiation_zone_reborn:is_radiation_zone""; spawn_egg; tags=minecraft:aquatic,radiation_zone_reborn:radiation_zone_mob"
+radiation_zone_reborn:wastelands_tyrant,radiation_zone_reborn,boss,unknown,summon,240,"LS:weakness; spawn_egg; tags=c:bosses,radiation_zone_reborn:radiation_zone_mob,radiation_zone_reborn:stone_mo"
+the_sift:blub,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:dark_sniffer,the_sift,normal,未判定,biome,unknown,"LS:blank; spawn_egg; tags=the_sift:ichor_immune,the_sift:sculkers"
+the_sift:echo_golem,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:monarch,the_sift,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=the_sift:ichor_immune,the_sift:sculkers"
+the_sift:nester,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:nuzzle,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:pollinator,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:scavenger,the_sift,normal,未判定,biome,unknown,"LS:blank; spawn_egg; tags=the_sift:ichor_immune,the_sift:sculkers"
+the_sift:seedling,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:singer,the_sift,normal,unknown,summon,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:slabber,the_sift,passive,未判定,biome,unknown,LS:blank; spawn_egg; tags=the_sift:ichor_immune
+the_sift:stalker,the_sift,normal,未判定,biome,unknown,"LS:blank; spawn_egg; tags=the_sift:ichor_immune,the_sift:sculkers"
+thedecay:amalgam,thedecay,normal,overworld,biome,unknown,"LS:blank; modifier=""#minecraft:is_overworld""; spawn_egg"
+thedecay:annihilator,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:bat_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:black,thedecay,boss,unknown,summon,200,LS:blank; spawn_egg
+thedecay:blad,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:blanche,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:blastray,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:cheetah_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:corona,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:dashblaze,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:eagle_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:empress_of_wither,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:fotifo,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:girl44,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:guard_captain,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:hornet_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:hornete,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:incomplete_wither_princess,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:ivel,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:joyful_reaper,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:knightio,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:lionheart,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:loppresseur,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:luna,thedecay,boss,unknown,summon,300,LS:blank; spawn_egg
+thedecay:milky_whale,thedecay,boss,unknown,summon,unknown,"LS:blank; spawn_egg; tags=minecraft:can_breathe_under_water,minecraft:sensitive_to_impaling"
+thedecay:mirror_of_rancor,thedecay,boss,unknown,summon,600,LS:blank; spawn_egg
+thedecay:qilin,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:ragon,thedecay,boss,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:repentantor,thedecay,boss,unknown,event,unknown,LS:blank
+thedecay:rhino_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:rino,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:silverblood_heart,thedecay,boss,unknown,event,unknown,LS:blank
+thedecay:sylvaneth,thedecay,boss,unknown,summon,600,LS:blank; spawn_egg
+thedecay:tachion,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:the_decay,thedecay,boss,unknown,summon,450,LS:blank; spawn_egg
+thedecay:tiger_horde,thedecay,normal,nether,biome,unknown,"LS:blank; modifier=""#minecraft:is_nether""; spawn_egg"
+thedecay:tigur,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:wither_cradle,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:wither_princess,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+thedecay:wither_zero,thedecay,normal,unknown,summon,unknown,LS:blank; spawn_egg
+twilightforest:adherent,twilightforest,normal,unknown,summon,unknown,LS:blank; spawn_egg
+twilightforest:alpha_yeti,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=twilightforest:bosses,twilightforest:multiplayer_inclusive_entities,twilightfore"
+twilightforest:armored_giant,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:bighorn_sheep,twilightforest,passive,未判定,biome,unknown,LS:photo; spawn_egg
+twilightforest:blockchain_goblin,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:boar,twilightforest,passive,未判定,biome,unknown,LS:photo; spawn_egg; tags=aether:pigs
+twilightforest:carminite_broodling,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod
+twilightforest:carminite_ghastguard,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune
+twilightforest:carminite_ghastling,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune
+twilightforest:carminite_golem,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,twilightforest:lifedrain_drops_no_flesh"
+twilightforest:death_tome,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:powder_snow_walkable_mobs,twilightforest:"
+twilightforest:deer,twilightforest,passive,未判定,biome,unknown,LS:photo; spawn_egg
+twilightforest:dwarf_rabbit,twilightforest,passive,未判定,biome,unknown,LS:photo; spawn_egg; tags=minecraft:powder_snow_walkable_mobs
+twilightforest:fire_beetle,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=aether:fire_mob,minecraft:arthropod,minecraft:freeze_hurts_extra_types"
+twilightforest:giant_miner,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:harbinger_cube,twilightforest,normal,unknown,summon,unknown,LS:blank; spawn_egg
+twilightforest:hedge_spider,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod
+twilightforest:helmet_crab,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod
+twilightforest:hostile_wolf,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:hydra,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=alexscaves:resists_acid,alexscaves:resists_tremorsaurus_roar,twilightforest:boss"
+twilightforest:ice_crystal,twilightforest,normal,unknown,summon,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+twilightforest:king_spider,twilightforest,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod
+twilightforest:knight_phantom,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:skel"
+twilightforest:kobold,twilightforest,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:powder_snow_walkable_mobs
+twilightforest:lich,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=minecraft:skeletons,twilightforest:bosses,twilightforest:lifedrain_drops_no_fles"
+twilightforest:lower_goblin_knight,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:maze_slime,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:frog_food,minecraft:immune_to_oozing"
+twilightforest:minoshroom,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=twilightforest:bosses,twilightforest:multiplayer_inclusive_entities"
+twilightforest:minotaur,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:mist_wolf,twilightforest,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:mosquito_swarm,twilightforest,normal,未判定,biome,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:powder_snow_walkable_mobs,twilightforest:"
+twilightforest:naga,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=alexscaves:resists_acid,minecraft:fall_damage_immune,twilightforest:bosses,twili"
+twilightforest:penguin,twilightforest,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+twilightforest:pinch_beetle,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod,twilightforest:rides_obstruct_snatching"
+twilightforest:plateau_boss,twilightforest,boss,unknown,event,unknown,"LS:blank; tags=twilightforest:bosses,twilightforest:multiplayer_inclusive_entities"
+twilightforest:quest_ram,twilightforest,normal,unknown,summon,unknown,LS:photo; spawn_egg
+twilightforest:raven,twilightforest,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:powder_snow_walkable_mobs"
+twilightforest:redcap,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:redcap_sapper,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:skeleton_druid,twilightforest,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:skeletons
+twilightforest:slime_beetle,twilightforest,normal,unknown,summon,unknown,LS:photo; spawn_egg; tags=minecraft:arthropod
+twilightforest:snow_guardian,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+twilightforest:snow_queen,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,twilightforest:bosses,twilightforest:multiplayer_in"
+twilightforest:squirrel,twilightforest,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:powder_snow_walkable_mobs"
+twilightforest:stable_ice_core,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+twilightforest:swarm_spider,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod,twilightforest:lich_poppables"
+twilightforest:tiny_bird,twilightforest,passive,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:powder_snow_walkable_mobs"
+twilightforest:towerwood_borer,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:arthropod,minecraft:immune_to_infested,minecraft:powder_snow_walkable_"
+twilightforest:troll,twilightforest,normal,unknown,summon,unknown,LS:photo+weakness+attacker_element; spawn_egg
+twilightforest:unstable_ice_core,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:powd"
+twilightforest:ur_ghast,twilightforest,boss,unknown,summon,unknown,"LS:photo+weakness+attacker_element+toughness_blacklist; spawn_egg; tags=alexscaves:resists_tremorsaurus_roar,minecraft:fall_damage_immune,twilightforest"
+twilightforest:winter_wolf,twilightforest,normal,未判定,biome,unknown,LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:freeze_immune_entity_types
+twilightforest:wraith,twilightforest,normal,unknown,summon,unknown,"LS:photo+weakness+attacker_element; spawn_egg; tags=minecraft:fall_damage_immune,minecraft:freeze_immune_entity_types,minecraft:unde"
+twilightforest:yeti,twilightforest,normal,未判定,biome,unknown,"LS:photo; spawn_egg; tags=minecraft:freeze_immune_entity_types,twilightforest:rides_obstruct_snatching"
+wrathofpaimon:castle_spy,wrathofpaimon,npc,unknown,summon,unknown,LS:blank; spawn_egg
+wrathofpaimon:cursed_book,wrathofpaimon,normal,unknown,summon,unknown,LS:blank; spawn_egg
+wrathofpaimon:paimon,wrathofpaimon,boss,unknown,summon,400,"LS:blank; spawn_egg; tags=minecraft:ignores_poison_and_regen,minecraft:inverted_healing_and_harm,minecraft"

@@ -1,0 +1,8 @@
+lensouls:heart_of_stone [{'path': 'instance/kubejs/server_scripts/recipes.js', 'line': 456}, {'path': 'repo/src/main/resources/data/curios/tags/item/curio.json', 'line': 6}]
+lensouls:dimensional_hammer [{'path': 'instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json', 'line': 4}, {'path': 'instance/kubejs/server_scripts/recipes.js', 'line': 469}, {'path': 'repo/src/main/resources/data/lensouls/reinforcement/blacklist.json', 'line': 4}]
+lensouls:copy_soul [{'path': 'instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json', 'line': 5}, {'path': 'repo/src/main/resources/data/lensouls/recipe/copy_soul.json', 'line': 2}]
+lensouls:lens_tier_1 [{'path': 'repo/src/main/resources/data/exposure/tags/item/lenses.json', 'line': 3}]
+exposure:camera [{'path': 'instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json', 'line': 1}, {'path': 'repo/src/main/resources/data/curios/tags/item/curio.json', 'line': 9}, {'path': 'repo/src/main/resources/data/lensouls/tags/item/enchantable/cameras.json', 'line': 3}]
+exposure_polaroid:instant_camera [{'path': 'instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json', 'line': 2}, {'path': 'repo/src/main/resources/data/curios/tags/item/curio.json', 'line': 10}, {'path': 'repo/src/main/resources/data/lensouls/tags/item/enchantable/cameras.json', 'line': 4}]
+confluence:slime_hook [{'path': 'instance/kubejs/server_scripts/confluence_slimming.js', 'line': 86}]
+confluence:slime_crown None

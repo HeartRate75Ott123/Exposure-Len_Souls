@@ -71,7 +71,7 @@ public class ElementBypassHelper {
             if (element == ElementDamage.PROJECTILE) continue;
             if (!DataPackLoader.getAllWeaknesses(targetId).containsKey(element)) continue;
 
-            int level = ItemElementActivityLoader.getLevel(weaponId, element);
+            int level = ItemElementActivityLoader.getLevel(weapon, element);
             if (lensElement == element) {
                 level = Math.max(level, com.plumejade.lensouls.util.WeaknessLensPhoto.ACTIVITY_LEVEL);
             }

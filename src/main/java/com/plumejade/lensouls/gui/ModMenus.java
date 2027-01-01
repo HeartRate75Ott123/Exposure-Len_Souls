@@ -62,6 +62,12 @@ public class ModMenus {
             MENUS.register("photo_gallery", () -> IMenuTypeExtension.create(
                     (IContainerFactory<PhotoGalleryMenu>) (id, inv, buf) -> new PhotoGalleryMenu(id, inv)));
 
+    /** 「虚与实」2 槽双武器切换界面（红槽/蓝槽） */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.plumejade.lensouls.combat.xuyushi.XuYuShiMenu>> XU_YU_SHI =
+            MENUS.register("xu_yu_shi", () -> IMenuTypeExtension.create(
+                    (IContainerFactory<com.plumejade.lensouls.combat.xuyushi.XuYuShiMenu>) (id, inv, buf) ->
+                            new com.plumejade.lensouls.combat.xuyushi.XuYuShiMenu(id, inv, inv.player.getMainHandItem())));
+
     /**
      * 在玩家身上查找第一个转换器物品（主手 → 副手 → 背包 → 饰品栏）。
      */

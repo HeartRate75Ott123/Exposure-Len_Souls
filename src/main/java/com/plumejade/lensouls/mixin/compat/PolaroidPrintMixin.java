@@ -50,7 +50,7 @@ public class PolaroidPrintMixin {
     private static final ThreadLocal<Integer> capturedSlot = ThreadLocal.withInitial(() -> -1);
 
     @Unique
-    private static final Set<String> SPECIAL_GROUPS = Set.of("weakness_lens", "spatial_warp", "temporal_recall", "ability_steal");
+    private static final Set<String> SPECIAL_GROUPS = Set.of("weakness_lens", "spatial_warp", "temporal_recall", "ability_steal", "record");
 
     // ── 记录本次出片跑在哪一侧 ──
     @Inject(method = "printPhotograph", at = @At("HEAD"), require = 0)
@@ -91,8 +91,11 @@ public class PolaroidPrintMixin {
     private static net.minecraft.world.entity.item.ItemEntity lensouls$captureDrop(net.minecraft.world.entity.player.Player player, ItemStack stack, boolean dropAround, boolean traceItem) {
         if (suppressClientInsert.get()) return null;
         LenSouls.LOGGER.debug("[Polaroid] capture: drop");
-        if (stack.getItem() instanceof io.github.mortuusars.exposure.world.item.PhotographItem) capturedPhoto.set(stack);
-        return player.drop(stack, dropAround, traceItem);
+        var dropped = player.drop(stack, dropAround, traceItem);
+        if (dropped != null && dropped.getItem().getItem() instanceof io.github.mortuusars.exposure.world.item.PhotographItem) {
+            capturedPhoto.set(dropped.getItem());
+        }
+        return dropped;
     }
 
     @Inject(method = "printPhotograph", at = @At("RETURN"), require = 0)
@@ -107,8 +110,10 @@ public class PolaroidPrintMixin {
 
         if (!(holder.asHolderEntity() instanceof ServerPlayer player)) return;
 
-        // 出片注入统一走 PhotoInjector（与暗房共用同一实现）；path 只用于 debug 日志区分来源
-        PhotoInjector.inject(photo, frame, player, true, "polaroid");
+        // 只有拍立得原片可签发委托凭证。其余能力沿用与暗房共享的注入逻辑。
+        if (!com.plumejade.lensouls.flow.RecordCapture.print(player, cameraStack, frame, photo)) {
+            PhotoInjector.inject(photo, frame, player, true, "polaroid");
+        }
 
         // 空槽路径 = 原版已经给了独立一格，正是「优先单张」想要的结果：不搬、不动，也就不会闪跳。
         // 只有「原版把它并进某个堆」时才需要按口径纠正（见 divert）。

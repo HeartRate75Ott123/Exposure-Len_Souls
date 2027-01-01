@@ -1,7 +1,9 @@
 package com.plumejade.lensouls.client.photogallery;
 
+import com.plumejade.lensouls.combat.CombatTierLoader;
 import com.plumejade.lensouls.config.BossEntityLoader;
 import com.plumejade.lensouls.config.DataPackLoader;
+import com.plumejade.lensouls.config.PhotoDefLoader;
 import com.plumejade.lensouls.config.PhotoSetDefs;
 import com.plumejade.lensouls.integration.PhotoSetRegistry;
 import com.plumejade.lensouls.integration.PhotoSpecialEffects;
@@ -11,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -36,12 +39,184 @@ import java.util.Set;
  */
 public final class PhotoGalleryCatalog {
 
+    /** 左侧核心分类（9 项统一 4 字；细分流派/词条走搜索补全）。 */
+    public enum Archetype {
+        ALL("all"),
+        SLOT_EXPANSION("slot_expansion"),
+        GENERAL_OFFENSE("general_offense"),
+        TOUGHNESS("toughness"),
+        ELEMENT("element"),
+        BARRAGE("barrage"),
+        XUYUSHI("xuyushi"),
+        DOT("dot"),
+        PHANTOM("phantom");
+
+        public final String key;
+
+        Archetype(String key) {
+            this.key = key;
+        }
+
+        public String langKey() {
+            return "gui.lensouls.photos.arch." + key;
+        }
+    }
+
     /** 照片页索引版本（候选池变化时 +1，用于重建拼音索引与模型缓存） */
     private static volatile int version = -1;
     /** 套装 tooltip 纯文本缓存（搜索「按 tooltip」用） */
     private static final Map<String, String> SET_TOOLTIP_TEXT = new LinkedHashMap<>();
+    /** 照片流派分类缓存 */
+    private static final Map<String, Set<Archetype>> PHOTO_ARCHETYPES = new LinkedHashMap<>();
     /** 套装名（补全与显示用） */
     private static volatile List<PhotoGalleryNameIndex.SetEntry> setEntriesCache = List.of();
+
+    public static int entityStage(String entityId) {
+        return CombatTierLoader.getStageById(entityId);
+    }
+
+    public static int setStage(String setId) {
+        if ("boss_barrage".equals(setId)) return 2;
+        List<String> members = PhotoSetRegistry.getMembers(setId);
+        if (members.isEmpty()) return 0;
+        int max = 0;
+        for (String m : members) {
+            max = Math.max(max, entityStage(m));
+        }
+        return max;
+    }
+
+    public static String sourceModName(String entityId) {
+        return modDisplayName(namespaceOf(entityId));
+    }
+
+    public static boolean matchesStageFilter(int stage, int stageFilter) {
+        if (stageFilter < 0) return true;
+        if (stageFilter == 4) return stage >= 4;
+        return stage == stageFilter;
+    }
+
+    public static Set<Archetype> photoArchetypes(String entityId) {
+        refreshTextCacheIfReloaded();
+        Set<Archetype> cached = PHOTO_ARCHETYPES.get(entityId);
+        if (cached != null) return cached;
+        EnumSet<Archetype> out = EnumSet.noneOf(Archetype.class);
+        PhotoDefLoader.PhotoDef pd = PhotoDefLoader.get(entityId);
+        if (pd != null) {
+            if (pd.barrage() != null) out.add(Archetype.BARRAGE);
+            if (pd.weakSlotBonus() > 0) out.add(Archetype.SLOT_EXPANSION);
+            if (pd.meleeBonus() != 1.0f || pd.rangedBonus() != 1.0f || pd.magicBonus() != 1.0f) {
+                out.add(Archetype.GENERAL_OFFENSE);
+            }
+            if (!pd.immunities().isEmpty() || !pd.potions().isEmpty()) {
+                out.add(Archetype.ELEMENT);
+            }
+            for (PhotoDefLoader.AttrDef a : pd.attributes()) {
+                classifyToken(a.attrId(), out);
+            }
+        }
+        for (String setId : PhotoSetRegistry.getSets(entityId)) {
+            classifyToken(setId, out);
+            PhotoSetDefs.SetDef def = PhotoSetDefs.get(setId);
+            if (def != null) {
+                for (PhotoSetDefs.Tier tier : def.tiers()) {
+                    for (String eff : tier.effects()) {
+                        classifyToken(eff, out);
+                    }
+                }
+            }
+        }
+        String desc = PhotographEffectRegistry.descriptionText(entityId);
+        if (desc != null && !desc.isEmpty()) {
+            classifyTextFallback(desc, out);
+        }
+        Set<Archetype> result = out.isEmpty() ? Set.of(Archetype.ELEMENT) : Set.copyOf(out);
+        PHOTO_ARCHETYPES.put(entityId, result);
+        return result;
+    }
+
+    public static Set<Archetype> setArchetypes(String setId, PhotoSetDefs.SetDef def) {
+        EnumSet<Archetype> out = EnumSet.noneOf(Archetype.class);
+        classifyToken(setId, out);
+        if (def != null) {
+            for (PhotoSetDefs.Tier tier : def.tiers()) {
+                for (String eff : tier.effects()) {
+                    classifyToken(eff, out);
+                }
+            }
+        }
+        if (out.isEmpty()) {
+            for (String member : PhotoSetRegistry.getMembers(setId)) {
+                out.addAll(photoArchetypes(member));
+            }
+        }
+        return out.isEmpty() ? Set.of(Archetype.ELEMENT) : Set.copyOf(out);
+    }
+
+    private static void classifyToken(String raw, EnumSet<Archetype> out) {
+        if (raw == null || raw.isEmpty()) return;
+        String s = raw.toLowerCase(Locale.ROOT);
+        if (s.contains("barrage") || s.contains("stamina")) out.add(Archetype.BARRAGE);
+        if (s.contains("switch_") || s.contains("counter_riposte") || s.contains("xuyushi")) out.add(Archetype.XUYUSHI);
+        if (s.contains("dot_") || s.contains("soul_dot") || s.contains("element_dot")) out.add(Archetype.DOT);
+        if (s.contains("phantom")) out.add(Archetype.PHANTOM);
+        if (s.contains("attack_damage") || s.contains("attack_speed")
+                || s.contains("arrow") || s.contains("bow") || s.contains("ranged")
+                || s.contains("magic") || s.contains("spell")
+                || s.contains("armor_pen") || s.contains("crit")
+                || s.contains("ronin") || s.contains("irons_artifice:")
+                || s.contains("iron_") || s.contains("artifice")
+                || s.contains("dg_") || s.contains("dimensional_gun")) {
+            out.add(Archetype.GENERAL_OFFENSE);
+        }
+        if ((s.contains("toughness") && !s.contains("armor_toughness"))
+                || s.contains("tough_stun") || s.contains("stagger")
+                || s.contains("shatter") || s.contains("poise")
+                || s.contains("gold_window") || s.contains("break_damage")) {
+            out.add(Archetype.TOUGHNESS);
+        }
+        if (s.contains("weakness") || s.contains("element")
+                || s.contains("fire") || s.contains("water") || s.contains("ice")
+                || s.contains("lightning") || s.contains("earth") || s.contains("wind")
+                || s.contains("holy") || s.contains("dark")
+                || s.contains("max_health") || s.contains("armor")
+                || s.contains("dodge_chance") || s.contains("hit_chance")
+                || s.contains("movement_speed") || s.contains("knockback_resistance")
+                || s.contains("armor_toughness") || s.contains("gy_") || s.contains("gytrinket")) {
+            out.add(Archetype.ELEMENT);
+        }
+    }
+
+    private static void classifyTextFallback(String raw, EnumSet<Archetype> out) {
+        String s = raw.toLowerCase(Locale.ROOT);
+        if (s.contains("栏位") || s.contains("slot")) out.add(Archetype.SLOT_EXPANSION);
+        if (s.contains("韧性") || s.contains("削韧") || s.contains("破韧")
+                || s.contains("破绽") || s.contains("失衡")
+                || s.contains("stagger") || s.contains("shatter")) {
+            out.add(Archetype.TOUGHNESS);
+        }
+        if (s.contains("近战") || s.contains("弓") || s.contains("远程") || s.contains("法术")
+                || s.contains("伤害") || s.contains("浪人") || s.contains("火器")
+                || s.contains("装填") || s.contains("后坐") || s.contains("次元枪")) {
+            out.add(Archetype.GENERAL_OFFENSE);
+        }
+        if (s.contains("元素") || s.contains("弱点") || s.contains("抗性")
+                || s.contains("免疫") || s.contains("护盾") || s.contains("无人机")) {
+            out.add(Archetype.ELEMENT);
+        }
+        if (s.contains("弹幕") || s.contains("barrage") || s.contains("精力") || s.contains("stamina")) out.add(Archetype.BARRAGE);
+        if (s.contains("虚与实") || s.contains("切刀") || s.contains("切换") || s.contains("弹反")) out.add(Archetype.XUYUSHI);
+        if (s.contains("持续伤害") || s.contains("dot")) out.add(Archetype.DOT);
+        if (s.contains("幻灵") || s.contains("镜魂")) out.add(Archetype.PHANTOM);
+    }
+
+    private static boolean matchesArchetypes(Set<Archetype> itemTags, Set<Archetype> filter) {
+        if (filter == null || filter.isEmpty() || filter.contains(Archetype.ALL)) return true;
+        for (Archetype a : filter) {
+            if (itemTags.contains(a)) return true;
+        }
+        return false;
+    }
 
     private PhotoGalleryCatalog() {
     }
@@ -74,10 +249,12 @@ public final class PhotoGalleryCatalog {
     public static void onResourceReload() {
         PHOTO_TOOLTIP_TEXT.clear();
         SET_TOOLTIP_TEXT.clear();
+        PHOTO_ARCHETYPES.clear();
         setEntriesCache = List.of();
         textCacheStamp = null;
         setDefsStamp = null;
         setMembershipStamp = null;
+        photoDefsStamp = null;
         lastWarmUpNanos = 0L;
         version = Math.max(1, version) + 1;
     }
@@ -114,6 +291,11 @@ public final class PhotoGalleryCatalog {
      * </ul>
      */
     public static List<GalleryEntry> photoEntries(String rawQuery, boolean showLocked, boolean favoritesOnly) {
+        return photoEntries(rawQuery, showLocked, favoritesOnly, -1, Set.of());
+    }
+
+    public static List<GalleryEntry> photoEntries(String rawQuery, boolean showLocked, boolean favoritesOnly,
+                                                  int stageFilter, Set<Archetype> selectedArchetypes) {
         refreshTextCacheIfReloaded();
         TextQuery q = parseTextQuery(rawQuery);
         String nameQuery = q.name();
@@ -125,6 +307,8 @@ public final class PhotoGalleryCatalog {
             if (!unlocked && !showLocked) continue;
             boolean favorite = PhotoGalleryClientCache.isFavoriteEntity(id);
             if (favoritesOnly && !favorite) continue;
+            if (!matchesStageFilter(entityStage(id), stageFilter)) continue;
+            if (!matchesArchetypes(photoArchetypes(id), selectedArchetypes)) continue;
             if (!matchesPhoto(id, q, nameQuery, tipQuery)) continue;
             out.add(GalleryEntry.photo(id, Component.literal(PhotoGalleryNameIndex.displayName(id)),
                     unlocked, favorite, PhotoGalleryClientCache.firstTime(id)));
@@ -193,6 +377,7 @@ public final class PhotoGalleryCatalog {
     private static Map<?, ?> textCacheStamp;
     private static Map<?, ?> setDefsStamp;
     private static Map<?, ?> setMembershipStamp;
+    private static Map<?, ?> photoDefsStamp;
 
     /**
      * 数据包热重载后作废检索文本缓存与套装列表缓存。
@@ -201,12 +386,16 @@ public final class PhotoGalleryCatalog {
         Map<?, ?> weakStamp = DataPackLoader.allWeaknesses();
         Map<?, ?> defsStamp = PhotoSetDefs.allMap();
         Map<?, ?> memberStamp = com.plumejade.lensouls.config.PhotoSetLoader.getAll();
-        if (weakStamp == textCacheStamp && defsStamp == setDefsStamp && memberStamp == setMembershipStamp) return;
+        Map<?, ?> pdStamp = PhotoDefLoader.allMap();
+        if (weakStamp == textCacheStamp && defsStamp == setDefsStamp
+                && memberStamp == setMembershipStamp && pdStamp == photoDefsStamp) return;
         textCacheStamp = weakStamp;
         setDefsStamp = defsStamp;
         setMembershipStamp = memberStamp;
+        photoDefsStamp = pdStamp;
         PHOTO_TOOLTIP_TEXT.clear();
         SET_TOOLTIP_TEXT.clear();
+        PHOTO_ARCHETYPES.clear();
         setEntriesCache = List.of();
     }
 
@@ -299,6 +488,13 @@ public final class PhotoGalleryCatalog {
 
     public static List<GalleryEntry> setEntries(Player player, String rawQuery,
                                                boolean showLocked, boolean favoritesOnly) {
+        return setEntries(player, rawQuery, showLocked, favoritesOnly, -1, Set.of());
+    }
+
+    public static List<GalleryEntry> setEntries(Player player, String rawQuery,
+                                               boolean showLocked, boolean favoritesOnly,
+                                               int stageFilter, Set<Archetype> selectedArchetypes) {
+        refreshTextCacheIfReloaded();
         List<String> installed = installedEntities(player);
         TextQuery q = parseTextQuery(rawQuery);
         String tip = q.tip().toLowerCase(Locale.ROOT);
@@ -307,6 +503,8 @@ public final class PhotoGalleryCatalog {
         List<GalleryEntry> out = new ArrayList<>();
         for (PhotoSetDefs.SetDef def : PhotoSetDefs.all()) {
             String setId = def.id();
+            if (!matchesStageFilter(setStage(setId), stageFilter)) continue;
+            if (!matchesArchetypes(setArchetypes(setId, def), selectedArchetypes)) continue;
             List<String> members = PhotoSetRegistry.getMembers(setId);
             int memberTotal = members.size();
             int need = requiredPhotos(def);

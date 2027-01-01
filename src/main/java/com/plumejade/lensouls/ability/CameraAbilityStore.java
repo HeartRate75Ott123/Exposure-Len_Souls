@@ -47,7 +47,10 @@ public final class CameraAbilityStore {
         if (!tag.contains(KEY)) return null;
         int ord = tag.getInt(KEY);
         if (ord < 0 || ord >= TYPES.length) return null;
-        return TYPES[ord];
+        AbilityType type = TYPES[ord];
+        if ((type == AbilityType.RECORD || CameraAbilityRules.isLoan(cam))
+                && !CameraAbilityRules.allows(cam, type)) return null;
+        return type;
     }
 
     /** 读取玩家手持相机（主手优先，其次副手）的选中能力（校验解锁，未解锁/非相机返回 null）。服务端激活消费用。 */

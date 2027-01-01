@@ -26,7 +26,7 @@ public class CameraCurioMixin implements ICurioItem {
 
     @Override
     public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return true;
+        return !com.plumejade.lensouls.ability.CameraAbilityRules.isLoan(stack);
     }
 
     @Override

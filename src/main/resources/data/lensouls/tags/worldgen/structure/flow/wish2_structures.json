@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:village",
+    "minecraft:pillager_outpost",
+    "minecraft:ruined_portal",
+    "minecraft:swamp_hut",
+    "minecraft:igloo",
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid"
+  ]
+}

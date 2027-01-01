@@ -29,6 +29,27 @@ public class BossToughnessData implements INBTSerializable<CompoundTag> {
     /** 削韧无敌窗口（3秒 = 60 tick），每次 hit 后重置 */
     private int invincibleTicks;
 
+    /** 运行期原态物理标志快照（不序列化）：解除定身时按原值恢复，防止飞行/穿墙 Boss 坠地。 */
+    private transient boolean savedMotionFlags;
+    private transient boolean originalNoGravity;
+    private transient boolean originalNoPhysics;
+
+    public void captureOriginalPhysics(net.minecraft.world.entity.LivingEntity entity) {
+        if (!this.savedMotionFlags) {
+            this.originalNoGravity = entity.isNoGravity();
+            this.originalNoPhysics = entity.noPhysics;
+            this.savedMotionFlags = true;
+        }
+    }
+
+    public void restoreOriginalPhysics(net.minecraft.world.entity.LivingEntity entity) {
+        if (this.savedMotionFlags) {
+            entity.setNoGravity(this.originalNoGravity);
+            entity.noPhysics = this.originalNoPhysics;
+            this.savedMotionFlags = false;
+        }
+    }
+
     public BossToughnessData() {}
 
     public BossToughnessData(int requiredHits) {

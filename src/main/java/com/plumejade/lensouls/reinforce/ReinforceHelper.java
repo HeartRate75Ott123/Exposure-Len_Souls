@@ -1,15 +1,22 @@
 package com.plumejade.lensouls.reinforce;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.combat.ElementFusionHelper;
 import com.plumejade.lensouls.component.ModDataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 强化系统的公共实现：已强化列表组件读写、属性修饰符写入、可强化判定。
@@ -22,7 +29,64 @@ import java.util.List;
  */
 public final class ReinforceHelper {
 
+    // ── Iron's Arms 'n Artifice 枪械强化聚合修饰符 ID（零编译期硬依赖，运行时动态查注册表） ──
+    public static final ResourceLocation IRON_GUN_DAMAGE_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "reinforced/iron_gun_damage");
+    public static final ResourceLocation IRON_GUN_RELOAD_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "reinforced/iron_gun_reload");
+    public static final ResourceLocation IRON_GUN_FIRE_RATE_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "reinforced/iron_gun_fire_rate");
+    public static final ResourceLocation IRON_GUN_RECOIL_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "reinforced/iron_gun_recoil");
+    public static final ResourceLocation IRON_GUN_SPREAD_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "reinforced/iron_gun_spread");
+
+    public static final double IRON_GUN_RELOAD_CAP = 0.60;
+    public static final double IRON_GUN_FIRE_RATE_CAP = 0.50;
+    public static final double IRON_GUN_RECOIL_CAP = 0.50;
+    public static final double IRON_GUN_SPREAD_CAP = 0.50;
+
+    private static final ResourceLocation ATTR_IRON_DAMAGE =
+            ResourceLocation.fromNamespaceAndPath("irons_artifice", "damage");
+    private static final ResourceLocation ATTR_IRON_RELOAD =
+            ResourceLocation.fromNamespaceAndPath("irons_artifice", "reload_speed_multiplier");
+    private static final ResourceLocation ATTR_IRON_FIRE_RATE =
+            ResourceLocation.fromNamespaceAndPath("irons_artifice", "fire_rate");
+    private static final ResourceLocation ATTR_IRON_RECOIL =
+            ResourceLocation.fromNamespaceAndPath("irons_artifice", "camera_recoil_multiplier");
+    private static final ResourceLocation ATTR_IRON_SPREAD =
+            ResourceLocation.fromNamespaceAndPath("irons_artifice", "spread");
+
     private ReinforceHelper() {
+    }
+
+    public static boolean isIronGunReinforceModifier(ResourceLocation id) {
+        return IRON_GUN_DAMAGE_ID.equals(id)
+                || IRON_GUN_RELOAD_ID.equals(id)
+                || IRON_GUN_FIRE_RATE_ID.equals(id)
+                || IRON_GUN_RECOIL_ID.equals(id)
+                || IRON_GUN_SPREAD_ID.equals(id);
+    }
+
+    public static boolean isIronGunHandlingAtCap(ResourceLocation id, double amount) {
+        if (IRON_GUN_RELOAD_ID.equals(id)) return amount >= IRON_GUN_RELOAD_CAP - 1e-4;
+        if (IRON_GUN_FIRE_RATE_ID.equals(id)) return amount >= IRON_GUN_FIRE_RATE_CAP - 1e-4;
+        if (IRON_GUN_RECOIL_ID.equals(id)) return amount <= -IRON_GUN_RECOIL_CAP + 1e-4;
+        if (IRON_GUN_SPREAD_ID.equals(id)) return amount <= -IRON_GUN_SPREAD_CAP + 1e-4;
+        return false;
+    }
+
+    private static double round4(double v) {
+        return Math.round(v * 10000.0) / 10000.0;
+    }
+
+    private static void addIfPresent(ItemAttributeModifiers.Builder builder,
+                                     Optional<Holder.Reference<Attribute>> holderOpt,
+                                     ResourceLocation id, double amount) {
+        if (amount == 0.0 || holderOpt.isEmpty()) return;
+        builder.add(holderOpt.get(),
+                new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+                EquipmentSlotGroup.MAINHAND);
     }
 
     /**
@@ -95,6 +159,60 @@ public final class ReinforceHelper {
         ItemAttributeModifiers base = existing != null
                 ? existing
                 : stack.getItem().getDefaultAttributeModifiers();
+
+        Optional<Holder.Reference<Attribute>> ironDmgOpt = ElementFusionHelper.isIronGun(stack)
+                ? BuiltInRegistries.ATTRIBUTE.getHolder(ATTR_IRON_DAMAGE)
+                : Optional.empty();
+
+        if (ironDmgOpt.isPresent()) {
+            double prevDmg = 0.0, prevReload = 0.0, prevFireRate = 0.0, prevRecoil = 0.0, prevSpread = 0.0;
+            ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+            for (ItemAttributeModifiers.Entry entry : base.modifiers()) {
+                ResourceLocation mid = entry.modifier().id();
+                if (IRON_GUN_DAMAGE_ID.equals(mid)) prevDmg = entry.modifier().amount();
+                else if (IRON_GUN_RELOAD_ID.equals(mid)) prevReload = entry.modifier().amount();
+                else if (IRON_GUN_FIRE_RATE_ID.equals(mid)) prevFireRate = entry.modifier().amount();
+                else if (IRON_GUN_RECOIL_ID.equals(mid)) prevRecoil = entry.modifier().amount();
+                else if (IRON_GUN_SPREAD_ID.equals(mid)) prevSpread = entry.modifier().amount();
+                else builder.add(entry.attribute(), entry.modifier(), entry.slot());
+            }
+
+            double dmgDelta = 0.0;
+            double handlingSteps = 0.0;
+            for (ReinforceModifier modifier : material.modifiers()) {
+                if (modifier.attribute().is(Attributes.ATTACK_DAMAGE)) {
+                    if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                        dmgDelta += modifier.amount() * 0.05;
+                        handlingSteps += Math.max(1.0, Math.min(2.5, Math.abs(modifier.amount()) / 3.0));
+                    } else {
+                        dmgDelta += modifier.amount();
+                        handlingSteps += 1.0;
+                    }
+                } else {
+                    modifier.addTo(builder, material.id());
+                }
+            }
+
+            double newDmg = round4(prevDmg + dmgDelta);
+            double newReload = handlingSteps > 0.0
+                    ? round4(Math.min(IRON_GUN_RELOAD_CAP, prevReload + 0.06 * handlingSteps)) : prevReload;
+            double newFireRate = handlingSteps > 0.0
+                    ? round4(Math.min(IRON_GUN_FIRE_RATE_CAP, prevFireRate + 0.05 * handlingSteps)) : prevFireRate;
+            double newRecoil = handlingSteps > 0.0
+                    ? round4(Math.max(-IRON_GUN_RECOIL_CAP, prevRecoil - 0.05 * handlingSteps)) : prevRecoil;
+            double newSpread = handlingSteps > 0.0
+                    ? round4(Math.max(-IRON_GUN_SPREAD_CAP, prevSpread - 0.05 * handlingSteps)) : prevSpread;
+
+            addIfPresent(builder, ironDmgOpt, IRON_GUN_DAMAGE_ID, newDmg);
+            addIfPresent(builder, BuiltInRegistries.ATTRIBUTE.getHolder(ATTR_IRON_RELOAD), IRON_GUN_RELOAD_ID, newReload);
+            addIfPresent(builder, BuiltInRegistries.ATTRIBUTE.getHolder(ATTR_IRON_FIRE_RATE), IRON_GUN_FIRE_RATE_ID, newFireRate);
+            addIfPresent(builder, BuiltInRegistries.ATTRIBUTE.getHolder(ATTR_IRON_RECOIL), IRON_GUN_RECOIL_ID, newRecoil);
+            addIfPresent(builder, BuiltInRegistries.ATTRIBUTE.getHolder(ATTR_IRON_SPREAD), IRON_GUN_SPREAD_ID, newSpread);
+
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+            return;
+        }
+
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
         for (ItemAttributeModifiers.Entry entry : base.modifiers()) {
             builder.add(entry.attribute(), entry.modifier(), entry.slot());

@@ -1,0 +1,243 @@
+{
+  "radiation_barrage": {
+    "name": "荒原辐射齐射",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:echo_aftershock",
+          "barrage_mutator:counter_riposte",
+          "barrage_slots:1",
+          "armor_pen:0.15",
+          "waive_drawback:radiation_zone_reborn:wastelands_tyrant"
+        ]
+      }
+    ]
+  },
+  "azazel_crimson_pact": {
+    "name": "阿撒泻勒绯红契",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:split_fan",
+          "barrage_mutator:elemental_imbue",
+          "phantom_damage:0.25",
+          "toughness_pen:0.15"
+        ]
+      }
+    ]
+  },
+  "paimon_imperial_halo": {
+    "name": "派蒙圣环天律",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:orbital_guard",
+          "barrage_mutator:focus_volley",
+          "barrage_slots:1",
+          "max_stamina_bonus:300"
+        ]
+      }
+    ]
+  },
+  "confluence_prehm_eye": {
+    "name": "泰拉初醒·群星之眼",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:homing_lock",
+          "stamina_regen_bonus:35",
+          "barrage_stamina_cost:-0.15"
+        ]
+      }
+    ]
+  },
+  "confluence_flesh_breaker": {
+    "name": "血肉破壁者",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:overcharge",
+          "armor_pen:0.20",
+          "toughness_pen:0.15",
+          "dot_damage:0.20"
+        ]
+      }
+    ]
+  },
+  "confluence_hive_volley": {
+    "name": "丛林蜂潮协奏",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:ricochet",
+          "barrage_mutator:siphon_stamina",
+          "stamina_regen_bonus:40",
+          "dot_tick_rate:0.20"
+        ]
+      }
+    ]
+  },
+  "confluence_frost_gambit": {
+    "name": "永霜骨王策",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:frostfire_fusion",
+          "switch_cooldown:-0.18",
+          "armor:0.15"
+        ]
+      }
+    ]
+  },
+  "confluence_mech_trio": {
+    "name": "机械三王协议",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:focus_volley",
+          "barrage_mutator:overcharge",
+          "barrage_slots:2",
+          "barrage_damage:0.25"
+        ]
+      }
+    ]
+  },
+  "confluence_endgame_tide": {
+    "name": "花海邪教终潮",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:orbital_guard",
+          "barrage_mutator:elemental_imbue",
+          "max_stamina_bonus:400",
+          "barrage_stamina_cost:-0.20"
+        ]
+      }
+    ]
+  },
+  "harsh_thunder_switch": {
+    "name": "雷塔虚实切换",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:switch_salvo",
+          "switch_cooldown:-0.25",
+          "armor_pen:0.18"
+        ]
+      }
+    ]
+  },
+  "thedecay_shadow_thorn": {
+    "name": "腐朽荆棘影",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:echo_aftershock",
+          "phantom_damage:0.28",
+          "dot_damage:0.25"
+        ]
+      }
+    ]
+  },
+  "thedecay_hero_eclipse": {
+    "name": "月华初代绝响",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:switch_salvo",
+          "barrage_mutator:counter_riposte",
+          "barrage_slots:1",
+          "switch_cooldown:-0.20"
+        ]
+      }
+    ]
+  },
+  "dog_cosmic_devour": {
+    "name": "神明吞噬终曲",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:overcharge",
+          "barrage_mutator:split_fan",
+          "barrage_slots:2",
+          "toughness_pen:0.25"
+        ]
+      }
+    ]
+  },
+  "frostfire_cataclysm": {
+    "name": "灾变霜焰共鸣",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:frostfire_fusion",
+          "dot_damage:0.22",
+          "stamina_regen_bonus:25"
+        ]
+      }
+    ]
+  },
+  "spirit_storm_choir": {
+    "name": "镜魂灵雨合唱",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:homing_lock",
+          "barrage_mutator:ricochet",
+          "phantom_damage:0.20",
+          "barrage_stamina_cost:-0.15"
+        ]
+      }
+    ]
+  },
+  "abyss_warden_ray": {
+    "name": "深渊监守光束",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:siphon_stamina",
+          "toughness_pen:0.18",
+          "max_stamina_bonus:250"
+        ]
+      }
+    ]
+  },
+  "nether_demon_salvo": {
+    "name": "地狱恶魔齐鸣",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:split_fan",
+          "barrage_mutator:elemental_imbue",
+          "barrage_slots:1",
+          "barrage_stamina_cost:-0.15"
+        ]
+      }
+    ]
+  },
+  "lensouls_mirror_echo": {
+    "name": "镜魂残响变奏",
+    "tiers": [
+      {
+        "effects": [
+          "barrage_mutator:switch_salvo",
+          "barrage_mutator:focus_volley",
+          "barrage_damage:0.25",
+          "switch_cooldown:-0.20"
+        ]
+      }
+    ]
+  },
+  "gy_swarm_command": {
+    "name": "光点蜂群指挥",
+    "tiers": [
+      {
+        "effects": [
+          "gy_construct_damage:0.35",
+          "gy_shield_capacity:0.25",
+          "gy_shield_cooldown:-0.20"
+        ]
+      }
+    ]
+  }
+}

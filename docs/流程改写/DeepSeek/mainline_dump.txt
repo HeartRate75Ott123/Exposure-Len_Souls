@@ -1,0 +1,143 @@
+terminal 2471A7D495B2053A  deps ['634AA6362098A7E7']
+ancestors 61
+* 287DBE9558648D8F x=-12.5 y=8.0 | 新手装备与一些重要信息 | deps=195E771E22A15A12 | tasks=checkmark:x1 | rewards=item:minecraft:chainmail_chestplatex1 ; item:minecraft:iron_pickaxex1 ; item:minecraft:iron_swordx1 ; item:plumestweaks:teleport_lenx1 ; item:minecraft:breadx1 ; item:sophisticatedbackpacks:netherite_backpackx1 ; item:plumestweaks:temp_respawn_pointx1 ; item:simple_enhancement:reflective_shieldx1 ; command:/give @s lensouls:heal_potion 1x1 ; item:minecraft:torchx1 ; item:minecraft:oak_logx1
+* 0D32AF6E70249005 x=-5.5 y=8.0 | 群系与结构 | deps=379A97767D1BC297,2B9E0E7A0FC9E998 | tasks=checkmark:x1 | rewards=item:naturescompass:naturescompassx1 ; item:explorerscompass:explorerscompassx1 ; item:waystones:waystonex1
+* 379A97767D1BC297 x=-9.0 y=5.0 | 下矿时间 | deps=287DBE9558648D8F | tasks=item:simple_enhancement:upgrade_orbx1 | rewards=item:minecraft:diamond_blockx1 ; item:minecraft:lapis_blockx1 ; item:minecraft:anvilx1 ; item:minecraft:obsidianx1 ; item:kubejs:crystal_forging_materialx1 ; item:artifacts:pickaxe_heaterx1
+* 4E93AB619E9E6AD7 x=13.0 y=6.5 |  | deps=23FBDD1091AF6B19 | tasks=dimension:twilightforest:twilight_forestx1 | rewards=item:twilightforest:magic_mapx1 ; item:exposure_polaroid:instant_black_and_white_slidex1 ; item:lensouls:spatial_warp_ballx1 ; item:minecraft:enchanted_bookx1
+* 1DBE5EDDA31EC18D x=15.0 y=6.5 |  | deps=4E93AB619E9E6AD7 | tasks=kill:twilightforest:nagax1 ; item:lensouls:naga_soulx1 | rewards=item:minecraft:splash_potionx1 ; item:paraglider:stamina_vesselx1
+* 75BDF614052A7C17 x=17.0 y=6.5 |  | deps=1DBE5EDDA31EC18D | tasks=kill:twilightforest:lichx1 | rewards=item:twilightforest:mazebreaker_pickaxex1 ; item:paraglider:stamina_vesselx1
+* 40E7E319CB8B7F91 x=19.0 y=8.0 |  | deps=75BDF614052A7C17 | tasks=kill:twilightforest:minoshroomx1 | rewards=
+* 64D179AD44009473 x=21.0 y=8.0 | 击杀：1x 九头蛇&c（有韧性） | deps=40E7E319CB8B7F91 | tasks=kill:twilightforest:hydrax1 ; item:lensouls:hydra_soulx1 | rewards=item:paraglider:stamina_vesselx1
+* 5E1DFB318F9AC2CD x=19.0 y=6.5 |  | deps=75BDF614052A7C17 | tasks=kill:twilightforest:knight_phantomx1 ; item:lensouls:knight_phantom_soulx1 | rewards=
+* 6C5575B9C2B703B9 x=21.0 y=6.5 |  | deps=5E1DFB318F9AC2CD | tasks=kill:twilightforest:ur_ghastx1 | rewards=item:paraglider:stamina_vesselx1
+* 416D975C62D8076A x=19.0 y=5.0 |  | deps=75BDF614052A7C17 | tasks=kill:twilightforest:alpha_yetix1 ; item:lensouls:alpha_yeti_soulx1 | rewards=
+* 07D77E42861259AD x=21.0 y=5.0 |  | deps=416D975C62D8076A | tasks=kill:twilightforest:snow_queenx1 | rewards=item:paraglider:stamina_vesselx1
+* 62D5CA64CD2DCF47 x=23.0 y=6.5 |  | deps=6C5575B9C2B703B9,07D77E42861259AD,64D179AD44009473 | tasks=item:twilightforest:giant_pickaxex1 | rewards=item:simple_enhancement:mutagenx1
+* 783C1488853B6423 x=25.0 y=6.5 | 黄粱一梦 | deps=62D5CA64CD2DCF47 | tasks=observation:x1 | rewards=item:minecraft:enchanted_bookx1 ; command:/curios add photograph @s 1x1
+* 018CDE24FB63839D x=15.0 y=11.0 | 踏入浩瀚星空！ | deps=1BAEC8219AB5B33C | tasks=dimension:eternal_starlight:starlightx1 | rewards=item:lensouls:weakness_lens_ballx1 ; item:eternal_starlight:seeking_eyex1 ; item:minecraft:vinex1 ; item:minecraft:redstonex1 ; item:paraglider:spirit_orbx1
+* 02639CB7127AC70F x=18.0 y=12.0 |  | deps=018CDE24FB63839D | tasks=kill:eternal_starlight:lunar_monstrosityx1 | rewards=item:lensouls:ender_soulx1 ; item:bountifulbaubles:treasure_bagx1 ; item:paraglider:spirit_orbx1
+* 3E59213FE1679E5C x=18.0 y=10.0 |  | deps=018CDE24FB63839D | tasks=kill:eternal_starlight:starlight_golemx1 | rewards=item:lensouls:earth_soulx1 ; item:bountifulbaubles:treasure_bagx1 ; item:paraglider:spirit_orbx1
+* 1BAEC8219AB5B33C x=13.0 y=9.5 |  | deps=23FBDD1091AF6B19 | tasks=item:eternal_starlight:orb_of_prophecyx1 | rewards=item:paraglider:spirit_orbx1
+  2537A49B70AC06E3 x=18.0 y=13.0 |  | deps=02639CB7127AC70F | tasks=item:eternal_starlight:tenacious_vinex1 | rewards=
+  343CD7F0B05A2145 x=18.0 y=9.0 |  | deps=3E59213FE1679E5C | tasks=item:eternal_starlight:golem_steel_ingotx1 | rewards=
+* 4EB334EE113CFA25 x=7.0 y=6.0 | 炼狱飞龙 | deps=62A638DEFBA0A1D4 | tasks=advancement:block_factorys_bosses:kill_dragonx1 | rewards=item:lensouls:fire_soulx1 ; item:paraglider:heart_containerx1
+* 7D56A75FDB6E55E2 x=7.0 y=8.0 | 巨型沙虫 | deps=62A638DEFBA0A1D4 | tasks=advancement:block_factorys_bosses:kill_sandwormx1 | rewards=item:lensouls:earth_soulx1 ; item:paraglider:heart_containerx1
+* 73BA012FCBD96612 x=7.0 y=10.0 | 海怪克拉肯 | deps=62A638DEFBA0A1D4 | tasks=advancement:block_factorys_bosses:kill_krakenx1 | rewards=item:lensouls:water_soulx1 ; item:paraglider:heart_containerx1
+  1B0841CF0FF11085 x=-19.5 y=2.5 | 快速使用镜魂！（可领取） | deps=287DBE9558648D8F | tasks=checkmark:x1 | rewards=item:lensouls:converterx1
+* 02F9142B19D8A0C8 x=25.0 y=11.0 |  | deps=783C1488853B6423,42956B508EE275BC | tasks=checkmark:x1 | rewards=item:lensouls:lens_tier_1x1 ; item:simple_enhancement:upgrade_orbx1 ; item:simple_enhancement:upgrade_orbx1 ; item:gytrinket:tokenx1 ; item:artifacts:crystal_heartx1 ; item:exposure_expanded:antialias_filterx1
+* 42956B508EE275BC x=21.0 y=11.0 |  | deps=02639CB7127AC70F,3E59213FE1679E5C | tasks=checkmark:x1 | rewards=command:/curios add photograph @s 1x1
+  0A0D608E0744D4F5 x=61.0 y=12.5 |  | deps= | tasks=item:legendary_monsters:eye_crystalx1 | rewards=
+  3C5D0BF1CD197EB4 x=55.5 y=9.5 |  | deps= | tasks=item:legendary_monsters:eye_of_chorusx1 | rewards=
+  2730396CB1E2DC99 x=55.5 y=11.5 |  | deps= | tasks=item:legendary_monsters:eye_of_shulkerx1 | rewards=
+  16CB52030D9240C1 x=27.5 y=13.5 |  | deps= | tasks=item:legendary_monsters:eye_of_bonesx1 | rewards=
+  2EEA4C4ECDF4DA98 x=27.5 y=15.5 |  | deps= | tasks=item:legendary_monsters:eye_of_soulx1 | rewards=
+  16E2CCE8126D3B19 x=27.5 y=17.5 |  | deps= | tasks=item:legendary_monsters:eye_of_magmax1 | rewards=
+  5ED6E207F777575C x=27.5 y=9.5 |  | deps= | tasks=item:legendary_monsters:eye_of_frostx1 | rewards=
+  29A5461DE0C1AC62 x=48.5 y=9.5 |  | deps= | tasks=item:legendary_monsters:eye_of_airx1 | rewards=
+  5D31DCB2466398F6 x=27.5 y=3.5 |  | deps= | tasks=item:legendary_monsters:eye_of_mossx1 | rewards=
+  11012AD3F9203635 x=27.5 y=7.5 |  | deps= | tasks=item:legendary_monsters:eye_of_many_ribsx1 | rewards=
+  30815CB98FC0354F x=48.5 y=11.5 |  | deps= | tasks=item:legendary_monsters:eye_of_ghostx1 | rewards=
+  579595E089FBD1D2 x=27.5 y=5.5 |  | deps= | tasks=item:legendary_monsters:eye_of_sandstormx1 | rewards=
+  71C23D55C1A49B59 x=55.5 y=15.5 |  | deps= | tasks=item:legendary_monsters:eye_of_annihilationx1 | rewards=
+  592F37261452FD0D x=41.5 y=15.5 |  | deps= | tasks=item:cataclysm:mech_eyex1 | rewards=
+  43FAA9DB0F75F501 x=48.5 y=17.5 |  | deps= | tasks=item:cataclysm:flame_eyex1 | rewards=
+  22F91D76F9B9CCA8 x=55.5 y=13.5 |  | deps= | tasks=item:cataclysm:void_eyex1 | rewards=
+  1DB0B1BCE71AF05C x=41.5 y=13.5 |  | deps= | tasks=item:cataclysm:monstrous_eyex1 | rewards=
+  661764978E7B5CB4 x=48.5 y=13.5 |  | deps= | tasks=item:cataclysm:abyss_eyex1 | rewards=
+  0388F53A1D3D7FC3 x=41.5 y=9.5 |  | deps= | tasks=item:cataclysm:desert_eyex1 | rewards=
+  7D01AB077A792E41 x=41.5 y=7.5 |  | deps= | tasks=item:cataclysm:cursed_eyex1 | rewards=
+  4478BBEB2EDE88E8 x=41.5 y=11.5 |  | deps= | tasks=item:cataclysm:storm_eyex1 | rewards=
+* 61D5301601C2B83C x=9.0 y=8.0 | 崭露头角 | deps=4EB334EE113CFA25,7D56A75FDB6E55E2,73BA012FCBD96612 | tasks=checkmark:x1 | rewards=item:minecraft:netherite_ingotx1 ; item:minecraft:netherite_upgrade_smithing_templatex1 ; item:simple_enhancement:upgrade_orbx1 ; item:simple_enhancement:upgrade_orbx1 ; item:simple_enhancement:upgrade_orbx1 ; item:simple_enhancement:upgrade_orbx1 ; item:exposure_expanded:pencil_filterx1
+  0B8D534B5993922D x=48.5 y=15.5 |  | deps= | tasks=checkmark:x1 | rewards=
+  522E24956339962D x=27.5 y=11.5 |  | deps= | tasks=checkmark:x1 | rewards=
+* 46751D949B91319B x=29.0 y=3.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:overgrown_colossusx1 ; item:legendary_monsters:nature_crystalx1 | rewards=xp:levelsx1
+* 4240FBA74ABA06B0 x=29.0 y=5.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:dune_sentinelx1 ; item:legendary_monsters:crystal_of_sandstormx1 | rewards=xp:levelsx1
+* 6712223863F2C2C7 x=29.0 y=13.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:skeletosaurusx1 ; item:legendary_monsters:dinosaur_bonex1 | rewards=xp:levelsx1
+* 110708EDA49E5F28 x=29.0 y=17.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:lava_eaterx1 ; item:legendary_monsters:lava_eaters_skinx1 ; item:lensouls:lava_eater_soulx1 | rewards=xp:levelsx1
+* 37DA3C214A00B793 x=29.0 y=9.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:frostbitten_golemx1 ; item:legendary_monsters:frozen_runex1 ; item:legendary_monsters:primal_ice_shardx1 | rewards=xp:levelsx1
+* 6BF6EE4DEBC36A9C x=29.0 y=7.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:ancient_guardianx1 ; item:legendary_monsters:anchor_handlex1 | rewards=xp:levelsx1
+* 62BBFCAFDABC2457 x=29.0 y=11.0 | 击杀：1x雪怪，斯科尔 | deps=02F9142B19D8A0C8 | tasks=advancement:block_factorys_bosses:kill_yetix1 | rewards=xp:levelsx1
+* 07A20774149F443B x=29.0 y=15.0 |  | deps=02F9142B19D8A0C8 | tasks=kill:legendary_monsters:withered_abominationx1 ; item:legendary_monsters:withered_bonex1 ; item:legendary_monsters:withered_hornx1 | rewards=xp:levelsx1
+* 17DECDBEDD58229E x=43.0 y=7.0 |  | deps=02E0979C9B6A9B07 | tasks=kill:cataclysm:maledictusx1 | rewards=xp:levelsx1 ; item:cataclysm:cursium_blockx1 ; item:exposure_expanded:desaturate_filterx1
+* 01E791AD98524D2F x=43.0 y=13.0 |  | deps=02E0979C9B6A9B07 | tasks=kill:cataclysm:netherite_monstrosityx1 ; item:cataclysm:infernal_forgex1 ; item:cataclysm:monstrous_hornx1 ; item:cataclysm:lava_power_cellx1 | rewards=xp:levelsx1 ; item:exposure_expanded:flip_filterx1
+* 684CD9729EE41099 x=43.0 y=11.0 |  | deps=02E0979C9B6A9B07 | tasks=kill:cataclysm:scyllax1 ; item:cataclysm:essence_of_the_stormx1 ; item:cataclysm:lacrimax1 ; item:lensouls:scylla_soulx1 | rewards=xp:levelsx1 ; item:exposure_expanded:color_convolve_filterx1
+* 5D18D2FF90696498 x=43.0 y=9.0 |  | deps=02E0979C9B6A9B07 | tasks=kill:cataclysm:ancient_remnantx1 ; item:cataclysm:sandstorm_in_a_bottlex1 ; item:cataclysm:remnant_skullx1 ; item:cataclysm:ancient_metal_blockx1 | rewards=item:cataclysm:necklace_of_the_desertx1 ; xp:levelsx1 ; item:exposure_expanded:scan_pincushion_filterx1
+* 050556A45CCED5D8 x=43.0 y=15.0 |  | deps=02E0979C9B6A9B07 | tasks=kill:cataclysm:the_harbingerx1 ; item:cataclysm:witherite_blockx1 | rewards=xp:levelsx1 ; item:exposure_expanded:bumpy_filterx1
+* 7833F1DB5D62178F x=50.0 y=5.0 |  | deps=34D6E99F8FB360FA | tasks=kill:minecraft:wardenx1 ; item:minecraft:sculk_catalystx1 | rewards=xp:levelsx1
+* 56D6A4DBCAC2AAD4 x=50.0 y=7.0 |  | deps=34D6E99F8FB360FA | tasks=kill:minecraft:witherx1 ; item:minecraft:nether_starx1 | rewards=xp:levelsx1
+* 6369B60E752501D4 x=57.0 y=9.0 |  | deps=5EB314BE7B53E192 | tasks=kill:legendary_monsters:endersentx1 ; item:legendary_monsters:chorus_crystalx1 | rewards=xp:levelsx1
+* 06B86195BAAD3905 x=57.0 y=11.0 |  | deps=5EB314BE7B53E192 | tasks=kill:legendary_monsters:shulker_mimicx1 ; item:legendary_monsters:large_shulker_shellx1 | rewards=xp:levelsx1
+* 0D0066F8A3A09534 x=57.0 y=15.0 |  | deps=5EB314BE7B53E192 | tasks=kill:legendary_monsters:annihilation_pursuerx1 ; item:legendary_monsters:enderitium_gemx1 ; item:legendary_monsters:eye_crystalx1 | rewards=xp:levelsx1 ; item:legendary_monsters:enderitium_ingotx1
+* 09447C87CB5CECE8 x=50.0 y=9.0 |  | deps=34D6E99F8FB360FA | tasks=kill:legendary_monsters:cloud_golemx1 ; item:legendary_monsters:air_runex1 ; item:lensouls:cloud_golem_soulx1 | rewards=xp:levelsx1 ; item:exposure_expanded:deconverge_filterx1
+* 148F5FE76FC242BA x=50.0 y=11.0 |  | deps=34D6E99F8FB360FA | tasks=kill:legendary_monsters:posessed_paladinx1 ; item:legendary_monsters:corrupted_soulx1 ; item:legendary_monsters:soul_great_swordx1 ; item:lensouls:possessed_paladin_soulx1 | rewards=xp:levelsx1
+* 51C35435B052BA52 x=50.0 y=13.0 |  | deps=34D6E99F8FB360FA | tasks=kill:cataclysm:the_leviathanx1 ; item:cataclysm:tidal_clawsx1 ; item:cataclysm:abyssal_eggx1 | rewards=item:lensouls:the_leviathan_soulx1 ; xp:levelsx1 ; item:exposure_expanded:ntsc_filterx1
+* 45DB7A4925A2A6C2 x=57.0 y=13.0 |  | deps=5EB314BE7B53E192 | tasks=kill:cataclysm:ender_guardianx1 ; item:cataclysm:gauntlet_of_guardx1 ; item:lensouls:ender_guardian_soulx1 | rewards=xp:levelsx1 ; item:exposure_expanded:blur_filterx1
+* 628401B487F46A3A x=57.0 y=7.0 |  | deps=5EB314BE7B53E192 | tasks=kill:minecraft:ender_dragonx1 ; item:minecraft:dragon_eggx1 | rewards=xp:levelsx1
+* 43F8C75DC242A024 x=50.0 y=15.0 | 击杀：1x冥界骑士，赫尔瓦 | deps=34D6E99F8FB360FA | tasks=advancement:block_factorys_bosses:kill_underworld_knightx1 | rewards=xp:levelsx1 ; item:exposure_expanded:bits_filterx1
+* 76CA3093884B8B31 x=50.0 y=17.0 |  | deps=34D6E99F8FB360FA | tasks=kill:cataclysm:ignisx1 ; item:cataclysm:ignitium_ingotx1 ; item:lensouls:ignis_soulx1 | rewards=item:cataclysm:ignitium_upgrade_smithing_templatex1 ; xp:levelsx1 ; item:exposure_expanded:wobble_filterx1
+* 634AA6362098A7E7 x=61.0 y=11.0 |  | deps=45DB7A4925A2A6C2,06B86195BAAD3905,6369B60E752501D4,0D0066F8A3A09534,628401B487F46A3A | tasks=kill:legendary_monsters:the_obliteratorx1 ; item:legendary_monsters:portal_shardx1 ; item:lensouls:obliterator_soulx1 | rewards=
+* 02E0979C9B6A9B07 x=39.0 y=11.0 | 阶段1完成证明 | deps=7692F14552281D4F | tasks=checkmark:x1 | rewards=item:lensouls:lens_tier_2x1 ; item:cataclysm:necklace_of_the_desertx1 ; item:minecraft:nether_starx1 ; item:lensouls:vital_strike_ballx1 ; item:gytrinket:tokenx1 ; command:/curios add photograph @s 1x1 ; item:exposure_expanded:spider_filterx1
+* 34D6E99F8FB360FA x=46.0 y=11.0 | 阶段2完成证明 | deps=684CD9729EE41099,17DECDBEDD58229E,5D18D2FF90696498,01E791AD98524D2F,050556A45CCED5D8 | tasks=checkmark:x1 | rewards=item:lensouls:lens_tier_3x1 ; item:lensouls:temporal_recall_ballx1 ; item:gytrinket:tokenx1 ; command:/curios add photograph @s 3x1 ; item:exposure_expanded:blobs_filterx1 ; item:twilightforest:uncrafting_tablex1 ; item:minecraft:heart_of_the_seax1
+* 5EB314BE7B53E192 x=53.0 y=11.0 | 阶段3完成证明 | deps=148F5FE76FC242BA,43F8C75DC242A024,76CA3093884B8B31,7833F1DB5D62178F,51C35435B052BA52,09447C87CB5CECE8,56D6A4DBCAC2AAD4 | tasks=checkmark:x1 | rewards=item:lensouls:lens_tier_4x1 ; item:gytrinket:tokenx1 ; command:/curios add photograph @s 3x1 ; item:exposure_expanded:art_filterx1 ; item:lensouls:photo_albumx1
+  20ADF319E6E0C713 x=27.5 y=2.5 | 蔓生巨像战利品 | deps= | tasks=item:legendary_monsters:mossy_hammerx1 ; item:legendary_monsters:totem_of_mossx1 ; item:legendary_monsters:mossy_chestplatex1 | rewards=
+  0DC5F33271F0BE19 x=27.5 y=4.5 | 沙丘哨兵战利品 | deps= | tasks=item:legendary_monsters:sand_cannonx1 | rewards=
+  18FB6E76FEBDE214 x=27.5 y=6.5 | 荒古守卫者战利品 | deps= | tasks=item:legendary_monsters:monstrous_anchorx1 | rewards=
+  2310022BA4104F51 x=41.5 y=10.5 | 斯库拉战利品 | deps= | tasks=item:cataclysm:ceraunusx1 ; item:cataclysm:astrapex1 | rewards=
+  2656D725E7D3B43F x=27.5 y=8.5 | 霜冻傀儡战利品 | deps= | tasks=item:legendary_monsters:the_great_frostx1 | rewards=
+  14512ECFBF1CF636 x=27.5 y=10.5 | 斯科尔雪怪战利品 | deps= | tasks=item:block_factorys_bosses:ice_gauntletx1 | rewards=
+  458B0FB0BA4F0534 x=27.5 y=12.5 | 骸骨巨龙战利品 | deps= | tasks=item:legendary_monsters:dinosaur_bone_clubx1 | rewards=
+  25529DD2431C6700 x=27.5 y=16.5 | 噬焰蜥战利品 | deps= | tasks=item:legendary_monsters:fiery_jawx1 | rewards=
+  19EC2CA2DACFB6B1 x=27.5 y=14.5 | 凋零恶煞战利品 | deps= | tasks=item:legendary_monsters:withered_scythex1 ; item:legendary_monsters:withered_ribcagex1 | rewards=
+  065F5230B9A63E7A x=41.5 y=6.5 | 咒翼灵骸战利品 | deps= | tasks=item:cataclysm:cursed_bowx1 ; item:cataclysm:the_annihilatorx1 ; item:cataclysm:soul_renderx1 | rewards=
+  6758E9A0944F31A4 x=41.5 y=8.5 | 远古遗魂战利品 | deps= | tasks=item:cataclysm:gauntlet_of_maelstromx1 ; item:cataclysm:wrath_of_the_desertx1 | rewards=
+  2338038B3A4031EF x=41.5 y=14.5 | 先驱者战利品 | deps= | tasks=item:cataclysm:wither_assault_shoulder_weaponx1 ; item:cataclysm:mechanical_fusion_anvilx1 | rewards=
+  1BF107F1A0D97D53 x=48.5 y=8.5 | 云筑魔像战利品 | deps= | tasks=item:legendary_monsters:axe_of_lightningx1 ; item:legendary_monsters:wand_of_cloudsx1 ; item:legendary_monsters:atmospheric_bootsx1 | rewards=
+  3ADB65AD1B445711 x=48.5 y=14.5 | 冥界骑士战利品 | deps= | tasks=item:block_factorys_bosses:knight_swordx1 | rewards=
+  1CC5B52022F41820 x=48.5 y=10.5 | 堕落圣骑战利品 | deps= | tasks=item:legendary_monsters:soul_great_swordx1 | rewards=
+  5F220E53A574FE67 x=48.5 y=12.5 | 利维坦战利品 | deps= | tasks=item:cataclysm:tidal_clawsx1 | rewards=
+  6C196FFEA23B58D0 x=55.5 y=8.5 | 紫颂遣使战利品 | deps= | tasks=item:legendary_monsters:chorus_maskx1 ; item:legendary_monsters:chorus_bladex1 ; item:legendary_monsters:chorus_cannonx1 | rewards=
+  1D6067F44295B4B4 x=55.5 y=10.5 | 潜影拟态者战利品 | deps= | tasks=item:legendary_monsters:shulker_helmetx1 ; item:legendary_monsters:shulker_shieldx1 | rewards=
+  005943FE15AD05FE x=55.5 y=12.5 | 末影守卫战利品 | deps= | tasks=item:cataclysm:gauntlet_of_guardx1 ; item:cataclysm:gauntlet_of_maelstromx1 | rewards=
+  093FCBEC24FFA6C1 x=55.5 y=14.5 | 湮灭猎影战利品 | deps= | tasks=item:legendary_monsters:enderitium_swordx1 | rewards=
+  2F4F49147FBEAA88 x=61.0 y=9.5 | 湮灭构造体战利品 | deps= | tasks=item:legendary_monsters:the_tesseractx1 | rewards=
+  44F55654AD57711B x=41.5 y=12.5 | 下界合金巨兽战利品 | deps= | tasks=item:cataclysm:monstrous_helmx1 ; item:cataclysm:infernal_forgex1 ; item:cataclysm:lava_power_cellx1 | rewards=
+  3F29F6550155A0AC x=48.5 y=16.5 | 焰魔战利品 | deps= | tasks=item:cataclysm:the_incineratorx1 ; item:cataclysm:bulwark_of_the_flamex1 ; item:cataclysm:gauntlet_of_bulwarkx1 ; item:cataclysm:ignitium_helmetx1 ; item:cataclysm:ignitium_chestplatex1 ; item:cataclysm:ignitium_leggingsx1 ; item:cataclysm:ignitium_bootsx1 | rewards=
+  29D294EAA7C52F3B x=-16.0 y=11.0 | 相机相关（可领取） | deps=287DBE9558648D8F | tasks=checkmark:x1 | rewards=item:exposure:camerax1 ; item:exposure_polaroid:instant_camerax1 ; item:exposure_expanded:hicap_black_and_white_filmx1 ; item:exposure_polaroid:instant_black_and_white_slidex1 ; item:lensouls:soul_sever_ballx1 ; item:lensouls:ability_steal_ballx1 ; item:lensouls:wild_glimpse_ballx1
+  3BD1C8F17A0422EB x=14.5 y=12.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:thermal_springstonex1 ; item:eternal_starlight:thermal_springstone_ingotx1 | rewards=
+  2E780346D2536D0C x=15.5 y=12.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:glacitex1 ; item:eternal_starlight:glacite_shardx1 | rewards=
+  07782072DA5FBF7C x=15.5 y=13.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:flowglazex1 ; item:eternal_starlight:flowglaze_upgrade_smithing_templatex1 | rewards=
+  58914102AF5AEAA7 x=14.5 y=13.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:starfirex1 ; item:eternal_starlight:starfire_upgrade_smithing_templatex1 | rewards=
+  2684AB3DA04CB858 x=14.5 y=15.0 | 天赐 | deps=018CDE24FB63839D | tasks=item:eternal_starlight:raw_aethersent_blockx1 ; item:eternal_starlight:raw_aethersentx1 ; item:eternal_starlight:aethersent_ingotx1 | rewards=
+  4356043ED73CEE07 x=15.5 y=14.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:crystal_greatswordx1 ; item:eternal_starlight:golem_steel_ingotx1 | rewards=
+  1D2EC7AAE6E1EAEC x=14.5 y=14.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:starlit_diamondx1 | rewards=
+  2D925C1157A052EA x=15.5 y=15.0 |  | deps=018CDE24FB63839D | tasks=item:eternal_starlight:unrealium_ingotx1 | rewards=
+  2471A7D495B2053A x=65.0 y=11.0 |  | deps=634AA6362098A7E7 | tasks=checkmark:x1 | rewards=item:gytrinket:tokenx1 ; item:enchantment_custom_table:enchantment_conversion_tablex1
+  219BF2B504D8342C x=-8.0 y=7.0 | &a猪 | deps= | tasks=observation:x1 | rewards=item:kaleidoscope_cookery:braised_pork_ribsx1 ; command:/tellraw @a {"text":"快取出拍立得，使用能力窃取拍摄获得照片饰品","color":"gold","bold":true}x1
+  45C3140F79E71350 x=-10.0 y=9.0 | &c僵尸 | deps= | tasks=observation:x1 | rewards=item:minecraft:leatherx1 ; command:/tellraw @a {"text":"快取出拍立得，使用能力窃取拍摄获得照片饰品","color":"gold","bold":true}x1
+  11F8AD58440FEEA5 x=-8.0 y=9.0 | &c唤魔者&r(&a命中率与照片弹幕启用&r)  | deps= | tasks=observation:x1 | rewards=item:minecraft:emerald_blockx1 ; command:/tellraw @a {"text":"快取出拍立得，使用能力窃取拍摄获得照片饰品","color":"gold","bold":true}x1
+  584949D7A3CBA607 x=-10.0 y=7.0 | &a绵羊 | deps= | tasks=observation:x1 | rewards=item:kaleidoscope_cookery:hui_noodlex1 ; item:minecraft:white_woolx1 ; command:/tellraw @a {"text":"快取出拍立得，使用能力窃取拍摄获得照片饰品","color":"gold","bold":true}x1
+* 4BE86C2A95BFCB10 x=1.5 y=8.0 | 附魔 镜魂 与照片 | deps=4BD631CE25F9070E | tasks=item:enchantment_custom_table:enchanting_custom_tablex1 | rewards=item:paraglider:heart_containerx1
+* 195E771E22A15A12 x=-19.5 y=8.0 | 随身洞天 | deps= | tasks=checkmark:x1 | rewards=item:plumestweaks:dimensional_riftx1 ; item:custom_building:blueprintx1
+  21236ED4B04535DE x=3.0 y=6.5 |  | deps= | tasks=item:sophisticatedbackpacks:advanced_feeding_upgradex1 | rewards=item:paraglider:spirit_orbx1
+  3DA967AC18B41D5F x=0.0 y=6.5 |  | deps= | tasks=item:sophisticatedbackpacks:advanced_magnet_upgradex1 | rewards=item:paraglider:spirit_orbx1
+* 62A638DEFBA0A1D4 x=5.0 y=8.0 | &d奇怪的咔嚓声（可选Boss） | deps=4BE86C2A95BFCB10 | tasks=checkmark:x1 | rewards=item:lensouls:experience_canx1
+  05094683EC734B0D x=33.0 y=9.5 |  | deps= | tasks=item:archaion:echo_chargex1 ; item:archaion:brave_essencex1 ; item:archaion:echo_keyx1 | rewards=
+* 4447FC31E7927AB9 x=33.0 y=11.0 | 深板岩之末 | deps=07A20774149F443B,6BF6EE4DEBC36A9C,37DA3C214A00B793,46751D949B91319B,110708EDA49E5F28,4240FBA74ABA06B0,62BBFCAFDABC2457,6712223863F2C2C7 | tasks=kill:archaion:last_of_deepslatex1 ; item:lensouls:heart_of_stonex1 | rewards=
+  752CE8860857683F x=33.0 y=12.5 | 弓：回响恩典 | deps= | tasks=item:archaion:echos_grace_upgrade_smithing_templatex1 | rewards=item:archaion:echos_gracex1
+  08DB12817255F99E x=31.5 y=11.5 | &9前往远古要塞 | deps= | tasks=structure:archaion:ancient_keepx1 | rewards=
+  69CBC6F78023BB1D x=31.5 y=10.5 |  | deps= | tasks=item:archaion:echo_mace_upgrade_smithing_templatex1 | rewards=item:archaion:echo_macex1
+  3FCCC8B997AA3C92 x=54.0 y=-2.0 |  | deps= | tasks=item:fdbosses:geburah_trophyx1 | rewards=
+  357E35B3D3256AD3 x=33.0 y=-2.0 |  | deps= | tasks=item:fdbosses:chesed_trophyx1 | rewards=
+  170AE6B033E093F1 x=43.0 y=1.0 |  | deps= | tasks=item:fdbosses:malkuth_trophyx1 | rewards=
+  06887348B237EF92 x=43.0 y=-7.0 |  | deps=357E35B3D3256AD3,170AE6B033E093F1,3FCCC8B997AA3C92 | tasks=checkmark:x1 | rewards=
+  3AB6C8E625370794 x=0.0 y=9.5 |  | deps= | tasks=item:lensouls:gravity_gunx1 | rewards=item:paraglider:heart_containerx1
+  6E83DA4B7FADF04B x=3.0 y=9.5 |  | deps= | tasks=item:lensouls:dimensional_gunx1 | rewards=item:paraglider:heart_containerx1
+  01FBB4CDE0A0A4F6 x=-19.5 y=14.0 | 快！ | deps=29D294EAA7C52F3B | tasks=item:minecraft:splash_potionx1 | rewards=item:exposure_expanded:sobel_filterx1 ; item:minecraft:glass_panex1 ; item:minecraft:rabbit_footx1 ; item:lensouls:slow_iron_platex1
+* 2B9E0E7A0FC9E998 x=-9.0 y=11.0 | 伤害不对？？ | deps=287DBE9558648D8F | tasks=item:minecraft:diamond_swordx1 ; item:minecraft:golden_swordx1 ; item:kubejs:crystal_forging_materialx1 ; item:minecraft:diamondx1 ; item:minecraft:amethyst_shardx1 | rewards=item:minecraft:bowx1 ; item:morearrows:netherite_arrowx1
+  60DD525FCAB3DB04 x=-4.0 y=6.5 | &c前往下界，收集几种材料 | deps= | tasks=item:minecraft:ender_pearlx1 ; item:minecraft:blaze_powderx1 ; item:minecraft:quartzx1 | rewards=
+  495157595B74FC2E x=-4.0 y=9.5 | &6金质食品 | deps= | tasks=item:minecraft:golden_applex1 ; item:minecraft:golden_carrotx1 ; item:minecraft:glistering_melon_slicex1 | rewards=
+* 4BD631CE25F9070E x=-2.0 y=8.0 | 制作一个&d末影钩爪 | deps=0D32AF6E70249005 | tasks=item:hooked:ender_hookx1 | rewards=item:minecraft:ender_pearlx1 ; item:minecraft:ender_eyex1 ; item:beyonddimensions:net_createrx1
+* 23FBDD1091AF6B19 x=11.0 y=8.0 | &d浓雾与光点词条 | deps=61D5301601C2B83C | tasks=checkmark:x1 | rewards=
+* 7692F14552281D4F x=36.0 y=11.0 |  | deps=4447FC31E7927AB9 | tasks=item:lensouls:dimensional_hammerx1 | rewards=
+  6C6B3975B447B179 x=-24.5 y=8.0 | &e超级布鲁斯！ | deps=195E771E22A15A12 | tasks=observation:x1 | rewards=command:/tellraw @a {"text":"用骨头驯服它吧","color":"gold","bold":true}x1 ; item:minecraft:bonex1
+  60F614B44878DA57 x=-30.0 y=8.0 | &d！？妙妙骨头？！ | deps=6C6B3975B447B179 | tasks=item:superdog:alloy_bonex1 ; item:superdog:revival_bonex1 | rewards=item:minecraft:enchanted_bookx1 ; item:paraglider:spirit_orbx1

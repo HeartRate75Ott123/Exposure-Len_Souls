@@ -1,14 +1,18 @@
 package com.plumejade.lensouls.network;
 
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.gui.PhotoGalleryMenu;
 import com.plumejade.lensouls.photogallery.PhotoGalleryAttachments;
 import com.plumejade.lensouls.photogallery.PhotoGalleryData;
 import com.plumejade.lensouls.photogallery.PhotoGallerySettlement;
+import com.plumejade.lensouls.photogallery.PhotoGallerySync;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
@@ -31,6 +35,8 @@ public record PhotoGalleryActionPacket(int action, String key) implements Custom
     public static final int ACTION_CLICK_CELL = 3;
     /** 点击套装格子（key = 套装 id）：一次成套发放 / 安装 */
     public static final int ACTION_CLICK_SET = 4;
+    /** 快捷键请求打开照片图鉴菜单 */
+    public static final int ACTION_OPEN_GALLERY = 5;
 
     public static final CustomPacketPayload.Type<PhotoGalleryActionPacket> TYPE =
             new CustomPacketPayload.Type<>(
@@ -64,6 +70,10 @@ public record PhotoGalleryActionPacket(int action, String key) implements Custom
         return new PhotoGalleryActionPacket(ACTION_CLICK_SET, setId);
     }
 
+    public static PhotoGalleryActionPacket openGallery() {
+        return new PhotoGalleryActionPacket(ACTION_OPEN_GALLERY, "");
+    }
+
     @Override
     @NotNull
     public CustomPacketPayload.Type<PhotoGalleryActionPacket> type() {
@@ -79,6 +89,13 @@ public record PhotoGalleryActionPacket(int action, String key) implements Custom
                 int toastArg = 0;
 
                 switch (packet.action()) {
+                    case ACTION_OPEN_GALLERY -> {
+                        PhotoGallerySync.send(player);
+                        player.openMenu(new SimpleMenuProvider(
+                                (id, inv, p) -> new PhotoGalleryMenu(id, inv),
+                                Component.translatable("gui.lensouls.photos.title")));
+                        return;
+                    }
                     case ACTION_REQUEST_SYNC -> {
                         // 无条件全量回发：客户端镜像过期时这是唯一的自愈路径
                     }

@@ -48,25 +48,33 @@ public enum ElementDamage {
     // ========== 活性和等级工具 ==========
 
     /**
-     * 等级 → 活性倍率：等级 0 = 无活性，等级 1 起活性 1.0，每加一级 +0.5。
+     * 等级 → 活性倍率（阶梯跃升曲线）：等级 0 = 无活性，每升 1 阶净增幅约 35%–55%。
      * <pre>
      * level 0 → 0.0（无活性）
-     * level 1 → 1.0
-     * level 2 → 1.5
-     * level 5 → 3.0
-     * level 9 → 5.0
+     * level 1 → 0.8
+     * level 2 → 1.4
+     * level 3 → 2.2
+     * level 4 → 3.2
+     * level 5 → 4.5
+     * level 6+ → 4.5 + (level - 5) × 1.5（L6=6.0, L7=7.5, L8=9.0, L9=10.5）
      * </pre>
      *
      * @param level 活性等级（0~9 整数，负值按 0 处理）
      */
     public static float getActivityByLevel(int level) {
         if (level <= 0) return 0f;
-        return 1f + (level - 1) * 0.5f;
+        return switch (level) {
+            case 1 -> 0.8f;
+            case 2 -> 1.4f;
+            case 3 -> 2.2f;
+            case 4 -> 3.2f;
+            case 5 -> 4.5f;
+            default -> 4.5f + (level - 5) * 1.5f;
+        };
     }
 
     /**
-     * effect amplifier → 活性倍率
-     * amplifier 0 → 等级1(1.0x), 1 → 2(1.5x), 2 → 3(2.0x), 3 → 4(2.5x), 4 → 5(3.0x)
+     * effect amplifier → 活性倍率（amplifier 0 → 等级 1）
      */
     public static float getActivityByAmplifier(int amplifier) {
         return getActivityByLevel(amplifier + 1);

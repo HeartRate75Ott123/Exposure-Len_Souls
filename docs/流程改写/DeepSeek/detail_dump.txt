@@ -1,0 +1,99 @@
+=== non-item tasks ===
+5D765741F18A440C 00B2554C6C48F4A8 | 第一个护盾 | stat | {"stat": "minecraft:play_time", "value": 1}
+02191DB41FF681B2 00B2554C6C48F4A8 | 基础护盾 | advancement | {"advancement": "gytrinket:story/obtain_basic_shield", "criterion": ""}
+085AA4A399BCD9E9 00B2554C6C48F4A8 | 光环护盾 | advancement | {"advancement": "gytrinket:story/obtain_aura_ring_shield", "criterion": ""}
+232586C45757094E 00B2554C6C48F4A8 | 反射护盾 | advancement | {"advancement": "gytrinket:story/obtain_reflect_shield", "criterion": ""}
+4DA9496F2966C2E4 00B2554C6C48F4A8 | 增幅护盾 | advancement | {"advancement": "gytrinket:story/obtain_amplifier_shield", "criterion": ""}
+7C2654C26BE1BEF9 00B2554C6C48F4A8 | 虹吸护盾 | advancement | {"advancement": "gytrinket:story/obtain_siphon_shield", "criterion": ""}
+2202764D2E9E32ED 00B2554C6C48F4A8 | 跃传护盾 | advancement | {"advancement": "gytrinket:story/obtain_warp_shield", "criterion": ""}
+57ECD9659A438C41 00B2554C6C48F4A8 | 第一个机身物品 | stat | {"stat": "minecraft:play_time", "value": 1}
+6019527842DDD2CE 00B2554C6C48F4A8 | 哨位机身 | advancement | {"advancement": "gytrinket:story/obtain_guardian", "criterion": ""}
+7074BB6D81C513B4 00B2554C6C48F4A8 | 母舰机身 | advancement | {"advancement": "gytrinket:story/obtain_mothership_body", "criterion": ""}
+2FC64FA95485002A 00B2554C6C48F4A8 | 幽灵机身 | advancement | {"advancement": "gytrinket:story/obtain_ghost_fuselage", "criterion": ""}
+7C792522565A3C96 00B2554C6C48F4A8 | 工程机身 | advancement | {"advancement": "gytrinket:story/obtain_engineering_fuselage", "criterion": ""}
+6547357B7F2D7D8C 00B2554C6C48F4A8 | 护盾值提升模块 | advancement | {"advancement": "gytrinket:story/obtain_shield_amplifier_module", "criterion": ""}
+6E890AFFAC16F609 00B2554C6C48F4A8 | 无人机模块 | advancement | {"advancement": "gytrinket:story/obtain_drone_module", "criterion": ""}
+4E93AB619E9E6AD7 39A3EF1816DD2D63 |  | dimension | {"dimension": "twilightforest:twilight_forest"}
+1DBE5EDDA31EC18D 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:naga", "icon": {"id": "twilightforest:naga_spawn_egg"}, "value": 1}
+75BDF614052A7C17 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:lich", "value": 1}
+40E7E319CB8B7F91 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:minoshroom", "value": 1}
+64D179AD44009473 39A3EF1816DD2D63 | 击杀：1x 九头蛇&c（有韧性） | kill | {"entity": "twilightforest:hydra", "value": 1}
+5E1DFB318F9AC2CD 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:knight_phantom", "icon": {"id": "twilightforest:knight_phantom_spawn_egg"}, "value": 1}
+6C5575B9C2B703B9 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:ur_ghast", "value": 1}
+416D975C62D8076A 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:alpha_yeti", "value": 1}
+07D77E42861259AD 39A3EF1816DD2D63 |  | kill | {"entity": "twilightforest:snow_queen", "value": 1}
+783C1488853B6423 39A3EF1816DD2D63 | 黄粱一梦 | observation | {"icon": {"id": "twilightforest:violet_force_field"}, "observation_type": "block", "observe_type": 0, "timer": 0, "to_observe": "twilightforest:violet_force_field"}
+018CDE24FB63839D 39A3EF1816DD2D63 | 踏入浩瀚星空！ | dimension | {"dimension": "eternal_starlight:starlight"}
+02639CB7127AC70F 39A3EF1816DD2D63 |  | kill | {"entity": "eternal_starlight:lunar_monstrosity", "value": 1}
+3E59213FE1679E5C 39A3EF1816DD2D63 |  | kill | {"entity": "eternal_starlight:starlight_golem", "value": 1}
+4EB334EE113CFA25 39A3EF1816DD2D63 | 炼狱飞龙 | advancement | {"advancement": "block_factorys_bosses:kill_dragon", "criterion": ""}
+7D56A75FDB6E55E2 39A3EF1816DD2D63 | 巨型沙虫 | advancement | {"advancement": "block_factorys_bosses:kill_sandworm", "criterion": ""}
+73BA012FCBD96612 39A3EF1816DD2D63 | 海怪克拉肯 | advancement | {"advancement": "block_factorys_bosses:kill_kraken", "criterion": ""}
+46751D949B91319B 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:overgrown_colossus", "value": 1}
+4240FBA74ABA06B0 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:dune_sentinel", "value": 1}
+6712223863F2C2C7 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:skeletosaurus", "value": 1}
+110708EDA49E5F28 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:lava_eater", "value": 1}
+37DA3C214A00B793 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:frostbitten_golem", "value": 1}
+6BF6EE4DEBC36A9C 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:ancient_guardian", "value": 1}
+62BBFCAFDABC2457 39A3EF1816DD2D63 | 击杀：1x雪怪，斯科尔 | advancement | {"advancement": "block_factorys_bosses:kill_yeti", "criterion": ""}
+07A20774149F443B 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:withered_abomination", "value": 1}
+17DECDBEDD58229E 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:maledictus", "value": 1}
+01E791AD98524D2F 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:netherite_monstrosity", "value": 1}
+684CD9729EE41099 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:scylla", "value": 1}
+5D18D2FF90696498 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:ancient_remnant", "value": 1}
+050556A45CCED5D8 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:the_harbinger", "value": 1}
+7833F1DB5D62178F 39A3EF1816DD2D63 |  | kill | {"entity": "minecraft:warden", "value": 1}
+56D6A4DBCAC2AAD4 39A3EF1816DD2D63 |  | kill | {"entity": "minecraft:wither", "value": 1}
+6369B60E752501D4 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:endersent", "value": 1}
+06B86195BAAD3905 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:shulker_mimic", "value": 1}
+0D0066F8A3A09534 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:annihilation_pursuer", "value": 1}
+09447C87CB5CECE8 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:cloud_golem", "value": 1}
+148F5FE76FC242BA 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:posessed_paladin", "value": 1}
+51C35435B052BA52 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:the_leviathan", "value": 1}
+45DB7A4925A2A6C2 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:ender_guardian", "value": 1}
+628401B487F46A3A 39A3EF1816DD2D63 |  | kill | {"entity": "minecraft:ender_dragon", "value": 1}
+43F8C75DC242A024 39A3EF1816DD2D63 | 击杀：1x冥界骑士，赫尔瓦 | advancement | {"advancement": "block_factorys_bosses:kill_underworld_knight", "criterion": ""}
+76CA3093884B8B31 39A3EF1816DD2D63 |  | kill | {"entity": "cataclysm:ignis", "value": 1}
+634AA6362098A7E7 39A3EF1816DD2D63 |  | kill | {"entity": "legendary_monsters:the_obliterator", "value": 1}
+219BF2B504D8342C 39A3EF1816DD2D63 | &a猪 | observation | {"observation_type": "entity_type", "observe_type": 5, "timer": 0, "to_observe": "minecraft:pig"}
+45C3140F79E71350 39A3EF1816DD2D63 | &c僵尸 | observation | {"observation_type": "entity_type", "observe_type": 5, "timer": 0, "to_observe": "minecraft:zombie"}
+11F8AD58440FEEA5 39A3EF1816DD2D63 | &c唤魔者&r(&a命中率与照片弹幕启用&r)  | observation | {"observation_type": "entity_type", "observe_type": 5, "timer": 0, "to_observe": "minecraft:evoker"}
+584949D7A3CBA607 39A3EF1816DD2D63 | &a绵羊 | observation | {"observation_type": "entity_type", "observe_type": 5, "timer": 0, "to_observe": "minecraft:sheep"}
+4447FC31E7927AB9 39A3EF1816DD2D63 | 深板岩之末 | kill | {"entity": "archaion:last_of_deepslate", "value": 1}
+08DB12817255F99E 39A3EF1816DD2D63 | &9前往远古要塞 | structure | {"structure": "archaion:ancient_keep"}
+6C6B3975B447B179 39A3EF1816DD2D63 | &e超级布鲁斯！ | observation | {"icon": {"id": "minecraft:bone"}, "observation_type": "entity_type", "observe_type": 5, "timer": 0, "to_observe": "minecraft:wolf"}
+20493388196FFE63 6E8A8A0F6DAF81D5 | 这是属于你的时空！ | dimension | {"dimension": "plumestweaks:rift", "icon": {"id": "plumestweaks:dimensional_rift"}}
+=== random/choice/table rewards ===
+6947E197C2C9C730 3F8AFC959BA37B48 | 摄影之魂！ | random table_id= 7753945520298421782 loot_size= None
+007F94E2AD7D771E 3F8AFC959BA37B48 | 饰品转盘 | random table_id= 4469495902146475139 loot_size= None
+074FF7740867410A 3F8AFC959BA37B48 | 增加饰品栏位 | choice table_id= 6488792429628626747 loot_size= None
+37E0EF9549A8D764 3F8AFC959BA37B48 | 能力球抽奖 | random table_id= 2916658513475476730 loot_size= None
+3CAC721BFF4F5038 3F8AFC959BA37B48 | &a刷怪蛋 | choice table_id= 2441582999484754371 loot_size= None
+071CA657F08ED71D 3F8AFC959BA37B48 | &e实验性玩法 | choice table_id= 2168554353739212571 loot_size= None
+43064822598CDDF0 5B3CCEF0023D1D1C | 死亡不掉落 | choice table_id= 3747805373968486803 loot_size= None
+=== photo slot commands ===
+783C1488853B6423 39A3EF1816DD2D63 | 黄粱一梦 | /curios add photograph @s 1
+42956B508EE275BC 39A3EF1816DD2D63 |  | /curios add photograph @s 1
+02E0979C9B6A9B07 39A3EF1816DD2D63 | 阶段1完成证明 | /curios add photograph @s 1
+34D6E99F8FB360FA 39A3EF1816DD2D63 | 阶段2完成证明 | /curios add photograph @s 3
+5EB314BE7B53E192 39A3EF1816DD2D63 | 阶段3完成证明 | /curios add photograph @s 3
+=== lens tier rewards ===
+02F9142B19D8A0C8 39A3EF1816DD2D63 |  | lensouls:lens_tier_1 x 1
+02E0979C9B6A9B07 39A3EF1816DD2D63 | 阶段1完成证明 | lensouls:lens_tier_2 x 1
+34D6E99F8FB360FA 39A3EF1816DD2D63 | 阶段2完成证明 | lensouls:lens_tier_3 x 1
+5EB314BE7B53E192 39A3EF1816DD2D63 | 阶段3完成证明 | lensouls:lens_tier_4 x 1
+=== key item rewards ===
+379A97767D1BC297 39A3EF1816DD2D63 | 下矿时间 | minecraft:diamond_block x 3
+1B0841CF0FF11085 39A3EF1816DD2D63 | 快速使用镜魂！（可领取） | lensouls:converter x 1
+5EB314BE7B53E192 39A3EF1816DD2D63 | 阶段3完成证明 | lensouls:photo_album x 1
+29D294EAA7C52F3B 39A3EF1816DD2D63 | 相机相关（可领取） | exposure:camera x 1
+29D294EAA7C52F3B 39A3EF1816DD2D63 | 相机相关（可领取） | exposure_polaroid:instant_camera x 1
+28461BBF661DACA4 3F8AFC959BA37B48 | &d饰品相册 | lensouls:photo_album x 1
+4C905522AAAAA6B6 5B3CCEF0023D1D1C | 钩爪 | hooked:diamond_hook x 1
+=== copy_soul tasks/rewards ===
+TASK 37E0EF9549A8D764 3F8AFC959BA37B48 | 能力球抽奖 | 1 40
+TASK 571DCF6A6B17D809 3F8AFC959BA37B48 | &b稀有僵尸强敌刷怪蛋 | 1 2
+TASK 3CAC721BFF4F5038 3F8AFC959BA37B48 | &a刷怪蛋 | 1 None
+TASK 26805D89F7C0632B 5B3CCEF0023D1D1C |  | 1 None
+=== change_page links ===
+count 0

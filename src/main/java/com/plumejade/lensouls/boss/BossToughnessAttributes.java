@@ -28,8 +28,6 @@ public class BossToughnessAttributes {
         put("legendary_monsters:withered_abomination", new ToughnessConfig(8, 200, 60));
         put("cataclysm:maledictus", new ToughnessConfig(9, 200, 60));
         put("cataclysm:netherite_monstrosity", new ToughnessConfig(9, 200, 60));
-        // 暮色先驱：四阶段 600 血，破防窗口给足（10 刀）
-        put("lensouls:twilight_harbinger", new ToughnessConfig(10, 240, 80));
         // 文镜·机誓·秘法·a面的残响：三阶段 650 血（10 刀削韧）
         put("lensouls:wen_jing", new ToughnessConfig(10, 200, 60));
         // N公司2级员工：重制双阶段 520 血（10 刀削韧）
@@ -56,21 +54,30 @@ public class BossToughnessAttributes {
         OVERRIDES.put(entityId, config);
     }
 
-    /** 获取实体削韧次数（默认 5） */
+    /** 获取实体削韧次数（默认 5）：优先读数据包 {@link BossToughnessLoader} */
     public static int getRequiredHits(Entity entity) {
-        ToughnessConfig c = OVERRIDES.get(entityId(entity));
+        String key = entityId(entity);
+        BossToughnessLoader.Entry loaded = BossToughnessLoader.get(key);
+        if (loaded != null && loaded.requiredHits() > 0) return loaded.requiredHits();
+        ToughnessConfig c = OVERRIDES.get(key);
         return c != null ? c.requiredHits() : com.plumejade.lensouls.Config.TOUGHNESS_DEFAULT_HITS.get();
     }
 
-    /** 获取实体定身 tick（默认 200 = 10 秒） */
+    /** 获取实体定身 tick（默认 200 = 10 秒）：优先读数据包 {@link BossToughnessLoader} */
     public static int getStunDurationTicks(Entity entity) {
-        ToughnessConfig c = OVERRIDES.get(entityId(entity));
+        String key = entityId(entity);
+        BossToughnessLoader.Entry loaded = BossToughnessLoader.get(key);
+        if (loaded != null && loaded.stunTicks() > 0) return loaded.stunTicks();
+        ToughnessConfig c = OVERRIDES.get(key);
         return c != null ? c.stunDurationTicks() : com.plumejade.lensouls.Config.TOUGH_STUN_DURATION_TICKS.get();
     }
 
-    /** 获取实体削韧间隔 tick（默认 60 = 3 秒） */
+    /** 获取实体削韧间隔 tick（默认 60 = 3 秒）：优先读数据包 {@link BossToughnessLoader} */
     public static int getInvincibleTicks(Entity entity) {
-        ToughnessConfig c = OVERRIDES.get(entityId(entity));
+        String key = entityId(entity);
+        BossToughnessLoader.Entry loaded = BossToughnessLoader.get(key);
+        if (loaded != null && loaded.invincibleTicks() > 0) return loaded.invincibleTicks();
+        ToughnessConfig c = OVERRIDES.get(key);
         return c != null ? c.invincibleTicks() : 60;
     }
 

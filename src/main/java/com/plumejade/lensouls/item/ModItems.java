@@ -3,10 +3,14 @@ package com.plumejade.lensouls.item;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.ability.AbilityType;
 import com.plumejade.lensouls.damage.ElementDamage;
+import com.plumejade.lensouls.entity.BossPhantomType;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * 模组物品注册表。
@@ -14,6 +18,21 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModItems {
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LenSouls.MODID);
+
+    public static final DeferredItem<Item> COMMISSION_CAMERA = ITEMS.register("commission_camera",
+            () -> net.neoforged.fml.ModList.get().isLoaded("exposure_polaroid")
+                    ? new com.plumejade.lensouls.flow.CommissionCamera(new Item.Properties().stacksTo(1))
+                    : new Item(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> NCORP_DOSSIER = ITEMS.register("ncorp_dossier",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem("a", "a.start", "a.post", new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> FEAST_FLYER = ITEMS.register("feast_flyer",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem("b", "b.start", "b.shelter", new Item.Properties().stacksTo(1)));
+
+    // ---- 虚与实（双武器切换本体） ----
+    public static final DeferredItem<Item> XU_YU_SHI = ITEMS.register("xu_yu_shi",
+            () -> new com.plumejade.lensouls.combat.xuyushi.XuYuShiItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     // ---- 基础元素镜魂 ----
     public static final DeferredItem<Item> FIRE_SOUL = ITEMS.register("fire_soul",
@@ -70,6 +89,33 @@ public class ModItems {
             () -> new LensoulItem(ElementDamage.ENDER, 2.5f, false, 120, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> SCYLLA_SOUL = ITEMS.register("scylla_soul",
             () -> new LensoulItem(ElementDamage.WATER, 1.8f, false, 120, new Item.Properties().stacksTo(1)));
+
+    /** 全量 73 只 BOSS 镜魂注册映射（含原有 13 只 + 新增 60 只）。 */
+    public static final Map<BossPhantomType, DeferredItem<Item>> BOSS_SOULS = new EnumMap<>(BossPhantomType.class);
+
+    static {
+        BOSS_SOULS.put(BossPhantomType.IGNIS, IGNIS_SOUL);
+        BOSS_SOULS.put(BossPhantomType.CLOUD_GOLEM, CLOUD_GOLEM_SOUL);
+        BOSS_SOULS.put(BossPhantomType.POSSESSED_PALADIN, POSSESSED_PALADIN_SOUL);
+        BOSS_SOULS.put(BossPhantomType.OBLITERATOR, OBLITERATOR_SOUL);
+        BOSS_SOULS.put(BossPhantomType.ENDER_GUARDIAN, ENDER_GUARDIAN_SOUL);
+        BOSS_SOULS.put(BossPhantomType.NETHERITE_MONSTROSITY, NETHERITE_MONSTROSITY_SOUL);
+        BOSS_SOULS.put(BossPhantomType.HYDRA, HYDRA_SOUL);
+        BOSS_SOULS.put(BossPhantomType.KNIGHT_PHANTOM, KNIGHT_PHANTOM_SOUL);
+        BOSS_SOULS.put(BossPhantomType.ALPHA_YETI, ALPHA_YETI_SOUL);
+        BOSS_SOULS.put(BossPhantomType.NAGA, NAGA_SOUL);
+        BOSS_SOULS.put(BossPhantomType.LAVA_EATER, LAVA_EATER_SOUL);
+        BOSS_SOULS.put(BossPhantomType.THE_LEVIATHAN, THE_LEVIATHAN_SOUL);
+        BOSS_SOULS.put(BossPhantomType.SCYLLA, SCYLLA_SOUL);
+        for (BossPhantomType type : BossPhantomType.values()) {
+            if (BOSS_SOULS.containsKey(type)) continue;
+            final BossPhantomType t = type;
+            BOSS_SOULS.put(t, ITEMS.register(t.getItemId(),
+                    () -> new LensoulItem(t.getElement(), t.getDamageMultiplier(),
+                            t.shouldApplySlowness(), t.getBaseCooldownSeconds(), true,
+                            new Item.Properties().stacksTo(1))));
+        }
+    }
 
     // ---- 转换器 ----
     public static final DeferredItem<Item> CONVERTER = ITEMS.register("converter",

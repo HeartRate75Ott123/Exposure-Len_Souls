@@ -602,7 +602,7 @@ public final class ZeroforgeCurse {
         ElementEffects effects = ElementEffects.read(player);
         for (ElementDamage element : ElementDamage.ALL) {
             if (element == ElementDamage.PROJECTILE) continue;
-            int level = ItemElementActivityLoader.getLevel(weaponId, element);
+            int level = ItemElementActivityLoader.getLevel(player.getMainHandItem(), element);
             if (level > 0) sum += ElementDamage.getActivityByLevel(level);
             if (bulletElement == element) sum += 2.0f;
             if (dtId != null) sum += DamageTypeElementLoader.getActivity(dtId, element);

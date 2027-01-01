@@ -97,11 +97,16 @@ public class PhotoInjectionHandler {
             // ⑤ 铁序·封镜 的反转条件：在 Y≥200 处拍照（普通照片也算）
             // ⚠ 必须回报在下面「Y≥50 不记录能力」的早退**之前**：条件是 Y≥200，而 Y≥200 必然满足 Y≥50，
             //   放在早退之后就永远走不到（e22 进度恒为 0 ⇒ 永远无法反转）。
-            com.plumejade.lensouls.handler.curse.TimecoreCurse.onPhotoTaken(player);
+            if (!com.plumejade.lensouls.ability.CameraAbilityRules.isLoan(event.getCamera())) {
+                com.plumejade.lensouls.handler.curse.TimecoreCurse.onPhotoTaken(player);
+            }
             // ⑤ 铁序·封镜（诅咒态）：Y≥50 时**不记录能力** ⇒ 出片是普通照片（只禁能力照片，不禁拍照）
             if (com.plumejade.lensouls.feather.CurseManager.on(player,
                     com.plumejade.lensouls.feather.CurseDefs.TIMECORE, 21)
                     && player.getY() >= 50.0) {
+                if (CameraAbilityStore.getSelected(event.getCamera(), player) == AbilityType.RECORD) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.lensouls.wish1.sealed"));
+                }
                 return;
             }
             var frame = event.getFrame();
@@ -116,7 +121,10 @@ public class PhotoInjectionHandler {
             }
 
             // 帧内第一个带元素活性的实体 → 缓存（普通拍照也注入组件）
-            cacheFrameElements(player, exposureId, event.getEntitiesInFrame());
+            boolean recording = CameraAbilityStore.getSelected(event.getCamera(), player) == AbilityType.RECORD;
+            if (!recording && !com.plumejade.lensouls.ability.CameraAbilityRules.isLoan(event.getCamera())) {
+                cacheFrameElements(player, exposureId, event.getEntitiesInFrame());
+            }
 
             // ① 羽·荒厄遗咒 e2「封器」：无法发动相机能力 = 只禁能力照片，普通拍照不受影响
             if (com.plumejade.lensouls.feather.CurseManager.on(player,
@@ -127,7 +135,16 @@ public class PhotoInjectionHandler {
                 return;
             }
 
+            if (recording) {
+                com.plumejade.lensouls.flow.RecordCapture.capture(player, event);
+                return;
+            }
             AbilityType ability = CameraAbilityStore.getSelected(player);
+            if (ability == AbilityType.INVESTIGATE) {
+                com.plumejade.lensouls.flow.InvestigateHandler.handle(player, event);
+                return;
+            }
+            if (ability == AbilityType.RECORD || com.plumejade.lensouls.ability.CameraAbilityRules.isLoan(event.getCamera())) return;
             if (ability == null) {
                 PhotoLog.info("cache-no-ability", () -> "未缓存：相机上没有选中的能力（exposureId=" + exposureId
                         + "）——这一帧出片会是普通照片");
@@ -182,6 +199,7 @@ public class PhotoInjectionHandler {
                     String stolenId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
                     cacheStolenEntity(exposureId, stolenId);
                     bossFlagCache.put(exposureId, BossEntityLoader.isBoss(target));
+                    com.plumejade.lensouls.flow.StealGuideTracker.onAbilitySteal(player, target);
                 } else {
                     PhotoLog.info("cache-steal-no-subject", () -> "能力窃取未缓存主体：帧内没有「非玩家且非友方」实体"
                             + "（exposureId=" + exposureId + "）——驯服宠物算友方、会被跳过（口径见 AllyFilter）；"

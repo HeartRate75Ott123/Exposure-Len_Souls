@@ -65,6 +65,17 @@ public class KeyBindings {
     /** 诅咒页面：直接打开羽毛装配界面（默认句号键） */
     public static final String KEY_CURSE_PAGE = "key.lensouls.curse_page";
 
+    /** 浪人剑技架势切换键（默认 R） */
+    public static final String KEY_RONIN_STANCE = "key.lensouls.ronin_stance";
+    /** 虚与实红蓝槽位切换键（默认 Q；仅手持虚与实/携带数据包时拦截原版丢弃键） */
+    public static final String KEY_XUYUSHI_SWITCH = "key.lensouls.xuyushi_switch";
+    /** 打开战斗教学目录键（默认 K） */
+    public static final String KEY_TRAINING_CATALOG = "key.lensouls.training_catalog";
+    /** 重开当前教学关要点卡键（默认 H，仅在教学维度内生效） */
+    public static final String KEY_TRAINING_GUIDE = "key.lensouls.training_guide";
+    /** 打开照片图鉴键（默认 O，避开原版 P 社交界面） */
+    public static final String KEY_PHOTO_GALLERY = "key.lensouls.photo_gallery";
+
     /** 触发模式常量落在公共类上（物品组件与 tooltip 共用），此处仅作别名 */
     public static final int MODE_FAST = ModDataComponents.CONVERTER_MODE_FAST;
     public static final int MODE_PRECISE = ModDataComponents.CONVERTER_MODE_PRECISE;
@@ -129,6 +140,31 @@ public class KeyBindings {
                     KEY_ABILITY_WHEEL, KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, KEY_CATEGORY));
 
+    private static final Lazy<net.minecraft.client.KeyMapping> RONIN_STANCE_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_RONIN_STANCE, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
+
+    private static final Lazy<net.minecraft.client.KeyMapping> XUYUSHI_SWITCH_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_XUYUSHI_SWITCH, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q, KEY_CATEGORY));
+
+    private static final Lazy<net.minecraft.client.KeyMapping> TRAINING_CATALOG_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_TRAINING_CATALOG, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, KEY_CATEGORY));
+
+    private static final Lazy<net.minecraft.client.KeyMapping> TRAINING_GUIDE_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_TRAINING_GUIDE, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, KEY_CATEGORY));
+
+    private static final Lazy<net.minecraft.client.KeyMapping> PHOTO_GALLERY_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_PHOTO_GALLERY, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
+
     private static boolean converterKeyHeld = false;
     private static long pressStartNanos = 0;
     /** 轮盘键上一 tick 是否按着（边沿检测用） */
@@ -168,6 +204,11 @@ public class KeyBindings {
         event.register(ABILITY_SCROLL_MOD_KEY.get());
         event.register(CAMERA_DRAW_KEY.get());
         event.register(CURSE_PAGE_KEY.get());
+        event.register(RONIN_STANCE_KEY.get());
+        event.register(XUYUSHI_SWITCH_KEY.get());
+        event.register(TRAINING_CATALOG_KEY.get());
+        event.register(TRAINING_GUIDE_KEY.get());
+        event.register(PHOTO_GALLERY_KEY.get());
     }
 
     // ========== 饰品栏相机（点按 Z 取出） ==========
@@ -230,12 +271,21 @@ public class KeyBindings {
                     // 这里主动复位，免得玩家列表一直挂着压在轮盘底下
                     mc.options.keyPlayerList.setDown(false);
                 }
+            } else if (mc.screen == null && com.plumejade.lensouls.combat.xuyushi.XuYuShiData.hasBundle(mc.player.getMainHandItem())) {
+                mc.setScreen(new com.plumejade.lensouls.combat.xuyushi.XuYuShiRadialScreen());
+                mc.options.keyPlayerList.setDown(false);
+            } else if (mc.screen == null && com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.isEligibleMelee(mc.player, mc.player.getMainHandItem())) {
+                PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                        com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_TOGGLE_MODE, 0));
+                mc.options.keyPlayerList.setDown(false);
             }
         } else if (!down && wheelKeyHeld) {
             wheelKeyHeld = false;
             if (com.plumejade.lensouls.ability.gui.AbilityWheelOverlay.isOpen()) {
                 com.plumejade.lensouls.ability.gui.AbilityWheelOverlay.release();
             } else if (mc.screen instanceof AbilityRadialScreen screen) {
+                screen.onWheelKeyReleased();
+            } else if (mc.screen instanceof com.plumejade.lensouls.combat.xuyushi.XuYuShiRadialScreen screen) {
                 screen.onWheelKeyReleased();
             }
         }
@@ -252,6 +302,17 @@ public class KeyBindings {
     public static void onMouseButton(InputEvent.MouseButton.Pre event) {
         if (com.plumejade.lensouls.ability.gui.AbilityWheelOverlay.isOpen()) {
             event.setCanceled(true);
+            return;
+        }
+        // 浪人剑技架势中左键按下 → 释放力击 / 迅击突进斩
+        if (event.getAction() == GLFW.GLFW_PRESS && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.screen == null
+                    && com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()) {
+                event.setCanceled(true);
+                PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                        com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_RELEASE_ATTACK, 0));
+            }
         }
     }
 
@@ -266,6 +327,21 @@ public class KeyBindings {
     /** 轮盘键的当前键名（HUD 提示用；玩家在操作设置里改键后提示会跟着变） */
     public static Component abilityWheelKeyName() {
         return ABILITY_WHEEL_KEY.get().getTranslatedKeyMessage();
+    }
+
+    /** 教学目录键的当前键名（HUD 提示用） */
+    public static Component trainingCatalogKeyName() {
+        return TRAINING_CATALOG_KEY.get().getTranslatedKeyMessage();
+    }
+
+    /** 教学要点卡键的当前键名（HUD 提示用） */
+    public static Component trainingGuideKeyName() {
+        return TRAINING_GUIDE_KEY.get().getTranslatedKeyMessage();
+    }
+
+    /** 照片图鉴键的当前键名 */
+    public static Component photoGalleryKeyName() {
+        return PHOTO_GALLERY_KEY.get().getTranslatedKeyMessage();
     }
 
     /** 滚轮修饰键的当前键名（HUD 提示用；改键后提示跟着变） */
@@ -320,6 +396,21 @@ public class KeyBindings {
             PacketDistributor.sendToServer(new PhotoOpenPacket());
         }
 
+        if (mc.screen == null && TRAINING_CATALOG_KEY.get().consumeClick()) {
+            PacketDistributor.sendToServer(new com.plumejade.lensouls.training.TrainingActionPacket(
+                    com.plumejade.lensouls.training.TrainingActionPacket.ACTION_OPEN_CATALOG, 0));
+        }
+
+        if (mc.screen == null && mc.level != null
+                && com.plumejade.lensouls.training.TrainingDimension.in(mc.level)
+                && TRAINING_GUIDE_KEY.get().consumeClick()) {
+            com.plumejade.lensouls.training.client.TrainingHudOverlay.openBriefingPopup();
+        }
+
+        if (mc.screen == null && PHOTO_GALLERY_KEY.get().consumeClick()) {
+            PacketDistributor.sendToServer(com.plumejade.lensouls.network.PhotoGalleryActionPacket.openGallery());
+        }
+
         // 诅咒页面（默认句号键）：与点「羽毛装配」分页同一套——服务端开屏，客户端复原光标
         if (CURSE_PAGE_KEY.get().consumeClick()) {
             com.plumejade.lensouls.client.feather.CursorKeeper.remember();
@@ -338,6 +429,25 @@ public class KeyBindings {
             boolean nowIncluded = ClientTamedPhotoSubject.toggle();
             PacketDistributor.sendToServer(new TamedPhotoSubjectTogglePacket());
             mc.player.displayClientMessage(tamedSubjectStatusMessage(nowIncluded), true);
+        }
+
+        // 浪人剑技架势开关（默认 R）：仅在合法近战或已入架势时发包，持枪时静默放行给装填
+        if (mc.screen == null && RONIN_STANCE_KEY.get().consumeClick()
+                && (com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()
+                || com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.isEligibleMelee(mc.player, mc.player.getMainHandItem()))) {
+            PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                    com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_TOGGLE_STANCE, 0));
+        }
+
+        // 虚与实红蓝槽位切换（默认 Q）：仅手持虚与实/携带数据包时拦截，不影响原版 Q 丢弃
+        if (mc.screen == null && event.getAction() == GLFW.GLFW_PRESS
+                && com.plumejade.lensouls.combat.xuyushi.XuYuShiData.hasBundle(mc.player.getMainHandItem())
+                && isKeyMatch(XUYUSHI_SWITCH_KEY.get(), event)) {
+            while (mc.options.keyDrop.consumeClick()) {}
+            mc.options.keyDrop.setDown(false);
+            suppressDropUntilTick = mc.player.tickCount + 2;
+            PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket(
+                    com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.ACTION_TOGGLE_SWITCH, ""));
         }
 
         // 激活键物理状态（Sus 式状态机）
@@ -375,6 +485,21 @@ public class KeyBindings {
     }
 
     /** 精准模式：长按超阈值时确保容器菜单已打开（RequestPacket 异步到达，无需本地重建） */
+    private static int suppressDropUntilTick = -1;
+
+    @SubscribeEvent
+    public static void onClientTickPre(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null) return;
+        boolean suppress = mc.player.tickCount <= suppressDropUntilTick
+                || (com.plumejade.lensouls.combat.xuyushi.XuYuShiData.hasBundle(mc.player.getMainHandItem())
+                && isKeyHeld(mc, XUYUSHI_SWITCH_KEY.get()));
+        if (suppress) {
+            while (mc.options.keyDrop.consumeClick()) {}
+            mc.options.keyDrop.setDown(false);
+        }
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -450,7 +575,11 @@ public class KeyBindings {
     }
 
     private static boolean isConverterKeyEvent(InputEvent.Key event) {
-        var key = CONVERTER_KEY.get().getKey();
+        return isKeyMatch(CONVERTER_KEY.get(), event);
+    }
+
+    private static boolean isKeyMatch(net.minecraft.client.KeyMapping mapping, InputEvent.Key event) {
+        var key = mapping.getKey();
         return key.getType() == InputConstants.Type.KEYSYM && event.getKey() == key.getValue();
     }
 }

@@ -47,6 +47,7 @@ public class CopySoulRecipe extends CustomRecipe {
         if (sealed) return false;
         // 复制之魂本身不可复制；数据驱动复制黑白名单（支持 #tag 标签）
         if (target.getItem() instanceof CopySoulItem) return false;
+        if (com.plumejade.lensouls.flow.RecordCapture.protectedItem(target)) return false;
         if (!CopySoulFilter.isCopyAllowed(target)) return false;
         return true;
     }
@@ -63,6 +64,7 @@ public class CopySoulRecipe extends CustomRecipe {
         // 动态输出：原物品完整副本（组件/NBT/附魔/数量全保留）
         for (ItemStack stack : input.items()) {
             if (!stack.isEmpty() && !(stack.getItem() instanceof CopySoulItem)
+                    && !com.plumejade.lensouls.flow.RecordCapture.protectedItem(stack)
                     && CopySoulFilter.isCopyAllowed(stack)) {
                 return stack.copy();
             }

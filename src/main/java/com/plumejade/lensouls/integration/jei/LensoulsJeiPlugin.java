@@ -55,37 +55,13 @@ public class LensoulsJeiPlugin implements IModPlugin {
         addSoulInfo(registration, ModItems.ENDER_SOUL.get().getDefaultInstance(),
                 Component.translatable("jei.lensouls.soul.basic"));
 
-        // ---- BOSS 镜魂（BOSS 名用绿色） ----
-        addSoulInfo(registration, ModItems.IGNIS_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.cataclysm.ignis"));
-        addSoulInfo(registration, ModItems.CLOUD_GOLEM_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.legendary_monsters.cloud_golem"));
-        addSoulInfo(registration, ModItems.POSSESSED_PALADIN_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.legendary_monsters.posessed_paladin"));
-        addSoulInfo(registration, ModItems.OBLITERATOR_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.legendary_monsters.the_obliterator"));
-        addSoulInfo(registration, ModItems.ENDER_GUARDIAN_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.cataclysm.ender_guardian"));
-        addSoulInfo(registration, ModItems.NETHERITE_MONSTROSITY_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.cataclysm.netherite_monstrosity"));
-
-        // ---- 暮色 BOSS 镜魂 ----
-        addSoulInfo(registration, ModItems.HYDRA_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.twilightforest.hydra"));
-        addSoulInfo(registration, ModItems.KNIGHT_PHANTOM_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.twilightforest.knight_phantom"));
-        addSoulInfo(registration, ModItems.ALPHA_YETI_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.twilightforest.alpha_yeti"));
-        addSoulInfo(registration, ModItems.NAGA_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.twilightforest.naga"));
-        // ---- 传奇怪物 ----
-        addSoulInfo(registration, ModItems.LAVA_EATER_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.legendary_monsters.lava_eater"));
-        // ---- 灾变 ----
-        addSoulInfo(registration, ModItems.THE_LEVIATHAN_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.cataclysm.the_leviathan"));
-        addSoulInfo(registration, ModItems.SCYLLA_SOUL.get().getDefaultInstance(),
-                bossSoulInfo("entity.cataclysm.scylla"));
+        // ---- BOSS 镜魂（全量 73 只，BOSS 名用绿色） ----
+        for (com.plumejade.lensouls.entity.BossPhantomType bt : com.plumejade.lensouls.entity.BossPhantomType.values()) {
+            var itemHolder = ModItems.BOSS_SOULS.get(bt);
+            if (itemHolder == null) continue;
+            addSoulInfo(registration, itemHolder.get().getDefaultInstance(),
+                    bossSoulInfo("entity." + bt.getModId() + "." + bt.getEntityRegistryName()));
+        }
 
         // ---- 能力球 ----
         // 随机能力球：随配置动态显示——禁用 boss 掉落时自动隐藏该条目，概率实时取自配置

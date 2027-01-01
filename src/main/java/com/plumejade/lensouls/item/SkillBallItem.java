@@ -60,7 +60,8 @@ public class SkillBallItem extends Item {
         if (ability == null) {
             // 随机能力球：从全部能力中抽取
             AbilityType[] all = AbilityType.values();
-            ability = all[player.getRandom().nextInt(all.length)];
+            // 国王教授的记录及其后的委托能力不进旧随机池。
+            ability = all[player.getRandom().nextInt(AbilityType.RECORD.ordinal())];
         }
 
         ServerPlayer serverPlayer = (ServerPlayer) player;

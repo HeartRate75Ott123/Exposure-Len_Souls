@@ -37,6 +37,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ENDER_SOUL.get());
                         output.accept(ModItems.CONVERTER.get());
                         output.accept(ModItems.DIMENSIONAL_HAMMER.get());
+                        output.accept(ModItems.XU_YU_SHI.get());
                         output.accept(ModItems.PHOTO_ALBUM.get());
 
                         // ---- 能力球 ----
@@ -63,20 +64,11 @@ public class ModCreativeTabs {
                         // 机械眼（闪光灯槽配件）
                         output.accept(ModItems.MECHANICAL_EYE.get());
 
-                        // BOSS 专属镜魂
-                        output.accept(ModItems.IGNIS_SOUL.get());
-                        output.accept(ModItems.CLOUD_GOLEM_SOUL.get());
-                        output.accept(ModItems.POSSESSED_PALADIN_SOUL.get());
-                        output.accept(ModItems.OBLITERATOR_SOUL.get());
-                        output.accept(ModItems.ENDER_GUARDIAN_SOUL.get());
-                        output.accept(ModItems.NETHERITE_MONSTROSITY_SOUL.get());
-                        output.accept(ModItems.HYDRA_SOUL.get());
-                        output.accept(ModItems.KNIGHT_PHANTOM_SOUL.get());
-                        output.accept(ModItems.ALPHA_YETI_SOUL.get());
-                        output.accept(ModItems.NAGA_SOUL.get());
-                        output.accept(ModItems.LAVA_EATER_SOUL.get());
-                        output.accept(ModItems.THE_LEVIATHAN_SOUL.get());
-                        output.accept(ModItems.SCYLLA_SOUL.get());
+                        // BOSS 专属镜魂（全量 73 只）
+                        for (com.plumejade.lensouls.entity.BossPhantomType bt : com.plumejade.lensouls.entity.BossPhantomType.values()) {
+                            var itemHolder = ModItems.BOSS_SOULS.get(bt);
+                            if (itemHolder != null) output.accept(itemHolder.get());
+                        }
 
 
                         // ---- 枪械 ----

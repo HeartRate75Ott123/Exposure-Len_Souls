@@ -61,7 +61,14 @@ public class BossHealEffect extends MobEffect {
             return true;
         }
 
-        int level = Mth.clamp(amplifier, 0, 254) + 1;   // 存储 0..254 → 原版 1..255
+        // 破刹定身奖赏窗：暂停浓雾回血并清空激增热量
+        if (com.plumejade.lensouls.boss.StunPauseHelper.isToughnessBroken(entity)) {
+            com.plumejade.lensouls.boss.MistHealSoftCapHandler.clearSurgeHeat(entity);
+            return true;
+        }
+
+        int effectiveAmp = com.plumejade.lensouls.boss.MistHealSoftCapHandler.resolveEffectiveAmplifier(entity, amplifier);
+        int level = Mth.clamp(effectiveAmp, 0, 254) + 1;   // 存储 0..254 → 原版 1..255
         float pct = level * 0.2f;                        // 每级 0.2% 最大生命
         float heal = entity.getMaxHealth() * pct / 100f;
         if (heal > 0f) {

@@ -79,7 +79,7 @@
       {
         "effects": [
           "kb_resist:0.2",
-          "dot_mult:ender:2.8",
+          "dot_mult:ender:2.2",
           "barrage_trigger:1"
         ]
       }

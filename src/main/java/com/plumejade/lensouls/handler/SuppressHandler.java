@@ -62,6 +62,21 @@ public class SuppressHandler {
 
     private static final Map<LivingEntity, TrackedState> TRACKED = new WeakHashMap<>();
 
+    /** 读取目标当前指定元素的抑制等级（无抑制返回 0，否则返回 amplifier + 1）。 */
+    public static int getSuppressLevel(LivingEntity entity, com.plumejade.lensouls.damage.ElementDamage element) {
+        if (entity == null || element == null || entity.getActiveEffectsMap().isEmpty()) return 0;
+        Holder<MobEffect> sup = switch (element) {
+            case WATER -> ModEffects.SUPPRESS_WATER;
+            case EARTH -> ModEffects.SUPPRESS_EARTH;
+            case FIRE -> ModEffects.SUPPRESS_FIRE;
+            case ENDER -> ModEffects.SUPPRESS_ENDER;
+            default -> null;
+        };
+        if (sup == null) return 0;
+        MobEffectInstance inst = entity.getEffect(sup);
+        return inst == null ? 0 : (inst.getAmplifier() + 1);
+    }
+
     /**
      * 活性施加前拦截：目标已持有同级或更高级的同元素抑制时，拒绝活性上身。
      * <p>

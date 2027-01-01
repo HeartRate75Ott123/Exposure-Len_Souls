@@ -1,0 +1,2694 @@
+{
+  "batch": "0",
+  "auditor": "DeepSeek",
+  "instance_root": "E:\\programs\\PCL2\\.minecraft\\versions\\【摄影奇境】Photo Wanderer",
+  "repo_root": "E:\\volans\\Documents\\GitHub\\lensouls\\lensouls-template-1.21.1",
+  "chapter_files": 19,
+  "active_chapters": 19,
+  "chapter_stats": [
+    {
+      "chapter_id": "5B3CCEF0023D1D1C",
+      "title": "游玩须知",
+      "order_index": 0,
+      "quests": 39,
+      "tasks": 39,
+      "rewards": 9,
+      "task_types": {
+        "checkmark": 31,
+        "item": 8
+      },
+      "reward_types": {
+        "item": 7,
+        "choice": 1,
+        "command": 1
+      }
+    },
+    {
+      "chapter_id": "5E4CE66B2C28ACAB",
+      "title": "相机",
+      "order_index": 0,
+      "quests": 49,
+      "tasks": 54,
+      "rewards": 0,
+      "task_types": {
+        "item": 51,
+        "checkmark": 3
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "6E8A8A0F6DAF81D5",
+      "title": "口袋中的田园",
+      "order_index": 0,
+      "quests": 1,
+      "tasks": 1,
+      "rewards": 0,
+      "task_types": {
+        "dimension": 1
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "39A3EF1816DD2D63",
+      "title": "主线",
+      "order_index": 1,
+      "quests": 141,
+      "tasks": 226,
+      "rewards": 167,
+      "task_types": {
+        "checkmark": 17,
+        "item": 160,
+        "dimension": 2,
+        "kill": 35,
+        "observation": 6,
+        "advancement": 5,
+        "structure": 1
+      },
+      "reward_types": {
+        "item": 131,
+        "command": 11,
+        "xp": 25
+      }
+    },
+    {
+      "chapter_id": "3E980E58B78856E1",
+      "title": "成为厨神",
+      "order_index": 1,
+      "quests": 101,
+      "tasks": 116,
+      "rewards": 123,
+      "task_types": {
+        "item": 116
+      },
+      "reward_types": {
+        "item": 123
+      }
+    },
+    {
+      "chapter_id": "7D7E3C1656CBBA02",
+      "title": "照片套装",
+      "order_index": 1,
+      "quests": 54,
+      "tasks": 191,
+      "rewards": 0,
+      "task_types": {
+        "item": 191
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "1375342873391CC6",
+      "title": "套装效果",
+      "order_index": 2,
+      "quests": 22,
+      "tasks": 25,
+      "rewards": 0,
+      "task_types": {
+        "item": 25
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "title": "商店",
+      "order_index": 2,
+      "quests": 9,
+      "tasks": 9,
+      "rewards": 8,
+      "task_types": {
+        "item": 8,
+        "checkmark": 1
+      },
+      "reward_types": {
+        "random": 3,
+        "choice": 3,
+        "item": 2
+      }
+    },
+    {
+      "chapter_id": "5F9AAD77729E55A4",
+      "title": "多人须知",
+      "order_index": 3,
+      "quests": 3,
+      "tasks": 3,
+      "rewards": 2,
+      "task_types": {
+        "item": 1,
+        "checkmark": 2
+      },
+      "reward_types": {
+        "item": 2
+      }
+    },
+    {
+      "chapter_id": "69F8CB4711ECC16F",
+      "title": "元素装备",
+      "order_index": 3,
+      "quests": 16,
+      "tasks": 16,
+      "rewards": 0,
+      "task_types": {
+        "item": 16
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "23CDC25B85C011E7",
+      "title": "鸣谢",
+      "order_index": 4,
+      "quests": 4,
+      "tasks": 4,
+      "rewards": 0,
+      "task_types": {
+        "checkmark": 3,
+        "item": 1
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "6D176BA9B3D47CE2",
+      "title": "武器图鉴",
+      "order_index": 4,
+      "quests": 98,
+      "tasks": 98,
+      "rewards": 0,
+      "task_types": {
+        "item": 98
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "5E9F4B8BE32E28C9",
+      "title": "莱特兰：弓艺",
+      "order_index": 5,
+      "quests": 46,
+      "tasks": 46,
+      "rewards": 0,
+      "task_types": {
+        "item": 46
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "6BA43D21294A2E53",
+      "title": "剧情（不影响游玩）",
+      "order_index": 5,
+      "quests": 3,
+      "tasks": 3,
+      "rewards": 0,
+      "task_types": {
+        "checkmark": 3
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "239649A9E1FAC2C5",
+      "title": "武器附魔与升级",
+      "order_index": 6,
+      "quests": 4,
+      "tasks": 18,
+      "rewards": 0,
+      "task_types": {
+        "item": 17,
+        "checkmark": 1
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "00B2554C6C48F4A8",
+      "title": "&7光点：护盾",
+      "order_index": 7,
+      "quests": 17,
+      "tasks": 17,
+      "rewards": 3,
+      "task_types": {
+        "item": 2,
+        "stat": 2,
+        "advancement": 12,
+        "checkmark": 1
+      },
+      "reward_types": {
+        "xp": 2,
+        "item": 1
+      }
+    },
+    {
+      "chapter_id": "3A8E81BF227893EE",
+      "title": "饰品图鉴",
+      "order_index": 8,
+      "quests": 275,
+      "tasks": 275,
+      "rewards": 0,
+      "task_types": {
+        "item": 275
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "2C40650CCE0A8E58",
+      "title": "精妙!",
+      "order_index": 9,
+      "quests": 14,
+      "tasks": 14,
+      "rewards": 0,
+      "task_types": {
+        "item": 13,
+        "checkmark": 1
+      },
+      "reward_types": {}
+    },
+    {
+      "chapter_id": "7D9344DEFF03F3FC",
+      "title": "莱特兰：扩充",
+      "order_index": 10,
+      "quests": 104,
+      "tasks": 104,
+      "rewards": 0,
+      "task_types": {
+        "item": 104
+      },
+      "reward_types": {}
+    }
+  ],
+  "total_quests": 1000,
+  "total_tasks": 1259,
+  "total_rewards": 312,
+  "unique_quest_ids": 1000,
+  "duplicate_quest_ids": [],
+  "duplicate_task_ids": [],
+  "duplicate_reward_ids": [],
+  "task_types": {
+    "advancement": 17,
+    "checkmark": 63,
+    "dimension": 3,
+    "item": 1132,
+    "kill": 35,
+    "observation": 6,
+    "stat": 2,
+    "structure": 1
+  },
+  "reward_types": {
+    "choice": 4,
+    "command": 12,
+    "item": 266,
+    "random": 3,
+    "xp": 27
+  },
+  "dependencies_internal": 307,
+  "dependencies_cross_chapter": 1,
+  "dependencies_missing": 0,
+  "cross_chapter_dependencies": [
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "071CA657F08ED71D",
+      "prerequisite": "34D6E99F8FB360FA"
+    }
+  ],
+  "text_links_total": 84,
+  "text_links_cross_chapter": 55,
+  "text_links_same_chapter": 29,
+  "text_links_missing_target": 0,
+  "quest_links_chapter_level": 0,
+  "cycles": 0,
+  "mainline_chapters": [
+    "39A3EF1816DD2D63"
+  ],
+  "mainline_quests": 141,
+  "mainline_non_ancestors": 79,
+  "terminal_task_ids": [
+    "40A69737CD24F9FA"
+  ],
+  "terminal_quests": [
+    "2471A7D495B2053A"
+  ],
+  "terminal_ancestors_strict": 61,
+  "terminal_ancestors_inclusive": 62,
+  "terminal_ancestor_ids": [
+    "018CDE24FB63839D",
+    "01E791AD98524D2F",
+    "02639CB7127AC70F",
+    "02E0979C9B6A9B07",
+    "02F9142B19D8A0C8",
+    "050556A45CCED5D8",
+    "06B86195BAAD3905",
+    "07A20774149F443B",
+    "07D77E42861259AD",
+    "09447C87CB5CECE8",
+    "0D0066F8A3A09534",
+    "0D32AF6E70249005",
+    "110708EDA49E5F28",
+    "148F5FE76FC242BA",
+    "17DECDBEDD58229E",
+    "195E771E22A15A12",
+    "1BAEC8219AB5B33C",
+    "1DBE5EDDA31EC18D",
+    "23FBDD1091AF6B19",
+    "287DBE9558648D8F",
+    "2B9E0E7A0FC9E998",
+    "34D6E99F8FB360FA",
+    "379A97767D1BC297",
+    "37DA3C214A00B793",
+    "3E59213FE1679E5C",
+    "40E7E319CB8B7F91",
+    "416D975C62D8076A",
+    "4240FBA74ABA06B0",
+    "42956B508EE275BC",
+    "43F8C75DC242A024",
+    "4447FC31E7927AB9",
+    "45DB7A4925A2A6C2",
+    "46751D949B91319B",
+    "4BD631CE25F9070E",
+    "4BE86C2A95BFCB10",
+    "4E93AB619E9E6AD7",
+    "4EB334EE113CFA25",
+    "51C35435B052BA52",
+    "56D6A4DBCAC2AAD4",
+    "5D18D2FF90696498",
+    "5E1DFB318F9AC2CD",
+    "5EB314BE7B53E192",
+    "61D5301601C2B83C",
+    "628401B487F46A3A",
+    "62A638DEFBA0A1D4",
+    "62BBFCAFDABC2457",
+    "62D5CA64CD2DCF47",
+    "634AA6362098A7E7",
+    "6369B60E752501D4",
+    "64D179AD44009473",
+    "6712223863F2C2C7",
+    "684CD9729EE41099",
+    "6BF6EE4DEBC36A9C",
+    "6C5575B9C2B703B9",
+    "73BA012FCBD96612",
+    "75BDF614052A7C17",
+    "7692F14552281D4F",
+    "76CA3093884B8B31",
+    "7833F1DB5D62178F",
+    "783C1488853B6423",
+    "7D56A75FDB6E55E2"
+  ],
+  "mainline_non_ancestor_ids": [
+    "005943FE15AD05FE",
+    "01FBB4CDE0A0A4F6",
+    "0388F53A1D3D7FC3",
+    "05094683EC734B0D",
+    "065F5230B9A63E7A",
+    "06887348B237EF92",
+    "07782072DA5FBF7C",
+    "08DB12817255F99E",
+    "093FCBEC24FFA6C1",
+    "0A0D608E0744D4F5",
+    "0B8D534B5993922D",
+    "0DC5F33271F0BE19",
+    "11012AD3F9203635",
+    "11F8AD58440FEEA5",
+    "14512ECFBF1CF636",
+    "16CB52030D9240C1",
+    "16E2CCE8126D3B19",
+    "170AE6B033E093F1",
+    "18FB6E76FEBDE214",
+    "19EC2CA2DACFB6B1",
+    "1B0841CF0FF11085",
+    "1BF107F1A0D97D53",
+    "1CC5B52022F41820",
+    "1D2EC7AAE6E1EAEC",
+    "1D6067F44295B4B4",
+    "1DB0B1BCE71AF05C",
+    "20ADF319E6E0C713",
+    "21236ED4B04535DE",
+    "219BF2B504D8342C",
+    "22F91D76F9B9CCA8",
+    "2310022BA4104F51",
+    "2338038B3A4031EF",
+    "2537A49B70AC06E3",
+    "25529DD2431C6700",
+    "2656D725E7D3B43F",
+    "2684AB3DA04CB858",
+    "2730396CB1E2DC99",
+    "29A5461DE0C1AC62",
+    "29D294EAA7C52F3B",
+    "2D925C1157A052EA",
+    "2E780346D2536D0C",
+    "2EEA4C4ECDF4DA98",
+    "2F4F49147FBEAA88",
+    "30815CB98FC0354F",
+    "343CD7F0B05A2145",
+    "357E35B3D3256AD3",
+    "3AB6C8E625370794",
+    "3ADB65AD1B445711",
+    "3BD1C8F17A0422EB",
+    "3C5D0BF1CD197EB4",
+    "3DA967AC18B41D5F",
+    "3F29F6550155A0AC",
+    "3FCCC8B997AA3C92",
+    "4356043ED73CEE07",
+    "43FAA9DB0F75F501",
+    "4478BBEB2EDE88E8",
+    "44F55654AD57711B",
+    "458B0FB0BA4F0534",
+    "45C3140F79E71350",
+    "495157595B74FC2E",
+    "522E24956339962D",
+    "579595E089FBD1D2",
+    "584949D7A3CBA607",
+    "58914102AF5AEAA7",
+    "592F37261452FD0D",
+    "5D31DCB2466398F6",
+    "5ED6E207F777575C",
+    "5F220E53A574FE67",
+    "60DD525FCAB3DB04",
+    "60F614B44878DA57",
+    "661764978E7B5CB4",
+    "6758E9A0944F31A4",
+    "69CBC6F78023BB1D",
+    "6C196FFEA23B58D0",
+    "6C6B3975B447B179",
+    "6E83DA4B7FADF04B",
+    "71C23D55C1A49B59",
+    "752CE8860857683F",
+    "7D01AB077A792E41"
+  ],
+  "history_comparison": {
+    "mainline_141": true,
+    "terminal_62_inclusive": true,
+    "terminal_61_strict": true,
+    "note": "141 为主线章任务数；62 为终焉任务自身+61 个严格祖先；严格祖先为 61。"
+  },
+  "old_eight": [
+    {
+      "quest_id": "46751D949B91319B",
+      "entity": "legendary_monsters:overgrown_colossus",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "4240FBA74ABA06B0",
+      "entity": "legendary_monsters:dune_sentinel",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "6712223863F2C2C7",
+      "entity": "legendary_monsters:skeletosaurus",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "110708EDA49E5F28",
+      "entity": "legendary_monsters:lava_eater",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "37DA3C214A00B793",
+      "entity": "legendary_monsters:frostbitten_golem",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "6BF6EE4DEBC36A9C",
+      "entity": "legendary_monsters:ancient_guardian",
+      "title": "",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "62BBFCAFDABC2457",
+      "entity": "block_factorys_bosses:yeti",
+      "title": "击杀：1x雪怪，斯科尔",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "07A20774149F443B",
+      "entity": "legendary_monsters:withered_abomination",
+      "title": "",
+      "is_terminal_ancestor": true
+    }
+  ],
+  "old_optional_boss": {
+    "quest_id": "62A638DEFBA0A1D4",
+    "title": "&d奇怪的咔嚓声（可选Boss）",
+    "is_terminal_ancestor": true
+  },
+  "stage_proofs": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "is_terminal_ancestor": true
+    }
+  ],
+  "lens_tier_sources": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "object_id": "lensouls:lens_tier_2",
+      "quantity": 1
+    },
+    {
+      "quest_id": "02F9142B19D8A0C8",
+      "title": "",
+      "object_id": "lensouls:lens_tier_1",
+      "quantity": 1
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "object_id": "lensouls:lens_tier_3",
+      "quantity": 1
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "object_id": "lensouls:lens_tier_4",
+      "quantity": 1
+    }
+  ],
+  "photo_slot_commands": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "command": "/curios add photograph @s 3",
+      "count": 3
+    },
+    {
+      "quest_id": "42956B508EE275BC",
+      "title": "",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "command": "/curios add photograph @s 3",
+      "count": 3
+    },
+    {
+      "quest_id": "783C1488853B6423",
+      "title": "黄粱一梦",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    }
+  ],
+  "photo_slot_total": 9,
+  "copy_soul_ftb_refs": [
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "37E0EF9549A8D764",
+      "task_id": "6A5560E66DCEDACC",
+      "count": 40,
+      "kind": "task",
+      "quest_title": "能力球抽奖"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "3CAC721BFF4F5038",
+      "task_id": "782B380124A2ED1F",
+      "count": 1,
+      "kind": "task",
+      "quest_title": "&a刷怪蛋"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "571DCF6A6B17D809",
+      "task_id": "425B273E70B54846",
+      "count": 2,
+      "kind": "task",
+      "quest_title": "&b稀有僵尸强敌刷怪蛋"
+    },
+    {
+      "chapter_id": "5B3CCEF0023D1D1C",
+      "quest_id": "26805D89F7C0632B",
+      "task_id": "3D804D1A9D2BE5FE",
+      "count": 1,
+      "kind": "task",
+      "quest_title": ""
+    }
+  ],
+  "copy_soul_ftb_chapters": [
+    "3F8AFC959BA37B48",
+    "5B3CCEF0023D1D1C"
+  ],
+  "copy_soul_shop_refs": [
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "37E0EF9549A8D764",
+      "task_id": "6A5560E66DCEDACC",
+      "count": 40,
+      "kind": "task",
+      "quest_title": "能力球抽奖"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "571DCF6A6B17D809",
+      "task_id": "425B273E70B54846",
+      "count": 2,
+      "kind": "task",
+      "quest_title": "&b稀有僵尸强敌刷怪蛋"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "3CAC721BFF4F5038",
+      "task_id": "782B380124A2ED1F",
+      "count": 1,
+      "kind": "task",
+      "quest_title": "&a刷怪蛋"
+    }
+  ],
+  "copy_soul_guide_refs": [
+    {
+      "chapter_id": "5B3CCEF0023D1D1C",
+      "quest_id": "26805D89F7C0632B",
+      "task_id": "3D804D1A9D2BE5FE",
+      "count": 1,
+      "kind": "task",
+      "quest_title": ""
+    }
+  ],
+  "copy_soul_java_hits": [
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 4,
+      "text": "import com.plumejade.lensouls.config.CopySoulFilter;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 21,
+      "text": "* 另受 {@link com.plumejade.lensouls.config.CopySoulFilter} 掉落黑白名单控制；"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 25,
+      "text": "public class CopySoulDropHandler {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 39,
+      "text": "if (!CopySoulFilter.isDropAllowed(entity.getType())) return;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 41,
+      "text": "spawnCopySoulDrop((ServerLevel) entity.level(), entity.getX(), entity.getY(), entity.getZ(),"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 48,
+      "text": "public static void spawnCopySoulDrop(ServerLevel level, double x, double y, double z) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 49,
+      "text": "spawnCopySoulDrop(level, x, y, z, 1.0f);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 58,
+      "text": "public static void spawnCopySoulDrop(ServerLevel level, double x, double y, double z, float mult) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java",
+      "line": 62,
+      "text": "new ItemStack(ModItems.COPY_SOUL.get(), count)));"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java",
+      "line": 3,
+      "text": "import com.plumejade.lensouls.handler.CopySoulDropHandler;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java",
+      "line": 23,
+      "text": "*   <li>{@link CopySoulDropHandler}：就地生成 5~20 个复制之魂掉落实体 → 「挑战成功即掉落」；</li>"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java",
+      "line": 51,
+      "text": "CopySoulDropHandler.spawnCopySoulDrop(serverLevel, self.getX(), self.getY(), self.getZ(),"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java",
+      "line": 52,
+      "text": "CopySoulDropHandler.copySoulMult(winner));"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 76,
+      "text": "public class CopySoulFilter extends SimpleJsonResourceReloadListener {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 98,
+      "text": "private static final CopySoulFilter INSTANCE = new CopySoulFilter();"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 118,
+      "text": "public CopySoulFilter() {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 123,
+      "text": "public static CopySoulFilter instance() {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 266,
+      "text": "synchronized (CopySoulFilter.class) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 274,
+      "text": "synchronized (CopySoulFilter.class) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 305,
+      "text": "synchronized (CopySoulFilter.class) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 346,
+      "text": "synchronized (CopySoulFilter.class) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/config/CopySoulFilter.java",
+      "line": 555,
+      "text": "synchronized (CopySoulFilter.class) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 4,
+      "text": "import com.plumejade.lensouls.config.CopySoulFilter;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 5,
+      "text": "import com.plumejade.lensouls.item.CopySoulItem;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 23,
+      "text": "public class CopySoulRecipe extends CustomRecipe {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 25,
+      "text": "public CopySoulRecipe(CraftingBookCategory category) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 36,
+      "text": "if (stack.getItem() instanceof CopySoulItem) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 40,
+      "text": "if (stack.has(ModDataComponents.COPY_SOUL_SEALED.get())) sealed = true;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 49,
+      "text": "if (target.getItem() instanceof CopySoulItem) return false;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 50,
+      "text": "if (!CopySoulFilter.isCopyAllowed(target)) return false;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 58,
+      "text": "if (!stack.isEmpty() && stack.getItem() instanceof CopySoulItem"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 59,
+      "text": "&& stack.has(ModDataComponents.COPY_SOUL_SEALED.get())) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 65,
+      "text": "if (!stack.isEmpty() && !(stack.getItem() instanceof CopySoulItem)"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 66,
+      "text": "&& CopySoulFilter.isCopyAllowed(stack)) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 83,
+      "text": "if (stack.getItem() instanceof CopySoulItem) continue; // 复制之魂消耗"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/recipe/CopySoulRecipe.java",
+      "line": 98,
+      "text": "return CopySoulRecipes.COPY_SOUL.get();"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 17,
+      "text": "* 1 复制之魂 + 任意物品 → 完整副本（数量等量）；合成逻辑见 {@link com.plumejade.lensouls.recipe.CopySoulRecipe}。"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 28,
+      "text": "* 带缓存的 {@link com.plumejade.lensouls.handler.CopySoulSealHandler#shouldSeal}——"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 30,
+      "text": "* <b>超越维度终端</b>里的复制之魂由 {@code CopySoulSealHandler} 每 20 tick 扫一次补齐。"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 32,
+      "text": "public class CopySoulItem extends Item {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 34,
+      "text": "public CopySoulItem(Properties properties) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 41,
+      "text": "boolean shouldSeal = com.plumejade.lensouls.handler.CopySoulSealHandler.shouldSeal(player);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 42,
+      "text": "boolean sealed = stack.has(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 45,
+      "text": "stack.set(ModDataComponents.COPY_SOUL_SEALED.get(), true);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 47,
+      "text": "stack.remove(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/item/CopySoulItem.java",
+      "line": 53,
+      "text": "tooltip.add(Component.translatable(\"item.lensouls.copy_soul.desc\"));"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 7,
+      "text": "import com.plumejade.lensouls.item.CopySoulItem;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 32,
+      "text": "* 语义（沿用 {@link CopySoulItem} 的栈级封印设计）：佩戴禁复制羽毛（④ 折翼沉渊）期间，"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 33,
+      "text": "* 随身的复制之魂自动打上 {@link ModDataComponents#COPY_SOUL_SEALED}，配方层见到即拒绝匹配；"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 58,
+      "text": "public final class CopySoulSealHandler {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 96,
+      "text": "* 所以这个判定要对别的玩家也能调用（见 {@code BeyondDimensionsCompat.sealCopySouls}）。"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 106,
+      "text": "LenSouls.LOGGER.error(\"[CopySoul] 禁复制羽毛判定异常\", t);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 264,
+      "text": "if (BeyondDimensionsCompat.isLoaded() && BeyondDimensionsCompat.sealCopySouls(player, seal, carriers)) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 268,
+      "text": "LenSouls.LOGGER.warn(\"[CopySoul] 超越维度封印扫描失败（已忽略本次）\", t);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 286,
+      "text": "* 换会话/重登就丢，于是旧会话封印过的终端魂永远带着 {@code copy_soul_sealed} 躺着"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 322,
+      "text": "if (inner.isEmpty() || !(inner.getItem() instanceof CopySoulItem)) continue;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 323,
+      "text": "boolean sealed = inner.has(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 328,
+      "text": "updated.set(ModDataComponents.COPY_SOUL_SEALED.get(), true);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 330,
+      "text": "updated.remove(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 342,
+      "text": "inner.set(ModDataComponents.COPY_SOUL_SEALED.get(), true);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 344,
+      "text": "inner.remove(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 357,
+      "text": "if (!(stack.getItem() instanceof CopySoulItem)) return false;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 358,
+      "text": "boolean sealed = stack.has(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 361,
+      "text": "stack.set(ModDataComponents.COPY_SOUL_SEALED.get(), true);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 363,
+      "text": "stack.remove(ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulSealHandler.java",
+      "line": 368,
+      "text": "private CopySoulSealHandler() {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 303,
+      "text": "* 与 {@code CopySoulSealHandler} 枚举内容物的口径同源。"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 362,
+      "text": "boolean hasSoul = hasCopySoul(player);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 368,
+      "text": "consumeCopySoul(player);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 389,
+      "text": "private static boolean hasCopySoul(ServerPlayer player) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 397,
+      "text": "boolean found = ReinforceInventoryScanner.hasAny(player, ModItems.COPY_SOUL.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 405,
+      "text": "private static boolean consumeCopySoul(ServerPlayer player) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/handler/curse/ZeroforgeCurse.java",
+      "line": 406,
+      "text": "return ReinforceInventoryScanner.consume(player, ModItems.COPY_SOUL.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "line": 70,
+      "text": "int count = countCopySoul(player);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "line": 98,
+      "text": "private static int countCopySoul(Player player) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "line": 101,
+      "text": "if (stack.getItem() == ModItems.COPY_SOUL.get()) n += stack.getCount();"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "line": 104,
+      "text": "if (stack.getItem() == ModItems.COPY_SOUL.get()) n += stack.getCount();"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/damage/FilterDamageHandler.java",
+      "line": 107,
+      "text": "if (stack.getItem() == ModItems.COPY_SOUL.get()) n += stack.getCount();"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/ResultSlotMixin.java",
+      "line": 4,
+      "text": "import com.plumejade.lensouls.item.CopySoulItem;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/mixin/ResultSlotMixin.java",
+      "line": 48,
+      "text": "if (stack.getItem() instanceof CopySoulItem) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 29,
+      "text": "* {@code sealCopySouls} 的网络迁移原来是「清零旧键 + 覆盖写新键=快照量」，而"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 58,
+      "text": "*   <li>{@code sealCopySouls} 会去改磁铁/馈送器的过滤组件（机器自己每 tick 又写回，"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 221,
+      "text": "public static boolean sealCopySouls(Player player, boolean seal, List<ItemStack> carried) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 226,
+      "text": "LenSouls.LOGGER.debug(\"[CopySoulSeal] 该玩家上一轮网络迁移尚未结束，跳过本次（防重入）\");"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 230,
+      "text": "return sealCopySouls0(player, seal, carried);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 244,
+      "text": "/** {@link #sealCopySouls} 的主体（调用方已持有当前玩家的 {@link #SEALING_PLAYERS}）。 */"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 245,
+      "text": "private static boolean sealCopySouls0(Player player, boolean seal, List<ItemStack> carried) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 261,
+      "text": "\"[CopySoulSeal] 缺 getStackByKey/setAmountByKey 句柄，网络封印降级为不动（避免覆盖写丢存量）\");"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 377,
+      "text": "if (online != null && com.plumejade.lensouls.handler.CopySoulSealHandler.wearsForbiddenFeather(online)) {"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 391,
+      "text": "if (stored.getItem() != com.plumejade.lensouls.item.ModItems.COPY_SOUL.get()) return null;"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 392,
+      "text": "boolean sealed = stored.has(com.plumejade.lensouls.component.ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 396,
+      "text": "copy.set(com.plumejade.lensouls.component.ModDataComponents.COPY_SOUL_SEALED.get(), true);"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 398,
+      "text": "copy.remove(com.plumejade.lensouls.component.ModDataComponents.COPY_SOUL_SEALED.get());"
+    },
+    {
+      "path": "repo/src/main/java/com/plumejade/lensouls/reinforce/BeyondDimensionsCompat.java",
+      "line": 409,
+      "text": "\"[CopySoulSeal] 网络旧键扣减未生效，已回滚新增以保持守恒（旧键活值={} 目标残留={} 实际残留={} 本轮新增={}）\","
+    }
+  ],
+  "copy_soul_drop": {
+    "threshold": "max_health >= 200 or boss_entities/bosses.json",
+    "count": "5 + random.nextInt(16) => 5..20",
+    "multiplier": "Timecore curse reversal => x1.5",
+    "filters": {
+      "drop_whitelist": [
+        "all"
+      ],
+      "drop_blacklist": [],
+      "copy_whitelist": [
+        "all"
+      ],
+      "copy_blacklist_entries": 77
+    },
+    "paths": [
+      "repo/src/main/java/com/plumejade/lensouls/handler/CopySoulDropHandler.java:27-63",
+      "repo/src/main/java/com/plumejade/lensouls/mixin/compat/GatekeeperSoulDropMixin.java:30-58"
+    ]
+  },
+  "jar_hits": {
+    "archaion:echo_charge": [
+      {
+        "path": "instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/advancement/open_deepslate_vault.json",
+        "line": 8,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/advancement/recipes/combat/echos_grace_upgrade_smithing.json",
+        "line": 8,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/loot_table/chests/deepslate_vault.json",
+        "line": 21,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/loot_table/entities/last_of_deepslate.json",
+        "line": 51,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/archaion-1.21.1-1.4.3.jar!data/archaion/recipe/echos_grace_upgrade_smithing.json",
+        "line": 4,
+        "kind": "recipe"
+      }
+    ],
+    "confluence:gel": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/buds.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/ores.json",
+        "line": 55,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/storage_blocks/gelstone.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/ores.json",
+        "line": 55,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/raw_materials/gelstone.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/storage_blocks/gelstone.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/gelatin_crystal.json",
+        "line": 14,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/gelstone_block.json",
+        "line": 14,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/gelstone_ore.json",
+        "line": 29,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/baby_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/black_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/blue_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/corrupt_slime.json",
+        "line": 143,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/crimslime.json",
+        "line": 143,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/desert_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/gastropod.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/green_dumpling_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/green_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/ice_slime.json",
+        "line": 95,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/entities/jungle_slime.json",
+        "line": 95,
+        "kind": "loot"
+      }
+    ],
+    "confluence:gold_crown": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/recipe/altar/slime_crown.json",
+        "line": 13,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/recipe/gold_crown.json",
+        "line": 18,
+        "kind": "recipe"
+      }
+    ],
+    "confluence:platinum_crown": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/recipe/altar/slime_crown.json",
+        "line": 16,
+        "kind": "recipe"
+      }
+    ],
+    "confluence:ruby": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/chains.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/ores.json",
+        "line": 63,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/ores/ruby.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/ores_in_ground/stone.json",
+        "line": 10,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/block/storage_blocks/ruby.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/chains.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/gems/ruby.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/ores.json",
+        "line": 63,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/ores/ruby.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/ores_in_ground/stone.json",
+        "line": 10,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/c/tags/item/storage_blocks/ruby.json",
+        "line": 3,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/corruption_ruby_ore.json",
+        "line": 43,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/deepslate_ruby_ore.json",
+        "line": 43,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/fleshification_ruby_ore.json",
+        "line": 43,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/ruby_block.json",
+        "line": 14,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/ruby_branches.json",
+        "line": 13,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/ruby_chain.json",
+        "line": 14,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/ruby_ore.json",
+        "line": 29,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/blocks/sanctification_ruby_ore.json",
+        "line": 43,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/tags/block/needs_1_level.json",
+        "line": 171,
+        "kind": "tag"
+      }
+    ],
+    "confluence:slime_crown": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/recipe/altar/slime_crown.json",
+        "line": 22,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/tags/item/boss_summoning.json",
+        "line": 4,
+        "kind": "tag"
+      }
+    ],
+    "confluence:slime_hook": [
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/classic.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/expert.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/loot_table/treasure_bag/king_slime/master.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence/tags/item/hook.json",
+        "line": 13,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar!data/confluence_magic_lib/tags/item/wip.json",
+        "line": 203,
+        "kind": "tag"
+      }
+    ],
+    "exposure:camera": [
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/adventure/exposure.json",
+        "line": 15,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/adventure/family_portrait.json",
+        "line": 50,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/black_and_white_film.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera.json",
+        "line": 18,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera_stand.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/color_film.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/high_sensitivity_black_and_white_film.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/high_sensitivity_color_film.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/interplanar_projector.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/recipe/camera.json",
+        "line": 25,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/recipe/camera_stand.json",
+        "line": 21,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/minecraft/tags/entity_type/can_turn_in_boats.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/curio.json",
+        "line": 9,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/lensouls/tags/item/enchantable/cameras.json",
+        "line": 3,
+        "kind": "tag"
+      }
+    ],
+    "exposure_polaroid:instant_black_and_white_slide": [
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_black_and_white_slide.json",
+        "line": 18,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/recipe/instant_black_and_white_slide.json",
+        "line": 20,
+        "kind": "recipe"
+      }
+    ],
+    "exposure_polaroid:instant_camera": [
+      {
+        "path": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar!data/exposure/advancement/recipes/tools/camera_stand.json",
+        "line": 10,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/adventure/instant_classic.json",
+        "line": 8,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/high_sensitivity_instant_black_and_white_slide.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/high_sensitivity_instant_color_slide.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_black_and_white_slide.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_camera.json",
+        "line": 18,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/advancement/recipes/tools/instant_color_slide.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar!data/exposure_polaroid/recipe/instant_camera.json",
+        "line": 27,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/curio.json",
+        "line": 10,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/lensouls/tags/item/enchantable/cameras.json",
+        "line": 4,
+        "kind": "tag"
+      }
+    ],
+    "hooked:diamond_hook": [
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json",
+        "line": 6,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/diamond_hook.json",
+        "line": 4,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/ender_hook.json",
+        "line": 10,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/redstone_hook.json",
+        "line": 10,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/diamond_hook.json",
+        "line": 14,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/ender_hook.json",
+        "line": 13,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/redstone_hook.json",
+        "line": 13,
+        "kind": "recipe"
+      }
+    ],
+    "hooked:ender_hook": [
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json",
+        "line": 7,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/ender_hook.json",
+        "line": 4,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/ender_hook.json",
+        "line": 17,
+        "kind": "recipe"
+      }
+    ],
+    "hooked:iron_hook": [
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json",
+        "line": 5,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/diamond_hook.json",
+        "line": 10,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/iron_hook.json",
+        "line": 4,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/diamond_hook.json",
+        "line": 11,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/iron_hook.json",
+        "line": 15,
+        "kind": "recipe"
+      }
+    ],
+    "hooked:wood_hook": [
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/curios/tags/item/hooked_hook.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/advancement/wood_hook.json",
+        "line": 4,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/[抓钩] hooked-neoforge-2.0.2.jar!data/hooked/recipe/wood_hook.json",
+        "line": 15,
+        "kind": "recipe"
+      }
+    ],
+    "lensouls:converter": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/curio.json",
+        "line": 8,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/lensouls/recipe/converter.json",
+        "line": 21,
+        "kind": "recipe"
+      }
+    ],
+    "lensouls:copy_soul": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/lensouls/recipe/copy_soul.json",
+        "line": 2,
+        "kind": "recipe"
+      }
+    ],
+    "lensouls:heart_of_stone": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/curio.json",
+        "line": 6,
+        "kind": "tag"
+      }
+    ],
+    "lensouls:lens_tier_1": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/exposure/tags/item/lenses.json",
+        "line": 3,
+        "kind": "tag"
+      }
+    ],
+    "lensouls:lens_tier_2": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/exposure/tags/item/lenses.json",
+        "line": 4,
+        "kind": "tag"
+      }
+    ],
+    "lensouls:lens_tier_3": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/exposure/tags/item/lenses.json",
+        "line": 5,
+        "kind": "tag"
+      }
+    ],
+    "lensouls:lens_tier_4": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/exposure/tags/item/lenses.json",
+        "line": 6,
+        "kind": "tag"
+      }
+    ],
+    "lensouls:photo_album": [
+      {
+        "path": "instance/mods/lensouls-1.8.376.jar!data/curios/tags/item/photograph.json",
+        "line": 7,
+        "kind": "tag"
+      }
+    ],
+    "minecraft:diamond": [
+      {
+        "path": "instance/mods/HarshEncounters-1.0.2-1.21.1-NeoForge.jar!data/harsh_encounters/loot_table/chests/thunderous_tower_loot.json",
+        "line": 12,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/siftslate_diamond_ore.json",
+        "line": 42,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/soulshale_diamond_ore.json",
+        "line": 42,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_coral_secret_chest.json",
+        "line": 96,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_overgrown_secret_chest.json",
+        "line": 96,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_wastes_secret_chest.json",
+        "line": 96,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_coral.json",
+        "line": 217,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_corrupted_sift.json",
+        "line": 172,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_organic_desert.json",
+        "line": 187,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_overgrown.json",
+        "line": 333,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_siftslate_caves.json",
+        "line": 187,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_snowy_peaks.json",
+        "line": 247,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_soulshale_caves.json",
+        "line": 217,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_wastes.json",
+        "line": 232,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/ichor_dome.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/sculkers_lair.json",
+        "line": 40,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/soulshale_shelter_chest.json",
+        "line": 444,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/diamond_from_blasting_siftslate_diamond_ore.json",
+        "line": 8,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/diamond_from_blasting_soulshale_diamond_ore.json",
+        "line": 8,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/diamond_from_smelting_siftslate_diamond_ore.json",
+        "line": 8,
+        "kind": "recipe"
+      }
+    ],
+    "the_sift:charoite": [
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/block/mineable/pickaxe.json",
+        "line": 39,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/block/needs_stone_tool.json",
+        "line": 6,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_block.json",
+        "line": 10,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_blasting_siftslate_charoite_ore.json",
+        "line": 19,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_blasting_soulshale_charoite_ore.json",
+        "line": 19,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_charoite_block.json",
+        "line": 10,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_smelting_siftslate_charoite_ore.json",
+        "line": 19,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/charoite_from_smelting_soulshale_charoite_ore.json",
+        "line": 19,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/the_sift/better_enchanter.json",
+        "line": 5,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/charoite_block.json",
+        "line": 9,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/siftslate_charoite_ore.json",
+        "line": 50,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/blocks/soulshale_charoite_ore.json",
+        "line": 50,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_coral_secret_chest.json",
+        "line": 66,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_overgrown_secret_chest.json",
+        "line": 66,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_camp_wastes_secret_chest.json",
+        "line": 66,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_coral.json",
+        "line": 187,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_corrupted_sift.json",
+        "line": 142,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_organic_desert.json",
+        "line": 157,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_overgrown.json",
+        "line": 303,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/abandoned_portal_siftslate_caves.json",
+        "line": 157,
+        "kind": "loot"
+      }
+    ],
+    "the_sift:siftite_ingot": [
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/minecraft/tags/item/beacon_payment_items.json",
+        "line": 4,
+        "kind": "tag"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/siftite_block.json",
+        "line": 10,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/discovery/siftite_ingot_from_siftite_block.json",
+        "line": 19,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_axe_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_boots_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_chestplate_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_helmet_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_hoe_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_ingot.json",
+        "line": 17,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_leggings_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_nugget_from_siftite_ingot.json",
+        "line": 9,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_pickaxe_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_shovel_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/recipes/siftite_sword_smithing.json",
+        "line": 26,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/advancement/the_sift/keep_inventory.json",
+        "line": 5,
+        "kind": "advancement"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/loot_table/chests/sculkers_lair.json",
+        "line": 450,
+        "kind": "loot"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/siftite_axe_smithing.json",
+        "line": 4,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/siftite_block.json",
+        "line": 6,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/siftite_boots_smithing.json",
+        "line": 4,
+        "kind": "recipe"
+      },
+      {
+        "path": "instance/mods/MielonsTheSift-2.0.8-1.21.1-NeoForge.jar!data/the_sift/recipe/siftite_chestplate_smithing.json",
+        "line": 4,
+        "kind": "recipe"
+      }
+    ]
+  },
+  "text_hits": {
+    "archaion:echo_charge": [
+      {
+        "path": "instance/kubejs/server_scripts/loot_modifications.js",
+        "line": 186
+      },
+      {
+        "path": "instance/kubejs/server_scripts/recipes.js",
+        "line": 475
+      }
+    ],
+    "confluence:gel": [
+      {
+        "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+        "line": 132
+      }
+    ],
+    "confluence:ruby": [
+      {
+        "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+        "line": 101
+      }
+    ],
+    "confluence:slime_hook": [
+      {
+        "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+        "line": 86
+      }
+    ],
+    "exposure:camera": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+        "line": 1
+      },
+      {
+        "path": "repo/src/main/resources/data/curios/tags/item/curio.json",
+        "line": 9
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/tags/item/enchantable/cameras.json",
+        "line": 3
+      }
+    ],
+    "exposure_polaroid:instant_camera": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+        "line": 2
+      },
+      {
+        "path": "repo/src/main/resources/data/curios/tags/item/curio.json",
+        "line": 10
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/tags/item/enchantable/cameras.json",
+        "line": 4
+      }
+    ],
+    "lensouls:converter": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+        "line": 57
+      },
+      {
+        "path": "repo/src/main/resources/data/curios/tags/item/curio.json",
+        "line": 8
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/recipe/converter.json",
+        "line": 21
+      }
+    ],
+    "lensouls:copy_soul": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json",
+        "line": 5
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/recipe/copy_soul.json",
+        "line": 2
+      }
+    ],
+    "lensouls:dimensional_hammer": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/blacklist.json",
+        "line": 4
+      },
+      {
+        "path": "instance/kubejs/server_scripts/recipes.js",
+        "line": 469
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/reinforcement/blacklist.json",
+        "line": 4
+      }
+    ],
+    "lensouls:heart_of_stone": [
+      {
+        "path": "instance/kubejs/server_scripts/recipes.js",
+        "line": 456
+      },
+      {
+        "path": "repo/src/main/resources/data/curios/tags/item/curio.json",
+        "line": 6
+      }
+    ],
+    "lensouls:lens_tier_1": [
+      {
+        "path": "repo/src/main/resources/data/exposure/tags/item/lenses.json",
+        "line": 3
+      }
+    ],
+    "lensouls:lens_tier_2": [
+      {
+        "path": "repo/src/main/resources/data/exposure/tags/item/lenses.json",
+        "line": 4
+      }
+    ],
+    "lensouls:lens_tier_3": [
+      {
+        "path": "repo/src/main/resources/data/exposure/tags/item/lenses.json",
+        "line": 5
+      }
+    ],
+    "lensouls:lens_tier_4": [
+      {
+        "path": "repo/src/main/resources/data/exposure/tags/item/lenses.json",
+        "line": 6
+      }
+    ],
+    "lensouls:photo_album": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/copysoul_filter/copy_blacklist.json",
+        "line": 56
+      },
+      {
+        "path": "repo/src/main/resources/data/curios/tags/item/photograph.json",
+        "line": 7
+      }
+    ],
+    "minecraft:diamond": [
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/1tier.json",
+        "line": 2
+      },
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/item_element_activity/staff.json",
+        "line": 27
+      },
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/reinforcement/materials.json",
+        "line": 28
+      },
+      {
+        "path": "instance/global_packs/required_data/photo_wanderer/data/lensouls/staff_item/staffs.json",
+        "line": 8
+      },
+      {
+        "path": "instance/kubejs/server_scripts/all_effects.js",
+        "line": 285
+      },
+      {
+        "path": "instance/kubejs/server_scripts/recipes.js",
+        "line": 263
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/reinforcement/materials.json",
+        "line": 28
+      },
+      {
+        "path": "repo/src/main/resources/data/lensouls/staff_item/staffs.json",
+        "line": 8
+      }
+    ]
+  },
+  "nested_jar_count": 19,
+  "nested_jars": [
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/DataTip-neoforge-1.21.1-1.2.8.2-neoforge.jar",
+      "bytes": 707616,
+      "sha256": "aeddc1637c62fd4bf280dcb40def19c2b5bff0a85a4af9b37e456dbb443092c9"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/LanguageFixer.jar",
+      "bytes": 7187,
+      "sha256": "ce87a6fbddcbcc09a050485bf492d66c11d634ad7e52b4e527adddd6ce2eb76c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/OpalLight-neoforge-1.21.1-1.3.2.jar",
+      "bytes": 482117,
+      "sha256": "707ee748f891cd782fdb6d1f1206eba4e0983a73551c6665e032beeeabd52e8f"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/ParticleStorm-neoforge-1.21.1-1.7.2.jar",
+      "bytes": 736808,
+      "sha256": "4e8597c2156894f7ad848f89a071e80a9f7528559837593293b55de1400a7729"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/TheTrackers-1.21.1-0.2.6.jar",
+      "bytes": 114935,
+      "sha256": "927075c02ed7870ae5e6d87939f3e569427d31524d53b3b4fec2073cc3327b0c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/ThreeDimensionParticle-neoforge-1.21.1-1.3.1.jar",
+      "bytes": 333488,
+      "sha256": "9372f7bac912539353debb98eedd758279067df0489eacb6aa9cd000bcd11d8c"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.lib.confluence_magic_lib-1.3.4.jar",
+      "bytes": 698607,
+      "sha256": "18f89863839bc931b4be1b456f3a7f8a290cd8f30727664a043ca592d16a7b82"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.mod.TerraCurio-neoforge-1.3.4+1.21.1.jar",
+      "bytes": 1447377,
+      "sha256": "9168ee661260088ab6e331523507441aa7e8ee38a7afa216ff596c58464c25a8"
+    },
+    {
+      "outer": "instance/mods/[汇流来世] ConfluenceOtherworld-1.2.15-1.21.1-NeoForge.jar",
+      "inner": "META-INF/jarjar/org.confluence.mod.TerraFurniture-neoforge-1.3.0+1.21.1.jar",
+      "bytes": 794332,
+      "sha256": "9abc0aa00e9a20faaeb7b2559bef4e75ba5cdd59f09c75c55b26627b1f30e3b7"
+    },
+    {
+      "outer": "instance/mods/[玩法][拾光定影] exposure-neoforge-1.21.1-1.9.18.jar",
+      "inner": "META-INF/jars/mixinextras-neoforge-0.4.1.jar",
+      "bytes": 207768,
+      "sha256": "85daddfe8b75b245c28258c32623fa4e4e6a1db59cfb6e078e55e9e979efa935"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/animated-gif-lib-for-java-animated-gif-lib-1.7.jar",
+      "bytes": 20816,
+      "sha256": "9bae7c1154cec27d65f0ab91e307255789a2c76b73fd3425c211b52c1de3a343"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/better-advanced-tooltips-2101.1.0-build.1.jar",
+      "bytes": 33167,
+      "sha256": "8fe810b03fd212720465956292a5a9b23b59259bbffe86b60fd65fe0558bcf5f"
+    },
+    {
+      "outer": "instance/mods/[魔改]kubejs-neoforge-2101.7.2-build.368.jar",
+      "inner": "META-INF/jarjar/tiny-java-server-1.0.0-build.33.jar",
+      "bytes": 111618,
+      "sha256": "e5eb5d6dd6444cf99ecbbda7db0345e13d619b1e7ca87db7561ddf605d68b6bc"
+    },
+    {
+      "outer": "instance/mods/exposure_polaroid-neoforge-1.21.1-1.1.5.jar",
+      "inner": "META-INF/jars/mixinextras-neoforge-0.4.1.jar",
+      "bytes": 207768,
+      "sha256": "f663344e09230970be83da8644c4e3d1984275ce4ecc455e86c6b9dd3732089f"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2core-3.0.8+1.jar",
+      "bytes": 391320,
+      "sha256": "6d41983253b074ead07eb69282339e75347040c91e8a82b3f4a72d175b3c42e0"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2library-3.0.3+1.jar",
+      "bytes": 69292,
+      "sha256": "3c3ac55885f95eba51fabcce4ebf4d26ff77026d7a1d08d46c22bc1684f58abb"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2menustacker-3.0.9.jar",
+      "bytes": 88864,
+      "sha256": "70dcc1cb9711b1c7f775cba90a4c45fda5413f088710baa20800657012a3140a"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2serial-3.0.9+5.jar",
+      "bytes": 115875,
+      "sha256": "d75a799e28c7976dd3e742578f0d673a9a1f577d4c709ae457922bc82c15230e"
+    },
+    {
+      "outer": "instance/mods/lensouls-1.8.376.jar",
+      "inner": "META-INF/jarjar/l2tabs-3.0.5+7.jar",
+      "bytes": 128864,
+      "sha256": "b3f8d5e4d9305a7ce703aae887e549c28e2f0fdc6ba04101c53f0589910b7b9f"
+    }
+  ],
+  "dynamic_scripts": [
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 99,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 191,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 200,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 17,
+      "text": "ServerEvents.tags('item', event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 32,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 41,
+      "text": "ServerEvents.modifyRecipeResult('crystal_forging', event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 2,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 18,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 83,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 177,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/recipes.js",
+      "line": 3,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 51,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 90,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 181,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 211,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 220,
+      "text": "LootJS.lootTables(event => {"
+    }
+  ],
+  "id_drift": {
+    "confluence_slime_hook_lang": [
+      "\"entity.confluence.slime_hook\": \"史莱姆钩\",",
+      "\"item.confluence.slime_hook\": \"史莱姆钩\","
+    ],
+    "plume_summoner_terra_entity": [
+      "instance/global_packs/required_data/photo_wanderer/data/plume_summoner/summon_limits/bosses.json:93:\"terra_entity:king_slime\": 1,",
+      "instance/global_packs/required_data/photo_wanderer/data/plume_summoner/summon_limits/bosses.json:94:\"terra_entity:eye_of_cthulhu\": 1,"
+    ],
+    "blackey_paths": [
+      "data/thedecay/dimension/silverblood_heart.json",
+      "data/thedecay/dimension_type/silverblood_heart.json",
+      "data/thedecay/structure/ancient_citadel/citadel.nbt",
+      "data/thedecay/structure/mirror_rift/rift.nbt",
+      "data/thedecay/structure/silverblood_ruins/ruins.nbt",
+      "data/thedecay/worldgen/structure/silverblood_ruins.json"
+    ],
+    "confluence_purge_whitelist": {
+      "slime_hook": false,
+      "slime_crown": true,
+      "gel": true,
+      "gold_crown": true,
+      "platinum_crown": false,
+      "ruby": true
+    },
+    "ftb_dwarf_refs": 0
+  },
+  "edge_counts": {
+    "total": 2053,
+    "by_relation": {
+      "cross_chapter_dependency": 1,
+      "cross_chapter_text_link": 55,
+      "dependency": 307,
+      "reward": 312,
+      "reward_table_item": 90,
+      "task": 1259,
+      "text_link": 29
+    },
+    "by_status": {
+      "blocked_old_source": 4,
+      "checkmark_only": 63,
+      "static_ok": 1986
+    }
+  },
+  "reward_counts": {
+    "total": 312,
+    "by_scope": {
+      "personal": 306,
+      "world": 6
+    },
+    "by_status": {
+      "proposed": 188,
+      "unknown": 124
+    }
+  },
+  "case_counts": {
+    "total": 192,
+    "by_station": {
+      "三单": 5,
+      "世界矿": 1,
+      "商店": 1,
+      "四档摄魂": 1,
+      "复制之魂": 2,
+      "委托1": 1,
+      "委托2": 1,
+      "委托3": 1,
+      "支线A": 1,
+      "支线B": 2,
+      "新图/任选组合": 16,
+      "新图批1/主线": 6,
+      "新图批3/主线": 2,
+      "新图批4/主线": 34,
+      "新图批5/主线": 13,
+      "新图批5/任选": 2,
+      "新图批5/战内": 2,
+      "新图批6/主线": 9,
+      "新图批6/任选": 1,
+      "新图批7/主线": 7,
+      "新图批7/战内": 5,
+      "旧八战": 4,
+      "旧档": 2,
+      "末地": 10,
+      "永久栏位": 1,
+      "游玩须知": 1,
+      "终焉": 2,
+      "能力窃取": 5,
+      "阶段一": 6,
+      "阶段三": 15,
+      "阶段二": 16,
+      "首单": 17
+    }
+  },
+  "new_graph": {
+    "gpt_nodes_csv_present": true,
+    "path": "docs/流程改写/GPT/nodes.csv",
+    "sha256": "15190c9d0caa51d93e7947973dd14f281b6157b673cb7b3895226a36b7088b3c",
+    "rows": 137,
+    "columns": [
+      "node_id",
+      "title",
+      "batch",
+      "kind",
+      "scope",
+      "requires",
+      "event",
+      "grant",
+      "reward",
+      "legacy_id",
+      "recovery",
+      "evidence",
+      "case_id",
+      "status"
+    ],
+    "status_counts": {
+      "开放时点提案": 27,
+      "引导提案": 3,
+      "待制作": 26,
+      "待定": 1,
+      "待接入": 1,
+      "提案": 10,
+      "沿用提案": 28,
+      "设计已定": 41
+    },
+    "kind_counts": {
+      "A": 6,
+      "B": 10,
+      "世界事件": 1,
+      "主线": 71,
+      "任选": 6,
+      "可选": 30,
+      "引导": 3,
+      "战内": 7,
+      "普遍": 2,
+      "验证": 1
+    },
+    "batch_counts": {
+      "1": 7,
+      "3": 9,
+      "4": 43,
+      "5": 27,
+      "6": 20,
+      "7": 15,
+      "A": 5,
+      "B": 11
+    },
+    "reachability": {
+      "active_kinds": [
+        "主线",
+        "战内",
+        "任选"
+      ],
+      "choice_groups": [
+        [
+          "terra.worm",
+          "terra.brain"
+        ],
+        [
+          "terra.wall",
+          "terra.mountain"
+        ],
+        [
+          "decay.sylvaneth",
+          "decay.mirror"
+        ]
+      ],
+      "distinct_choice_combos": 8,
+      "order_labelled_combos": 16,
+      "active_nodes_per_combo": 81,
+      "final_end_reached_in_all_combos": true,
+      "node_disable_checks": 648,
+      "node_disable_failures": 0,
+      "order_note": "末影龙后神吞/猎影的两种先后不改变节点集合；16 = 8 种三组任选 × 2 种先后。",
+      "combo_details": [
+        {
+          "picks": [
+            "terra.brain",
+            "terra.mountain",
+            "decay.mirror"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.brain",
+            "terra.mountain",
+            "decay.sylvaneth"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.brain",
+            "terra.wall",
+            "decay.mirror"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.brain",
+            "terra.wall",
+            "decay.sylvaneth"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.worm",
+            "terra.mountain",
+            "decay.mirror"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.worm",
+            "terra.mountain",
+            "decay.sylvaneth"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.worm",
+            "terra.wall",
+            "decay.mirror"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        },
+        {
+          "picks": [
+            "terra.worm",
+            "terra.wall",
+            "decay.sylvaneth"
+          ],
+          "active": 81,
+          "reached": 81,
+          "final_end": true
+        }
+      ]
+    },
+    "note": "新图已到；本批只做静态依赖演算，未验证实现/运行时；cases 仍全部未测。"
+  }
+}

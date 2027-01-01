@@ -80,6 +80,9 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
 
     private static final int COLS = 10;
     private static final int ROWS = 5;
+    static final int TAB_H = 16;
+    static final int TAB_GAP = 6;
+    static final int TAB_W = 74;
 
     private final ReinforceMenu reinforceMenu;
     private Layout layout;
@@ -99,7 +102,7 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
     private boolean hoveringStar;
 
     /** 一帧内固定下来的版式（单位：GUI 像素）。 */
-    private record Layout(int cell, int originX, int originY,
+    private record Layout(int cell, int originX, int originY, int tabY,
                           int boxX, int boxY, int boxW, int boxH,
                           int searchX, int searchY, int searchW, int searchH,
                           int toggleX, int toggleTop, int toggleW, int toggleH,
@@ -133,14 +136,16 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
 
     private Layout computeLayout() {
         int margin = 6;
+        int topReserve = TAB_H + TAB_GAP;
         float cellW = (this.width - margin * 2) / CONTENT_W_R;
-        float cellH = (this.height - margin * 2) / CONTENT_H_R;
+        float cellH = (this.height - margin * 2 - topReserve) / CONTENT_H_R;
         int cell = Math.max(14, Math.min(40, (int) Math.floor(Math.min(cellW, cellH))));
 
         int contentW = Math.round(CONTENT_W_R * cell);
         int contentH = Math.round(CONTENT_H_R * cell);
         int originX = (this.width - contentW) / 2;
-        int originY = (this.height - contentH) / 2;
+        int tabY = (this.height - (contentH + topReserve)) / 2;
+        int originY = tabY + topReserve;
 
         int gridX = originX;
         int gridW = Math.round(GRID_W_R * cell);
@@ -163,7 +168,7 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
         int scrollX = originX + gridW + Math.round(SCROLL_GAP_R * cell);
         int scrollW = Math.max(4, Math.round(SCROLL_W_R * cell));
 
-        return new Layout(cell, originX, originY,
+        return new Layout(cell, originX, originY, tabY,
                 gridX, boxY, boxW, boxH,
                 searchX, searchY, searchW, searchH,
                 toggleX, originY, toggleW, toggleH,
@@ -311,6 +316,7 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
             graphics.fill(0, 0, this.width, this.height, PAGE_BG);
         }
 
+        renderModeTabs(graphics, mouseX, mouseY);
         renderTargetBox(graphics, mouseX, mouseY);
         renderSearchBox(graphics, mouseX, mouseY);
         renderToggles(graphics, mouseX, mouseY);
@@ -323,6 +329,39 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
             ItemStack target = this.reinforceMenu.getSelectedStack();
             if (!target.isEmpty()) graphics.renderTooltip(this.font, target, mouseX, mouseY);
         }
+    }
+
+    private void renderModeTabs(GuiGraphics g, int mouseX, int mouseY) {
+        drawModeTabs(g, this.font, this.layout.originX(), this.layout.tabY(), mouseX, mouseY, false);
+    }
+
+    static void drawModeTabs(GuiGraphics g, net.minecraft.client.gui.Font font,
+                             int startX, int y, int mouseX, int mouseY, boolean fusionActive) {
+        int x1 = startX;
+        int x2 = startX + TAB_W + 4;
+        boolean h1 = mouseX >= x1 && mouseX < x1 + TAB_W && mouseY >= y && mouseY < y + TAB_H;
+        boolean h2 = mouseX >= x2 && mouseX < x2 + TAB_W && mouseY >= y && mouseY < y + TAB_H;
+
+        drawSingleTab(g, font, x1, y, Component.translatable("gui.lensouls.tab.reinforce"), !fusionActive, h1);
+        drawSingleTab(g, font, x2, y, Component.translatable("gui.lensouls.tab.fusion"), fusionActive, h2);
+    }
+
+    private static void drawSingleTab(GuiGraphics g, net.minecraft.client.gui.Font font,
+                                      int x, int y, Component label, boolean active, boolean hovered) {
+        g.fill(x, y, x + TAB_W, y + TAB_H, hovered ? MODULE_BG_HOVER : MODULE_BG);
+        g.renderOutline(x, y, TAB_W, TAB_H, active ? GREEN : (hovered ? BORDER_HOVER : BORDER));
+        if (active) {
+            g.fill(x + 1, y + TAB_H - 2, x + TAB_W - 1, y + TAB_H - 1, GREEN);
+        }
+        int tw = font.width(label);
+        g.drawString(font, label, x + (TAB_W - tw) / 2, y + (TAB_H - 8) / 2,
+                active ? TEXT : (hovered ? TEXT : TEXT_DIM), false);
+    }
+
+    private boolean isOverFusionTab(double mouseX, double mouseY) {
+        int x2 = this.layout.originX() + TAB_W + 4;
+        int y = this.layout.tabY();
+        return mouseX >= x2 && mouseX < x2 + TAB_W && mouseY >= y && mouseY < y + TAB_H;
     }
 
     /** 大方框：选中物品（放大居中）+ 右下角数量，未选中时显示提示文字。 */
@@ -552,6 +591,13 @@ public class ReinforceScreen extends Screen implements MenuAccess<ReinforceMenu>
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isOverFusionTab(mouseX, mouseY)) {
+            if (this.minecraft != null) {
+                if (this.searchBox != null) ReinforceClientPrefs.setLastSearch(this.searchBox.getValue());
+                this.minecraft.setScreen(new ElementFusionScreen(this, this.reinforceMenu));
+            }
+            return true;
+        }
         // 搜索框：左键聚焦，右键清空
         if (isOverSearchBox(mouseX, mouseY)) {
             if (button == 1) {

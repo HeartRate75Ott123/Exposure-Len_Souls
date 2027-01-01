@@ -1,0 +1,1508 @@
+{
+  "confluence:brain_of_cthulhu": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【克苏鲁之脑】追踪灵弹",
+      "§a追踪灵弹：消耗 160 精力，造成 1.15× 攻击面板的末影属性非物理伤害",
+      "§a闪避率 +6%，镜魂幻灵伤害 +12%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dodge_chance",
+        "amount": 0.06,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.9
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.06,
+    "barrage": {
+      "archetype": "HOMING_VOLLEY",
+      "chance": 0.14,
+      "stamina_cost": 160,
+      "icd_ticks": 16,
+      "damage_mult": 1.15,
+      "count": 3,
+      "spread_deg": 20,
+      "range": 18,
+      "element": "ender",
+      "status_effect": "minecraft:weakness",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 12860235,
+      "native_class": null
+    }
+  },
+  "confluence:deerclops": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【独眼巨鹿】延爆法阵",
+      "§a延爆法阵：消耗 165 精力，造成 1.25× 攻击面板的水属性非物理伤害",
+      "§a免疫冰冻伤害，持续伤害 +12%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [
+      "freeze"
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.06,
+    "barrage": {
+      "archetype": "GROUND_TELEGRAPH",
+      "chance": 0.14,
+      "stamina_cost": 165,
+      "icd_ticks": 18,
+      "damage_mult": 1.25,
+      "count": 3,
+      "spread_deg": 0,
+      "range": 18,
+      "element": "water",
+      "status_effect": "lensouls:suppress_water",
+      "status_duration": 100,
+      "status_amp": 0,
+      "color": 9364735,
+      "native_class": null
+    }
+  },
+  "confluence:duke_fishron": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【猪龙鱼公爵】雷雨云阵",
+      "§a雷雨云阵：消耗 240 精力，造成 1.55× 攻击面板的水属性非物理伤害",
+      "§a水下呼吸，最大精力 +250，每秒回复 30 精力"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:max_stamina_bonus",
+        "amount": 250.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 30.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.08,
+    "magic_bonus": 1.08,
+    "barrage": {
+      "archetype": "WEATHER_CLOUD",
+      "chance": 0.13,
+      "stamina_cost": 240,
+      "icd_ticks": 24,
+      "damage_mult": 1.55,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "water",
+      "status_effect": "lensouls:suppress_water",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 3065014,
+      "native_class": "FishronProjectile"
+    }
+  },
+  "confluence:eater_of_worlds": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【世界吞噬怪】扇形弹幕",
+      "§a扇形弹幕：消耗 155 精力，造成 1.10× 攻击面板的土属性非物理伤害",
+      "§a持续伤害 +15%，跳伤频率 +12%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dot_tick_rate",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.14,
+      "stamina_cost": 155,
+      "icd_ticks": 16,
+      "damage_mult": 1.1,
+      "count": 4,
+      "spread_deg": 14,
+      "range": 18,
+      "element": "earth",
+      "status_effect": "minecraft:poison",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 8014245,
+      "native_class": null
+    }
+  },
+  "confluence:eye_of_cthulhu": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【克苏鲁之眼】虚影突袭",
+      "§a虚影突袭：消耗 150 精力，造成 1.15× 攻击面板的末影属性非物理伤害",
+      "§a镜魂幻灵伤害 +12%，每秒额外回复 20 精力"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 20.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.06,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "SUMMON_STRIKE",
+      "chance": 0.14,
+      "stamina_cost": 150,
+      "icd_ticks": 16,
+      "damage_mult": 1.15,
+      "count": 2,
+      "spread_deg": 0,
+      "range": 20,
+      "element": "ender",
+      "status_effect": null,
+      "status_duration": 0,
+      "status_amp": 0,
+      "color": 14235733,
+      "native_class": null
+    }
+  },
+  "confluence:hill_of_flesh": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【血肉山】延爆法阵",
+      "§a延爆法阵：消耗 195 精力，造成 1.35× 攻击面板的火属性非物理伤害",
+      "§a韧性穿透 +12%，近战伤害 +8%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.12,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.35,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.9
+      }
+    ],
+    "melee_bonus": 1.08,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "GROUND_TELEGRAPH",
+      "chance": 0.13,
+      "stamina_cost": 195,
+      "icd_ticks": 20,
+      "damage_mult": 1.35,
+      "count": 3,
+      "spread_deg": 0,
+      "range": 18,
+      "element": "fire",
+      "status_effect": "minecraft:slowness",
+      "status_duration": 80,
+      "status_amp": 1,
+      "color": 12071474,
+      "native_class": null
+    }
+  },
+  "confluence:king_slime": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率释放【史莱姆王】扇形弹幕",
+      "§a扇形弹幕：消耗 120 精力，造成 0.95× 攻击面板的水属性非物理伤害",
+      "§a免疫摔落伤害，最大精力 +150"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:max_stamina_bonus",
+        "amount": 150.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.05,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.15,
+      "stamina_cost": 120,
+      "icd_ticks": 14,
+      "damage_mult": 0.95,
+      "count": 3,
+      "spread_deg": 18,
+      "range": 16,
+      "element": "water",
+      "status_effect": "minecraft:slowness",
+      "status_duration": 60,
+      "status_amp": 1,
+      "color": 3908853,
+      "native_class": null
+    }
+  },
+  "confluence:lunatic_cultist": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【拜月教邪教徒】环绕星环",
+      "§a环绕星环：消耗 230 精力，造成 1.55× 攻击面板的末影属性非物理伤害",
+      "§a魔法伤害 +12%，韧性穿透 +14%，幻灵伤害 +16%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.14,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.16,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.85
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.12,
+    "barrage": {
+      "archetype": "ORBITAL_RING",
+      "chance": 0.14,
+      "stamina_cost": 230,
+      "icd_ticks": 20,
+      "damage_mult": 1.55,
+      "count": 4,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 5155038,
+      "native_class": null
+    }
+  },
+  "confluence:plantera": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【世纪之花】追踪灵弹",
+      "§a追踪灵弹：消耗 210 精力，造成 1.45× 攻击面板的土属性非物理伤害",
+      "§a弹幕并发上限 +1，持续伤害 +18%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.18,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_slots",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.08,
+    "barrage": {
+      "archetype": "HOMING_VOLLEY",
+      "chance": 0.14,
+      "stamina_cost": 210,
+      "icd_ticks": 18,
+      "damage_mult": 1.45,
+      "count": 5,
+      "spread_deg": 18,
+      "range": 22,
+      "element": "earth",
+      "status_effect": "minecraft:poison",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 16740518,
+      "native_class": null
+    }
+  },
+  "confluence:queen_bee": {
+    "lines": [
+      "§a挥击/远程命中时 16% 概率释放【蜂王】追踪灵弹",
+      "§a追踪灵弹：消耗 130 精力，造成 0.90× 攻击面板的土属性非物理伤害",
+      "§a跳伤频率 +15%，每秒额外回复 25 精力"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_tick_rate",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:stamina_regen_bonus",
+        "amount": 25.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "HOMING_VOLLEY",
+      "chance": 0.16,
+      "stamina_cost": 130,
+      "icd_ticks": 12,
+      "damage_mult": 0.9,
+      "count": 4,
+      "spread_deg": 16,
+      "range": 18,
+      "element": "earth",
+      "status_effect": "minecraft:poison",
+      "status_duration": 80,
+      "status_amp": 1,
+      "color": 15120384,
+      "native_class": null
+    }
+  },
+  "confluence:queen_slime": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【史莱姆皇后】天坠轰击",
+      "§a天坠轰击：消耗 185 精力，造成 1.30× 攻击面板的末影属性非物理伤害",
+      "§a弹幕精力消耗 -10%，免疫摔落伤害"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_stamina_cost",
+        "amount": -0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.06,
+    "barrage": {
+      "archetype": "SKY_DROP",
+      "chance": 0.14,
+      "stamina_cost": 185,
+      "icd_ticks": 18,
+      "damage_mult": 1.3,
+      "count": 4,
+      "spread_deg": 0,
+      "range": 20,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 15763432,
+      "native_class": null
+    }
+  },
+  "confluence:retinazer": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【激光眼】贯穿射线",
+      "§a贯穿射线：消耗 190 精力，造成 1.35× 攻击面板的火属性非物理伤害",
+      "§a远程伤害 +8%，物理护甲穿透 +10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.1,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.08,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.14,
+      "stamina_cost": 190,
+      "icd_ticks": 18,
+      "damage_mult": 1.35,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 28,
+      "element": "fire",
+      "status_effect": "lensouls:suppress_fire",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 16724787,
+      "native_class": null
+    }
+  },
+  "confluence:skeletron": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【骷髅王】裂地冲击波",
+      "§a裂地冲击波：消耗 165 精力，造成 1.25× 攻击面板的土属性非物理伤害",
+      "§a切换技冷却 -10%，近战伤害 +6%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.06,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "SHOCKWAVE",
+      "chance": 0.14,
+      "stamina_cost": 165,
+      "icd_ticks": 18,
+      "damage_mult": 1.25,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 14,
+      "element": "earth",
+      "status_effect": "minecraft:weakness",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 13616564,
+      "native_class": null
+    }
+  },
+  "confluence:skeletron_prime": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【机械骷髅王】扇形弹幕",
+      "§a扇形弹幕：消耗 215 精力，造成 1.45× 攻击面板的火属性非物理伤害",
+      "§a切换技冷却 -12%，弹幕伤害 +10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.12,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.08,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.13,
+      "stamina_cost": 215,
+      "icd_ticks": 20,
+      "damage_mult": 1.45,
+      "count": 4,
+      "spread_deg": 15,
+      "range": 22,
+      "element": "fire",
+      "status_effect": "lensouls:suppress_fire",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 13226457,
+      "native_class": null
+    }
+  },
+  "confluence:spazmatism": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【魔焰眼】扇形弹幕",
+      "§a扇形弹幕：消耗 190 精力，造成 1.30× 攻击面板的土属性非物理伤害",
+      "§a近战伤害 +6%，持续伤害 +15%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.06,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.14,
+      "stamina_cost": 190,
+      "icd_ticks": 18,
+      "damage_mult": 1.3,
+      "count": 3,
+      "spread_deg": 12,
+      "range": 20,
+      "element": "earth",
+      "status_effect": "minecraft:poison",
+      "status_duration": 80,
+      "status_amp": 1,
+      "color": 4980555,
+      "native_class": null
+    }
+  },
+  "confluence:the_destroyer": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【毁灭者】贯穿射线",
+      "§a贯穿射线：消耗 210 精力，造成 1.45× 攻击面板的末影属性非物理伤害",
+      "§a全减伤 8%，韧性穿透 +10%",
+      "§a机兵高阶（S3）：构造体伤害 +18%，光点护盾上限 +14%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.1,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.18,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.92
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.06,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.13,
+      "stamina_cost": 210,
+      "icd_ticks": 20,
+      "damage_mult": 1.45,
+      "count": 2,
+      "spread_deg": 10,
+      "range": 26,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 15087942,
+      "native_class": null
+    }
+  },
+  "confluence:wall_of_flesh": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【血肉墙】贯穿射线",
+      "§a贯穿射线：消耗 195 精力，造成 1.35× 攻击面板的火属性非物理伤害",
+      "§a护甲穿透 +12%，最大生命 +4，火焰伤害减半"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.12,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": 4.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "fire",
+        "mult": 0.5
+      }
+    ],
+    "melee_bonus": 1.05,
+    "ranged_bonus": 1.05,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.13,
+      "stamina_cost": 195,
+      "icd_ticks": 20,
+      "damage_mult": 1.35,
+      "count": 2,
+      "spread_deg": 6,
+      "range": 24,
+      "element": "fire",
+      "status_effect": "lensouls:suppress_fire",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 14235704,
+      "native_class": null
+    }
+  },
+  "dog:devourer_head": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【神明吞噬者】滞留域场",
+      "§a滞留域场：消耗 280 精力，造成 1.85× 攻击面板的末影属性非物理伤害",
+      "§a终局弹幕：并发上限 +1、韧性穿透 +18%、持续伤害 +20%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_slots",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.18,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.2,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.88
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.1,
+    "barrage": {
+      "archetype": "WALL_FIELD",
+      "chance": 0.14,
+      "stamina_cost": 280,
+      "icd_ticks": 26,
+      "damage_mult": 1.85,
+      "count": 5,
+      "spread_deg": 12,
+      "range": 30,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 120,
+      "status_amp": 2,
+      "color": 10309341,
+      "native_class": "DogLaserVolleyEntity"
+    }
+  },
+  "harsh_encounters:deviser": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【构思者·德维瑟】天坠轰击",
+      "§a天坠轰击：消耗 230 精力，造成 1.55× 攻击面板的末影属性非物理伤害",
+      "§a切换技冷却 -15%，韧性穿透 +12%，全减伤 10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.12,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.9
+      }
+    ],
+    "melee_bonus": 1.06,
+    "ranged_bonus": 1.06,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "SKY_DROP",
+      "chance": 0.13,
+      "stamina_cost": 230,
+      "icd_ticks": 22,
+      "damage_mult": 1.55,
+      "count": 5,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 3835647,
+      "native_class": "ThundererSpearEntity"
+    }
+  },
+  "harsh_encounters:voltaic_storm_elemental": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【伏特风暴元素】贯穿射线",
+      "§a贯穿射线：消耗 195 精力，造成 1.40× 攻击面板的末影属性非物理伤害",
+      "§a远程伤害 +8%，护甲穿透 +10%，弹幕减耗 10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_stamina_cost",
+        "amount": -0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.1,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.08,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.14,
+      "stamina_cost": 195,
+      "icd_ticks": 18,
+      "damage_mult": 1.4,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 80,
+      "status_amp": 1,
+      "color": 6087142,
+      "native_class": "ThundererBeamEntity"
+    }
+  },
+  "netherman:azazel": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【阿撒泻勒】滞留域场",
+      "§a滞留域场：消耗 180 精力，造成 1.20× 攻击面板的火属性非物理伤害",
+      "§a镜魂幻灵伤害 +15%，持续伤害 +10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "fire",
+        "mult": 0.65
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "WALL_FIELD",
+      "chance": 0.14,
+      "stamina_cost": 180,
+      "icd_ticks": 18,
+      "damage_mult": 1.2,
+      "count": 5,
+      "spread_deg": 10,
+      "range": 16,
+      "element": "fire",
+      "status_effect": "lensouls:suppress_fire",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 12066084,
+      "native_class": "AzazelSpikesProjectileEntity"
+    }
+  },
+  "netherman:azazel_human": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率释放【阿撒泻勒·人形】贯穿射线",
+      "§a贯穿射线：消耗 220 精力，造成 1.50× 攻击面板的火属性非物理伤害",
+      "§a非物理韧性穿透 +12%，弹幕精力消耗 -8%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.12,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_stamina_cost",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.08,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.12,
+      "stamina_cost": 220,
+      "icd_ticks": 24,
+      "damage_mult": 1.5,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 26,
+      "element": "fire",
+      "status_effect": "lensouls:suppress_fire",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 16723533,
+      "native_class": "LaserEntity"
+    }
+  },
+  "radiation_zone_reborn:decayed_totem": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【腐衰图腾】扇形弹幕",
+      "§a扇形弹幕：消耗 150 精力，造成 1.15× 攻击面板的土属性非物理伤害",
+      "§a持续伤害 +14%，物理护甲穿透 +8%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.08,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.92
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.14,
+      "stamina_cost": 150,
+      "icd_ticks": 16,
+      "damage_mult": 1.15,
+      "count": 3,
+      "spread_deg": 12,
+      "range": 20,
+      "element": "earth",
+      "status_effect": "minecraft:wither",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 6669375,
+      "native_class": "DecayedTotemProjectileEntity"
+    }
+  },
+  "radiation_zone_reborn:sandstone_wither": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【砂岩凋灵】扇形弹幕",
+      "§a扇形弹幕：消耗 170 精力，造成 1.25× 攻击面板的土属性非物理伤害",
+      "§a双穿提升：护甲穿透 +12%、韧性穿透 +8%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.12,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:toughness_pen",
+        "amount": 0.08,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.6
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.14,
+      "stamina_cost": 170,
+      "icd_ticks": 18,
+      "damage_mult": 1.25,
+      "count": 3,
+      "spread_deg": 16,
+      "range": 22,
+      "element": "earth",
+      "status_effect": "lensouls:suppress_earth",
+      "status_duration": 100,
+      "status_amp": 0,
+      "color": 14267759,
+      "native_class": "RadianceCrystalProjectileEntity"
+    }
+  },
+  "radiation_zone_reborn:wastelands_tyrant": {
+    "lines": [
+      "§a挥击/远程命中时 13% 概率释放【荒原暴君】裂地冲击波",
+      "§a裂地冲击波：消耗 190 精力，造成 1.35× 攻击面板的火属性非物理伤害",
+      "§a近战伤害 +6%，弹幕伤害 +10%，移速 -6%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.06,
+        "op": "multiply_total"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.88
+      }
+    ],
+    "melee_bonus": 1.06,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "SHOCKWAVE",
+      "chance": 0.13,
+      "stamina_cost": 190,
+      "icd_ticks": 20,
+      "damage_mult": 1.35,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 12,
+      "element": "fire",
+      "status_effect": "minecraft:weakness",
+      "status_duration": 80,
+      "status_amp": 0,
+      "color": 15105570,
+      "native_class": null
+    }
+  },
+  "thedecay:black": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【布莱克·初代勇者】虚影突袭",
+      "§a虚影突袭：消耗 225 精力，造成 1.60× 攻击面板的末影属性非物理伤害",
+      "§a切换技冷却 -18%，护甲穿透 +14%，近战伤害 +12%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.18,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.14,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.88
+      }
+    ],
+    "melee_bonus": 1.12,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "SUMMON_STRIKE",
+      "chance": 0.14,
+      "stamina_cost": 225,
+      "icd_ticks": 20,
+      "damage_mult": 1.6,
+      "count": 3,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 12653087,
+      "native_class": "BloodSwordEntity"
+    }
+  },
+  "thedecay:luna": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率释放【露娜·月华】扇形弹幕",
+      "§a扇形弹幕：消耗 205 精力，造成 1.45× 攻击面板的水属性非物理伤害",
+      "§a弹幕并发上限 +1，弹幕精力消耗 -10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_slots",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_stamina_cost",
+        "amount": -0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.1,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.15,
+      "stamina_cost": 205,
+      "icd_ticks": 18,
+      "damage_mult": 1.45,
+      "count": 5,
+      "spread_deg": 14,
+      "range": 24,
+      "element": "water",
+      "status_effect": "lensouls:suppress_water",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 11066076,
+      "native_class": "LunaBulletPatterns"
+    }
+  },
+  "thedecay:mirror_of_rancor": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【怨毒之镜】环绕星环",
+      "§a环绕星环：消耗 200 精力，造成 1.40× 攻击面板的末影属性非物理伤害",
+      "§a镜魂幻灵伤害 +18%，闪避率 +8%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.18,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dodge_chance",
+        "amount": 0.08,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.08,
+    "barrage": {
+      "archetype": "ORBITAL_RING",
+      "chance": 0.14,
+      "stamina_cost": 200,
+      "icd_ticks": 20,
+      "damage_mult": 1.4,
+      "count": 3,
+      "spread_deg": 0,
+      "range": 22,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 11868062,
+      "native_class": null
+    }
+  },
+  "thedecay:sylvaneth": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【希尔瓦纳】贯穿射线",
+      "§a贯穿射线：消耗 185 精力，造成 1.40× 攻击面板的土属性非物理伤害",
+      "§a护甲穿透 +14%，幻灵伤害 +14%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.14,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:phantom_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [],
+    "melee_bonus": 1.08,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.0,
+    "barrage": {
+      "archetype": "BEAM_RAY",
+      "chance": 0.14,
+      "stamina_cost": 185,
+      "icd_ticks": 18,
+      "damage_mult": 1.4,
+      "count": 1,
+      "spread_deg": 0,
+      "range": 24,
+      "element": "earth",
+      "status_effect": "lensouls:suppress_earth",
+      "status_duration": 80,
+      "status_amp": 1,
+      "color": 14213852,
+      "native_class": "SylvanethSpear"
+    }
+  },
+  "thedecay:the_decay": {
+    "lines": [
+      "§a挥击/远程命中时 14% 概率释放【腐朽之主】扇形弹幕",
+      "§a扇形弹幕：消耗 195 精力，造成 1.35× 攻击面板的土属性非物理伤害",
+      "§a持续伤害 +18%，护甲穿透 +10%"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.18,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:armor_pen",
+        "amount": 0.1,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:barrage_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.5
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.06,
+    "barrage": {
+      "archetype": "PROJECTILE_FAN",
+      "chance": 0.14,
+      "stamina_cost": 195,
+      "icd_ticks": 18,
+      "damage_mult": 1.35,
+      "count": 5,
+      "spread_deg": 12,
+      "range": 22,
+      "element": "earth",
+      "status_effect": "minecraft:wither",
+      "status_duration": 100,
+      "status_amp": 1,
+      "color": 7289029,
+      "native_class": "ThornVolleyAttack"
+    }
+  },
+  "wrathofpaimon:paimon": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率释放【派蒙之怒】环绕星环",
+      "§a环绕星环：消耗 180 精力，造成 1.35× 攻击面板的末影属性非物理伤害",
+      "§a弹幕并发上限 +1，最大精力 +200"
+    ],
+    "hit_chance": -0.24,
+    "weak_slot_bonus": 0,
+    "potions": [],
+    "attributes": [
+      {
+        "attr": "lensouls:barrage_slots",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:max_stamina_bonus",
+        "amount": 200.0,
+        "op": "add"
+      }
+    ],
+    "immunities": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "melee_bonus": 1.0,
+    "ranged_bonus": 1.0,
+    "magic_bonus": 1.08,
+    "barrage": {
+      "archetype": "ORBITAL_RING",
+      "chance": 0.15,
+      "stamina_cost": 180,
+      "icd_ticks": 16,
+      "damage_mult": 1.35,
+      "count": 4,
+      "spread_deg": 0,
+      "range": 22,
+      "element": "ender",
+      "status_effect": "lensouls:suppress_ender",
+      "status_duration": 100,
+      "status_amp": 0,
+      "color": 16767334,
+      "native_class": "ImperialHaloBarrageHandler"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.mindworld;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.plumejade.lensouls.LenSouls;
@@ -17,7 +18,7 @@ import java.util.TreeMap;
  * 一切唯心结构分类数据包加载器。
  * <p>
  * 路径：{@code data/<namespace>/lensouls/mindworld_structures/*.json}。
- * 首版正式目录留空（待汇流精简收口后填入结构名单），默认仅以 {@code minecraft:} 作为无玩家覆盖时的放行基线。
+ * 同时支持单条对象格式与批量 {@code {"entries": [...]}} 格式。
  */
 public class MindWorldStructureLoader extends SimpleJsonResourceReloadListener {
 
@@ -42,14 +43,39 @@ public class MindWorldStructureLoader extends SimpleJsonResourceReloadListener {
                 continue;
             }
             JsonObject obj = e.getValue().getAsJsonObject();
-            String structureId = obj.has("structure_id") ? obj.get("structure_id").getAsString() : e.getKey().toString();
-            String categoryId = obj.has("category") ? obj.get("category").getAsString() : "";
-            String requiredStage = obj.has("required_stage") ? obj.get("required_stage").getAsString() : "";
-            boolean baselineAllow = obj.has("baseline_allow") && obj.get("baseline_allow").getAsBoolean();
-            String structureSetId = obj.has("structure_set") ? obj.get("structure_set").getAsString() : "";
-            map.put(structureId, new StructureCategoryEntry(structureId, categoryId, requiredStage, baselineAllow, structureSetId));
+            if (obj.has("entries") && obj.get("entries").isJsonArray()) {
+                JsonArray arr = obj.getAsJsonArray("entries");
+                for (JsonElement elem : arr) {
+                    if (elem != null && elem.isJsonObject()) {
+                        putEntry(map, elem.getAsJsonObject(), null);
+                    }
+                }
+            } else {
+                putEntry(map, obj, e.getKey().toString());
+            }
         }
         MindWorldManager.setRegistry(new StructureCategoryRegistry(map, Set.of("minecraft")));
         LenSouls.LOGGER.info("[MindWorld] 已加载 {} 条结构分类定义（总开关={}）", map.size(), MindWorldFeatureGate.isEnabled());
+    }
+
+    private static void putEntry(Map<String, StructureCategoryEntry> map, JsonObject obj, String fallbackId) {
+        String structureId = obj.has("structure_id") && !obj.get("structure_id").isJsonNull()
+                ? obj.get("structure_id").getAsString()
+                : fallbackId;
+        if (structureId == null || structureId.isBlank()) {
+            return;
+        }
+        String categoryId = obj.has("category") && !obj.get("category").isJsonNull()
+                ? obj.get("category").getAsString()
+                : "";
+        String requiredStage = obj.has("required_stage") && !obj.get("required_stage").isJsonNull()
+                ? obj.get("required_stage").getAsString()
+                : "";
+        boolean baselineAllow = obj.has("baseline_allow") && !obj.get("baseline_allow").isJsonNull()
+                && obj.get("baseline_allow").getAsBoolean();
+        String structureSetId = obj.has("structure_set") && !obj.get("structure_set").isJsonNull()
+                ? obj.get("structure_set").getAsString()
+                : "";
+        map.put(structureId, new StructureCategoryEntry(structureId, categoryId, requiredStage, baselineAllow, structureSetId));
     }
 }

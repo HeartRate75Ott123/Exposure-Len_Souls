@@ -804,11 +804,23 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
 
     @Override
     public void setHealth(float health) {
-        if (level() instanceof ServerLevel sl && health < getHealth() && getPhase() == 1
-                && health <= phase2FloorHp() && StunPauseHelper.isStunPaused(this)) {
-            super.setHealth(phase2FloorHp());
-            triggerPhase2Transition(sl);
-            return;
+        if (level() instanceof ServerLevel sl && health < getHealth()) {
+            if (isPhaseTransitionInvulnerable()) {
+                return;
+            }
+            if (getPhase() == 1) {
+                float floorHp = phase2FloorHp();
+                if (health <= floorHp && StunPauseHelper.isStunPaused(this)) {
+                    super.setHealth(floorHp);
+                    triggerPhase2Transition(sl);
+                    return;
+                }
+                if (health < floorHp) {
+                    super.setHealth(floorHp);
+                    triggerPhase2Transition(sl);
+                    return;
+                }
+            }
         }
         super.setHealth(health);
     }
@@ -871,6 +883,12 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        if (isPhaseTransitionInvulnerable()) return true;
+        return super.isInvulnerableTo(source);
+    }
+
+    @Override
     public void knockback(double strength, double x, double z) {
         if (isPhaseTransitionInvulnerable()) return;
         super.knockback(strength, x, z);
@@ -881,15 +899,14 @@ public class Level2StaffBossEntity extends Monster implements GeoEntity {
         if (isPhaseTransitionInvulnerable()) return false;
         float finalAmt = vulnerableTicks > 0 ? amount * 1.25F : amount;
         if (!level().isClientSide && level() instanceof ServerLevel sl
-                && getPhase() == 1
-                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                && getPhase() == 1) {
             float threshold = phase2FloorHp();
             if (this.getHealth() - finalAmt <= threshold) {
                 float capped = Math.max(0.0F, this.getHealth() - threshold);
                 if (capped > 0.01F) {
                     super.hurt(source, capped);
                 }
-                this.setHealth(threshold);
+                super.setHealth(threshold);
                 triggerPhase2Transition(sl);
                 return true;
             }

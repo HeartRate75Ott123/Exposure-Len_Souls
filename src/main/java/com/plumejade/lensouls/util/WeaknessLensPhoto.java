@@ -406,7 +406,10 @@ public final class WeaknessLensPhoto {
      * 在那两处只把 {@link #inspect} 的结果读一次再就地取 max（与这里同一算法）。
      */
     public static int getActivityLevel(ItemStack weapon, ResourceLocation itemId, ElementDamage element) {
-        int base = itemId == null ? 0 : ItemElementActivityLoader.getLevel(itemId, element);
+        int base = ItemElementActivityLoader.getLevel(weapon, element);
+        if (base <= 0 && itemId != null && !ItemElementActivityLoader.isElementDrained(weapon)) {
+            base = ItemElementActivityLoader.getLevel(itemId, element);
+        }
         int photo = getPhotoActivityLevel(weapon, element);
         return Math.max(base, photo);
     }

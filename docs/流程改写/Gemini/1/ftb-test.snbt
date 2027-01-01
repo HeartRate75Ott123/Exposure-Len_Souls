@@ -1,0 +1,86 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "ftb-test"
+	group: ""
+	icon: {
+		id: "exposure_polaroid:instant_camera"
+	}
+	id: "6A11000100000001"
+	images: [ ]
+	order_index: 6
+	quest_enhance_decorative_lines: [ ]
+	quest_enhance_hidden_dependency_lines: [ ]
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["287DBE9558648D8F"]
+			icon: {
+				id: "minecraft:filled_map"
+			}
+			id: "6A11000100000003"
+			quest_enhance_disable_scroll_paging: false
+			size: 1.5d
+			tasks: [{
+				id: "6A11000100000004"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6A11000100000003"]
+			icon: {
+				id: "minecraft:compass"
+			}
+			id: "6A11000100000005"
+			quest_enhance_disable_scroll_paging: false
+			size: 1.0d
+			tasks: [{
+				id: "6A11000100000006"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"287DBE9558648D8F"
+				"29D294EAA7C52F3B"
+			]
+			icon: {
+				id: "hooked:wood_hook"
+			}
+			id: "6A11000100000007"
+			quest_enhance_disable_scroll_paging: false
+			size: 1.5d
+			tasks: [{
+				advancement: "lensouls:flow/king_wish1"
+				criterion: "delivered"
+				id: "6A11000100000008"
+				type: "advancement"
+			}]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6A11000100000007"]
+			icon: {
+				id: "hooked:wood_hook"
+			}
+			id: "6A11000100000009"
+			quest_enhance_disable_scroll_paging: false
+			size: 1.0d
+			tasks: [{
+				id: "6A1100010000000A"
+				item: {
+					count: 1
+					id: "hooked:wood_hook"
+				}
+				type: "item"
+			}]
+			x: 5.0d
+			y: 0.0d
+		}
+	]
+}

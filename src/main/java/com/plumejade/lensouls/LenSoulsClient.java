@@ -3,6 +3,8 @@ package com.plumejade.lensouls;
 import com.plumejade.lensouls.client.screen.ScreenShakeApplier;
 import com.plumejade.lensouls.client.render.BossPhantomRenderer;
 import com.plumejade.lensouls.client.tabs.PhotoTabRegistry;
+import com.plumejade.lensouls.combat.xuyushi.XuYuShiData;
+import com.plumejade.lensouls.item.ModItems;
 import com.plumejade.lensouls.entity.ModEntities;
 import com.plumejade.lensouls.effect.ElementInfusionEffect;
 import com.plumejade.lensouls.effect.FilterEffect;
@@ -12,6 +14,7 @@ import com.plumejade.lensouls.gui.ModMenus;
 import com.plumejade.lensouls.gui.PhotoGuiScreen;
 import com.plumejade.lensouls.gui.SoulSelectOverlay;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.network.chat.Component;
@@ -21,6 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -58,6 +62,7 @@ public class LenSoulsClient {
 
         // 注册到 Mod 事件总线
         modEventBus.addListener(LenSoulsClient::registerScreens);
+        modEventBus.addListener(LenSoulsClient::registerItemProperties);
         modEventBus.addListener(LenSoulsClient::registerClientExtensions);
         modEventBus.addListener(LenSoulsClient::registerEntityRenderers);
         // ---- 季沧癸·海洋族冒险家·扭曲 ----
@@ -66,13 +71,20 @@ public class LenSoulsClient {
         com.plumejade.lensouls.wenjing.client.WenJingClientEvents.init(modEventBus);
         // ---- N公司2级员工：「镜像迷宫」客户端 + 故障血条着色器 ----
         com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.init(modEventBus);
+        // ---- 底片先生：暗力维度雾效、占位实体渲染与背包左下角负能量 HUD（Batch 0）----
+        com.plumejade.lensouls.negative.client.NegativeClientEvents.init(modEventBus);
         modEventBus.addListener(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay::registerShader);
         modEventBus.addListener(LenSoulsClient::registerLayerDefinitions);
         modEventBus.addListener(LenSoulsClient::registerLayers);
         modEventBus.addListener(LenSoulsClient::registerShaders);
         // 羽毛界面的圆角（SDF）shader：显式注册并打日志（自动订阅失败是静默的）
         com.plumejade.lensouls.client.feather.FeatherShaders.register(modEventBus);
-        com.plumejade.lensouls.client.menu.WandererShaders.register(modEventBus);
+        // 「虚与实」配置界面动态面板着色器
+        com.plumejade.lensouls.combat.xuyushi.XuYuShiShaders.register(modEventBus);
+        // 教学维度天空/雾效与星格着色器
+        modEventBus.addListener(com.plumejade.lensouls.training.client.TrainingDimensionEffects::register);
+        modEventBus.addListener(com.plumejade.lensouls.training.client.TrainingArenaRenderer::registerShaders);
+        // UI 大修暂静默：com.plumejade.lensouls.client.menu.WandererShaders.register(modEventBus);
         modEventBus.addListener(LenSoulsClient::registerParticleProviders);
         modEventBus.addListener(LenSoulsClient::registerItemDecorations);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
@@ -92,6 +104,8 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.fx.ScreenFxManager.class);
         // 世界空间特效统一入口（AFTER_LEVEL：Iris 光影下自定义着色器也能正常显示）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.fx.WorldFxPass.class);
+        // 「虚与实 / 浪人剑技」第一人称手部动作与迅击 FOV 控制器
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.vfx.CombatHandAnimator.class);
         // 屏幕抖动（削韧反馈）：抖相机角度，走 ViewportEvent.ComputeCameraAngles
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.fx.CameraShake::onComputeCameraAngles);
         // 断线清理客户端特效缓存
@@ -105,6 +119,8 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.ElementAuraRenderer.clear();
             com.plumejade.lensouls.client.fx.ElementGpuParticles.clear();
             com.plumejade.lensouls.client.fx.SoulBladeTrailRenderer.clear();
+            com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.clear();
+            com.plumejade.lensouls.combat.vfx.CombatHandAnimator.clear();
             com.plumejade.lensouls.client.fx.ClientSoulDotCache.clear();
             com.plumejade.lensouls.client.fx.SoulDotTargetRenderer.clear();
             com.plumejade.lensouls.client.fx.TimeStopEntityRenderer.clear();
@@ -134,10 +150,17 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
             com.plumejade.lensouls.client.VirtualHandCache.clear();
             com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.reset();
+            com.plumejade.lensouls.combat.origin.ClientOriginCache.clear();
+            com.plumejade.lensouls.combat.ronin.client.RoninClientHud.clear();
+            com.plumejade.lensouls.training.client.TrainingHudOverlay.clear();
+            com.plumejade.lensouls.negative.client.NegativeClientEvents.reset();
         });
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
         // 特化版实体信息显示区 HUD（方案 A：折角战术玻璃 + 液态血条 + 4 元素着色器 + 两栏药水滚动）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.ronin.client.RoninClientHud.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.client.TrainingArenaRenderer.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.client.TrainingHudOverlay.class);
         // 汇流来世（Confluence）客户端 HUD 精简层：仅在检测到 confluence 时注册
         if (net.neoforged.fml.ModList.get().isLoaded("confluence")) {
             NeoForge.EVENT_BUS.register(com.plumejade.lensouls.compat.confluence.ConfluenceClientCompat.class);
@@ -213,6 +236,15 @@ public class LenSoulsClient {
         com.plumejade.lensouls.client.tabs.FeatherTabRegistry.register();
     }
 
+    private static void registerItemProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.XU_YU_SHI.get(),
+                ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xu_yu_shi_blue"),
+                (stack, level, entity, seed) -> {
+                    var root = XuYuShiData.readRoot(stack);
+                    return root != null && root.getBoolean(XuYuShiData.KEY_BLUE_BODY) ? 1.0F : 0.0F;
+                }));
+    }
+
     /** 注册菜单界面到 RegisterMenuScreensEvent */
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.CONVERTER.get(), ConverterScreen::new);
@@ -223,6 +255,8 @@ public class LenSoulsClient {
         event.register(ModMenus.FEATHER.get(), com.plumejade.lensouls.client.feather.FeatherScreen::new);
         event.register(ModMenus.PHOTO_GALLERY.get(),
                 com.plumejade.lensouls.client.photogallery.PhotoGalleryScreen::new);
+        event.register(ModMenus.XU_YU_SHI.get(),
+                com.plumejade.lensouls.combat.xuyushi.XuYuShiScreen::new);
     }
 
     /**

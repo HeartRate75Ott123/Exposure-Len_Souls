@@ -1,0 +1,324 @@
+{
+  "ronin_steel_stance": {
+    "name": "锻铁试剑",
+    "tiers": [
+      {
+        "effects": [
+          "ronin_stance_cost:-0.12",
+          "ronin_charge_speed:0.10"
+        ]
+      }
+    ]
+  },
+  "ronin_power_strike": {
+    "name": "重锋破势",
+    "tiers": [
+      {
+        "effects": [
+          "ronin_perfect_mult:0.22",
+          "ronin_charge_speed:0.16",
+          "armor_pen:0.10"
+        ]
+      }
+    ]
+  },
+  "ronin_swift_gale": {
+    "name": "疾风拔刀",
+    "tiers": [
+      {
+        "effects": [
+          "ronin_speed_damage:0.22",
+          "stamina_regen_bonus:25",
+          "ronin_stance_cost:-0.12"
+        ]
+      }
+    ]
+  },
+  "ronin_blade_sovereign": {
+    "name": "剑魄极境",
+    "tiers": [
+      {
+        "effects": [
+          "ronin_perfect_mult:0.28",
+          "ronin_speed_damage:0.25",
+          "ronin_stance_cost:-0.18",
+          "armor_pen:0.15"
+        ]
+      }
+    ]
+  },
+  "xuyushi_first_mirror": {
+    "name": "虚实初映",
+    "tiers": [
+      {
+        "effects": [
+          "switch_cooldown:-0.12",
+          "switch_parry_bonus:0.15"
+        ]
+      }
+    ]
+  },
+  "xuyushi_crimson_edge": {
+    "name": "赤槽断空",
+    "tiers": [
+      {
+        "effects": [
+          "switch_skill_damage:0.25",
+          "switch_red_duration:0.25",
+          "barrage_mutator:switch_salvo"
+        ]
+      }
+    ]
+  },
+  "xuyushi_azure_ward": {
+    "name": "青槽明镜",
+    "tiers": [
+      {
+        "effects": [
+          "switch_parry_bonus:0.25",
+          "switch_cooldown:-0.12",
+          "barrage_mutator:counter_riposte"
+        ]
+      }
+    ]
+  },
+  "xuyushi_dual_eclipse": {
+    "name": "虚实双蚀",
+    "tiers": [
+      {
+        "effects": [
+          "switch_skill_damage:0.32",
+          "switch_red_duration:0.28",
+          "switch_parry_bonus:0.25",
+          "barrage_mutator:switch_salvo",
+          "barrage_mutator:counter_riposte"
+        ]
+      }
+    ]
+  },
+  "iron_powder_primer": {
+    "name": "黑火药整备",
+    "tiers": [
+      {
+        "effects": [
+          "irons_artifice:reload_speed_multiplier:0.18",
+          "irons_artifice:camera_recoil_multiplier:-0.18",
+          "irons_artifice:spread:-0.15"
+        ]
+      }
+    ]
+  },
+  "iron_pierce_marksman": {
+    "name": "穿甲神射",
+    "tiers": [
+      {
+        "effects": [
+          "irons_artifice:piercing:1:add",
+          "irons_artifice:bullet_speed:0.22",
+          "irons_artifice:damage:0.18"
+        ]
+      }
+    ]
+  },
+  "iron_ricochet_salvo": {
+    "name": "跳弹蜂簇",
+    "tiers": [
+      {
+        "effects": [
+          "irons_artifice:ricochet:1:add",
+          "irons_artifice:seeking:0.25",
+          "irons_artifice:projectile_count:1:add"
+        ]
+      }
+    ]
+  },
+  "iron_siphon_magazine": {
+    "name": "汲血省弹",
+    "tiers": [
+      {
+        "effects": [
+          "irons_artifice:leech:1:add",
+          "irons_artifice:ammo_consume_chance:-0.18",
+          "irons_artifice:reload_speed_multiplier:0.15"
+        ]
+      }
+    ]
+  },
+  "iron_clockwork_overdrive": {
+    "name": "发条全自动协议",
+    "tiers": [
+      {
+        "effects": [
+          "irons_artifice:force_auto_fire:1:add",
+          "irons_artifice:piercing:2:add",
+          "irons_artifice:projectile_count:1:add",
+          "irons_artifice:damage:0.22",
+          "irons_artifice:camera_recoil_multiplier:0.15"
+        ]
+      }
+    ]
+  },
+  "dgun_phase_cell": {
+    "name": "次元充能匣",
+    "tiers": [
+      {
+        "effects": [
+          "dg_ammo_regen:0.18",
+          "dg_fire_rate:-0.10"
+        ]
+      }
+    ]
+  },
+  "dgun_rapid_stream": {
+    "name": "量子连射流",
+    "tiers": [
+      {
+        "effects": [
+          "dg_fire_rate:-0.18",
+          "dg_ammo_regen:0.28"
+        ]
+      }
+    ]
+  },
+  "dgun_heavy_capacitor": {
+    "name": "重蓄穿界炮",
+    "tiers": [
+      {
+        "effects": [
+          "dg_damage:0.25",
+          "armor_pen:0.12"
+        ]
+      }
+    ]
+  },
+  "dgun_tachyon_apex": {
+    "name": "快子终律",
+    "tiers": [
+      {
+        "effects": [
+          "dg_damage:0.32",
+          "dg_fire_rate:-0.20",
+          "dg_ammo_regen:0.32",
+          "toughness_pen:0.15"
+        ]
+      }
+    ]
+  },
+  "gy_echo_drone": {
+    "name": "回响僚机",
+    "tiers": [
+      {
+        "effects": [
+          "gy_construct_damage:0.15",
+          "gy_shield_cooldown:-0.12"
+        ]
+      }
+    ]
+  },
+  "gy_probe_assault": {
+    "name": "侦测强攻阵",
+    "tiers": [
+      {
+        "effects": [
+          "gy_construct_damage:0.28",
+          "gy_shield_cooldown:-0.10"
+        ]
+      }
+    ]
+  },
+  "gy_aegis_bastion": {
+    "name": "银岩光盾壁",
+    "tiers": [
+      {
+        "effects": [
+          "gy_shield_capacity:0.28",
+          "gy_shield_cooldown:-0.18",
+          "armor:0.10"
+        ]
+      }
+    ]
+  },
+  "dot_early_cinder": {
+    "name": "蚀骨余烬",
+    "tiers": [
+      {
+        "effects": [
+          "dot_damage:0.15",
+          "dot_tick_rate:0.12"
+        ]
+      }
+    ]
+  },
+  "barrage_early_spark": {
+    "name": "轻影散射",
+    "tiers": [
+      {
+        "effects": [
+          "stamina_regen_bonus:20",
+          "barrage_stamina_cost:-0.12",
+          "barrage_damage:0.10"
+        ]
+      }
+    ]
+  },
+  "phantom_early_echo": {
+    "name": "镜魂初唤",
+    "tiers": [
+      {
+        "effects": [
+          "phantom_cooldown:-0.10",
+          "phantom_duration:0.15"
+        ]
+      }
+    ]
+  },
+  "phantom_rapid_burst": {
+    "name": "速召核爆",
+    "tiers": [
+      {
+        "effects": [
+          "phantom_aoe_mult:0.20",
+          "phantom_taunt:100",
+          "phantom_cooldown:-0.12"
+        ]
+      }
+    ]
+  },
+  "phantom_twin_pact": {
+    "name": "人灵共斗",
+    "tiers": [
+      {
+        "effects": [
+          "phantom_damage:0.20",
+          "phantom_owner_dmg:0.15",
+          "phantom_hit_cdr:1.0"
+        ]
+      }
+    ]
+  },
+  "phantom_legion_command": {
+    "name": "双王统御",
+    "tiers": [
+      {
+        "effects": [
+          "phantom_max_active:1",
+          "phantom_elem_bonus:1",
+          "phantom_duration:0.20"
+        ]
+      }
+    ]
+  },
+  "phantom_apex_resonance": {
+    "name": "同源觉醒",
+    "tiers": [
+      {
+        "effects": [
+          "phantom_phase2_sync",
+          "phantom_max_active:2",
+          "phantom_elem_bonus:2",
+          "phantom_aoe_mult:0.30"
+        ]
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@
     "tiers": [
       {
         "effects": [
-          "dot_mult:ender:3.5",
+          "dot_mult:ender:2.2",
           "barrage_trigger:1"
         ]
       }
@@ -105,7 +105,8 @@
     "tiers": [
       {
         "effects": [
-          "env:water_breath",
+          "barrage_mutator:ricochet",
+          "barrage_stamina_cost:-0.15",
           "dot_mult:water:2.5",
           "barrage_trigger:1"
         ]
@@ -117,7 +118,8 @@
     "tiers": [
       {
         "effects": [
-          "env:water_breath",
+          "barrage_mutator:ricochet",
+          "barrage_stamina_cost:-0.15",
           "dot_mult:water:1.8"
         ]
       }
@@ -151,7 +153,8 @@
     "tiers": [
       {
         "effects": [
-          "dmg_mod:boss_barrage:4.0",
+          "dmg_mod:boss_barrage:1.45",
+          "barrage_mutator:overcharge",
           "barrage_trigger:1",
           "barrage_dmg:1.5"
         ]

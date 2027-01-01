@@ -54,10 +54,11 @@ public final class WorldFxPass {
         boolean core = ToughnessCoreRenderer.wantsRender();
         boolean aura = ElementAuraRenderer.prepare(mc, event.getCamera().getPosition(), dt);
         boolean blades = SoulBladeTrailRenderer.wantsRender();
+        boolean combatArts = com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.wantsRender();
         boolean dots = SoulDotTargetRenderer.wantsRender();
         boolean freeze = TimeStopEntityRenderer.wantsRender();
         boolean sparks = ElementGpuParticles.wantsRender();
-        if (!warp && !tether && !bursts && !soulSever && !weaknessFocus && !opticalFilter && !staff && !core && !aura && !blades && !dots && !freeze && !sparks) return;
+        if (!warp && !tether && !bursts && !soulSever && !weaknessFocus && !opticalFilter && !staff && !core && !aura && !blades && !combatArts && !dots && !freeze && !sparks) return;
 
         Vec3 camera = event.getCamera().getPosition();
         Matrix4f identity = new Matrix4f();
@@ -93,6 +94,7 @@ public final class WorldFxPass {
                 if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt, event.getFrustum());
                 if (dots) SoulDotTargetRenderer.render(mc, camera, identity, time, dt);
                 if (blades) SoulBladeTrailRenderer.render(mc, camera, identity, time, dt);
+                if (combatArts) com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.render(mc, camera, identity, time, dt);
                 if (bursts) WorldFxBursts.render(mc, camera, identity, time, dt);
                 if (soulSever) SoulSeverRenderer.render(mc, camera, identity, time, dt);
                 if (weaknessFocus) WeaknessFocusRenderer.render(mc, camera, identity, time, dt);

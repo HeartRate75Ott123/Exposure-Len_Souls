@@ -50,13 +50,49 @@ public class PhotoSetEffects {
     private static final String ONHIT = "lensouls:set_onhit";
     private static final String DEATH = "lensouls:set_death";
 
-    private static final Map<UUID, Set<ResourceLocation>> APPLIED = new ConcurrentHashMap<>();
+    private static final Map<UUID, Map<ResourceLocation, Holder<Attribute>>> APPLIED = new ConcurrentHashMap<>();
 
     private static final ResourceLocation ID_MAXHP = ResourceLocation.fromNamespaceAndPath("lensouls", "set_maxhp");
     private static final ResourceLocation ID_SPEED = ResourceLocation.fromNamespaceAndPath("lensouls", "set_speed");
     private static final ResourceLocation ID_ARMOR = ResourceLocation.fromNamespaceAndPath("lensouls", "set_armor");
     private static final ResourceLocation ID_KB = ResourceLocation.fromNamespaceAndPath("lensouls", "set_kb");
     private static final ResourceLocation ID_DODGE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dodge");
+    private static final ResourceLocation ID_ARMOR_PEN = ResourceLocation.fromNamespaceAndPath("lensouls", "set_armor_pen");
+    private static final ResourceLocation ID_TOUGH_PEN = ResourceLocation.fromNamespaceAndPath("lensouls", "set_tough_pen");
+    private static final ResourceLocation ID_BARRAGE_SLOTS = ResourceLocation.fromNamespaceAndPath("lensouls", "set_barrage_slots");
+    private static final ResourceLocation ID_BARRAGE_COST = ResourceLocation.fromNamespaceAndPath("lensouls", "set_barrage_cost");
+    private static final ResourceLocation ID_BARRAGE_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_barrage_dmg");
+    private static final ResourceLocation ID_DOT_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dot_dmg");
+    private static final ResourceLocation ID_DOT_RATE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dot_rate");
+    private static final ResourceLocation ID_PHANTOM_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_dmg");
+    private static final ResourceLocation ID_SWITCH_CD = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_cd");
+    private static final ResourceLocation ID_MAX_STAMINA = ResourceLocation.fromNamespaceAndPath("lensouls", "set_max_stamina");
+    private static final ResourceLocation ID_STAMINA_REGEN = ResourceLocation.fromNamespaceAndPath("lensouls", "set_stamina_regen");
+    private static final ResourceLocation ID_RONIN_CHARGE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_ronin_charge");
+    private static final ResourceLocation ID_RONIN_PERFECT = ResourceLocation.fromNamespaceAndPath("lensouls", "set_ronin_perfect");
+    private static final ResourceLocation ID_RONIN_SPEED_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_ronin_speed_dmg");
+    private static final ResourceLocation ID_RONIN_STANCE_COST = ResourceLocation.fromNamespaceAndPath("lensouls", "set_ronin_stance_cost");
+    private static final ResourceLocation ID_GY_CONSTRUCT_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_gy_construct_dmg");
+    private static final ResourceLocation ID_GY_SHIELD_CAP = ResourceLocation.fromNamespaceAndPath("lensouls", "set_gy_shield_cap");
+    private static final ResourceLocation ID_GY_SHIELD_CD = ResourceLocation.fromNamespaceAndPath("lensouls", "set_gy_shield_cd");
+    private static final ResourceLocation ID_PHANTOM_DUR = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_dur");
+    private static final ResourceLocation ID_PHANTOM_CD = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_cd");
+    private static final ResourceLocation ID_PHANTOM_MAX_ACTIVE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_max_active");
+    private static final ResourceLocation ID_PHANTOM_AOE_MULT = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_aoe_mult");
+    private static final ResourceLocation ID_PHANTOM_ELEM_BONUS = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_elem_bonus");
+    private static final Map<UUID, Long> PHANTOM_CDR_LAST_TICK = new ConcurrentHashMap<>();
+    private static final ResourceLocation ID_SWITCH_SKILL_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_skill_dmg");
+    private static final ResourceLocation ID_SWITCH_RED_DUR = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_red_dur");
+    private static final ResourceLocation ID_SWITCH_PARRY = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_parry");
+    private static final ResourceLocation ID_DG_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dg_dmg");
+    private static final ResourceLocation ID_DG_FIRE_RATE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dg_fire_rate");
+    private static final ResourceLocation ID_DG_AMMO_REGEN = ResourceLocation.fromNamespaceAndPath("lensouls", "set_dg_ammo_regen");
+
+    private static final Set<String> IRON_DEFAULT_ADD_VALUE_PATHS = Set.of(
+            "projectile_count", "piercing", "ricochet", "leech", "force_auto_fire", "breaks_blocks"
+    );
+
+    private record DynamicAttrKey(ResourceLocation attrId, AttributeModifier.Operation op) {}
     /**
      * 移速「乘区」修饰符：与 {@link #ID_SPEED}（ADD_MULTIPLIED_BASE，与其它 base 加成同池相加）分离，
      * 走 ADD_MULTIPLIED_TOTAL，从而与速度药水等所有加成相乘，形成独立的乘法层。
@@ -72,7 +108,36 @@ public class PhotoSetEffects {
             net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
             net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
             net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
-            com.plumejade.lensouls.attribute.ModAttributes.DODGE_CHANCE);
+            com.plumejade.lensouls.attribute.ModAttributes.DODGE_CHANCE,
+            com.plumejade.lensouls.attribute.ModAttributes.ARMOR_PEN,
+            com.plumejade.lensouls.attribute.ModAttributes.TOUGHNESS_PEN,
+            com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_SLOTS,
+            com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_STAMINA_COST,
+            com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.DOT_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.DOT_TICK_RATE,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.SWITCH_COOLDOWN,
+            com.plumejade.lensouls.attribute.ModAttributes.MAX_STAMINA_BONUS,
+            com.plumejade.lensouls.attribute.ModAttributes.STAMINA_REGEN_BONUS,
+            com.plumejade.lensouls.attribute.ModAttributes.RONIN_CHARGE_SPEED,
+            com.plumejade.lensouls.attribute.ModAttributes.RONIN_PERFECT_MULT,
+            com.plumejade.lensouls.attribute.ModAttributes.RONIN_SPEED_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.RONIN_STANCE_COST,
+            com.plumejade.lensouls.attribute.ModAttributes.GY_CONSTRUCT_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.GY_SHIELD_CAPACITY,
+            com.plumejade.lensouls.attribute.ModAttributes.GY_SHIELD_COOLDOWN,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_DURATION,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_COOLDOWN,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_MAX_ACTIVE,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_AOE_MULT,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_ELEM_BONUS,
+            com.plumejade.lensouls.attribute.ModAttributes.SWITCH_SKILL_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.SWITCH_RED_DURATION,
+            com.plumejade.lensouls.attribute.ModAttributes.SWITCH_PARRY_BONUS,
+            com.plumejade.lensouls.attribute.ModAttributes.DG_DAMAGE,
+            com.plumejade.lensouls.attribute.ModAttributes.DG_FIRE_RATE,
+            com.plumejade.lensouls.attribute.ModAttributes.DG_AMMO_REGEN);
 
     /** 缓存结构（参照 L2Artifacts：重算仅在装备变动时发生，不在每 tick 重解析） */
     private record ElementActivity(ElementDamage el, int lvl) {}
@@ -220,6 +285,7 @@ public class PhotoSetEffects {
         PLAN_CACHE.remove(uuid);
         APPLIED.remove(uuid);
         LAST_PLAN_EMPTY.remove(uuid);
+        PHANTOM_CDR_LAST_TICK.remove(uuid);
         com.plumejade.lensouls.handler.ElementActivityMath.clearSetBonus(uuid);
     }
 
@@ -281,8 +347,20 @@ public class PhotoSetEffects {
         if (!empty) {
             LAST_PLAN_EMPTY.remove(pid);
         }
-        Set<ResourceLocation> desired = empty ? Set.of() : new HashSet<>();
+        Map<ResourceLocation, Holder<Attribute>> desired = empty ? Map.of() : new HashMap<>();
         double maxhp = 0, speed = 0, armor = 0, kb = 0, dodge = 0;
+        double armorPen = 0, toughPen = 0, barrageSlots = 0, barrageCost = 0, barrageDmgAttr = 0;
+        double dotDmgAttr = 0, dotRateAttr = 0, phantomDmgAttr = 0, switchCdAttr = 0;
+        double maxStaminaBonus = 0, staminaRegenBonus = 0;
+        double roninCharge = 0, roninPerfect = 0, roninSpeedDmg = 0, roninStanceCost = 0;
+        double gyConstructDmg = 0, gyShieldCap = 0, gyShieldCd = 0;
+        double phantomDur = 0, phantomCd = 0;
+        double phantomMaxActive = 0, phantomAoeMult = 0, phantomElemBonus = 0;
+        double switchSkillDmg = 0, switchRedDur = 0, switchParry = 0;
+        double dgDmg = 0, dgFireRate = 0, dgAmmoRegen = 0;
+        Map<DynamicAttrKey, Double> dynamicAttrs = empty ? Map.of() : new LinkedHashMap<>();
+        Set<String> mutators = empty ? Set.of() : new LinkedHashSet<>();
+        Set<String> waivedEntities = empty ? Set.of() : new LinkedHashSet<>();
         List<ElementActivity> elems = empty ? List.of() : new ArrayList<>();
         Set<String> envs = empty ? Set.of() : new HashSet<>();
         int deathCharges = 0, deathCd = 0;
@@ -357,6 +435,67 @@ public class PhotoSetEffects {
                         }
                         case "barrage_trigger" -> flags.putInt("barrage_trigger", Math.max(flags.getInt("barrage_trigger"), rule.fields().integer(1)));
                         case "barrage_dmg" -> flags.putFloat("barrage_dmg", Math.max(flags.getFloat("barrage_dmg"), rule.fields().scalar(1)));
+                        case "barrage_mutator" -> { if (p.length >= 2) mutators.add(p[1]); }
+                        case "waive_drawback" -> { if (p.length >= 2) waivedEntities.add(inner.substring(inner.indexOf(':') + 1)); }
+                        case "armor_pen" -> armorPen += rule.fields().decimal(1);
+                        case "toughness_pen" -> toughPen += rule.fields().decimal(1);
+                        case "barrage_slots" -> barrageSlots += rule.fields().decimal(1);
+                        case "barrage_stamina_cost" -> barrageCost += rule.fields().decimal(1);
+                        case "barrage_damage" -> barrageDmgAttr += rule.fields().decimal(1);
+                        case "dot_damage" -> dotDmgAttr += rule.fields().decimal(1);
+                        case "dot_tick_rate" -> dotRateAttr += rule.fields().decimal(1);
+                        case "phantom_damage" -> phantomDmgAttr += rule.fields().decimal(1);
+                        case "switch_cooldown" -> switchCdAttr += rule.fields().decimal(1);
+                        case "max_stamina_bonus" -> maxStaminaBonus += rule.fields().decimal(1);
+                        case "stamina_regen_bonus" -> staminaRegenBonus += rule.fields().decimal(1);
+                        case "ronin_charge_speed" -> roninCharge += rule.fields().decimal(1);
+                        case "ronin_perfect_mult" -> roninPerfect += rule.fields().decimal(1);
+                        case "ronin_speed_damage" -> roninSpeedDmg += rule.fields().decimal(1);
+                        case "ronin_stance_cost" -> roninStanceCost += rule.fields().decimal(1);
+                        case "gy_construct_damage" -> gyConstructDmg += rule.fields().decimal(1);
+                        case "gy_shield_capacity" -> gyShieldCap += rule.fields().decimal(1);
+                        case "gy_shield_cooldown" -> gyShieldCd += rule.fields().decimal(1);
+                        case "phantom_duration" -> phantomDur += rule.fields().decimal(1);
+                        case "phantom_cooldown" -> phantomCd += rule.fields().decimal(1);
+                        case "phantom_max_active" -> phantomMaxActive += rule.fields().decimal(1);
+                        case "phantom_aoe_mult" -> phantomAoeMult += rule.fields().decimal(1);
+                        case "phantom_elem_bonus" -> phantomElemBonus += rule.fields().decimal(1);
+                        case "phantom_owner_dmg" -> {
+                            float raw = rule.fields().scalar(1);
+                            float bonus = raw > 1.0f ? raw / 100.0f : raw;
+                            flags.putFloat("phantom_owner_dmg", flags.getFloat("phantom_owner_dmg") + bonus);
+                        }
+                        case "phantom_hit_cdr" -> flags.putFloat("phantom_hit_cdr",
+                                Math.max(flags.getFloat("phantom_hit_cdr"), rule.fields().scalar(1)));
+                        case "phantom_taunt" -> flags.putInt("phantom_taunt",
+                                Math.max(flags.getInt("phantom_taunt"), rule.fields().integer(1)));
+                        case "phantom_phase2_sync" -> flags.putBoolean("phantom_phase2_sync", true);
+                        case "switch_skill_damage" -> switchSkillDmg += rule.fields().decimal(1);
+                        case "switch_red_duration" -> switchRedDur += rule.fields().decimal(1);
+                        case "switch_parry_bonus" -> switchParry += rule.fields().decimal(1);
+                        case "dg_damage" -> dgDmg += rule.fields().decimal(1);
+                        case "dg_fire_rate" -> dgFireRate += rule.fields().decimal(1);
+                        case "dg_ammo_regen" -> dgAmmoRegen += rule.fields().decimal(1);
+                        case "attr" -> {
+                            if (p.length >= 4) {
+                                ResourceLocation aid = ResourceLocation.tryParse(p[1] + ":" + p[2]);
+                                if (aid != null) {
+                                    double amt = rule.fields().decimal(3);
+                                    AttributeModifier.Operation op = parseDynamicOp(aid, p.length >= 5 ? p[4] : null);
+                                    dynamicAttrs.merge(new DynamicAttrKey(aid, op), amt, Double::sum);
+                                }
+                            }
+                        }
+                        case "irons_artifice" -> {
+                            if (p.length >= 3) {
+                                ResourceLocation aid = ResourceLocation.tryParse("irons_artifice:" + p[1]);
+                                if (aid != null) {
+                                    double amt = rule.fields().decimal(2);
+                                    AttributeModifier.Operation op = parseDynamicOp(aid, p.length >= 4 ? p[3] : null);
+                                    dynamicAttrs.merge(new DynamicAttrKey(aid, op), amt, Double::sum);
+                                }
+                            }
+                        }
                         default -> LenSouls.LOGGER.warn("[PhotoSet] 套装定义含未知效果类型 '{}': {}", p[0], inner);
                     }
                 } catch (Exception ex) {
@@ -383,6 +522,47 @@ public class PhotoSetEffects {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, desired);
         applyAttr(player, net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, ID_KB, kb, AttributeModifier.Operation.ADD_VALUE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DODGE_CHANCE, ID_DODGE, dodge, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.ARMOR_PEN, ID_ARMOR_PEN, armorPen, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.TOUGHNESS_PEN, ID_TOUGH_PEN, toughPen, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_SLOTS, ID_BARRAGE_SLOTS, barrageSlots, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_STAMINA_COST, ID_BARRAGE_COST, barrageCost, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.BARRAGE_DAMAGE, ID_BARRAGE_DMG, barrageDmgAttr, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DOT_DAMAGE, ID_DOT_DMG, dotDmgAttr, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DOT_TICK_RATE, ID_DOT_RATE, dotRateAttr, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_DAMAGE, ID_PHANTOM_DMG, phantomDmgAttr, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_COOLDOWN, ID_SWITCH_CD, switchCdAttr, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.MAX_STAMINA_BONUS, ID_MAX_STAMINA, maxStaminaBonus, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.STAMINA_REGEN_BONUS, ID_STAMINA_REGEN, staminaRegenBonus, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.RONIN_CHARGE_SPEED, ID_RONIN_CHARGE, roninCharge, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.RONIN_PERFECT_MULT, ID_RONIN_PERFECT, roninPerfect, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.RONIN_SPEED_DAMAGE, ID_RONIN_SPEED_DMG, roninSpeedDmg, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.RONIN_STANCE_COST, ID_RONIN_STANCE_COST, roninStanceCost, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.GY_CONSTRUCT_DAMAGE, ID_GY_CONSTRUCT_DMG, gyConstructDmg, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.GY_SHIELD_CAPACITY, ID_GY_SHIELD_CAP, gyShieldCap, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.GY_SHIELD_COOLDOWN, ID_GY_SHIELD_CD, gyShieldCd, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_DURATION, ID_PHANTOM_DUR, phantomDur, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_COOLDOWN, ID_PHANTOM_CD, phantomCd, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_MAX_ACTIVE, ID_PHANTOM_MAX_ACTIVE, phantomMaxActive, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_AOE_MULT, ID_PHANTOM_AOE_MULT, phantomAoeMult, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_ELEM_BONUS, ID_PHANTOM_ELEM_BONUS, phantomElemBonus, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_SKILL_DAMAGE, ID_SWITCH_SKILL_DMG, switchSkillDmg, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_RED_DURATION, ID_SWITCH_RED_DUR, switchRedDur, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_PARRY_BONUS, ID_SWITCH_PARRY, switchParry, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DG_DAMAGE, ID_DG_DMG, dgDmg, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DG_FIRE_RATE, ID_DG_FIRE_RATE, dgFireRate, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.DG_AMMO_REGEN, ID_DG_AMMO_REGEN, dgAmmoRegen, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
+        // 动态第三方/通用属性（如 irons_artifice:*）：缺失模组时静默跳过
+        for (Map.Entry<DynamicAttrKey, Double> e : dynamicAttrs.entrySet()) {
+            double val = e.getValue();
+            if (val == 0.0) continue;
+            DynamicAttrKey key = e.getKey();
+            var holderOpt = BuiltInRegistries.ATTRIBUTE.getHolder(key.attrId());
+            if (holderOpt.isEmpty()) continue;
+            ResourceLocation modId = ResourceLocation.fromNamespaceAndPath("lensouls",
+                    "set_dyn_" + key.attrId().getNamespace() + "_" + key.attrId().getPath()
+                            + "_" + key.op().getSerializedName());
+            applyAttr(player, holderOpt.get(), modId, val, key.op(), desired);
+        }
         // 移速乘区：amount = 乘数 - 1（x1.7 → +70% 的乘法层）
         applyAttr(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, ID_SPEED_MULT,
                 speedMult - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, desired);
@@ -431,6 +611,16 @@ public class PhotoSetEffects {
             }
         }
         flags.put("convert", conv);
+        if (!mutators.isEmpty()) {
+            ListTag mutTag = new ListTag();
+            for (String m : mutators) mutTag.add(StringTag.valueOf(m));
+            flags.put("mutators", mutTag);
+        }
+        if (!waivedEntities.isEmpty()) {
+            ListTag wTag = new ListTag();
+            for (String w : waivedEntities) wTag.add(StringTag.valueOf(w));
+            flags.put("waived", wTag);
+        }
         player.getPersistentData().put(FLAGS, flags);
 
         CompoundTag onhit = new CompoundTag();
@@ -487,8 +677,23 @@ public class PhotoSetEffects {
         }
     }
 
+    private static AttributeModifier.Operation parseDynamicOp(ResourceLocation attrId, String opStr) {
+        if (opStr != null && !opStr.isEmpty()) {
+            return switch (opStr.toLowerCase(Locale.ROOT)) {
+                case "add", "add_value" -> AttributeModifier.Operation.ADD_VALUE;
+                case "multiply_total", "add_multiplied_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+                default -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+            };
+        }
+        if ("irons_artifice".equals(attrId.getNamespace())
+                && IRON_DEFAULT_ADD_VALUE_PATHS.contains(attrId.getPath())) {
+            return AttributeModifier.Operation.ADD_VALUE;
+        }
+        return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+    }
+
     private static void applyAttr(Player player, Holder<Attribute> attr, ResourceLocation id, double value,
-                                   AttributeModifier.Operation op, Set<ResourceLocation> desired) {
+                                   AttributeModifier.Operation op, Map<ResourceLocation, Holder<Attribute>> desired) {
         if (value == 0) return;
         AttributeInstance ai = player.getAttribute(attr);
         if (ai == null) return;
@@ -496,18 +701,16 @@ public class PhotoSetEffects {
         if (current == null || current.operation() != op || Double.compare(current.amount(), value) != 0) {
             ai.addOrUpdateTransientModifier(new AttributeModifier(id, value, op));
         }
-        desired.add(id);
+        desired.put(id, attr);
     }
 
-    private static void reconcile(Player player, Set<ResourceLocation> desired) {
-        Set<ResourceLocation> prev = APPLIED.getOrDefault(player.getUUID(), Set.of());
+    private static void reconcile(Player player, Map<ResourceLocation, Holder<Attribute>> desired) {
+        Map<ResourceLocation, Holder<Attribute>> prev = APPLIED.getOrDefault(player.getUUID(), Map.of());
         if (!prev.isEmpty()) {
-            for (ResourceLocation id : prev) {
-                if (!desired.contains(id)) {
-                    for (Holder<Attribute> a : SET_ATTRS) {
-                        AttributeInstance ai = player.getAttribute(a);
-                        if (ai != null) ai.removeModifier(id);
-                    }
+            for (Map.Entry<ResourceLocation, Holder<Attribute>> entry : prev.entrySet()) {
+                if (!desired.containsKey(entry.getKey())) {
+                    AttributeInstance ai = player.getAttribute(entry.getValue());
+                    if (ai != null) ai.removeModifier(entry.getKey());
                 }
             }
         }
@@ -544,20 +747,104 @@ public class PhotoSetEffects {
         }
     }
 
+    /** 玩家是否激活 {@code phantom_phase2_sync}（同源二阶段觉醒）。 */
+    public static boolean hasPhantomPhase2Sync(ServerPlayer player) {
+        return player != null && player.getPersistentData().getCompound(FLAGS).getBoolean("phantom_phase2_sync");
+    }
+
+    /** 玩家当前的 {@code phantom_taunt} 嘲讽持续 tick（0=未激活）。 */
+    public static int getPhantomTauntTicks(ServerPlayer player) {
+        return player != null ? player.getPersistentData().getCompound(FLAGS).getInt("phantom_taunt") : 0;
+    }
+
+    private static void applyPhantomHitCdr(ServerPlayer player, LivingEntity target) {
+        CompoundTag flags = player.getPersistentData().getCompound(FLAGS);
+        float cdrSec = flags.getFloat("phantom_hit_cdr");
+        if (cdrSec <= 0f) return;
+        long now = player.level().getGameTime();
+        Long last = PHANTOM_CDR_LAST_TICK.get(player.getUUID());
+        if (last != null && now - last < 20L) return;
+        if (!com.plumejade.lensouls.entity.BossPhantomManager.getInstance()
+                .isAnyPhantomTargeting(player.getUUID(), target)) {
+            return;
+        }
+        PHANTOM_CDR_LAST_TICK.put(player.getUUID(), now);
+        long reduceTicks = Math.max(1L, Math.round(cdrSec * 20.0));
+        com.plumejade.lensouls.timer.TimerService.getInstance()
+                .reducePrefix(player.getUUID(), "soul_item_", reduceTicks);
+        // 同步缩减背包镜魂物品与转换器中的持久化冷却
+        reduceSoulStackCooldowns(player, reduceTicks, now);
+    }
+
+    private static void reduceSoulStackCooldowns(ServerPlayer player, long reduceTicks, long now) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.isEmpty() || !(st.getItem() instanceof com.plumejade.lensouls.item.LensoulItem)) continue;
+            var cdComp = st.get(com.plumejade.lensouls.component.ModDataComponents.SOUL_COOLDOWN.get());
+            if (cdComp != null && cdComp.remainingTicks(now) > 0) {
+                long nextEnd = Math.max(now, cdComp.endTime() - reduceTicks);
+                st.set(com.plumejade.lensouls.component.ModDataComponents.SOUL_COOLDOWN.get(),
+                        new com.plumejade.lensouls.component.SoulCooldownData(nextEnd, cdComp.duration()));
+            }
+            var custom = st.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (custom != null) {
+                CompoundTag tag = custom.copyTag();
+                if (tag.contains("SoulCooldownEnd")) {
+                    long end = tag.getLong("SoulCooldownEnd");
+                    if (end > now) {
+                        tag.putLong("SoulCooldownEnd", Math.max(now, end - reduceTicks));
+                        st.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.of(tag));
+                    }
+                }
+            }
+        }
+        ItemStack converter = com.plumejade.lensouls.gui.ModMenus.findConverter(player);
+        if (!converter.isEmpty()) {
+            var custom = converter.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (custom != null) {
+                CompoundTag tag = custom.copyTag();
+                if (tag.contains("SoulCooldowns", Tag.TAG_COMPOUND)) {
+                    CompoundTag cds = tag.getCompound("SoulCooldowns");
+                    boolean changed = false;
+                    for (String k : cds.getAllKeys()) {
+                        CompoundTag entry = cds.getCompound(k);
+                        long end = entry.getLong("end");
+                        if (end > now) {
+                            entry.putLong("end", Math.max(now, end - reduceTicks));
+                            cds.put(k, entry);
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        tag.put("SoulCooldowns", cds);
+                        converter.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                                net.minecraft.world.item.component.CustomData.of(tag));
+                    }
+                }
+            }
+        }
+    }
+
     // ========== 伤害事件 ==========
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide()) return;
 
-        // ── 玩家造成伤害 ──
-        if (event.getSource().getEntity() instanceof ServerPlayer player) {
+        // ── 玩家造成伤害（排除幻灵直接攻击/入场冲击波） ──
+        if (event.getSource().getEntity() instanceof ServerPlayer player
+                && !com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomSource(event.getSource().getDirectEntity())) {
             LivingEntity target = event.getEntity();
+            boolean isRanged = com.plumejade.lensouls.damage.RangedAttackHelper.isRanged(event.getSource());
+            float procCoeff = com.plumejade.lensouls.combat.ProcCoefficientHelper.compute(player, isRanged);
             GearCache cache = gearCache(player);
             cache.resolveElements();
-            applyGenericSuppress(player, target, cache.suppression);
-            applySetOnHit(player, target);
+            applyGenericSuppress(player, target, cache.suppression, procCoeff);
+            applySetOnHit(player, target, procCoeff);
             applySetDealtDamage(player, target, event);
+            applyPhantomHitCdr(player, target);
         }
 
         // ── 玩家受到伤害 ──
@@ -566,12 +853,13 @@ public class PhotoSetEffects {
         }
     }
 
-    /** 通用元素抑制（组件驱动）：按去重装备实体统计各元素等级，玩家攻击时每种元素独立 3% 平行掷骰施加抑制 */
+    /** 通用元素抑制（组件驱动）：按去重装备实体统计各元素等级，玩家攻击时每种元素独立 3% × Proc 归一化概率施加抑制 */
     private static void applyGenericSuppress(ServerPlayer player, LivingEntity target,
-                                             Map<ElementDamage, Integer> levels) {
+                                             Map<ElementDamage, Integer> levels, float procCoeff) {
         if (levels.isEmpty()) return;
+        float chance = Math.min(1.0f, 0.03f * procCoeff);
         for (Map.Entry<ElementDamage, Integer> e : levels.entrySet()) {
-            if (player.level().random.nextFloat() >= 0.03f) continue;
+            if (player.level().random.nextFloat() >= chance) continue;
             Holder<MobEffect> sup = switch (e.getKey()) {
                 case FIRE -> ModEffects.SUPPRESS_FIRE;
                 case WATER -> ModEffects.SUPPRESS_WATER;
@@ -589,7 +877,7 @@ public class PhotoSetEffects {
         }
     }
 
-    private static void applySetOnHit(ServerPlayer player, LivingEntity target) {
+    private static void applySetOnHit(ServerPlayer player, LivingEntity target, float procCoeff) {
         CompoundTag onhit = player.getPersistentData().getCompound(ONHIT);
         if (!onhit.contains("list", Tag.TAG_LIST)) return;
         ListTag list = onhit.getList("list", Tag.TAG_STRING);
@@ -602,7 +890,7 @@ public class PhotoSetEffects {
             String[] p = fields.tokens;
             if (p.length < 1) continue;
             if ("on_hit_effect".equals(p[0]) && p.length >= 5) {
-                float prob = fields.scalar(2);
+                float prob = Math.min(1.0f, fields.scalar(2) * procCoeff);
                 if (player.level().random.nextFloat() >= prob) continue;
                 Holder<MobEffect> effect = onHitEffect(p[1]);
                 if (effect == null) continue;
@@ -610,7 +898,7 @@ public class PhotoSetEffects {
                 int amp = fields.integer(4);
                 target.addEffect(new MobEffectInstance(effect, dur, amp, false, false, true));
             } else if ("on_hit_suppress".equals(p[0]) && p.length >= 4) {
-                float prob = fields.scalar(2);
+                float prob = Math.min(1.0f, fields.scalar(2) * procCoeff);
                 if (player.level().random.nextFloat() >= prob) continue;
                 ElementDamage el = ElementDamage.byName(p[1]);
                 Holder<MobEffect> sup = switch (el) {
@@ -645,6 +933,13 @@ public class PhotoSetEffects {
 
     private static void applySetDealtDamage(ServerPlayer player, LivingEntity target, LivingDamageEvent.Pre event) {
         CompoundTag flags = player.getPersistentData().getCompound(FLAGS);
+
+        // 人灵合击：场上有自家幻灵存活时，召唤者自身伤害加成
+        float ownerBonus = flags.getFloat("phantom_owner_dmg");
+        if (ownerBonus > 0f && com.plumejade.lensouls.entity.BossPhantomManager.getInstance()
+                .countActiveForPlayer(player.getUUID()) > 0) {
+            event.setNewDamage(event.getNewDamage() * (1.0f + ownerBonus));
+        }
 
         // 转化类：转化后限时增伤（独立根键，不与每 tick 重写的 FLAGS 冲突）
         var pd = player.getPersistentData();
@@ -752,24 +1047,17 @@ public class PhotoSetEffects {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var inst = event.getEffectInstance();
         if (inst == null) return;
         String effectId = BuiltInRegistries.MOB_EFFECT.getKey(inst.getEffect().value()).toString();
         CompoundTag flags = player.getPersistentData().getCompound(FLAGS);
-        if (flags.getBoolean("immune_poison") && effectId.equals("minecraft:poison")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        } else if (flags.getBoolean("immune_wither") && effectId.equals("minecraft:wither")) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
+        // 零冲突铁律 1：优先判定 convert_eff 转化，再判免疫，确保转化永不被自身免疫吞掉
         if (flags.contains("convert", Tag.TAG_LIST)) {
             ListTag conv = flags.getList("convert", Tag.TAG_STRING);
             for (int i = 0; i < conv.size(); i++) {
-                // 格式：from|to|heal|dmgMult|seconds（to 可为空）
                 String row = conv.getString(i);
                 if (!row.startsWith(effectId) || row.indexOf('|') != effectId.length()) continue;
                 String[] kv = row.split("\\|", -1);
@@ -777,21 +1065,15 @@ public class PhotoSetEffects {
 
                 event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
 
-                // 1) 转化为增益效果
                 Holder<MobEffect> to = convEffect(kv[1]);
                 if (to != null) {
                     player.addEffect(new MobEffectInstance(to, inst.getDuration(), inst.getAmplifier(),
                             inst.isAmbient(), inst.isVisible(), inst.showIcon()));
                 }
-
-                // 2) 转化时回血
                 try {
                     double heal = Double.parseDouble(kv[2]);
                     if (heal > 0) player.heal((float) heal);
-                } catch (NumberFormatException ignored) {
-                }
-
-                // 3) 转化时限时增伤（7~30 秒，+20%~40%）
+                } catch (NumberFormatException ignored) {}
                 try {
                     double mult = Double.parseDouble(kv[3]);
                     int seconds = Integer.parseInt(kv[4]);
@@ -800,10 +1082,16 @@ public class PhotoSetEffects {
                         pd.putFloat(CONVERT_DMG_MULT, (float) mult);
                         pd.putLong(CONVERT_DMG_UNTIL, player.level().getGameTime() + seconds * 20L);
                     }
-                } catch (NumberFormatException ignored) {
-                }
-                break;
+                } catch (NumberFormatException ignored) {}
+                return;
             }
+        }
+        if (flags.getBoolean("immune_poison") && effectId.equals("minecraft:poison")) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            return;
+        } else if (flags.getBoolean("immune_wither") && effectId.equals("minecraft:wither")) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            return;
         }
     }
 

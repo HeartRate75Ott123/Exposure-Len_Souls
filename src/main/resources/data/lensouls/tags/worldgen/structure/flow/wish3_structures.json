@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:monument",
+    "minecraft:mansion",
+    "minecraft:ancient_city",
+    "minecraft:trial_chambers",
+    "minecraft:pillager_outpost",
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lensouls:item/len_souls/radiation_zone_reborn/wastelands_tyrant"
+  }
+}

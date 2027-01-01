@@ -1,0 +1,242 @@
+{
+  "copy_soul_ftb_refs": [
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "37E0EF9549A8D764",
+      "task_id": "6A5560E66DCEDACC",
+      "count": 40,
+      "kind": "task",
+      "quest_title": "能力球抽奖"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "3CAC721BFF4F5038",
+      "task_id": "782B380124A2ED1F",
+      "count": 1,
+      "kind": "task",
+      "quest_title": "&a刷怪蛋"
+    },
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "571DCF6A6B17D809",
+      "task_id": "425B273E70B54846",
+      "count": 2,
+      "kind": "task",
+      "quest_title": "&b稀有僵尸强敌刷怪蛋"
+    },
+    {
+      "chapter_id": "5B3CCEF0023D1D1C",
+      "quest_id": "26805D89F7C0632B",
+      "task_id": "3D804D1A9D2BE5FE",
+      "count": 1,
+      "kind": "task",
+      "quest_title": ""
+    }
+  ],
+  "copy_soul_ftb_chapters": [
+    "3F8AFC959BA37B48",
+    "5B3CCEF0023D1D1C"
+  ],
+  "photo_slot_commands": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "command": "/curios add photograph @s 3",
+      "count": 3
+    },
+    {
+      "quest_id": "42956B508EE275BC",
+      "title": "",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "command": "/curios add photograph @s 3",
+      "count": 3
+    },
+    {
+      "quest_id": "783C1488853B6423",
+      "title": "黄粱一梦",
+      "command": "/curios add photograph @s 1",
+      "count": 1
+    }
+  ],
+  "photo_slot_total": 9,
+  "lens_tier_sources": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "object_id": "lensouls:lens_tier_2",
+      "quantity": 1
+    },
+    {
+      "quest_id": "02F9142B19D8A0C8",
+      "title": "",
+      "object_id": "lensouls:lens_tier_1",
+      "quantity": 1
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "object_id": "lensouls:lens_tier_3",
+      "quantity": 1
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "object_id": "lensouls:lens_tier_4",
+      "quantity": 1
+    }
+  ],
+  "id_drift": {
+    "confluence_slime_hook_lang": [
+      "\"entity.confluence.slime_hook\": \"史莱姆钩\",",
+      "\"item.confluence.slime_hook\": \"史莱姆钩\","
+    ],
+    "plume_summoner_terra_entity": [
+      "instance/global_packs\\required_data\\photo_wanderer\\data\\plume_summoner\\summon_limits\\bosses.json:93:\"terra_entity:king_slime\": 1,",
+      "instance/global_packs\\required_data\\photo_wanderer\\data\\plume_summoner\\summon_limits\\bosses.json:94:\"terra_entity:eye_of_cthulhu\": 1,"
+    ],
+    "blackey_paths": [
+      "data/thedecay/dimension/silverblood_heart.json",
+      "data/thedecay/dimension_type/silverblood_heart.json",
+      "data/thedecay/structure/ancient_citadel/citadel.nbt",
+      "data/thedecay/structure/mirror_rift/rift.nbt",
+      "data/thedecay/structure/silverblood_ruins/ruins.nbt",
+      "data/thedecay/worldgen/structure/silverblood_ruins.json"
+    ],
+    "confluence_purge_whitelist": {
+      "slime_hook": false,
+      "slime_crown": true,
+      "gel": true,
+      "gold_crown": true,
+      "platinum_crown": false,
+      "ruby": true
+    },
+    "ftb_dwarf_refs": 0
+  },
+  "nested_jar_count": 19,
+  "dynamic_scripts": [
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 99,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 191,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/confluence_slimming.js",
+      "line": 200,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 17,
+      "text": "ServerEvents.tags('item', event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 32,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/crystal_forging.js",
+      "line": 41,
+      "text": "ServerEvents.modifyRecipeResult('crystal_forging', event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 2,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 18,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 83,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/loot_modifications.js",
+      "line": 177,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/recipes.js",
+      "line": 3,
+      "text": "ServerEvents.recipes(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 51,
+      "text": "LootJS.lootTables(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 90,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 181,
+      "text": "EntityEvents.drops(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 211,
+      "text": "LootJS.modifiers(event => {"
+    },
+    {
+      "path": "instance/kubejs/server_scripts/terra_curio_acquisition.js",
+      "line": 220,
+      "text": "LootJS.lootTables(event => {"
+    }
+  ],
+  "text_links_total": 84,
+  "text_links_cross_chapter": 55,
+  "text_links_same_chapter": 29,
+  "text_links_missing_target": 0,
+  "cross_chapter_dependencies": [
+    {
+      "chapter_id": "3F8AFC959BA37B48",
+      "quest_id": "071CA657F08ED71D",
+      "prerequisite": "34D6E99F8FB360FA"
+    }
+  ],
+  "old_optional_boss": {
+    "quest_id": "62A638DEFBA0A1D4",
+    "title": "&d奇怪的咔嚓声（可选Boss）",
+    "is_terminal_ancestor": true
+  },
+  "stage_proofs": [
+    {
+      "quest_id": "02E0979C9B6A9B07",
+      "title": "阶段1完成证明",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "34D6E99F8FB360FA",
+      "title": "阶段2完成证明",
+      "is_terminal_ancestor": true
+    },
+    {
+      "quest_id": "5EB314BE7B53E192",
+      "title": "阶段3完成证明",
+      "is_terminal_ancestor": true
+    }
+  ]
+}

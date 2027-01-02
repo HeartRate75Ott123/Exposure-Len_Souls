@@ -1,0 +1,29 @@
+# twilight_bullet - 暮色森林 (twilightforest)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #2f9c82
+# B = #1d695b
+# C = #54cca8
+# D = #8cf0d4
+# E = #1b2a54
+# F = #3c5ea6
+# G = #29427d
+# H = #fff282
+# I = #f2be24
+# J = #ba7d0c
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

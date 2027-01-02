@@ -146,6 +146,13 @@ public final class TrainingArenaRenderer {
         Matrix4f inverse = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix()).invert();
         shader.safeGetUniform("TgInverseViewProjection").set(inverse);
         shader.safeGetUniform("TgEye").set((float) eye.x, (float) eye.y, (float) eye.z);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            Vec3 pp = mc.player.getPosition(partial).subtract(center);
+            shader.safeGetUniform("TgPlayer").set((float) pp.x, (float) pp.z);
+        } else {
+            shader.safeGetUniform("TgPlayer").set(0f, 0f);
+        }
         shader.safeGetUniform("TgRadius").set(TrainingDimension.ARENA_RADIUS);
         shader.safeGetUniform("TgTime").set((float) seconds);
         var shadow = shader.safeGetUniform("TgShadow");

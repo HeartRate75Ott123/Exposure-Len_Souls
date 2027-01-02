@@ -23,12 +23,12 @@
     "4": {
       "normal": { "min_hp": 600, "min_atk": 60, "min_armor": 68, "min_toughness": 46 },
       "elite":  { "min_hp": 1080, "min_atk": 81, "min_armor": 82, "min_toughness": 55 },
-      "boss":   { "min_hp": 1500000, "min_atk": 85, "min_armor": 80, "min_toughness": 54, "target_ttk_seconds": 210 }
+      "boss":   { "min_hp": 350000, "min_atk": 85, "min_armor": 80, "min_toughness": 54, "target_ttk_seconds": 210 }
     },
     "5": {
       "normal": { "min_hp": 1000, "min_atk": 90, "min_armor": 92, "min_toughness": 64 },
       "elite":  { "min_hp": 1800, "min_atk": 122, "min_armor": 110, "min_toughness": 77 },
-      "boss":   { "min_hp": 5000000, "min_atk": 120, "min_armor": 105, "min_toughness": 72, "target_ttk_seconds": 250 }
+      "boss":   { "min_hp": 850000, "min_atk": 120, "min_armor": 105, "min_toughness": 72, "target_ttk_seconds": 250 }
     }
   }
 }

@@ -206,10 +206,6 @@ public class Config {
                     "Special value \"all\" excludes every entity by default (whitelist entries then re-include).",
                     "Example: \"minecraft:iron_golem\" (Iron Golem excluded); \"all\" (everything excluded except whitelist)")
             .defineListAllowEmpty("toughnessBlacklist", java.util.List.of(
-                    "block_factorys_bosses:kraken",
-                    "block_factorys_bosses:underworld_knight",
-                    "block_factorys_bosses:sandworm",
-                    "block_factorys_bosses:infernal_dragon",
                     "twilightforest:lich",
                     "twilightforest:knight_phantom",
                     "twilightforest:ur_ghast",

@@ -418,6 +418,11 @@ public class PhotoSetRegistry {
                 case "phantom_hit_cdr" -> "集火自家幻灵目标时，所有冷却中镜魂缩减 " + p[1] + " 秒（内置冷却 1 秒）";
                 case "phantom_taunt" -> "幻灵入场 " + String.format(java.util.Locale.ROOT, "%.1f", Integer.parseInt(p[1]) / 20.0) + " 秒内强制嘲讽周围非首领敌怪（16 格）";
                 case "phantom_phase2_sync" -> "同源二阶段觉醒：佩戴同源 Boss 照片时直接以二阶段降临（无二阶段则驻场 +20%、入场冲击 +25%）";
+                case "phantom_panel_ratio" -> "幻灵继承攻击面板 " + signedPct(Double.parseDouble(p[1]));
+                case "phantom_inherit_dot" -> "幻灵命中可触发召唤者的持续伤害效果（单目标冷却 0.5 秒）";
+                case "phantom_inherit_suppress" -> "幻灵命中可触发召唤者的元素抑制与命中减益（单目标冷却 0.5 秒）";
+                case "phantom_inherit_barrage" -> "幻灵命中可协同触发 1 发召唤者的照片弹幕（冷却 1.5 秒）";
+                case "phantom_inherit_pen" -> "幻灵攻击继承召唤者的护甲穿透与韧性穿透";
                 case "switch_cooldown" -> "虚与实切换冷却 " + signedPct(Double.parseDouble(p[1]));
                 case "switch_skill_damage" -> "虚与实切换技伤害 " + signedPct(Double.parseDouble(p[1]));
                 case "switch_red_duration" -> "虚与实红槽增伤时长 " + signedPct(Double.parseDouble(p[1]));
@@ -482,7 +487,8 @@ public class PhotoSetRegistry {
         return switch (p[0]) {
             case "dmg_mod", "dmg_taken", "barrage_trigger", "barrage_dmg", "barrage_mutator", "waive_drawback",
                  "on_hit_effect", "on_hit_suppress", "dmg_element", "dot_mult",
-                 "phantom_owner_dmg", "phantom_hit_cdr", "phantom_taunt", "phantom_phase2_sync" -> ChatFormatting.GREEN;
+                 "phantom_owner_dmg", "phantom_hit_cdr", "phantom_taunt", "phantom_phase2_sync",
+                 "phantom_inherit_dot", "phantom_inherit_suppress", "phantom_inherit_barrage", "phantom_inherit_pen" -> ChatFormatting.GREEN;
             case "maxhp", "armor", "kb_resist", "immune", "dodge", "death_revive" -> ChatFormatting.GREEN;
             case "speed", "speed_mult", "env", "infusion_boost", "elem_activity" -> ChatFormatting.BLUE;
             case "convert_eff", "convert_heal", "convert_buff" -> ChatFormatting.DARK_PURPLE;
@@ -502,7 +508,7 @@ public class PhotoSetRegistry {
         return switch (key) {
             case "armor_pen", "toughness_pen", "barrage_slots", "barrage_damage",
                  "dot_damage", "dot_tick_rate", "phantom_damage", "phantom_duration",
-                 "phantom_max_active", "phantom_aoe_mult", "phantom_elem_bonus",
+                 "phantom_max_active", "phantom_aoe_mult", "phantom_elem_bonus", "phantom_panel_ratio",
                  "switch_skill_damage", "switch_red_duration", "switch_parry_bonus",
                  "dg_damage", "dg_ammo_regen", "max_stamina_bonus", "stamina_regen_bonus",
                  "ronin_charge_speed", "ronin_perfect_mult", "ronin_speed_damage",

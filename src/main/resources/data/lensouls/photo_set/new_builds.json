@@ -114,9 +114,6 @@
   "minecraft:guardian": [
     "abyss_warden_ray"
   ],
-  "minecraft:iron_golem": [
-    "gy_swarm_command"
-  ],
   "minecraft:shulker": [
     "spirit_storm_choir"
   ],
@@ -173,5 +170,8 @@
   ],
   "wrathofpaimon:paimon": [
     "paimon_imperial_halo"
+  ],
+  "eternal_starlight:starlight_golem": [
+    "gy_swarm_command"
   ]
 }

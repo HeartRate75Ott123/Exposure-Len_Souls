@@ -60,16 +60,22 @@ public final class DualDefenseHandler {
 
         LivingEntity attacker = source.getEntity() instanceof LivingEntity le ? le : null;
         if (nonPhys) {
-            float mult = nonPhysicalMultiplier(target, attacker);
+            float mult = nonPhysicalMultiplier(target, attacker, 0.0, source);
             event.setNewDamage(rawPreArmor * mult);
         } else {
-            double pen = getArmorPen(attacker, source);
-            double armor = Math.max(0.0, getAttrValue(target, Attributes.ARMOR));
-            double effA = Math.max(0.0, armor * (1.0 - pen));
-            double kA = Config.ARMOR_CURVE_K.get();
-            float mult = (float) (kA / (kA + effA));
+            float mult = physicalMultiplier(target, attacker, 0.0, source);
             event.setNewDamage(rawPreArmor * mult);
         }
+    }
+
+    /** 供 {@link com.plumejade.lensouls.entity.PhantomDamageHandler} 等系统共用物理护甲减免。 */
+    public static float physicalMultiplier(LivingEntity target, LivingEntity attacker, double extraArmorPen, DamageSource source) {
+        double penCap = com.plumejade.lensouls.combat.CombatFormulasLoader.penetrationHardCap();
+        double pen = Math.max(0.0, Math.min(penCap, getArmorPen(attacker, source) + Math.max(0.0, extraArmorPen)));
+        double armor = Math.max(0.0, getAttrValue(target, Attributes.ARMOR));
+        double effA = Math.max(0.0, armor * (1.0 - pen));
+        double kA = Config.ARMOR_CURVE_K.get();
+        return (float) (kA / (kA + effA));
     }
 
     /** 供 {@link DamageHandler} 结算物理攻击附带的元素追伤时单独吃目标韧性减免。 */
@@ -79,7 +85,13 @@ public final class DualDefenseHandler {
 
     /** 同上，并支持叠加额外韧性穿透（如元素抑制 {@code 10% × S}）。 */
     public static float nonPhysicalMultiplier(LivingEntity target, LivingEntity attacker, double extraToughnessPen) {
-        double pen = Math.max(0.0, Math.min(0.85, getToughnessPen(attacker) + Math.max(0.0, extraToughnessPen)));
+        return nonPhysicalMultiplier(target, attacker, extraToughnessPen, null);
+    }
+
+    /** 同上，额外传入 DamageSource 以便识别幻灵穿透继承（{@code phantom_inherit_pen}）。 */
+    public static float nonPhysicalMultiplier(LivingEntity target, LivingEntity attacker, double extraToughnessPen, DamageSource source) {
+        double penCap = com.plumejade.lensouls.combat.CombatFormulasLoader.penetrationHardCap();
+        double pen = Math.max(0.0, Math.min(penCap, getToughnessPen(attacker, source) + Math.max(0.0, extraToughnessPen)));
         double tough = Math.max(0.0, getAttrValue(target, Attributes.ARMOR_TOUGHNESS));
         double effT = Math.max(0.0, tough * (1.0 - pen));
         double kT = Config.TOUGHNESS_CURVE_K.get();
@@ -132,21 +144,52 @@ public final class DualDefenseHandler {
 
     private static double getArmorPen(LivingEntity attacker, DamageSource source) {
         double pen = TEMP_EXTRA_PEN.get();
-        if (attacker != null) {
-            pen += getAttrValue(attacker, ModAttributes.ARMOR_PEN);
+        LivingEntity penSource = resolvePenSource(attacker, source);
+        if (penSource != null) {
+            pen += getAttrValue(penSource, ModAttributes.ARMOR_PEN);
         }
-        if (source.getDirectEntity() instanceof GunBulletEntity bullet) {
+        if (source != null && source.getDirectEntity() instanceof GunBulletEntity bullet) {
             pen += bullet.getArmorPen() / 100.0;
         }
-        return Math.max(0.0, Math.min(0.85, pen));
+        if (attacker != null && WeaponBalanceHandler.isTaczBullet(source)) {
+            double reinfPts = com.plumejade.lensouls.reinforce.ReinforceHelper.totalReinforceAttackPoints(
+                    WeaponBalanceHandler.resolveHeldTaczGun(attacker));
+            pen += Math.min(
+                    com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceArmorPenCap(),
+                    reinfPts * com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceArmorPenPerPoint());
+        }
+        double penCap = com.plumejade.lensouls.combat.CombatFormulasLoader.penetrationHardCap();
+        return Math.max(0.0, Math.min(penCap, pen));
     }
 
-    private static double getToughnessPen(LivingEntity attacker) {
+    private static double getToughnessPen(LivingEntity attacker, DamageSource source) {
         double pen = TEMP_EXTRA_PEN.get();
-        if (attacker != null) {
-            pen += getAttrValue(attacker, ModAttributes.TOUGHNESS_PEN);
+        LivingEntity penSource = resolvePenSource(attacker, source);
+        if (penSource != null) {
+            pen += getAttrValue(penSource, ModAttributes.TOUGHNESS_PEN);
         }
-        return Math.max(0.0, Math.min(0.85, pen));
+        double penCap = com.plumejade.lensouls.combat.CombatFormulasLoader.penetrationHardCap();
+        return Math.max(0.0, Math.min(penCap, pen));
+    }
+
+    /** 幻灵激活 {@code phantom_inherit_pen} 时，改读召唤者玩家的物理/非物理穿透属性。 */
+    private static LivingEntity resolvePenSource(LivingEntity attacker, DamageSource source) {
+        net.minecraft.world.entity.Entity phantom = source != null
+                ? com.plumejade.lensouls.entity.PhantomDamageHandler.resolvePhantomEntity(source)
+                : (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomSource(attacker) ? attacker : null);
+        if (phantom != null) {
+            var owner = com.plumejade.lensouls.entity.PhantomDamageHandler.resolveOwnerPlayer(
+                    source != null ? source : null);
+            if (owner == null) {
+                var uuid = com.plumejade.lensouls.entity.PhantomDamageHandler.resolveOwnerUUID(phantom);
+                var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                if (uuid != null && server != null) owner = server.getPlayerList().getPlayer(uuid);
+            }
+            if (owner != null && com.plumejade.lensouls.integration.PhotoSetEffects.hasPhantomInheritPen(owner)) {
+                return owner;
+            }
+        }
+        return attacker;
     }
 
     private static double getAttrValue(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr) {

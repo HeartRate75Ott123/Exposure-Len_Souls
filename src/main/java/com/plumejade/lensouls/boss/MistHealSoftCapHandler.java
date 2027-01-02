@@ -69,15 +69,21 @@ public final class MistHealSoftCapHandler {
         long now = target.level().getGameTime();
         BossTrack track = TRACKS.computeIfAbsent(target.getUUID(), k -> new BossTrack());
 
+        long windowTicks = com.plumejade.lensouls.combat.CombatFormulasLoader.mistWindowTicks();
+        float windowSec = Math.max(1.0f, windowTicks / 20.0f);
+        float surgeFrac = com.plumejade.lensouls.combat.CombatFormulasLoader.mistSurgeHpFraction();
+        int baseAmpCfg = com.plumejade.lensouls.combat.CombatFormulasLoader.mistBaseAmp();
+        float excessGain = com.plumejade.lensouls.combat.CombatFormulasLoader.mistExcessGain();
+
         // 衰减旧 surgeHeat
         if (track.lastDecayTick != Long.MIN_VALUE && now > track.lastDecayTick) {
-            long dt = Math.min(WINDOW_TICKS, now - track.lastDecayTick);
-            track.surgeHeat *= Math.max(0f, 1f - dt / (float) WINDOW_TICKS);
+            long dt = Math.min(windowTicks, now - track.lastDecayTick);
+            track.surgeHeat *= Math.max(0f, 1f - dt / (float) windowTicks);
         }
         track.lastDecayTick = now;
 
-        // 清理 3 秒窗口外样本
-        while (!track.samples.isEmpty() && now - track.samples.peekFirst().gameTime > WINDOW_TICKS) {
+        // 清理滑动窗口外样本
+        while (!track.samples.isEmpty() && now - track.samples.peekFirst().gameTime > windowTicks) {
             track.windowSum -= track.samples.removeFirst().dmg;
         }
         if (track.windowSum < 0f) track.windowSum = 0f;
@@ -87,26 +93,26 @@ public final class MistHealSoftCapHandler {
 
         float maxHp = Math.max(1f, target.getMaxHealth());
         boolean broken = StunPauseHelper.isToughnessBroken(target);
-        if (!broken && actualDmg > 0.18f * maxHp) {
-            track.surgeHeat += (actualDmg - 0.18f * maxHp);
+        if (!broken && actualDmg > surgeFrac * maxHp) {
+            track.surgeHeat += (actualDmg - surgeFrac * maxHp);
         }
 
         // 计算目标基准 DPS 与动态浓雾等级
         int targetTtk = CombatTierLoader.getTargetTtkSeconds(target);
         float targetDps = maxHp / Math.max(10f, (float) targetTtk);
-        float windowDps = track.windowSum / 3.0f;
+        float windowDps = track.windowSum / windowSec;
 
-        int baseAmp = BASE_AMP;
+        int baseAmp = baseAmpCfg;
         int gap = CombatTierLoader.getStage(target) - TierSuppressionHandler.unlockedStage(attacker);
         if (gap >= 1 && !attacker.isCreative()) {
-            baseAmp = BASE_AMP * 2 + 1; // 越级时基础浓雾回血翻倍以上
+            baseAmp = baseAmpCfg * 2 + 1; // 越级时基础浓雾回血翻倍以上
         }
 
         int effectiveAmp = baseAmp;
         if (windowDps > targetDps || track.surgeHeat > 1f) {
             float excessDps = Math.max(0f, windowDps - targetDps);
             float excessRatio = excessDps / Math.max(1f, targetDps);
-            float healPerSec = excessDps * (1f - 1f / (1f + 0.65f * excessRatio)) + track.surgeHeat / 3.0f;
+            float healPerSec = excessDps * (1f - 1f / (1f + excessGain * excessRatio)) + track.surgeHeat / windowSec;
             int extraLevels = (int) Math.ceil(((healPerSec / maxHp) * 100f) / 0.2f);
             effectiveAmp = Mth.clamp(baseAmp + extraLevels, baseAmp, 254);
         }

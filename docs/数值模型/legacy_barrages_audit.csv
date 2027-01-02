@@ -1,0 +1,20 @@
+﻿entity_id,boss_name_zh,stage,active_in_pack,trigger_chance,current_entity_or_mechanic,current_damage_formula,uses_percent_hp,tooltip_drift,known_issues,remake_suggestion
+archaion:last_of_deepslate,深板岩之末,1,true,0.12,archaion:EchoStarProjectile（回声之星 ×1，3 格 AoE）,panel × 1.0（反射调用 setBaseDamage）,否,无,硬编码反射，缺模组跳过；单发缺乏视觉层次,迁入统一弹幕表，补音爆冲击波/余震
+cataclysm:ancient_remnant,远古遗魂,3,true,0.12,cataclysm:Sandstorm_Projectile（沙暴龙卷 ×3，14° 扇形，已重制）,panel × 0.90 × 3（3.32/3.33 反射双兼容，无天花板缺陷）,否（已重制清除）,无（已同步）,已完成重制，后续按实机表现微调扇角与弹速,已重制完成
+cataclysm:ender_guardian,末影守卫,4,true,0.15,cataclysm:Void_Rune_Entity（虚空符文，1枚）,panel × 1.0（魔法）,否,无,1.5s 延迟较长，仅在脚下升起 1 枚；目标移动时易空；命中率惩罚 -24%,改数据驱动或补多枚追踪符文/引力牵引，降低延迟至 0.6s，保留虚空爆破特征
+cataclysm:ignis,焰魔,3,true,0.15,cataclysm:Ignis_Fireball_Entity（烈焰轰击 ×3，扇形微偏）,6 + 2% maxHP（火焰，经 IgnisFireballPercentMixin + 炽焰烙印）,是（2% maxHP，经 10t 节流）,无,仍残留旧版 6 + 2% maxHP 百分比伤害口径；速度 0.25 偏慢,转为纯攻击面板倍率（如 0.75×3）+ 炽焰烙印破甲/破韧，统一纳入 BarrageArchetypeExecutor
+cataclysm:maledictus,咒翼灵骸,3,true,0.15,cataclysm:Phantom_Arrow_Entity（追踪灵魂箭 ×3，6° 散射）,panel × 1.0 × 3（幽灵）,否,无,仅用 lastHurtMob 作追踪目标，空挥/首击时无追踪；整体手感中规中矩,改用统一 nearestEnemy 选敌，并评估与灵魂风暴/灵骸戟风对齐，迁入 JSON 调参
+cataclysm:netherite_monstrosity,下界合金巨兽,3,true,0.12,cataclysm:Flame_Jet_Entity（十字熔岩火柱阵 ×5，已重制）,panel × 1.35（火焰，无上抛击飞、无 % maxHP、不破坏地形）,否（已重制清除）,无（已同步）,已完成重制，后续按实机表现微调倍率/半径,已重制完成
+cataclysm:scylla,斯库拉,3,true,0.15,cataclysm:Wave_Entity（水波 ×3，25° 扇形）,panel × 1.0 × 3（水/湿润）,否,无,地形贴合一般，狭窄走廊易撞墙；与其他水系弹幕定位重叠,迁入 JSON，考虑保留湿润联动并优化贴地穿行/雷暴视觉辨识度
+cataclysm:the_harbinger,先驱者,3,true,0.12,cataclysm:Death_Laser_Beam_Entity（死亡激光，30 格贯穿，平滑锁敌 1.5°/t）,panel × 1.65（DEATH_LASER_HP_PERCENT 已清 0，20t 蓄力 + 30t 结算）,否（已清除）,无（已同步修复）,1s 蓄力偏慢，后续可评估缩短至 0.5s 并迁入 JSON,文案已修复；按需微调蓄力
+cataclysm:the_leviathan,利维坦,3,true,0.1,cataclysm:Abyss_Blast_Portal_Entity（深渊裂缝激光，固定视线前 5 格地面）,panel + 5% maxHP（魔法，40t=2s 延迟）,是（5% maxHP）,无,仍残留 5% maxHP；生成点写死“视线前 5 格”不锁敌、2s 延迟极易打空；S4/S5 对百万血 Boss 会违背防蒸发口径,改为锁定目标脚下开启 + 0.8s 蓄力，伤害改为高倍率水/末影面板伤，去 % maxHP
+fdbosses:chesed,慈悲（Chesed）,3,true,0.12,fdbosses:CHESED_KINETIC_FIELD（动能力场，6 次电击）,panel × 0.5 × 6 = 3.0×（清无敌帧，每 5t 一跳）,否,无,总倍率高达 3.0×（显著高于其它 Boss 照片 1.0×），仅锁定初始单目标,拉平总倍率或提高精力消耗/ICD，与逆卡巴拉顶冠定位匹配
+fdbosses:geburah,严厉（Geburah）,3,true,0.12,fdbosses:GeburahRayCastingCircle（审判法阵射线，20 格，10t 蓄力）,panel × 1.0（Incoming 事件改写伤害）,否,无,靠几何距离 3 格匹配改写伤害，多人同场并发时存在误匹配风险,若保留，收紧匹配条件并考虑升为 1.6× 面板伤配得上 10t 蓄力
+fdbosses:malkuth,王国（Malkuth）,3,true,0.12,fdbosses:MalkuthGiantSwordSlash（巨剑竖劈，90t=4.5s 延迟）,panel × 1.0（前方 32×20 大范围竖劈）,否,无,4.5s 前摇极长，Boss 早跑出范围；但视觉冲击力极强,将竖劈伤害提升至 2.2-2.8× 以配得上 4.5s 大前摇，并改为命中时动态跟随玩家朝向
+legendary_monsters:cloud_golem,云筑魔像,3,true,0.1,legendary_monsters:EnergyBeamEntity（天穹激光，30 格，40t）,panel × 1.0（每 0.25s 一跳，Hpdamage 已清 0）,否（已清除）,无（已同步修复）,光束不锁敌且与先驱者/湮灭激光三光束撞车,文案已修复；若保留可改雷云轰顶/旋风球突出特征
+legendary_monsters:posessed_paladin,堕落圣骑,3,true,0.15,legendary_monsters:SoulPillarEntity（灵魂尖刺 ×3，横排）,panel × 1.0（幽灵，20t 延迟）,否,无（历史设计稿写 +3% maxHP，代码实际仅 panel）,1s 延迟，目标移动易空；横向排布对单体 Boss 通常只中 1 根,改为以目标为中心三连破土或缩短延迟至 0.5s，迁入 JSON
+legendary_monsters:the_obliterator,湮灭构造体,4,true,0.15,legendary_monsters:AnnihilationBeamEntity（湮灭激光，30 格，36t）,panel × 1.75（Hpdamage 已清 0，无敌帧 20t 约结算 2 次）,否（已清除）,无（已同步修复）,受原版 20t 无敌帧限制 36t 只打 2 次；伤害源忽略射线实体导致不吃 PhotoProj 标记部分逻辑,文案已修复；明确结算频次与倍率
+minecraft:ender_dragon,末影龙,4,true,0.1,minecraft:EndCrystal（赐福水晶 ×3，持续 2s）,无伤害，每 tick 回复 0.5% maxHP（单次共 20%）,是（自身回血 20%）,无,定位是回血辅助而非弹幕输出，但仍占 BARRAGE_PHOTOS -24% 命中惩罚槽位,评估是否免除/降低命中惩罚，或叠加龙息新星输出并统一收口至配置表
+minecraft:evoker,唤魔者,,,0.15,minecraft:EvokerFangs（尖牙 ×5，朝最近敌人延伸，已重制）,panel × 0.85（魔法，onIncomingDamage 按标记改写，已接面板成长）,否,无（已同步）,已完成重制，S0–S5 随面板正常成长,已重制完成
+minecraft:illusioner,幻术师,,,0.12,minecraft:Phantom（幻影幻翼 ×3，持续 5s 追击）,panel × 1.0 接触伤（无敌帧清 0）,否,无,实体驻留 5s 持续清无敌帧接触打伤，DPS 极难精确控温，且单独挂 -12% 落空惩罚,给幻翼接触攻击加独立 10-15t 间隔，并迁入数据化参数表便于测算 DPS
+minecraft:skeleton,骷髅,0,true,0.15,minecraft:Arrow（普通弓箭 ×3，6° 散射）,setBaseDamage(panel) × 3（注意 Arrow 实际受速度缩放）,否,无,受 Arrow 速度倍率影响实际伤害高于直写 panel，前期体验还行但外观平庸,迁入 JSON 参数化，明确最终单箭系数

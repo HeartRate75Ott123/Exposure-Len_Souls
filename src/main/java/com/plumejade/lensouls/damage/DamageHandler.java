@@ -200,11 +200,13 @@ public class DamageHandler {
                     // 灌注药水等级 ≥ 攻击方等级：完全免疫
                     continue;
                 } else if (totalDef >= attackerLevel) {
-                    // 护甲聚合达标：减免 95%
-                    defMult = 0.05f;
+                    // 护甲聚合达标：按配置减免（默认保留 5%，即减免 95%）
+                    defMult = com.plumejade.lensouls.combat.CombatFormulasLoader.armorElemDefMatchMult();
                 } else if (totalDef > 0) {
-                    // 梯度减免：每级 22%，上限 85%
-                    float resist = Math.min(0.85f, 0.22f * totalDef);
+                    // 梯度减免：默认每级 22%，上限 85%
+                    float resist = Math.min(
+                            com.plumejade.lensouls.combat.CombatFormulasLoader.armorElemDefCap(),
+                            com.plumejade.lensouls.combat.CombatFormulasLoader.armorElemDefPerLevel() * totalDef);
                     defMult = 1.0f - resist;
                 }
             }
@@ -234,12 +236,14 @@ public class DamageHandler {
 
             elemDelta *= defMult;
 
-            // 元素抑制破稀释独立乘区：对应元素追加整体 ×(1 + 0.15 × S)，并无视 10% × S 韧性抗性
+            // 元素抑制破稀释独立乘区：对应元素追加整体 ×(1 + k × S)，并无视 p × S 韧性抗性
             if (elemDelta > 0f) {
                 int suppressLvl = SuppressHandler.getSuppressLevel(target, element);
                 if (suppressLvl > 0) {
-                    elemDelta *= (1.0f + 0.15f * suppressLvl);
-                    maxSuppressToughPen = Math.max(maxSuppressToughPen, Math.min(0.85, 0.10 * suppressLvl));
+                    elemDelta *= (1.0f + com.plumejade.lensouls.combat.CombatFormulasLoader.suppressElemBonusPerLevel() * suppressLvl);
+                    maxSuppressToughPen = Math.max(maxSuppressToughPen, Math.min(
+                            com.plumejade.lensouls.combat.CombatFormulasLoader.suppressToughPenCap(),
+                            com.plumejade.lensouls.combat.CombatFormulasLoader.suppressToughPenPerLevel() * suppressLvl));
                 }
                 totalBonusMultiplier += elemDelta;
             }
@@ -297,7 +301,7 @@ public class DamageHandler {
                 if (!isGytrinketDamage(event.getSource())
                         && !isKrakenCannonball(event.getSource())
                         && !(dotElem != null && weaknesses.containsKey(dotElem))) {
-                    float cap = event.getOriginalDamage() * 0.1f;
+                    float cap = event.getOriginalDamage() * com.plumejade.lensouls.combat.CombatFormulasLoader.weaknessMismatchCap();
                     if (event.getNewDamage() > cap) event.setNewDamage(cap);
                 }
             }

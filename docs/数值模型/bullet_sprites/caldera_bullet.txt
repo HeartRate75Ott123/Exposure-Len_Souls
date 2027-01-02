@@ -1,0 +1,29 @@
+# caldera_bullet - 堕落火山口 (fallen_caldera)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #bfa85c
+# B = #8a7438
+# C = #e8d88e
+# D = #fffad1
+# E = #380c12
+# F = #8c212e
+# G = #631620
+# H = #d4ffff
+# I = #66d9ff
+# J = #2191c9
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

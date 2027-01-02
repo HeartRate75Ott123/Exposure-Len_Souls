@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "captured": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "record",
+        "target_type": "entity",
+        "match": "confluence:king_slime"
+      }
+    }
+  }
+}

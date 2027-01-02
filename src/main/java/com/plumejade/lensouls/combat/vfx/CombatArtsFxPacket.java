@@ -100,32 +100,34 @@ public record CombatArtsFxPacket(
 
         private static void playStudioSound(Minecraft mc, CombatArtsFxPacket p) {
             SoundEvent sound = null;
-            float vol = 0.85f;
+            float vol = 1.0f;
             float pitch = 1.0f;
+            boolean allowDistanceAttenuation = false;
             switch (p.kind()) {
                 case KIND_XYS_RED_MELEE_WAVE -> {
                     sound = JicangguiSounds.SWING_FLAME.get();
-                    vol = 0.90f;
+                    vol = 1.00f;
                     pitch = 1.06f;
                 }
                 case KIND_XYS_RED_BOW_BEAM -> {
                     sound = WenJingSounds.PRISM_SNIPE_FIRE.get();
-                    vol = 0.92f;
+                    vol = 1.00f;
                     pitch = 0.96f;
                 }
                 case KIND_XYS_RED_GUN_LAUNCH -> {
                     sound = WenJingSounds.RAILGUN_FIRE.get();
-                    vol = 0.80f;
+                    vol = 1.00f;
                     pitch = 1.08f;
                 }
                 case KIND_XYS_RED_GUN_EXPLODE -> {
                     sound = WenJingSounds.METEOR_IMPACT.get();
-                    vol = 0.95f;
+                    vol = 1.45f;
                     pitch = 1.02f;
+                    allowDistanceAttenuation = true;
                 }
                 case KIND_XYS_BLUE_PARRY_STANCE -> {
                     sound = JicangguiSounds.PARRY_STANCE.get();
-                    vol = 0.82f;
+                    vol = 1.00f;
                     pitch = 1.05f;
                 }
                 case KIND_XYS_BLUE_PARRY_SUCCESS -> {
@@ -135,52 +137,67 @@ public record CombatArtsFxPacket(
                 }
                 case KIND_XYS_BLUE_RANGED_GUARD -> {
                     sound = ModSounds.GUN_MODE_CHANGE.get();
-                    vol = 0.72f;
-                    pitch = 1.15f;
+                    vol = 1.00f;
+                    pitch = 1.12f;
                 }
                 case KIND_XYS_RED_BUFF_ACTIVATE -> {
                     sound = WenJingSounds.MIRAGE_PACK_LOCK.get();
-                    vol = 0.65f;
+                    vol = 0.95f;
                     pitch = 1.08f;
                 }
                 case KIND_XYS_RED_BUFF_HIT -> {
                     sound = WenJingSounds.GRAZE_SPARK.get();
-                    vol = 0.55f;
+                    vol = 0.95f;
                     pitch = 1.12f;
                 }
                 case KIND_XYS_BLUE_DR_HIT -> {
                     sound = WenJingSounds.MIRAGE_HIT_BLOCK.get();
-                    vol = 0.58f;
+                    vol = 0.95f;
                     pitch = 1.08f;
                 }
                 case KIND_RONIN_STANCE_ENTER -> {
                     sound = WenJingSounds.LANCE_CHARGE.get();
-                    vol = 0.68f;
-                    pitch = p.extra() > 0.5f ? 1.25f : 0.96f;
+                    vol = 1.00f;
+                    pitch = p.extra() > 0.5f ? 1.22f : 0.96f;
                 }
                 case KIND_RONIN_POWER_PERFECT_PING -> {
                     sound = WenJingSounds.DANGER_LOCK_DING.get();
-                    vol = 0.92f;
+                    vol = 1.00f;
                     pitch = 1.05f;
                 }
                 case KIND_RONIN_POWER_SLASH -> {
                     boolean perfect = p.extra() > 0.5f;
                     sound = perfect ? WenJingSounds.CHARGED_EXECUTION.get() : JicangguiSounds.SWING_GREEN.get();
-                    vol = perfect ? 0.98f : 0.86f;
+                    vol = 1.00f;
                     pitch = perfect ? 1.00f : 0.92f;
                 }
                 case KIND_RONIN_SWIFT_SLASH -> {
                     sound = JicangguiSounds.DASH.get();
-                    vol = 0.90f;
+                    vol = 1.00f;
                     pitch = 1.12f;
                 }
                 case KIND_RONIN_STANCE_BREAK -> {
                     sound = WenJingSounds.SHIELD_BREAK.get();
-                    vol = 0.85f;
+                    vol = 1.00f;
                     pitch = 0.98f;
                 }
             }
-            if (sound != null && mc.level != null) {
+            if (sound == null || mc.level == null) return;
+            boolean isSelf = mc.player != null && p.actorId() == mc.player.getId();
+            if (isSelf && !allowDistanceAttenuation) {
+                // 施放者本人贴身音效无距离衰减直出，避免偏移与 16m 衰减导致响度发虚
+                mc.getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(
+                        sound.getLocation(),
+                        SoundSource.PLAYERS,
+                        Math.min(1.0f, vol),
+                        pitch,
+                        net.minecraft.util.RandomSource.create(),
+                        false,
+                        0,
+                        net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE,
+                        0.0, 0.0, 0.0,
+                        true));
+            } else {
                 mc.level.playLocalSound(p.x(), p.y(), p.z(), sound, SoundSource.PLAYERS, vol, pitch, false);
             }
         }

@@ -1,10 +1,17 @@
 # 待处理：首领崛起（BossRise）BOSS 破刹卡阶段
 
-> 状态：**待处理**（用户要求先忽略，待后续指示）。记录于 2026-08。
+> 状态：**已按 DS-6-01 修复，待实机验收**。记录于 2026-08，2027-01-02 完成收口修复。
 >
 > **2026-11 补充**：文中「卡 1 血 / 卡阶段」这一支已被现行代码兜住——`boss/BossToughnessManager` 在
 > 「生命 < 1」时提前 `onStunEnd`（日志：`生命 {} < 1，提前解除定身`），适配 `AbstractBossEntity.maybeCancelDeath`
-> 把血量压到 0.1 并取消死亡的写法。「破刹时没被定住」仍是开放问题，下文的反编译结论与 A/B/C 候选修复方向仍然有效。
+> 把血量压到 0.1 并取消死亡的写法。
+>
+> **2027-01-02 修复留痕（依据 DS-6-01）**：
+> 1. 移出韧性黑名单：主仓 `Config.java` 默认 `TOUGHNESS_BLACKLIST` 移除 `kraken`/`underworld_knight`/`sandworm`/`infernal_dragon` 4 项；实例 `config/lensouls-common.toml` 移除 `kraken`/`sandworm` 2 项。
+> 2. 修复定身期清甲不可达：`YetiStunPassiveMixin` 与 `InfernalDragonStunPassiveMixin` 改为在 `hurt()` HEAD 暂存并归零基础护甲、RETURN 立即还原（`tick()` RETURN 仅作异常残留兜底）。
+> 3. 清理海怪空操作：`KrakenStunPassiveMixin` 移除对 Boss 自身无效的 `INVULNERABILITY_EFFECT` `removeEffect`（字节码证实该效果仅施加给 64 格内玩家），保留空壳说明注释。
+> 4. 多部件归根反射兼容：`BossPartGroupResolver` 新增 `net.unusual.block_factorys_bosses.` 分支（反射 `getParent` / `getOwner`），覆盖 `SandwormEntityPart` 与 `KrakenTentacleEntity` / `KrakenTentacleEntityPart`。
+> 5. 召唤小怪联动冻结：`BossGuardHelper` 新增 `hasStunnedBlockFactorysBossNearby(self, 32.0)`，并在 `BlockFactorysMobStunMixin` 中联动暂停 5 类召唤小怪 `tick`。
 
 ## 问题描述
 

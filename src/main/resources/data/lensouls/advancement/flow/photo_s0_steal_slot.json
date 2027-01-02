@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "captured": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "#lensouls:flow/steal_expand"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "captured": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "record",
+        "target_type": "biome",
+        "match": "the_sift:sift_wastes"
+      }
+    }
+  }
+}

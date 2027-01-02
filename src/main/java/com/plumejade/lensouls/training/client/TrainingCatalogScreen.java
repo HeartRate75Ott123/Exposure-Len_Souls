@@ -61,6 +61,9 @@ public class TrainingCatalogScreen extends Screen {
     private final Spring closePress = Spring.tactile(0f);
     private int pressedControl = PRESS_NONE;
 
+    // 自适应高清逻辑视口
+    private SurveyUiKit.UiViewport vp;
+
     // 布局参数
     private int contentX, contentW;
     private int headerY;
@@ -98,30 +101,50 @@ public class TrainingCatalogScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        this.vp = SurveyUiKit.UiViewport.forScreen(mc);
         computeLayout();
     }
 
+    private SurveyUiKit.UiViewport ensureViewport() {
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        if (this.vp == null || !this.vp.matches(mc)) {
+            this.vp = SurveyUiKit.UiViewport.forScreen(mc);
+            computeLayout();
+        }
+        return this.vp;
+    }
+
     private void computeLayout() {
-        int margin = SurveyUiKit.contentMarginX(this.width);
+        int vw = vp != null ? vp.width : this.width;
+        int vh = vp != null ? vp.height : this.height;
+        int margin = SurveyUiKit.contentMarginX(vw);
         this.contentX = margin;
-        this.contentW = SurveyUiKit.contentWidth(this.width);
+        this.contentW = SurveyUiKit.contentWidth(vw);
 
         this.gapX = 12;
         this.gapY = 12;
         this.cardW = (contentW - gapX * 3) / 4;
-        this.cardH = Math.max(46, Math.min(68, Math.round(this.height * 0.19f)));
 
         int headerH = 18;
         int stepperH = 24;
         int focusH = 38;
         this.footerH = 18;
+        this.footerY = vh - footerH - 12;
         int blockGap = 16;
+
+        int usableH = Math.max(180, footerY - 22);
+        int fixedNoCards = headerH + stepperH + focusH + blockGap * 3;
+        int maxCardH = Math.max(40, (usableH - fixedNoCards - gapY) / 2);
+        this.cardH = Math.max(44, Math.min(72, Math.min(Math.round(vh * 0.19f), maxCardH)));
 
         int gridTotalH = cardH * 2 + gapY;
         int mainBlockH = headerH + blockGap + stepperH + blockGap + gridTotalH + blockGap + focusH;
-        this.footerY = this.height - footerH - 12;
-        int availMainH = Math.max(mainBlockH, footerY - 12);
-        this.headerY = Math.max(14, (availMainH - mainBlockH) / 2);
+        if (mainBlockH > footerY - 20) {
+            blockGap = Math.max(8, (footerY - 20 - headerH - stepperH - gridTotalH - focusH) / 3);
+            mainBlockH = headerH + blockGap + stepperH + blockGap + gridTotalH + blockGap + focusH;
+        }
+        this.headerY = Math.max(12, Math.min(footerY - 12 - mainBlockH, (footerY - 12 - mainBlockH) / 2));
 
         this.stepperY = headerY + headerH + blockGap + stepperH / 2 - 1;
         int endInset = 13;
@@ -138,7 +161,7 @@ public class TrainingCatalogScreen extends Screen {
         }
 
         this.gridY = stepperY + stepperH / 2 + blockGap + 1;
-        this.stripY = gridY + gridTotalH + blockGap;
+        this.stripY = Math.min(footerY - focusH - 10, gridY + gridTotalH + blockGap);
         this.enterBtnH = 24;
         this.enterBtnW = 68;
         this.enterBtnY = stripY + 10;
@@ -197,7 +220,14 @@ public class TrainingCatalogScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull GuiGraphics g, int rawMouseX, int rawMouseY, float partialTick) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        int mouseX = view.toVirtualIntX(rawMouseX);
+        int mouseY = view.toVirtualIntY(rawMouseY);
+        view.run(g, () -> renderInner(g, view, mouseX, mouseY));
+    }
+
+    private void renderInner(GuiGraphics g, SurveyUiKit.UiViewport view, int mouseX, int mouseY) {
         long now = Util.getMillis();
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
         lastFrameMs = now;
@@ -214,7 +244,7 @@ public class TrainingCatalogScreen extends Screen {
         }
 
         // 纯色浅雾底平滑淡入
-        g.fill(0, 0, this.width, this.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
+        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
 
         // 悬停卡片或节点实时更新焦点
         if (!closing) {
@@ -466,8 +496,11 @@ public class TrainingCatalogScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
+        if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
 
         if (inTraining && SurveyUiKit.isOver(mouseX, mouseY, backBtnX, footerY, backBtnW, footerH)) {
             pressedControl = PRESS_BACK;

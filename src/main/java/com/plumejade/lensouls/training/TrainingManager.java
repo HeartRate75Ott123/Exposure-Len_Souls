@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Zombie;
@@ -50,6 +51,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -707,13 +709,17 @@ public final class TrainingManager {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (SESSIONS.isEmpty()) return;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            Session s = SESSIONS.get(player.getUUID());
-            if (s == null || !TrainingDimension.in(player.level()) || !(player.level() instanceof ServerLevel sl)) continue;
-            s.tickCounter++;
+            if (!TrainingDimension.in(player.level()) || !(player.level() instanceof ServerLevel sl)) continue;
 
             double cx = TrainingDimension.laneCenterX(player.getUUID());
+            if (player.isAlive() && !player.isSpectator()) {
+                applySeamlessBounds(player, cx);
+            }
+
+            Session s = SESSIONS.get(player.getUUID());
+            if (s == null) continue;
+            s.tickCounter++;
             LivingEntity dummy = resolveSessionDummy(sl, s);
             if (dummy != null) {
                 // 定桩：锁在轨道中心并平滑面向玩家，清除着火与水平漂移
@@ -826,6 +832,31 @@ public final class TrainingManager {
                 player.setHealth(player.getMaxHealth());
             }
         }
+    }
+
+    /** 正常贴边由客户端本地移动预测完成。仅对越过容差的异常位置发传送包兜底。 */
+    private static void applySeamlessBounds(ServerPlayer player, double cx) {
+        Vec3 pos = player.position();
+        Vec3 target = TrainingBounds.limit(pos, cx);
+        Vec3 velocity = player.getDeltaMovement();
+        Vec3 slide = TrainingBounds.slide(target, velocity, cx);
+        if (pos.y < TrainingBounds.FLOOR_Y && slide.y < 0.0D) {
+            slide = new Vec3(slide.x, 0.0D, slide.z);
+        }
+        if (slide != velocity) player.setDeltaMovement(slide);
+
+        boolean horizontal = Math.hypot(target.x - pos.x, target.z - pos.z) > 0.04D;
+        boolean vertical = Math.abs(target.y - pos.y) > 0.05D;
+        if (!horizontal && !vertical) return;
+
+        var flags = EnumSet.of(RelativeMovement.Y_ROT, RelativeMovement.X_ROT);
+        if (!vertical) flags.add(RelativeMovement.Y);
+        if (!horizontal) {
+            flags.add(RelativeMovement.X);
+            flags.add(RelativeMovement.Z);
+        }
+        player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot(), flags);
+        if (horizontal) player.hurtMarked = true;
     }
 
     private static LivingEntity resolveSessionDummy(ServerLevel sl, Session s) {

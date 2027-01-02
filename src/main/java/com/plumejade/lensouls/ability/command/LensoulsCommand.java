@@ -93,7 +93,7 @@ public class LensoulsCommand {
                             int stage = com.plumejade.lensouls.combat.TierSuppressionHandler.unlockedStage(player);
                             int tickets = com.plumejade.lensouls.gacha.GachaService.countTickets(player);
                             StringBuilder sb = new StringBuilder();
-                            sb.append("§b[补给测绘] 阶段=S").append(stage).append(" 签券=").append(tickets);
+                            sb.append("§b[蓝雾补给] 阶段=S").append(stage).append(" 签券=").append(tickets);
                             for (var pool : com.plumejade.lensouls.gacha.GachaPoolLoader.getAllPools()) {
                                 var evaluated = com.plumejade.lensouls.gacha.GachaService.evaluatePool(pool, stage, player.registryAccess());
                                 long unlocked = evaluated.stream().filter(e -> !e.locked()).count();

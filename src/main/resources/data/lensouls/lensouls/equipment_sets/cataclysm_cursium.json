@@ -1,0 +1,64 @@
+{
+  "slots": {
+    "head": [
+      "cataclysm:cursium_helmet"
+    ],
+    "chest": [
+      "cataclysm:cursium_chestplate"
+    ],
+    "legs": [
+      "cataclysm:cursium_leggings"
+    ],
+    "feet": [
+      "cataclysm:cursium_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.attack_speed",
+          "amount": 0.08,
+          "operation": "add_multiplied_base"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:earth_infusion",
+          "amplifier": 1,
+          "duration_ticks": 220
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 8.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 4.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:dodge_chance",
+          "amount": 0.1,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:earth_infusion",
+          "amplifier": 3,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

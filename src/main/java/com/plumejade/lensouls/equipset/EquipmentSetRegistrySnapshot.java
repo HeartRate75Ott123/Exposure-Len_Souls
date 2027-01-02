@@ -3,11 +3,15 @@ package com.plumejade.lensouls.equipset;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -137,7 +141,125 @@ public final class EquipmentSetRegistrySnapshot {
             }
         }
 
-        return new EquipmentSetDefinition(id, slotMatchers, thresholds, reservedEffects);
+        Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> effectsByThreshold = parseEffectsByThreshold(id, obj, thresholds);
+
+        return new EquipmentSetDefinition(id, slotMatchers, thresholds, reservedEffects, effectsByThreshold);
+    }
+
+    private static Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> parseEffectsByThreshold(
+            String fileId,
+            JsonObject root,
+            List<Integer> declaredThresholds
+    ) {
+        if (!root.has("effects_by_threshold")) {
+            return Map.of();
+        }
+        JsonElement raw = root.get("effects_by_threshold");
+        if (!raw.isJsonObject()) {
+            throw new IllegalArgumentException("file " + fileId + " field 'effects_by_threshold': must be a JSON object");
+        }
+        JsonObject mapObj = raw.getAsJsonObject();
+        Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> result = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : mapObj.entrySet()) {
+            String keyStr = entry.getKey();
+            int th;
+            try {
+                th = Integer.parseInt(keyStr);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("file " + fileId + " field 'effects_by_threshold." + keyStr + "': key must be an integer string");
+            }
+            if (!declaredThresholds.contains(th)) {
+                throw new IllegalArgumentException("file " + fileId + " field 'effects_by_threshold." + keyStr + "': threshold not declared in 'thresholds'");
+            }
+            if (!entry.getValue().isJsonObject()) {
+                throw new IllegalArgumentException("file " + fileId + " field 'effects_by_threshold." + keyStr + "': must be a JSON object");
+            }
+            JsonObject thObj = entry.getValue().getAsJsonObject();
+            String prefix = "file " + fileId + " field 'effects_by_threshold." + keyStr;
+
+            List<EquipmentSetEffectSpec.AttributeBonus> attrs = new ArrayList<>();
+            if (thObj.has("attributes")) {
+                if (!thObj.get("attributes").isJsonArray()) {
+                    throw new IllegalArgumentException(prefix + ".attributes': must be a JSON array");
+                }
+                JsonArray arr = thObj.getAsJsonArray("attributes");
+                for (int i = 0; i < arr.size(); i++) {
+                    if (!arr.get(i).isJsonObject()) {
+                        throw new IllegalArgumentException(prefix + ".attributes[" + i + "]': must be a JSON object");
+                    }
+                    JsonObject ao = arr.get(i).getAsJsonObject();
+                    if (!ao.has("attribute") || !ao.get("attribute").isJsonPrimitive() || !ao.get("attribute").getAsJsonPrimitive().isString()) {
+                        throw new IllegalArgumentException(prefix + ".attributes[" + i + "].attribute': must be a resource location string");
+                    }
+                    ResourceLocation attrId = ResourceLocation.tryParse(ao.get("attribute").getAsString());
+                    if (attrId == null) {
+                        throw new IllegalArgumentException(prefix + ".attributes[" + i + "].attribute': invalid resource location '" + ao.get("attribute").getAsString() + "'");
+                    }
+                    if (!ao.has("amount") || !ao.get("amount").isJsonPrimitive() || !ao.get("amount").getAsJsonPrimitive().isNumber()) {
+                        throw new IllegalArgumentException(prefix + ".attributes[" + i + "].amount': must be a number");
+                    }
+                    double amount = ao.get("amount").getAsDouble();
+                    String opStr = ao.has("operation") && ao.get("operation").isJsonPrimitive()
+                            ? ao.get("operation").getAsString().toLowerCase(Locale.ROOT)
+                            : "add_value";
+                    AttributeModifier.Operation op = switch (opStr) {
+                        case "add_value" -> AttributeModifier.Operation.ADD_VALUE;
+                        case "add_multiplied_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+                        case "add_multiplied_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+                        default -> throw new IllegalArgumentException(prefix + ".attributes[" + i + "].operation': invalid operation '" + opStr + "'");
+                    };
+                    attrs.add(new EquipmentSetEffectSpec.AttributeBonus(attrId, amount, op));
+                }
+            }
+
+            List<EquipmentSetEffectSpec.MobEffectBonus> effects = new ArrayList<>();
+            if (thObj.has("mob_effects")) {
+                if (!thObj.get("mob_effects").isJsonArray()) {
+                    throw new IllegalArgumentException(prefix + ".mob_effects': must be a JSON array");
+                }
+                JsonArray arr = thObj.getAsJsonArray("mob_effects");
+                for (int i = 0; i < arr.size(); i++) {
+                    if (!arr.get(i).isJsonObject()) {
+                        throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "]': must be a JSON object");
+                    }
+                    JsonObject eo = arr.get(i).getAsJsonObject();
+                    if (!eo.has("id") || !eo.get("id").isJsonPrimitive() || !eo.get("id").getAsJsonPrimitive().isString()) {
+                        throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].id': must be a resource location string");
+                    }
+                    ResourceLocation effId = ResourceLocation.tryParse(eo.get("id").getAsString());
+                    if (effId == null) {
+                        throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].id': invalid resource location '" + eo.get("id").getAsString() + "'");
+                    }
+                    int amp = 0;
+                    if (eo.has("amplifier")) {
+                        if (!eo.get("amplifier").isJsonPrimitive() || !eo.get("amplifier").getAsJsonPrimitive().isNumber()) {
+                            throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].amplifier': must be an integer");
+                        }
+                        amp = eo.get("amplifier").getAsInt();
+                        if (amp < 0) {
+                            throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].amplifier': must be >= 0");
+                        }
+                    }
+                    int dur = EquipmentSetEffectSpec.DEFAULT_EFFECT_DURATION_TICKS;
+                    if (eo.has("duration_ticks")) {
+                        if (!eo.get("duration_ticks").isJsonPrimitive() || !eo.get("duration_ticks").getAsJsonPrimitive().isNumber()) {
+                            throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].duration_ticks': must be an integer");
+                        }
+                        dur = eo.get("duration_ticks").getAsInt();
+                        if (dur <= 0) {
+                            throw new IllegalArgumentException(prefix + ".mob_effects[" + i + "].duration_ticks': must be > 0");
+                        }
+                    }
+                    effects.add(new EquipmentSetEffectSpec.MobEffectBonus(effId, amp, dur));
+                }
+            }
+
+            EquipmentSetEffectSpec.ThresholdEffects bundle = new EquipmentSetEffectSpec.ThresholdEffects(attrs, effects);
+            if (!bundle.isEmpty()) {
+                result.put(th, bundle);
+            }
+        }
+        return result;
     }
 
     /**

@@ -1,0 +1,57 @@
+{
+  "slots": {
+    "head": [
+      "twilightforest:ironwood_helmet"
+    ],
+    "chest": [
+      "twilightforest:ironwood_chestplate"
+    ],
+    "legs": [
+      "twilightforest:ironwood_leggings"
+    ],
+    "feet": [
+      "twilightforest:ironwood_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 2.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": 0.05,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "lensouls:max_stamina_bonus",
+          "amount": 10.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:stamina_regen_bonus",
+          "amount": 2.0,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "minecraft:speed",
+          "amplifier": 0,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

@@ -6,7 +6,7 @@
         "effects": [
           "maxhp:0.25",
           "kb_resist:0.2",
-          "dot_mult:earth:2.2"
+          "dot_damage:0.35"
         ]
       }
     ]
@@ -18,7 +18,7 @@
         "effects": [
           "cond:night|maxhp:0.2",
           "dodge:0.1",
-          "dot_mult:ender:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -52,8 +52,8 @@
       {
         "effects": [
           "maxhp:0.1",
-          "speed_mult:2.0",
-          "dot_mult:earth:1.8"
+          "speed:1",
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -63,9 +63,9 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.2",
+          "speed:1.2",
           "maxhp:0.1",
-          "dot_mult:earth:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -77,7 +77,7 @@
         "effects": [
           "env:dark_invis",
           "cond:night|maxhp:0.15",
-          "dot_mult:ender:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -89,7 +89,7 @@
         "effects": [
           "dodge:0.1",
           "cond:night|maxhp:0.2",
-          "dot_mult:ender:2.2"
+          "dot_damage:0.35"
         ]
       }
     ]

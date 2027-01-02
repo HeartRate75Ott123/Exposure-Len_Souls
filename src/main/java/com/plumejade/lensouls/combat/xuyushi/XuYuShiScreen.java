@@ -10,7 +10,12 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.client.ui.SurveyUiKit;
+import com.plumejade.lensouls.client.ui.SurveyUiSounds;
+import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.item.ModItems;
+import com.plumejade.lensouls.training.TrainingActionPacket;
+import com.plumejade.lensouls.training.TrainingDimension;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,19 +23,30 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 「虚与实」双武器配置界面（方案 B 暗绯 × 霜蓝圣徽 + 动态后处理着色器 +
@@ -55,11 +71,21 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
     private static final float DIAMOND_R = 20.0f;
     private static final float CLIP_R = 19.0f;
 
+    private record ModelFit(float scale, float offX, float offY, float offZ, float yawAmp, boolean useGuiFallback) {}
+    private static final Map<String, ModelFit> MODEL_FIT_CACHE = new HashMap<>();
+
+    public static void clearModelFitCache() {
+        MODEL_FIT_CACHE.clear();
+    }
+
     private final long openedAtMs = Util.getMillis();
     private long lastFrameMs = 0L;
     private float hoverRed = 0f;
     private float hoverBlue = 0f;
     private float blueLerp = 0f;
+    private float guideHover = 0f;
+    private final SurveyUiKit.Spring guidePress = SurveyUiKit.Spring.tactile(0f);
+    private int guideBtnX, guideBtnY, guideBtnW, guideBtnH;
 
     public XuYuShiScreen(XuYuShiMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -88,8 +114,8 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         long now = Util.getMillis();
         float dt = this.lastFrameMs == 0L ? 0.016f : Math.min(0.1f, Math.max(0.001f, (now - this.lastFrameMs) / 1000.0f));
         this.lastFrameMs = now;
-        float kHover = Math.min(1f, dt * 8.0f);
-        float kMode = Math.min(1f, dt * 6.0f);
+        float kHover = 1.0f - (float) Math.exp(-dt * 11.0f);
+        float kMode = 1.0f - (float) Math.exp(-dt * 7.5f);
 
         int x = this.leftPos;
         int y = this.topPos;
@@ -97,9 +123,19 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         float targetBlue = inDiamond(mouseX, mouseY, x + BLUE_CX, y + SLOT_CY, DIAMOND_R) ? 1f : 0f;
         float targetMode = isBlueBody() ? 1f : 0f;
 
+        Component guideLabel = Component.translatable("screen.lensouls.xuyushi.guide");
+        this.guideBtnW = this.font.width(guideLabel) + 10;
+        this.guideBtnH = 12;
+        this.guideBtnX = this.imageWidth - 6 - this.guideBtnW;
+        this.guideBtnY = 3;
+        boolean hvGuide = mouseX >= x + guideBtnX && mouseX < x + guideBtnX + guideBtnW
+                && mouseY >= y + guideBtnY && mouseY < y + guideBtnY + guideBtnH;
+
         this.hoverRed += (targetRed - this.hoverRed) * kHover;
         this.hoverBlue += (targetBlue - this.hoverBlue) * kHover;
         this.blueLerp += (targetMode - this.blueLerp) * kMode;
+        this.guideHover += ((hvGuide ? 1f : 0f) - this.guideHover) * kHover;
+        this.guidePress.step(dt);
     }
 
     @Override
@@ -118,21 +154,23 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         renderShowcasePlate(g, x + ART_X, y + ART_Y, ART_W, ART_H, mouseX, mouseY);
         g.renderOutline(x + ART_X, y + ART_Y, ART_W, ART_H, 0xD2C7B080);
 
-        // 红槽菱形底托与细边（主攻，中心 53,70）
-        fillDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 0x5A0E0A0E);
-        strokeDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 20.4f,
-                this.hoverRed > 0.2f ? 0xFFFF96A0 : 0xD8E85D68);
+        // 红槽菱形底托、连续柔光与细边（全程指数插值，无硬阈值跳变，主光效由着色器流光驱动）
+        fillDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 0x560E0A0E);
+        if (this.hoverRed > 0.01f) {
+            int glowA = Math.round(this.hoverRed * 0x42);
+            fillDiamond(g, x + RED_CX, y + SLOT_CY, 18.8f, (glowA << 24) | 0xFF7884);
+        }
+        strokeDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 20.1f,
+                SurveyUiKit.lerpColor(0x9AE85D68, 0xF0FFAAB2, this.hoverRed));
 
-        // 蓝槽菱形底托与细边（主守，中心 143,70）
-        fillDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 0x5A0A1018);
-        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 20.4f,
-                this.hoverBlue > 0.2f ? 0xFFA8EEFF : 0xD86AD3FA);
-
-        // 底部角标暗底胶囊标签
-        drawPillTag(g, Component.translatable("xuyushi.lensouls.slot.red"),
-                x + 11, y + 109, 0xBEE85D68, 0xFFFFA0A8, false);
-        drawPillTag(g, Component.translatable("xuyushi.lensouls.slot.blue"),
-                x + 185, y + 109, 0xBE6AD3FA, 0xFF96E4FF, true);
+        // 蓝槽菱形底托、连续柔光与细边（主光效由着色器流光驱动）
+        fillDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 0x560A1018);
+        if (this.hoverBlue > 0.01f) {
+            int glowA = Math.round(this.hoverBlue * 0x42);
+            fillDiamond(g, x + BLUE_CX, y + SLOT_CY, 18.8f, (glowA << 24) | 0x78DCFF);
+        }
+        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 20.1f,
+                SurveyUiKit.lerpColor(0x9A6AD3FA, 0xF0BDF3FF, this.hoverBlue));
 
         // 分割线
         g.fill(x + 6, y + 124, x + imageWidth - 6, y + 125, 0xAAC7B080);
@@ -162,8 +200,7 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
     @Override
     protected void renderSlotHighlight(GuiGraphics g, Slot slot, int mouseX, int mouseY, float partialTick) {
         if (slot.index == 0 || slot.index == 1) {
-            int color = slot.index == 0 ? 0x44FF7884 : 0x4478DCFF;
-            fillDiamond(g, slot.x + 8, slot.y + 8, 18.8f, color);
+            // 红蓝槽悬停柔光已统一在 renderBg 中按 hoverRed/hoverBlue 连续插值绘制，避免瞬切
             return;
         }
         super.renderSlotHighlight(g, slot, mouseX, mouseY, partialTick);
@@ -224,8 +261,9 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         RenderSystem.colorMask(true, true, true, true);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
 
-        // 2) 3D 武器渲染通道（统一用 FIXED 展示框视角 + 柔和立体微摆，避免原版剑转成薄片）
+        // 2) 3D 武器渲染通道（按模型真实包围盒自适应缩放与居中，确保完整呈现在菱形安全区内）
         BakedModel model = mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0);
+        ModelFit fit = computeModelFit(stack, model);
         float timeSec = (Util.getMillis() % 360000L) / 1000.0f;
         float phase = isRed ? 0.0f : 1.57f;
 
@@ -233,10 +271,12 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         PoseStack pose = g.pose();
         pose.pushPose();
         pose.translate(cxLocal, cyLocal, 150.0f);
-        pose.scale(24.0f, -24.0f, 24.0f);
-        pose.mulPose(Axis.XP.rotationDegrees(10.0f + (float) Math.cos(timeSec * 1.15f + phase) * 5.0f));
-        pose.mulPose(Axis.YP.rotationDegrees((float) Math.sin(timeSec * 1.65f + phase) * 34.0f));
-        mc.getItemRenderer().render(stack, ItemDisplayContext.FIXED, false, pose,
+        pose.scale(fit.scale(), -fit.scale(), fit.scale());
+        pose.mulPose(Axis.XP.rotationDegrees(8.0f + (float) Math.cos(timeSec * 1.15f + phase) * 4.0f));
+        pose.mulPose(Axis.YP.rotationDegrees((float) Math.sin(timeSec * 1.55f + phase) * fit.yawAmp()));
+        pose.translate(fit.offX(), fit.offY(), fit.offZ());
+        ItemDisplayContext ctx = fit.useGuiFallback() ? ItemDisplayContext.GUI : ItemDisplayContext.FIXED;
+        mc.getItemRenderer().render(stack, ctx, false, pose,
                 g.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, model);
         g.flush();
         pose.popPose();
@@ -456,11 +496,122 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
         g.fill(x + 1, y + 1, x + 2, y + 17, 0xB40A090E);
     }
 
+    private ModelFit computeModelFit(ItemStack stack, BakedModel model) {
+        ResourceLocation gunId = ItemElementActivityLoader.resolveGunId(stack);
+        String key = gunId != null ? "gun:" + gunId : "item:" + BuiltInRegistries.ITEM.getKey(stack.getItem());
+        ModelFit cached = MODEL_FIT_CACHE.get(key);
+        if (cached != null) return cached;
+
+        // 菱形内接安全直径 ≈ CLIP_R * 2 * 0.68 ≈ 25.8px
+        float targetDiam = CLIP_R * 1.30f;
+
+        ModelFit result;
+        if (gunId != null) {
+            // TaCZ 枪械：CUSTOM/FIXED 渲染模型通常横跨 1.6~2.4 单位，收窄缩放与摆幅以完整展示枪身
+            result = new ModelFit(11.8f, 0f, 0f, 0f, 18.0f, true);
+        } else if (model == null || model.isCustomRenderer()) {
+            // GeckoLib / 自定义 3D 长兵器：保守自适应居中缩放
+            result = new ModelFit(13.0f, 0f, 0f, 0f, 22.0f, true);
+        } else {
+            float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY, minZ = Float.POSITIVE_INFINITY;
+            float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
+            boolean found = false;
+            RandomSource rng = RandomSource.create(42L);
+            for (Direction dir : Direction.values()) {
+                List<BakedQuad> quads = model.getQuads(null, dir, rng);
+                for (BakedQuad q : quads) {
+                    int[] v = q.getVertices();
+                    int stride = v.length / 4;
+                    for (int i = 0; i < 4; i++) {
+                        float vx = Float.intBitsToFloat(v[i * stride]);
+                        float vy = Float.intBitsToFloat(v[i * stride + 1]);
+                        float vz = Float.intBitsToFloat(v[i * stride + 2]);
+                        if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
+                        if (vy < minY) minY = vy; if (vy > maxY) maxY = vy;
+                        if (vz < minZ) minZ = vz; if (vz > maxZ) maxZ = vz;
+                        found = true;
+                    }
+                }
+            }
+            for (BakedQuad q : model.getQuads(null, null, rng)) {
+                int[] v = q.getVertices();
+                int stride = v.length / 4;
+                for (int i = 0; i < 4; i++) {
+                    float vx = Float.intBitsToFloat(v[i * stride]);
+                    float vy = Float.intBitsToFloat(v[i * stride + 1]);
+                    float vz = Float.intBitsToFloat(v[i * stride + 2]);
+                    if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
+                    if (vy < minY) minY = vy; if (vy > maxY) maxY = vy;
+                    if (vz < minZ) minZ = vz; if (vz > maxZ) maxZ = vz;
+                    found = true;
+                }
+            }
+            if (!found) {
+                result = new ModelFit(17.5f, 0f, 0f, 0f, 26.0f, false);
+            } else {
+                float sx = maxX - minX;
+                float sy = maxY - minY;
+                float sz = maxZ - minZ;
+                float cx = (minX + maxX) * 0.5f - 0.5f;
+                float cy = (minY + maxY) * 0.5f - 0.5f;
+                float cz = (minZ + maxZ) * 0.5f - 0.5f;
+
+                ItemTransform tf = model.getTransforms().getTransform(ItemDisplayContext.FIXED);
+                float tsx = Math.max(0.1f, Math.abs(tf.scale.x()));
+                float tsy = Math.max(0.1f, Math.abs(tf.scale.y()));
+                float tsz = Math.max(0.1f, Math.abs(tf.scale.z()));
+
+                float span = Math.max(Math.max(sx * tsx, sy * tsy), sz * tsz);
+                // 对角线投影修正：菱形上下/左右最宽，斜角处收紧
+                float diagSpan = (float) Math.hypot(sx * tsx, sy * tsy) * 0.78f;
+                float effectiveSpan = Math.max(span, diagSpan);
+                float scale = Mth.clamp(targetDiam / Math.max(0.55f, effectiveSpan), 9.0f, 18.5f);
+                result = new ModelFit(scale, -cx * tsx, -cy * tsy, -cz * tsz, 26.0f, false);
+            }
+        }
+        MODEL_FIT_CACHE.put(key, result);
+        return result;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int bx = this.leftPos + this.guideBtnX;
+            int by = this.topPos + this.guideBtnY;
+            if (mouseX >= bx && mouseX < bx + this.guideBtnW && mouseY >= by && mouseY < by + this.guideBtnH) {
+                this.guidePress.impulse(4.2f);
+                SurveyUiSounds.playConfirm();
+                if (this.minecraft != null && this.minecraft.player != null) {
+                    this.minecraft.player.closeContainer();
+                }
+                PacketDistributor.sendToServer(new TrainingActionPacket(
+                        TrainingActionPacket.ACTION_ENTER_MODULE,
+                        TrainingDimension.TrainingModule.XUYUSHI_PARRY.index));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(this.font, this.title, 8, 5, 0xFFF0E2BF, false);
-        Component sub = Component.translatable("screen.lensouls.xuyushi.subtitle");
-        g.drawString(this.font, sub, this.imageWidth - 8 - this.font.width(sub), 6, 0xFFB5AB99, false);
+
+        // 右上角无边框「前往教学」快捷按钮（图鉴 /sx 风格：常态无框透明，悬停丝滑浮现底色）
+        Component guideLabel = Component.translatable("screen.lensouls.xuyushi.guide");
+        float gScale = 1.0f - 0.04f * this.guidePress.value();
+        SurveyUiKit.withScaleAround(g, guideBtnX + guideBtnW * 0.5f, guideBtnY + guideBtnH * 0.5f, gScale, () -> {
+            if (this.guideHover > 0.02f) {
+                int bgAlpha = Math.round(this.guideHover * 0x5A);
+                g.fill(guideBtnX, guideBtnY, guideBtnX + guideBtnW, guideBtnY + guideBtnH,
+                        (bgAlpha << 24) | 0xE6D3A8);
+            }
+            int txtCol = SurveyUiKit.lerpColor(0xFFC4B699, 0xFFFFF4D8, this.guideHover);
+            g.drawString(this.font, guideLabel,
+                    guideBtnX + (guideBtnW - this.font.width(guideLabel)) / 2,
+                    guideBtnY + (guideBtnH - 8) / 2, txtCol, false);
+        });
+
         g.drawString(this.font, this.playerInventoryTitle, 17, 127, 0xFFACA59B, false);
     }
 

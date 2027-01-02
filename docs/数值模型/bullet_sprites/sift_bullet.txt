@@ -1,0 +1,29 @@
+# sift_bullet - 筛界 Sift (the_sift)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #17adb3
+# B = #0f727d
+# C = #3ce3d5
+# D = #9effef
+# E = #5e1a48
+# F = #b53f80
+# G = #8c2863
+# H = #ffd199
+# I = #f27a6b
+# J = #bd3c52
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

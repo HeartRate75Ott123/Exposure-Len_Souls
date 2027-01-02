@@ -1,0 +1,29 @@
+# starlight_bullet - 永恒星光 (eternal_starlight)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #62b3e6
+# B = #3d7cb3
+# C = #a6e3ff
+# D = #e8faff
+# E = #251957
+# F = #6246bd
+# G = #3f2b8a
+# H = #ffd9f8
+# I = #f075df
+# J = #b0329e
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

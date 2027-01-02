@@ -45,7 +45,12 @@ public class DimensionalGunItem extends Item {
     private static final String KEY_MAXED = "Maxed";
     private static final String KEY_GUN_ID = "GunId";
 
-    private static final String[] AMMO_NAMES = {"ammo.lensouls.overworld", "ammo.lensouls.hell", "ammo.lensouls.ender"};
+    private static final String[] AMMO_NAMES = {
+            "ammo.lensouls.overworld", "ammo.lensouls.hell", "ammo.lensouls.ender",
+            "ammo.lensouls.twilight", "ammo.lensouls.starlight", "ammo.lensouls.sift",
+            "ammo.lensouls.radiation", "ammo.lensouls.caldera", "ammo.lensouls.otherside",
+            "ammo.lensouls.darkforce"
+    };
     private static final String[] FIRE_MODE_NAMES = {"fire_mode.lensouls.semi", "fire_mode.lensouls.auto"};
 
     public DimensionalGunItem(Properties properties) {
@@ -61,7 +66,7 @@ public class DimensionalGunItem extends Item {
 
         // 创造模式可自由切换；生存模式自动修正到已解锁类型
         if (!player.isCreative() && !isAmmoUnlocked(stack, getSelectedAmmo(stack))) {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < AMMO_NAMES.length; i++) {
                 if (isAmmoUnlocked(stack, i)) {
                     setSelectedAmmo(stack, i);
                     break;
@@ -144,6 +149,13 @@ public class DimensionalGunItem extends Item {
             var trailParticle = switch (selected) {
                 case 0 -> com.plumejade.lensouls.particle.ModParticleTypes.GRASS_BLADE.get();       // 草飘动
                 case 2 -> net.minecraft.core.particles.ParticleTypes.PORTAL;                         // 末影人传送门
+                case 3 -> net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR;              // 暮色森林
+                case 4 -> net.minecraft.core.particles.ParticleTypes.END_ROD;                        // 永恒星光
+                case 5 -> net.minecraft.core.particles.ParticleTypes.WAX_ON;                         // 筛界
+                case 6 -> net.minecraft.core.particles.ParticleTypes.SNEEZE;                         // 辐射荒原
+                case 7 -> net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME;                // 堕落火山口
+                case 8 -> net.minecraft.core.particles.ParticleTypes.SCULK_SOUL;                     // 幽邃黑暗
+                case 9 -> net.minecraft.core.particles.ParticleTypes.SQUID_INK;                      // 暗力维度
                 default -> net.minecraft.core.particles.ParticleTypes.FLAME;                         // 火焰
             };
             int trailCount = selected == 0 ? 12 : 6; // 原版粒子减半
@@ -281,8 +293,9 @@ public class DimensionalGunItem extends Item {
     public void cycleAmmoType(ItemStack stack, ServerPlayer player) {
         int current = getSelectedAmmo(stack);
         int unlocked = getUnlockedAmmos(stack);
-        for (int i = 1; i <= 3; i++) {
-            int next = (current + i) % 3;
+        int total = AMMO_NAMES.length;
+        for (int i = 1; i <= total; i++) {
+            int next = (current + i) % total;
             if ((unlocked & (1 << next)) != 0) {
                 setSelectedAmmo(stack, next);
                 player.sendSystemMessage(Component.translatable("message.lensouls.dimensional_gun.cycled",
@@ -330,15 +343,33 @@ public class DimensionalGunItem extends Item {
     }
 
     public static void checkDimensionUnlocks(Player player) {
-        if (!(player instanceof ServerPlayer sp)) return;
+        if (!(player instanceof ServerPlayer)) return;
         String dim = player.level().dimension().location().toString();
+        int unlockType = -1;
+        String typeKey = null;
+        if (dim.contains("nether")) {
+            unlockType = 1; typeKey = "hell";
+        } else if (dim.contains("the_end")) {
+            unlockType = 2; typeKey = "ender";
+        } else if (dim.equals("twilightforest:twilight_forest") || dim.contains("twilight_forest")) {
+            unlockType = 3; typeKey = "twilight";
+        } else if (dim.equals("eternal_starlight:starlight") || dim.contains("eternal_starlight")) {
+            unlockType = 4; typeKey = "starlight";
+        } else if (dim.equals("the_sift:the_sift") || dim.contains("the_sift")) {
+            unlockType = 5; typeKey = "sift";
+        } else if (dim.equals("radiation_zone_reborn:radiation_zone") || dim.contains("radiation_zone")) {
+            unlockType = 6; typeKey = "radiation";
+        } else if (dim.equals("wrathofpaimon:fallen_caldera") || dim.contains("fallen_caldera")) {
+            unlockType = 7; typeKey = "caldera";
+        } else if (dim.equals("deeperdarker:otherside") || dim.contains("otherside")) {
+            unlockType = 8; typeKey = "otherside";
+        } else if (dim.equals("lensouls:darkforce")) {
+            unlockType = 9; typeKey = "darkforce";
+        }
+        if (unlockType < 0 || typeKey == null) return;
         for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof DimensionalGunItem gun) {
-                boolean changed = false;
-                if (dim.contains("nether")) changed = gun.unlockAmmoType(stack, 1);
-                else if (dim.contains("the_end")) changed = gun.unlockAmmoType(stack, 2);
-                if (changed) {
-                    String typeKey = dim.contains("nether") ? "hell" : "ender";
+                if (gun.unlockAmmoType(stack, unlockType)) {
                     player.sendSystemMessage(Component.translatable("message.lensouls.ammo_unlocked",
                             Component.translatable("ammo.lensouls." + typeKey)).withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
@@ -384,7 +415,8 @@ public class DimensionalGunItem extends Item {
     private int getSelectedAmmo(ItemStack stack) {
         var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, empty()).getUnsafe();
         if (!tag.contains(KEY_SELECTED)) return 0;
-        return tag.getInt(KEY_SELECTED);
+        int val = tag.getInt(KEY_SELECTED);
+        return Math.max(0, Math.min(AMMO_NAMES.length - 1, val));
     }
     private void setSelectedAmmo(ItemStack stack, int val) { write(stack, KEY_SELECTED, val); }
     private int getUnlockedAmmos(ItemStack stack) {

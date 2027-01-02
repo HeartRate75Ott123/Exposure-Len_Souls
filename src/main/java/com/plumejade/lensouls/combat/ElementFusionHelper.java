@@ -67,11 +67,6 @@ public final class ElementFusionHelper {
 
     public static WeaponKind weaponKindOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return WeaponKind.NONE;
-        if (ItemElementActivityLoader.resolveGunId(stack) != null
-                || stack.getItem() instanceof DimensionalGunItem
-                || isIronGun(stack)) {
-            return WeaponKind.GUN;
-        }
         Item item = stack.getItem();
         if (item instanceof BowItem || item instanceof CrossbowItem) {
             return WeaponKind.BOW;
@@ -80,6 +75,11 @@ public final class ElementFusionHelper {
                 || item instanceof MaceItem || item instanceof TieredItem
                 || item instanceof com.plumejade.lensouls.combat.xuyushi.XuYuShiItem) {
             return WeaponKind.MELEE;
+        }
+        if (ItemElementActivityLoader.resolveGunId(stack) != null
+                || item instanceof DimensionalGunItem
+                || isIronGun(stack)) {
+            return WeaponKind.GUN;
         }
         ItemAttributeModifiers mods = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {

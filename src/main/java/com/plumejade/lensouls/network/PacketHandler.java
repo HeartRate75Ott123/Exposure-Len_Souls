@@ -498,6 +498,11 @@ public class PacketHandler {
                 com.plumejade.lensouls.combat.origin.OriginOpenScreenPacket.STREAM_CODEC,
                 com.plumejade.lensouls.combat.origin.OriginOpenScreenPacket::handle
         );
+        registrar.playToServer(
+                com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket.TYPE,
+                com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket.STREAM_CODEC,
+                com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket::handle
+        );
         // ---- 浪人剑技 C2S / S2C ----
         registrar.playToServer(
                 com.plumejade.lensouls.combat.ronin.RoninActionPacket.TYPE,

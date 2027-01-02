@@ -1,0 +1,57 @@
+{
+  "slots": {
+    "head": [
+      "eternal_starlight:glacite_helmet"
+    ],
+    "chest": [
+      "eternal_starlight:glacite_chestplate"
+    ],
+    "legs": [
+      "eternal_starlight:glacite_leggings"
+    ],
+    "feet": [
+      "eternal_starlight:glacite_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 2.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": 0.1,
+          "operation": "add_value"
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 4.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:armor_pen",
+          "amount": 0.08,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:water_infusion",
+          "amplifier": 2,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

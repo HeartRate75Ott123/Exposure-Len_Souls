@@ -1,10 +1,15 @@
 package com.plumejade.lensouls.client.ui;
 
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Matrix4f;
 
 /**
  * 「白雾测绘」平面 UI 公共组件库（纯色平涂、零渐变、零光晕、零毛玻璃、Iris 安全）。
@@ -31,52 +36,319 @@ public final class SurveyUiKit {
     public static final int CRIMSON_SOFT = 0xFFFCE8EA;
     public static final int GOLD = 0xFFC48A1C;
     public static final int WHITE = 0xFFFFFFFF;
+    public static final float SCROLLBAR_MIN_THUMB_H = 24.0f;
+
+    public record ScrollbarMetrics(float thumbY, float thumbH, float travel) {}
+
+    private static final float INV_SQRT2 = 0.70710678f;
+    private static UiViewport activeViewport = null;
 
     private SurveyUiKit() {}
+
+    // ===== 自适应高清逻辑视口（脱离原版过粗 GUI Scale，1080p 默认约 768×432） =====
+
+    public static final class UiViewport {
+        public final int width;
+        public final int height;
+        public final float scale;
+        public final float pixelScale;
+        public final int guiWidth;
+        public final int guiHeight;
+        public final double guiScale;
+
+        public UiViewport(int width, int height, float scale, float pixelScale,
+                          int guiWidth, int guiHeight, double guiScale) {
+            this.width = width;
+            this.height = height;
+            this.scale = scale;
+            this.pixelScale = pixelScale;
+            this.guiWidth = guiWidth;
+            this.guiHeight = guiHeight;
+            this.guiScale = guiScale;
+        }
+
+        public static UiViewport forScreen(Minecraft mc) {
+            return forScreen(mc, 340f);
+        }
+
+        public static UiViewport forScreen(Minecraft mc, float targetVirtualHeight) {
+            Window win = mc.getWindow();
+            int fbW = Math.max(1, win.getWidth());
+            int fbH = Math.max(1, win.getHeight());
+            int guiW = Math.max(1, win.getGuiScaledWidth());
+            int guiH = Math.max(1, win.getGuiScaledHeight());
+            double guiScale = Math.max(1.0, win.getGuiScale());
+
+            float targetPixelScale = (float) Math.max(1.0, Math.min(guiScale, fbH / Math.max(180f, targetVirtualHeight)));
+            if (fbW / targetPixelScale < 520f && fbW >= 960) {
+                targetPixelScale = Math.max(1.0f, Math.min(targetPixelScale, fbW / 520f));
+            }
+            float scale = targetPixelScale / (float) guiScale;
+            if (Math.abs(scale - 1.0f) < 0.002f) {
+                scale = 1.0f;
+                targetPixelScale = (float) guiScale;
+            }
+            int vw = Math.max(1, Math.round(guiW / scale));
+            int vh = Math.max(1, Math.round(guiH / scale));
+            return new UiViewport(vw, vh, scale, targetPixelScale, guiW, guiH, guiScale);
+        }
+
+        public boolean matches(Minecraft mc) {
+            Window win = mc.getWindow();
+            return this.guiWidth == Math.max(1, win.getGuiScaledWidth())
+                    && this.guiHeight == Math.max(1, win.getGuiScaledHeight())
+                    && Math.abs(this.guiScale - Math.max(1.0, win.getGuiScale())) < 0.001;
+        }
+
+        public double toVirtualX(double rawMouseX) {
+            return rawMouseX / scale;
+        }
+
+        public double toVirtualY(double rawMouseY) {
+            return rawMouseY / scale;
+        }
+
+        public int toVirtualIntX(double rawMouseX) {
+            return (int) Math.floor(rawMouseX / scale);
+        }
+
+        public int toVirtualIntY(double rawMouseY) {
+            return (int) Math.floor(rawMouseY / scale);
+        }
+
+        public void run(GuiGraphics g, Runnable body) {
+            UiViewport prev = activeViewport;
+            activeViewport = this;
+            if (Math.abs(scale - 1.0f) < 0.001f) {
+                try {
+                    body.run();
+                } finally {
+                    activeViewport = prev;
+                }
+                return;
+            }
+            var pose = g.pose();
+            pose.pushPose();
+            // 三轴等比缩放，保证 3D 实体裁剪与深度比例不变形
+            pose.scale(scale, scale, scale);
+            try {
+                body.run();
+            } finally {
+                g.flush();
+                pose.popPose();
+                activeViewport = prev;
+            }
+        }
+    }
+
+    /** 视口感知裁剪开启：将逻辑坐标换算为 GuiGraphics 真实裁剪区。 */
+    public static void enableScissor(GuiGraphics g, int x1, int y1, int x2, int y2) {
+        UiViewport vp = activeViewport;
+        if (vp == null || Math.abs(vp.scale - 1.0f) < 0.001f) {
+            g.enableScissor(x1, y1, x2, y2);
+            return;
+        }
+        float s = vp.scale;
+        int gx1 = (int) Math.floor(x1 * s);
+        int gy1 = (int) Math.floor(y1 * s);
+        int gx2 = (int) Math.ceil(x2 * s);
+        int gy2 = (int) Math.ceil(y2 * s);
+        g.enableScissor(gx1, gy1, gx2, gy2);
+    }
+
+    public static void disableScissor(GuiGraphics g) {
+        g.disableScissor();
+    }
+
+    /** 当前物理像素对应的逻辑抗锯齿羽化宽度（恰好 1 个物理像素）。 */
+    public static float pixelAaWidth() {
+        if (activeViewport != null) {
+            return 1.0f / Math.max(1.0f, activeViewport.pixelScale);
+        }
+        Minecraft mc = Minecraft.getInstance();
+        double gs = (mc != null && mc.getWindow() != null) ? Math.max(1.0, mc.getWindow().getGuiScale()) : 1.0;
+        return 1.0f / (float) gs;
+    }
+
+    // ===== GPU 浮点真矢量图元（RenderType.gui()，Iris 安全，零自定义着色器） =====
+
+    private static void putQuad(VertexConsumer vc, Matrix4f mat,
+                                float x0, float y0, int c0,
+                                float x1, float y1, int c1,
+                                float x2, float y2, int c2,
+                                float x3, float y3, int c3) {
+        float cross = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (cross > 0f) {
+            float tx = x1, ty = y1;
+            int tc = c1;
+            x1 = x3; y1 = y3; c1 = c3;
+            x3 = tx; y3 = ty; c3 = tc;
+        }
+        vc.addVertex(mat, x0, y0, 0f).setColor((c0 >>> 16) & 0xFF, (c0 >>> 8) & 0xFF, c0 & 0xFF, (c0 >>> 24) & 0xFF);
+        vc.addVertex(mat, x1, y1, 0f).setColor((c1 >>> 16) & 0xFF, (c1 >>> 8) & 0xFF, c1 & 0xFF, (c1 >>> 24) & 0xFF);
+        vc.addVertex(mat, x2, y2, 0f).setColor((c2 >>> 16) & 0xFF, (c2 >>> 8) & 0xFF, c2 & 0xFF, (c2 >>> 24) & 0xFF);
+        vc.addVertex(mat, x3, y3, 0f).setColor((c3 >>> 16) & 0xFF, (c3 >>> 8) & 0xFF, c3 & 0xFF, (c3 >>> 24) & 0xFF);
+    }
+
+    private static void putTriangle(VertexConsumer vc, Matrix4f mat,
+                                    float x0, float y0, int c0,
+                                    float x1, float y1, int c1,
+                                    float x2, float y2, int c2) {
+        putQuad(vc, mat, x0, y0, c0, x1, y1, c1, x2, y2, c2, x2, y2, c2);
+    }
+
+    private static void putRect(VertexConsumer vc, Matrix4f mat, float x0, float y0, float x1, float y1, int color) {
+        if (x1 <= x0 || y1 <= y0) return;
+        putQuad(vc, mat, x0, y0, color, x0, y1, color, x1, y1, color, x1, y0, color);
+    }
+
+    private static void putAaFringe(VertexConsumer vc, Matrix4f mat,
+                                    float ax, float ay, float bx, float by,
+                                    float nx, float ny, float aa, int color) {
+        if (aa <= 0f) return;
+        int clear = color & 0x00FFFFFF;
+        float ox = nx * aa;
+        float oy = ny * aa;
+        putQuad(vc, mat,
+                ax, ay, color,
+                bx, by, color,
+                bx + ox, by + oy, clear,
+                ax + ox, ay + oy, clear);
+    }
+
+    private static void putStrokeAA(VertexConsumer vc, Matrix4f mat,
+                                    float x1, float y1, float x2, float y2,
+                                    float thickness, float aa, int color) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len < 1.0E-4f || thickness <= 0f) return;
+        float ux = dx / len;
+        float uy = dy / len;
+        float nx = -uy;
+        float ny = ux;
+        float hw = thickness * 0.5f;
+
+        float ax = x1 + nx * hw, ay = y1 + ny * hw;
+        float bx = x2 + nx * hw, by = y2 + ny * hw;
+        float cx = x2 - nx * hw, cy = y2 - ny * hw;
+        float ddx = x1 - nx * hw, ddy = y1 - ny * hw;
+
+        putQuad(vc, mat, ax, ay, color, bx, by, color, cx, cy, color, ddx, ddy, color);
+        if (aa > 0f) {
+            putAaFringe(vc, mat, ax, ay, bx, by, nx, ny, aa, color);
+            putAaFringe(vc, mat, cx, cy, ddx, ddy, -nx, -ny, aa, color);
+            float cap = aa * 0.5f;
+            putAaFringe(vc, mat, ddx, ddy, ax, ay, -ux, -uy, cap, color);
+            putAaFringe(vc, mat, bx, by, cx, cy, ux, uy, cap, color);
+        }
+    }
+
+    /** 浮点抗锯齿矢量线段。 */
+    public static void drawStrokeAA(GuiGraphics g, float x1, float y1, float x2, float y2, float thickness, int color) {
+        if (((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        putStrokeAA(vc, mat, x1, y1, x2, y2, thickness, pixelAaWidth(), color);
+    }
+
+    /** 浮点抗锯齿矢量圆环。 */
+    public static void drawRingAA(GuiGraphics g, float cx, float cy, float radius, float thickness, int color, int segments) {
+        if (((color >>> 24) & 0xFF) == 0 || radius <= 0f || thickness <= 0f) return;
+        int segs = Math.max(8, segments);
+        float hw = thickness * 0.5f;
+        float rIn = Math.max(0f, radius - hw);
+        float rOut = radius + hw;
+        float aa = pixelAaWidth();
+        int clear = color & 0x00FFFFFF;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        double step = (Math.PI * 2.0) / segs;
+        for (int i = 0; i < segs; i++) {
+            double a0 = i * step;
+            double a1 = (i + 1) * step;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
+            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            putQuad(vc, mat,
+                    cx + c0 * rIn, cy + s0 * rIn, color,
+                    cx + c0 * rOut, cy + s0 * rOut, color,
+                    cx + c1 * rOut, cy + s1 * rOut, color,
+                    cx + c1 * rIn, cy + s1 * rIn, color);
+            putQuad(vc, mat,
+                    cx + c0 * rOut, cy + s0 * rOut, color,
+                    cx + c0 * (rOut + aa), cy + s0 * (rOut + aa), clear,
+                    cx + c1 * (rOut + aa), cy + s1 * (rOut + aa), clear,
+                    cx + c1 * rOut, cy + s1 * rOut, color);
+            if (rIn > 0f) {
+                float rInFeather = Math.max(0f, rIn - aa);
+                putQuad(vc, mat,
+                        cx + c0 * rInFeather, cy + s0 * rInFeather, clear,
+                        cx + c0 * rIn, cy + s0 * rIn, color,
+                        cx + c1 * rIn, cy + s1 * rIn, color,
+                        cx + c1 * rInFeather, cy + s1 * rInFeather, clear);
+            }
+        }
+    }
 
     /** 纯色平涂浅雾底（禁止渐变与伪玻璃模糊）。 */
     public static void fillBackdrop(GuiGraphics g, int w, int h) {
         g.fill(0, 0, w, h, MIST_BG);
     }
 
-    /** 右下 45° 切角实心填充（逐行裁剪，无需自定义 shader）。 */
+    /** 右下 45° 切角实心填充（GPU 浮点多边形 + 1 物理像素斜边抗锯齿）。 */
     public static void fillChamfer(GuiGraphics g, int x, int y, int w, int h, int chamfer, int color) {
-        if (w <= 0 || h <= 0) return;
-        int c = Math.max(0, Math.min(chamfer, Math.min(w, h) - 1));
-        if (c == 0) {
+        if (w <= 0 || h <= 0 || ((color >>> 24) & 0xFF) == 0) return;
+        float c = Math.max(0f, Math.min((float) chamfer, Math.min(w, h) - 0.5f));
+        if (c <= 0.01f) {
             g.fill(x, y, x + w, y + h, color);
             return;
         }
-        int solidRows = h - c;
-        if (solidRows > 0) {
-            g.fill(x, y, x + w, y + solidRows, color);
-        }
-        for (int row = solidRows; row < h; row++) {
-            int cut = row - solidRows + 1;
-            g.fill(x, y + row, x + w - cut, y + row + 1, color);
-        }
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float fx = x, fy = y, fw = w, fh = h;
+        putRect(vc, mat, fx, fy, fx + fw, fy + fh - c, color);
+        putRect(vc, mat, fx, fy + fh - c, fx + fw - c, fy + fh, color);
+        putTriangle(vc, mat,
+                fx + fw - c, fy + fh - c, color,
+                fx + fw - c, fy + fh, color,
+                fx + fw, fy + fh - c, color);
+        putAaFringe(vc, mat,
+                fx + fw, fy + fh - c,
+                fx + fw - c, fy + fh,
+                INV_SQRT2, INV_SQRT2, pixelAaWidth(), color);
     }
 
-    /** 右下 45° 切角边框（支持 1px / 2px）。 */
+    /** 右下 45° 切角边框（GPU 浮点等宽斜接描边 + 斜边内外抗锯齿）。 */
     public static void outlineChamfer(GuiGraphics g, int x, int y, int w, int h, int chamfer, int color, int thickness) {
-        if (w <= 0 || h <= 0 || thickness <= 0) return;
-        int t = Math.min(thickness, Math.min(w, h) / 2);
-        int c = Math.max(0, Math.min(chamfer, Math.min(w, h) - t));
-        g.fill(x, y, x + w, y + t, color);                        // top
-        g.fill(x, y, x + t, y + h, color);                        // left
-        g.fill(x + w - t, y, x + w, y + h - c, color);            // right
-        g.fill(x, y + h - t, x + w - c, y + h, color);            // bottom
-        for (int i = 0; i <= c; i++) {
-            int px = x + w - 1 - i;
-            int py = y + h - c - 1 + i;
-            for (int k = 0; k < t; k++) {
-                int dx = px - k;
-                int dy = py;
-                if (dx >= x && dx < x + w && dy >= y && dy < y + h) {
-                    g.fill(dx, dy, dx + 1, dy + 1, color);
-                }
-            }
+        if (w <= 0 || h <= 0 || thickness <= 0 || ((color >>> 24) & 0xFF) == 0) return;
+        float t = Math.min((float) thickness, Math.min(w, h) * 0.5f);
+        float c = Math.max(0f, Math.min((float) chamfer, Math.min(w, h) - t));
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float fx = x, fy = y, r = x + w, b = y + h;
+        if (c <= 0.01f) {
+            putRect(vc, mat, fx, fy, r, fy + t, color);
+            putRect(vc, mat, fx, b - t, r, b, color);
+            putRect(vc, mat, fx, fy + t, fx + t, b - t, color);
+            putRect(vc, mat, r - t, fy + t, r, b - t, color);
+            return;
         }
+        // 等距 45° 斜接偏移：tan(22.5°) = sqrt(2) - 1 ≈ 0.41421356
+        float miter = t * 0.41421356f;
+        float ox0 = r, oy0 = b - c;
+        float ox1 = r - c, oy1 = b;
+        float ix0 = r - t, iy0 = b - c - miter;
+        float ix1 = r - c - miter, iy1 = b - t;
+
+        putRect(vc, mat, fx, fy, r, fy + t, color);
+        putRect(vc, mat, fx, fy + t, fx + t, b - t, color);
+        putRect(vc, mat, r - t, fy + t, r, oy0, color);
+        putRect(vc, mat, fx, b - t, ox1, b, color);
+        // 45° 斜边等宽梯形
+        putQuad(vc, mat, ox0, oy0, color, ox1, oy1, color, ix1, iy1, color, ix0, iy0, color);
+        float aa = pixelAaWidth();
+        putAaFringe(vc, mat, ox0, oy0, ox1, oy1, INV_SQRT2, INV_SQRT2, aa, color);
+        putAaFringe(vc, mat, ix1, iy1, ix0, iy0, -INV_SQRT2, -INV_SQRT2, aa, color);
     }
 
     public static void hLine(GuiGraphics g, int x1, int x2, int y, int color) {
@@ -96,104 +368,119 @@ public final class SurveyUiKit {
         return Math.max(260, screenW - contentMarginX(screenW) * 2);
     }
 
-    /** 左上贴角 45° 等腰直角三角标（呼应右下 45° 切角）。 */
+    /** 左上贴角 45° 等腰直角三角标（GPU 浮点多边形 + 斜边抗锯齿）。 */
     public static void fillTopLeftTriangle(GuiGraphics g, int x, int y, int size, int color) {
         if (size <= 0 || ((color >>> 24) & 0xFF) == 0) return;
-        for (int row = 0; row < size; row++) {
-            g.fill(x, y + row, x + size - row, y + row + 1, color);
-        }
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float fx = x, fy = y, s = size;
+        putTriangle(vc, mat, fx, fy, color, fx, fy + s, color, fx + s, fy, color);
+        putAaFringe(vc, mat, fx + s, fy, fx, fy + s, INV_SQRT2, INV_SQRT2, pixelAaWidth(), color);
     }
 
-    /** 右上贴角 45° 等腰直角三角标（呼应右下 45° 切角）。 */
+    /** 右上贴角 45° 等腰直角三角标（GPU 浮点多边形 + 斜边抗锯齿）。 */
     public static void fillTopRightTriangle(GuiGraphics g, int rightX, int y, int size, int color) {
         if (size <= 0 || ((color >>> 24) & 0xFF) == 0) return;
-        for (int row = 0; row < size; row++) {
-            g.fill(rightX - (size - row), y + row, rightX, y + row + 1, color);
-        }
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float rx = rightX, fy = y, s = size;
+        putTriangle(vc, mat, rx - s, fy, color, rx, fy + s, color, rx, fy, color);
+        putAaFringe(vc, mat, rx - s, fy, rx, fy + s, -INV_SQRT2, INV_SQRT2, pixelAaWidth(), color);
     }
 
-    /** 极小猩红校准/缺项点（兼容旧调用；内部改用圆形点）。 */
+    /** 极小猩红校准/缺项点（兼容旧调用；内部改用矢量圆形点）。 */
     public static void drawCrimsonPip(GuiGraphics g, int x, int y, int size) {
-        int r = Math.max(1, size / 2);
+        float r = Math.max(1.0f, size * 0.5f);
         drawCircleDot(g, x + r, y + r, r, CRIMSON);
     }
 
-    /** 平面圆形圆点（int 重载，委托至 4×4 亚像素抗锯齿绘制）。 */
+    /** 平面圆形圆点（int 重载）。 */
     public static void drawCircleDot(GuiGraphics g, int cx, int cy, int radius, int color) {
         if (radius <= 0) return;
         drawCircleDot(g, (float) cx, (float) cy, (float) radius, color);
     }
 
-    /** 平面圆形圆点（4×4 亚像素覆盖率抗锯齿，零着色器、Iris 安全，小尺寸也平滑圆润）。 */
+    /** 平面矢量圆形圆点（16 段三角扇 + 1 物理像素外缘抗锯齿，Iris 安全）。 */
     public static void drawCircleDot(GuiGraphics g, float cx, float cy, float radius, int color) {
         if (radius <= 0f || ((color >>> 24) & 0xFF) == 0) return;
-        int minX = (int) Math.floor(cx - radius - 0.5f);
-        int maxX = (int) Math.ceil(cx + radius + 0.5f);
-        int minY = (int) Math.floor(cy - radius - 0.5f);
-        int maxY = (int) Math.ceil(cy + radius + 0.5f);
-        float r2 = radius * radius;
-        for (int py = minY; py <= maxY; py++) {
-            for (int px = minX; px <= maxX; px++) {
-                int hits = 0;
-                for (int sy = 0; sy < 4; sy++) {
-                    float dy = (py + (sy + 0.5f) * 0.25f) - cy;
-                    for (int sx = 0; sx < 4; sx++) {
-                        float dx = (px + (sx + 0.5f) * 0.25f) - cx;
-                        if (dx * dx + dy * dy <= r2) hits++;
-                    }
-                }
-                if (hits == 16) {
-                    g.fill(px, py, px + 1, py + 1, color);
-                } else if (hits > 0) {
-                    g.fill(px, py, px + 1, py + 1, withAlpha(color, hits / 16.0f));
-                }
-            }
+        int segs = 16;
+        float aa = pixelAaWidth();
+        int clear = color & 0x00FFFFFF;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        double step = (Math.PI * 2.0) / segs;
+        for (int i = 0; i < segs; i++) {
+            double a0 = i * step;
+            double a1 = (i + 1) * step;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
+            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            float x0 = cx + c0 * radius, y0 = cy + s0 * radius;
+            float x1 = cx + c1 * radius, y1 = cy + s1 * radius;
+            putTriangle(vc, mat, cx, cy, color, x0, y0, color, x1, y1, color);
+            putQuad(vc, mat,
+                    x0, y0, color,
+                    cx + c0 * (radius + aa), cy + s0 * (radius + aa), clear,
+                    cx + c1 * (radius + aa), cy + s1 * (radius + aa), clear,
+                    x1, y1, color);
         }
     }
 
-    /** 矢量勾选符号（代替 Emoji）。 */
+    /** 矢量勾选符号（代替 Emoji 与像素阶梯）。 */
     public static void drawCheck(GuiGraphics g, int cx, int cy, int color) {
-        g.fill(cx - 3, cy, cx - 2, cy + 1, color);
-        g.fill(cx - 2, cy + 1, cx - 1, cy + 2, color);
-        g.fill(cx - 1, cy + 2, cx, cy + 3, color);
-        g.fill(cx, cy + 1, cx + 1, cy + 2, color);
-        g.fill(cx + 1, cy, cx + 2, cy + 1, color);
-        g.fill(cx + 2, cy - 1, cx + 3, cy, color);
-        g.fill(cx + 3, cy - 2, cx + 4, cy - 1, color);
+        if (((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float aa = pixelAaWidth();
+        putStrokeAA(vc, mat, cx - 3.1f, cy + 0.1f, cx - 0.8f, cy + 2.5f, 1.35f, aa, color);
+        putStrokeAA(vc, mat, cx - 1.15f, cy + 2.65f, cx + 3.4f, cy - 2.3f, 1.35f, aa, color);
     }
 
-    /** 矢量向下三角箭头（下拉提示）。 */
+    /** 矢量向下三角箭头（下拉提示，平滑抗锯齿）。 */
     public static void drawDownCaret(GuiGraphics g, int cx, int cy, int color) {
-        g.fill(cx - 2, cy - 1, cx + 3, cy, color);
-        g.fill(cx - 1, cy, cx + 2, cy + 1, color);
-        g.fill(cx, cy + 1, cx + 1, cy + 2, color);
+        if (((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float lx = cx - 3.0f, ty = cy - 1.4f;
+        float rx = cx + 3.0f;
+        float bx = cx, by = cy + 2.0f;
+        putTriangle(vc, mat, lx, ty, color, bx, by, color, rx, ty, color);
+        float len = (float) Math.hypot(rx - bx, ty - by);
+        float nx = (by - ty) / len;
+        float ny = (rx - bx) / len;
+        float aa = pixelAaWidth();
+        putAaFringe(vc, mat, lx, ty, bx, by, -nx, ny, aa, color);
+        putAaFringe(vc, mat, bx, by, rx, ty, nx, ny, aa, color);
     }
 
-    /** 矢量关闭叉号。 */
+    /** 矢量关闭叉号（清晰斜线 + 抗锯齿）。 */
     public static void drawCloseX(GuiGraphics g, int cx, int cy, int color) {
-        for (int i = -3; i <= 3; i++) {
-            g.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, color);
-            g.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, color);
-        }
+        if (((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float aa = pixelAaWidth();
+        float r = 3.2f;
+        putStrokeAA(vc, mat, cx - r, cy - r, cx + r, cy + r, 1.25f, aa, color);
+        putStrokeAA(vc, mat, cx - r, cy + r, cx + r, cy - r, 1.25f, aa, color);
     }
 
-    /** 矢量左箭头。 */
+    /** 矢量左箭头（清晰横杆 + 45° 双斜翼）。 */
     public static void drawLeftArrow(GuiGraphics g, int cx, int cy, int color) {
-        g.fill(cx - 3, cy, cx + 4, cy + 1, color);
-        g.fill(cx - 2, cy - 1, cx - 1, cy, color);
-        g.fill(cx - 1, cy - 2, cx, cy - 1, color);
-        g.fill(cx - 2, cy + 1, cx - 1, cy + 2, color);
-        g.fill(cx - 1, cy + 2, cx, cy + 3, color);
+        if (((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float aa = pixelAaWidth();
+        putStrokeAA(vc, mat, cx - 2.6f, cy, cx + 3.6f, cy, 1.2f, aa, color);
+        putStrokeAA(vc, mat, cx - 3.0f, cy, cx + 0.1f, cy - 3.1f, 1.2f, aa, color);
+        putStrokeAA(vc, mat, cx - 3.0f, cy, cx + 0.1f, cy + 3.1f, 1.2f, aa, color);
     }
 
-    /** 矢量放大镜图标。 */
+    /** 矢量放大镜图标（24 段平滑圆环 + 45° 手柄）。 */
     public static void drawSearchIcon(GuiGraphics g, int cx, int cy, int color) {
-        g.fill(cx - 2, cy - 3, cx + 1, cy - 2, color);
-        g.fill(cx - 2, cy + 1, cx + 1, cy + 2, color);
-        g.fill(cx - 3, cy - 2, cx - 2, cy + 1, color);
-        g.fill(cx + 1, cy - 2, cx + 2, cy + 1, color);
-        g.fill(cx + 2, cy + 2, cx + 3, cy + 3, color);
-        g.fill(cx + 3, cy + 3, cx + 4, cy + 4, color);
+        if (((color >>> 24) & 0xFF) == 0) return;
+        float ox = cx - 0.6f;
+        float oy = cy - 0.6f;
+        drawRingAA(g, ox, oy, 2.6f, 1.05f, color, 24);
+        drawStrokeAA(g, ox + 1.8f, oy + 1.8f, ox + 4.1f, oy + 4.1f, 1.15f, color);
     }
 
     /** 矢量五角星（11×11 crisp 像素星标，代替 Unicode 星号）。 */
@@ -506,7 +793,67 @@ public final class SurveyUiKit {
         return h + 8 + font.width(label) + 4;
     }
 
-    /** 自适应平滑滚动条：常态细窄（baseW），悬停/拖动右缘锚定平滑加宽 +2px，支持橡皮筋压缩与亚像素滑块。 */
+    /** 浮点坐标 9 宫格抗锯齿矩形（四边各带 1 物理像素羽化，零自定义着色器）。 */
+    public static void fillRectAA(GuiGraphics g, float x0, float y0, float x1, float y1, int color) {
+        if (x1 <= x0 || y1 <= y0 || ((color >>> 24) & 0xFF) == 0) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float aa = pixelAaWidth();
+        float halfAa = Math.min(aa * 0.5f, Math.min((x1 - x0) * 0.25f, (y1 - y0) * 0.25f));
+        if (halfAa <= 1.0E-4f) {
+            putRect(vc, mat, x0, y0, x1, y1, color);
+            return;
+        }
+        float ix0 = x0 + halfAa;
+        float iy0 = y0 + halfAa;
+        float ix1 = x1 - halfAa;
+        float iy1 = y1 - halfAa;
+        float ox0 = x0 - halfAa;
+        float oy0 = y0 - halfAa;
+        float ox1 = x1 + halfAa;
+        float oy1 = y1 + halfAa;
+        int clear = color & 0x00FFFFFF;
+        // 1. Core
+        putQuad(vc, mat, ix0, iy0, color, ix0, iy1, color, ix1, iy1, color, ix1, iy0, color);
+        // 2. Top edge
+        putQuad(vc, mat, ix0, oy0, clear, ix0, iy0, color, ix1, iy0, color, ix1, oy0, clear);
+        // 3. Bottom edge
+        putQuad(vc, mat, ix0, iy1, color, ix0, oy1, clear, ix1, oy1, clear, ix1, iy1, color);
+        // 4. Left edge
+        putQuad(vc, mat, ox0, iy0, clear, ox0, iy1, clear, ix0, iy1, color, ix0, iy0, color);
+        // 5. Right edge
+        putQuad(vc, mat, ix1, iy0, color, ix1, iy1, color, ox1, iy1, clear, ox1, iy0, clear);
+        // 6. Top-left corner
+        putQuad(vc, mat, ox0, oy0, clear, ox0, iy0, clear, ix0, iy0, color, ix0, oy0, clear);
+        // 7. Top-right corner
+        putQuad(vc, mat, ix1, oy0, clear, ix1, iy0, color, ox1, iy0, clear, ox1, oy0, clear);
+        // 8. Bottom-left corner
+        putQuad(vc, mat, ox0, iy1, clear, ox0, oy1, clear, ix0, oy1, clear, ix0, iy1, color);
+        // 9. Bottom-right corner
+        putQuad(vc, mat, ix1, iy1, color, ix1, oy1, clear, ox1, oy1, clear, ox1, iy1, clear);
+    }
+
+    /** 计算全浮点滚动条滑块几何参数（渲染与点击/拖动命中区共用）。 */
+    public static ScrollbarMetrics scrollbarMetrics(float trackY, float trackH, float scroll, float maxScroll,
+                                                    float overscroll, float viewportRatio) {
+        float baseThumbH = Math.max(Math.min(trackH, SCROLLBAR_MIN_THUMB_H), Math.min(trackH, trackH * viewportRatio));
+        float absOver = Math.abs(overscroll);
+        float compress = Math.max(0.65f, 1f - Math.min(1f, absOver / 36f) * 0.25f);
+        float thumbH = Math.max(Math.min(trackH, 14f), baseThumbH * compress);
+        float travel = Math.max(0f, trackH - thumbH);
+        float ratio = maxScroll > 0f ? clamp01(scroll / maxScroll) : 0f;
+        float thumbY;
+        if (overscroll < -0.001f && ratio <= 0.001f) {
+            thumbY = trackY;
+        } else if (overscroll > 0.001f && ratio >= 0.999f) {
+            thumbY = trackY + travel;
+        } else {
+            thumbY = trackY + ratio * travel;
+        }
+        return new ScrollbarMetrics(thumbY, thumbH, travel);
+    }
+
+    /** 自适应平滑滚动条：全浮点坐标 + 四边 1 物理像素羽化，支持悬停加宽、橡皮筋压缩与亚像素滑块。 */
     public static void drawScrollbarSmooth(GuiGraphics g, int x, int y, int h, float baseW,
                                            float hoverAnim, float scroll, float maxScroll,
                                            float overscroll, float viewportRatio, float alpha) {
@@ -514,29 +861,12 @@ public final class SurveyUiKit {
         float hv = clamp01(hoverAnim);
         float w = baseW + 2.0f * hv;
         float rightEdge = x + baseW;
-        int ix = Math.round(rightEdge - w);
-        int iw = Math.max(2, Math.round(w));
-        g.fill(ix, y, ix + iw, y + h, withAlpha(lerpColor(0xFFDDE4EE, HAIRLINE, hv), alpha));
+        float leftEdge = rightEdge - w;
+        fillRectAA(g, leftEdge, y, rightEdge, y + h, withAlpha(lerpColor(0xFFDDE4EE, HAIRLINE, hv), alpha));
 
-        int baseThumbH = Math.max(16, Math.min(h, Math.round(h * viewportRatio)));
-        float absOver = Math.abs(overscroll);
-        float compress = Math.max(0.65f, 1f - Math.min(1f, absOver / 36f) * 0.25f);
-        int thumbH = Math.max(12, Math.round(baseThumbH * compress));
-        float travel = Math.max(0f, h - thumbH);
-        float thumbFY;
-        if (overscroll < 0f) {
-            thumbFY = y;
-        } else if (overscroll > 0f) {
-            thumbFY = y + travel;
-        } else {
-            float ratio = Math.max(0f, Math.min(1f, scroll / maxScroll));
-            thumbFY = y + ratio * travel;
-        }
-        int baseY = (int) Math.floor(thumbFY);
-        float fracY = thumbFY - baseY;
+        ScrollbarMetrics m = scrollbarMetrics(y, h, scroll, maxScroll, overscroll, viewportRatio);
         int thumbCol = lerpColor(0xFFA9BCD8, COBALT_HOVER, Math.max(0.35f, hv));
-        withTranslate(g, 0f, fracY, () ->
-                g.fill(ix, baseY, ix + iw, baseY + thumbH, withAlpha(thumbCol, alpha)));
+        fillRectAA(g, leftEdge, m.thumbY(), rightEdge, m.thumbY() + m.thumbH(), withAlpha(thumbCol, alpha));
     }
 
     // ===== 平面动效缓动与色彩工具（无渐变、无光晕、无模糊） =====
@@ -581,7 +911,7 @@ public final class SurveyUiKit {
     }
 
     /**
-     * 左→右扫色填充，严格贴合右下 45° 切角。
+     * 左→右扫色填充，严格贴合右下 45° 切角（GPU 浮点多边形 + 斜边抗锯齿）。
      */
     public static void fillChamferSweep(GuiGraphics g, int x, int y, int w, int h, int chamfer, float sweepProgress, int color) {
         if (w <= 0 || h <= 0) return;
@@ -591,19 +921,31 @@ public final class SurveyUiKit {
             fillChamfer(g, x, y, w, h, chamfer, color);
             return;
         }
-        int c = Math.max(0, Math.min(chamfer, Math.min(w, h) - 1));
-        int sweepRight = x + Math.round(w * s);
-        if (sweepRight <= x) return;
-        int solidRows = h - c;
-        if (solidRows > 0) {
-            int rx = Math.min(sweepRight, x + w);
-            if (rx > x) g.fill(x, y, rx, y + solidRows, color);
+        float c = Math.max(0f, Math.min((float) chamfer, Math.min(w, h) - 0.5f));
+        float fx = x, fy = y, fw = w, fh = h;
+        float sweepRight = fx + fw * s;
+        if (sweepRight <= fx) return;
+        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f mat = g.pose().last().pose();
+        float bevelStart = fx + fw - c;
+        if (sweepRight <= bevelStart || c <= 0.01f) {
+            putRect(vc, mat, fx, fy, Math.min(sweepRight, fx + fw), fy + fh, color);
+            return;
         }
-        for (int row = solidRows; row < h; row++) {
-            int cut = row - solidRows + 1;
-            int rx = Math.min(sweepRight, x + w - cut);
-            if (rx > x) g.fill(x, y + row, rx, y + row + 1, color);
-        }
+        // 已越过切角起点：上方整块 + 下方左块 + 斜边裁剪梯形
+        putRect(vc, mat, fx, fy, sweepRight, fy + fh - c, color);
+        putRect(vc, mat, fx, fy + fh - c, bevelStart, fy + fh, color);
+        float dx = Math.min(c, sweepRight - bevelStart);
+        float bottomEdgeY = fy + fh - dx;
+        putQuad(vc, mat,
+                bevelStart, fy + fh - c, color,
+                bevelStart, fy + fh, color,
+                sweepRight, bottomEdgeY, color,
+                sweepRight, fy + fh - c, color);
+        putAaFringe(vc, mat,
+                sweepRight, bottomEdgeY,
+                bevelStart, fy + fh,
+                INV_SQRT2, INV_SQRT2, pixelAaWidth(), color);
     }
 
     /** 弹窗背景安静的冷灰平涂遮罩（无模糊、无光晕）。 */

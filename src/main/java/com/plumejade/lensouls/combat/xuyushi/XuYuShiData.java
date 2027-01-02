@@ -41,6 +41,25 @@ public final class XuYuShiData {
         return cd != null && cd.contains(ROOT_TAG);
     }
 
+    /**
+     * 判断手持物品是否需要由「虚与实」接管 Q 键并防 Q 丢弃：
+     * <ul>
+     *   <li>普通物品（无虚与实数据包）：{@code false}（正常 Q 丢弃）；</li>
+     *   <li>切出的红/蓝槽原生武器（非本体但携带数据包）：{@code true}（永久占 Q 切刀且禁 Q 丢弃）；</li>
+     *   <li>虚与实本体：仅当已装配红槽或蓝槽武器时返回 {@code true}，空本体放行 Q 丢弃。</li>
+     * </ul>
+     */
+    public static boolean isQProtected(ItemStack stack, @org.jetbrains.annotations.Nullable RegistryAccess access) {
+        if (!hasBundle(stack)) return false;
+        if (!(stack.getItem() instanceof XuYuShiItem)) return true;
+        CompoundTag root = readRoot(stack);
+        if (root == null) return false;
+        if (access != null) {
+            return !loadSlot(root, KEY_RED, access).isEmpty() || !loadSlot(root, KEY_BLUE, access).isEmpty();
+        }
+        return root.contains(KEY_RED, Tag.TAG_COMPOUND) || root.contains(KEY_BLUE, Tag.TAG_COMPOUND);
+    }
+
     public static boolean isBodyActive(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         if (!(stack.getItem() instanceof XuYuShiItem)) return false;

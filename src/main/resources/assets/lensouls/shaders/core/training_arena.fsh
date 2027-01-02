@@ -2,6 +2,7 @@
 
 in vec3 tgRay;
 uniform vec3 TgEye;       // relative to this lane, in blocks
+uniform vec2 TgPlayer;    // player xz relative to lane center
 uniform vec4 TgShadow;    // target x/z, width, contact
 uniform float TgTime;
 uniform float TgRadius;
@@ -140,6 +141,12 @@ vec3 tgDeck(vec2 p, vec2 dp, float ar) {
     float tick = tgBand(r-7.12,0.093,ar)*tgBand(r*tgRepeat(angle,TAU/48.0),0.016,aa);
     mark = max(mark,tick*(1.0-smoothstep(0.07,0.19,aa)));
     c = mix(c,BLUE+0.058*wash,mark);
+    // 玩家接近边界时，仅在脚边最近的一小段外圈蓝线上轻柔提亮提示
+    float tgPlayerR = length(TgPlayer);
+    float tgEdgeNear = smoothstep(TgRadius - 2.4, TgRadius - 0.65, tgPlayerR);
+    float tgArcDist = length(p - TgPlayer) / 4.2;
+    float tgLocalArc = exp2(-tgArcDist * tgArcDist);
+    c = mix(c, vec3(0.30, 0.58, 1.0), limit * tgEdgeNear * tgLocalArc * 0.85);
     float node = max(min(f.x,f.y),dot(vec2(min(f.x,f.y),abs(r-7.0)),vec2(0.5,0.866)));
     c = mix(c,RED,tgBand(node,0.145,aa));
     vec2 relative = (p-TgShadow.xy)/max(0.5,TgShadow.z);

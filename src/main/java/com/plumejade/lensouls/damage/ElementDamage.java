@@ -62,15 +62,7 @@ public enum ElementDamage {
      * @param level 活性等级（0~9 整数，负值按 0 处理）
      */
     public static float getActivityByLevel(int level) {
-        if (level <= 0) return 0f;
-        return switch (level) {
-            case 1 -> 0.8f;
-            case 2 -> 1.4f;
-            case 3 -> 2.2f;
-            case 4 -> 3.2f;
-            case 5 -> 4.5f;
-            default -> 4.5f + (level - 5) * 1.5f;
-        };
+        return com.plumejade.lensouls.combat.CombatFormulasLoader.elementActivity(level);
     }
 
     /**

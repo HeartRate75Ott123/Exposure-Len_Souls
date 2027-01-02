@@ -91,7 +91,7 @@ public final class CombatHandAnimator {
             lastInPerfect = false;
             return;
         }
-        float charge = Mth.clamp(RoninClientHud.chargeProgress(), 0f, 1f);
+        float charge = Mth.clamp(RoninClientHud.smoothChargeProgress(), 0f, 1f);
         boolean inPerfect = RoninClientHud.inPerfectWindow();
         if (inPerfect && !lastInPerfect) {
             perfectPulseMs = now;
@@ -112,9 +112,14 @@ public final class CombatHandAnimator {
             pose.mulPose(Axis.ZP.rotationDegrees(-22f * charge));
             pose.mulPose(Axis.YP.rotationDegrees(-12f * charge));
         } else {
-            // 迅击：压低武器斜收右侧居合蓄势
+            // 迅击：压低武器斜收右侧居合蓄势（静止时关闭 runBob 高频轻颤）
             float speedDip = Math.min(1f, charge * 1.25f);
-            float runBob = (float) Math.sin(now * 0.025) * 0.014f * speedDip;
+            float moveFactor = 0f;
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            if (p != null) {
+                moveFactor = Mth.clamp((float) p.getDeltaMovement().horizontalDistance() * 6.0f, 0f, 1f);
+            }
+            float runBob = (float) Math.sin(now * 0.018) * 0.010f * speedDip * moveFactor;
             pose.translate(0.12f * speedDip, -0.20f * speedDip + runBob, -0.09f * speedDip);
             pose.mulPose(Axis.XP.rotationDegrees(-34f * speedDip));
             pose.mulPose(Axis.YP.rotationDegrees(-24f * speedDip));

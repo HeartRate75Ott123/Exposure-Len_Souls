@@ -52,7 +52,19 @@ public class ReinforceTooltipHandler {
         if (used > 0) {
             tooltip.add(Component.translatable("item.lensouls.reinforce.used", used)
                     .withStyle(ChatFormatting.GRAY));
-            if (ElementFusionHelper.isIronGun(stack)) {
+            if (com.plumejade.lensouls.config.ItemElementActivityLoader.resolveGunId(stack) != null) {
+                double pts = ReinforceHelper.totalReinforceAttackPoints(stack);
+                double dmgPct = Math.min(
+                        com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceCap(),
+                        pts * com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceDamagePerPoint()) * 100.0;
+                double penPct = Math.min(
+                        com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceArmorPenCap(),
+                        pts * com.plumejade.lensouls.combat.CombatFormulasLoader.taczReinforceArmorPenPerPoint()) * 100.0;
+                tooltip.add(Component.translatable("item.lensouls.reinforce.tacz_summary",
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(dmgPct),
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(penPct))
+                        .withStyle(ChatFormatting.GREEN));
+            } else if (ElementFusionHelper.isIronGun(stack)) {
                 ItemAttributeModifiers mods = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
                 if (mods != null) {
                     List<ItemAttributeModifiers.Entry> ironEntries = new ArrayList<>();
@@ -83,6 +95,19 @@ public class ReinforceTooltipHandler {
                         }
                     }
                 }
+                double msPct = Math.min(
+                        com.plumejade.lensouls.combat.CombatFormulasLoader.ironMilestoneCap(),
+                        used * com.plumejade.lensouls.combat.CombatFormulasLoader.ironMilestonePerCount()) * 100.0;
+                tooltip.add(Component.translatable("item.lensouls.reinforce.milestone",
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(msPct))
+                        .withStyle(ChatFormatting.GOLD));
+            } else {
+                double msPct = Math.min(
+                        com.plumejade.lensouls.combat.CombatFormulasLoader.meleeMilestoneCap(),
+                        used * com.plumejade.lensouls.combat.CombatFormulasLoader.meleeMilestonePerCount()) * 100.0;
+                tooltip.add(Component.translatable("item.lensouls.reinforce.milestone",
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(msPct))
+                        .withStyle(ChatFormatting.GOLD));
             }
         }
     }

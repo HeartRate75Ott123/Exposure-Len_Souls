@@ -42,7 +42,7 @@
         "effects": [
           "env:water_breath",
           "armor:0.15",
-          "dot_mult:water:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -65,7 +65,7 @@
       {
         "effects": [
           "immune_fire",
-          "cond:fire|speed_mult:2.8",
+          "cond:fire|speed:1.8",
           "dmg_element:fire:2.8"
         ]
       }
@@ -76,9 +76,9 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.2",
+          "speed:1.2",
           "kb_resist:0.2",
-          "dot_mult:earth:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]

@@ -120,7 +120,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
     // 动画状态
     private final long openMs;
-    private long lastFrameMs = 0L;
+    private long lastFrameNanos = 0L;
     private float footerProgHover = 0f;
     private float footerProgRatio = 0f;
     private float gridRefreshAnim = 1f;
@@ -169,6 +169,9 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     private final List<MemberHit> detailMemberHits = new ArrayList<>();
     private int lastSeenRevision = Integer.MIN_VALUE;
 
+    // ===== 自适应高清逻辑视口 =====
+    private SurveyUiKit.UiViewport vp;
+
     // ===== 布局矩形 =====
     private int marginX;
     private int headerY, headerH;
@@ -211,7 +214,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         this.menu = menu;
         this.player = inventory.player;
         this.openMs = Util.getMillis();
-        this.lastFrameMs = this.openMs;
+        this.lastFrameNanos = System.nanoTime();
         this.archSweep[0] = 1f; // ALL 默认选中
         SurveyUiSounds.playOpen();
     }
@@ -224,11 +227,14 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     @Override
     protected void init() {
         super.init();
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        this.vp = SurveyUiKit.UiViewport.forScreen(mc);
         computeLayout();
 
         int inputY = searchY + (searchH - 8) / 2;
         this.search = new PhotoGallerySearchWidget(searchX + 14, inputY, Math.max(40, searchW - 18), Math.max(10, searchH - 4));
         this.search.setSuggestionAnchor(searchX, searchY + searchH + 1, searchW);
+        this.search.setSuggestionBounds(vp.width - marginX, footerY - 6);
         this.search.setCornerRadius(2);
         this.search.setTextColor(SurveyUiKit.INK);
         this.search.setTextColorUneditable(SurveyUiKit.MUTED);
@@ -245,7 +251,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         });
         updateSearchHint();
 
-        int shortcutW = Math.max(176, Math.min(240, this.width / 2));
+        int shortcutW = Math.max(176, Math.min(240, vp.width / 2));
         int shortcutX = Math.max(marginX, quickX + quickW - shortcutW);
         this.shortcuts = new PhotoGalleryShortcutPanel(shortcutX, quickY + quickH + 2, shortcutW, 18, 2);
 
@@ -256,20 +262,43 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         this.lastSeenRevision = PhotoGalleryClientCache.revision();
     }
 
+    private SurveyUiKit.UiViewport ensureViewport() {
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        if (this.vp == null || !this.vp.matches(mc)) {
+            this.vp = SurveyUiKit.UiViewport.forScreen(mc);
+            computeLayout();
+            syncSearchRect();
+        }
+        return this.vp;
+    }
+
+    private void syncSearchRect() {
+        if (this.search == null) return;
+        this.search.setX(searchX + 14);
+        this.search.setY(searchY + (searchH - 8) / 2);
+        this.search.setWidth(Math.max(40, searchW - 18));
+        this.search.setSuggestionAnchor(searchX, searchY + searchH + 1, searchW);
+        if (this.vp != null) {
+            this.search.setSuggestionBounds(vp.width - marginX, footerY - 6);
+        }
+    }
+
     private void computeLayout() {
-        this.marginX = SurveyUiKit.contentMarginX(this.width);
+        int vw = vp != null ? vp.width : this.width;
+        int vh = vp != null ? vp.height : this.height;
+        this.marginX = SurveyUiKit.contentMarginX(vw);
         this.headerY = 10;
         this.headerH = 20;
         this.headerBottomY = headerY + headerH + 6;
 
         this.footerH = 18;
-        this.footerY = this.height - footerH - 8;
+        this.footerY = vh - footerH - 8;
         this.bodyY = headerBottomY + 8;
         this.bodyH = Math.max(60, footerY - 8 - bodyY);
 
         // 先确定三栏竖线基准，单行顶栏严格对齐这三条栏线
         this.archX = marginX;
-        this.archW = Math.max(76, Math.min(96, this.width / 7));
+        this.archW = Math.max(76, Math.min(96, vw / 7));
 
         int halfArch = archW / 2;
         this.tabY = bodyY;
@@ -283,8 +312,8 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         Archetype[] allArch = Archetype.values();
         this.archRowH = Math.max(14, Math.min(20, (bodyY + bodyH - archStartY) / allArch.length));
 
-        this.detailW = Math.max(132, Math.min(182, Math.round(this.width * 0.27f)));
-        this.detailX = this.width - marginX - detailW;
+        this.detailW = Math.max(132, Math.min(182, Math.round(vw * 0.27f)));
+        this.detailX = vw - marginX - detailW;
 
         this.gridX = archX + archW + 16;
         // 右侧留白：8px（卡片到滚动条）+ 5px（滚动条）+ 10px（滚动条到详情）= 23px
@@ -304,7 +333,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
         // 单行顶栏右栏：快捷 + 关闭（右缘严格对齐 detailX + detailW）
         this.closeSize = 18;
-        this.closeX = this.width - marginX - closeSize;
+        this.closeX = vw - marginX - closeSize;
         this.closeY = headerY + (headerH - closeSize) / 2;
 
         Component quickLabel = Component.translatable("gui.lensouls.photos.shortcut.short");
@@ -316,8 +345,6 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         // 单行顶栏中栏：搜索框 + [含未解锁] [仅收藏] + 一体分段 [ 阶段：X │ 当前 S? ]
         Component locateLabel = Component.translatable("gui.lensouls.photos.stage.locate_short", menu.unlockedStage());
         this.locateStageW = this.font.width(locateLabel) + 10;
-        this.locateStageX = gridX + gridW - locateStageW;
-
         // 单个阶段切换按钮宽度取所有阶段文案最大值，切换时不抖动
         int maxStageW = 0;
         for (int sv : STAGE_VALUES) {
@@ -325,21 +352,40 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             maxStageW = Math.max(maxStageW, this.font.width(txt));
         }
         this.stageBtnW = maxStageW + 12;
-        this.stageBtnX = locateStageX - stageBtnW;
 
         Component favLabel = Component.translatable("gui.lensouls.photos.filter.favorites_short");
         this.chkFavW = 10 + 5 + this.font.width(favLabel);
-        this.chkFavX = stageBtnX - 8 - chkFavW;
 
         Component lockedLabel = Component.translatable(page == 0
                 ? "gui.lensouls.photos.filter.locked_short"
                 : "gui.lensouls.photos.filter.locked_set_short");
         this.chkLockedW = 10 + 5 + this.font.width(lockedLabel);
-        this.chkLockedX = chkFavX - 8 - chkLockedW;
+
+        int ctrlGap = 8;
+        int minSearchW = 64;
+        int controlsTotal = chkLockedW + ctrlGap + chkFavW + ctrlGap + stageBtnW + locateStageW;
+        if (gridW - controlsTotal - ctrlGap < minSearchW) {
+            ctrlGap = 4;
+            controlsTotal = chkLockedW + ctrlGap + chkFavW + ctrlGap + stageBtnW + locateStageW;
+        }
+        this.locateStageX = gridX + gridW - locateStageW;
+        this.stageBtnX = locateStageX - stageBtnW;
+        this.chkFavX = stageBtnX - ctrlGap - chkFavW;
+        this.chkLockedX = chkFavX - ctrlGap - chkLockedW;
+        // 防重叠兜底：极窄窗口下宁可把搜索框紧贴左侧，也绝不盖到复选框上
+        if (this.chkLockedX < gridX + minSearchW + 4) {
+            int maxShift = Math.max(0, (quickX - 8) - (gridX + gridW));
+            int need = (gridX + minSearchW + 4) - this.chkLockedX;
+            int shift = Math.min(maxShift, need);
+            this.locateStageX += shift;
+            this.stageBtnX += shift;
+            this.chkFavX += shift;
+            this.chkLockedX += shift;
+        }
 
         this.searchX = gridX;
         this.searchY = headerY + 1;
-        this.searchW = Math.max(58, (chkLockedX - 8) - gridX);
+        this.searchW = Math.max(44, (chkLockedX - ctrlGap) - gridX);
         this.searchH = 18;
 
         // Detail action buttons at bottom of right column
@@ -453,28 +499,93 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         return null;
     }
 
+    private static final String[] PHOTO_PRESET_KEYWORDS = new String[]{
+            "火", "水", "木", "岩", "元素伤害", "元素抑制", "活性",
+            "浪人", "机兵", "近战", "远程", "弓箭", "枪械", "火器", "次元枪", "法术", "无人机", "镜魂", "召唤", "虚与实",
+            "弹幕", "削韧", "破韧", "穿透", "真伤", "暴击", "攻速", "移速", "护甲", "护盾", "回血", "精力", "冷却", "减伤", "反伤", "诅咒", "栏位",
+            "首领", "S1", "S2", "S3", "S4", "S5", "暮色", "灾变", "星光", "汇流", "深暗", "传奇"
+    };
+
+    private static final String[] SET_PRESET_KEYWORDS = new String[]{
+            "近战", "远程", "弓箭", "枪械", "法术", "镜魂", "召唤",
+            "火", "水", "木", "岩", "弹幕", "削韧", "暴击", "攻速", "移速", "护甲", "回血", "精力", "减伤", "穿透", "真伤"
+    };
+
     private void refreshSuggestions() {
         List<PhotoGallerySearchWidget.Suggestion> out = new ArrayList<>();
+        String raw = this.search == null || this.search.getValue() == null ? "" : this.search.getValue().trim();
+        String token = raw;
+        int lastSpace = raw.lastIndexOf(' ');
+        if (lastSpace >= 0) token = raw.substring(lastSpace + 1);
+        String needle = token;
+        String prefix = "";
+        int colon = token.indexOf(':');
+        if (colon >= 0) {
+            prefix = token.substring(0, colon + 1);
+            needle = token.substring(colon + 1);
+        }
+        String needleLower = needle.toLowerCase(java.util.Locale.ROOT);
+
         if (page == 0) {
-            out.add(PhotoGallerySearchWidget.Suggestion.prefix(
-                    Component.translatable("gui.lensouls.photos.search.mode.name").getString() + ":", "名称:"));
-            out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:", "tooltip:"));
-            for (String kw : new String[]{"近战", "远程", "法术", "浪人", "火器", "次元枪", "无人机", "移速", "护甲"}) {
-                out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:" + kw, "tooltip:" + kw));
+            if (prefix.isEmpty()) {
+                out.add(PhotoGallerySearchWidget.Suggestion.prefix(
+                        Component.translatable("gui.lensouls.photos.search.mode.name").getString() + ":", "名称:"));
+                out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:", "tooltip:"));
             }
-            int added = 0;
-            for (GalleryEntry entry : PhotoGalleryCatalog.photoEntries("", true, false)) {
-                out.add(PhotoGallerySearchWidget.Suggestion.text(entry.name().getString(), entry.name().getString()));
-                if (++added >= 40) break;
+            if (prefix.isEmpty() || prefix.equalsIgnoreCase("tooltip:") || prefix.equalsIgnoreCase("tip:")) {
+                for (String kw : PHOTO_PRESET_KEYWORDS) {
+                    if (needleLower.isEmpty() || kw.toLowerCase(java.util.Locale.ROOT).contains(needleLower)) {
+                        out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:" + kw, "tooltip:" + kw));
+                    }
+                }
+            }
+            if (prefix.isEmpty() || prefix.equals("名称:") || prefix.equalsIgnoreCase("name:")
+                    || prefix.equals("生物:") || prefix.equalsIgnoreCase("mob:")) {
+                List<PhotoGallerySearchWidget.Suggestion> starts = new ArrayList<>();
+                List<PhotoGallerySearchWidget.Suggestion> contains = new ArrayList<>();
+                for (GalleryEntry entry : PhotoGalleryCatalog.photoEntries("", true, false)) {
+                    String name = entry.name().getString();
+                    if (needleLower.isEmpty()) {
+                        contains.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    } else if (name.toLowerCase(java.util.Locale.ROOT).startsWith(needleLower)) {
+                        starts.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    } else if (name.toLowerCase(java.util.Locale.ROOT).contains(needleLower)
+                            || PhotoGalleryNameIndex.matchesEntity(entry.id(), needle)) {
+                        contains.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    }
+                }
+                out.addAll(starts);
+                out.addAll(contains);
             }
         } else {
-            out.add(PhotoGallerySearchWidget.Suggestion.prefix(
-                    Component.translatable("gui.lensouls.photos.search.mode.set").getString() + ":", "套装:"));
-            out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:", "tooltip:"));
-            int added = 0;
-            for (PhotoGalleryNameIndex.SetEntry set : PhotoGalleryCatalog.setEntries()) {
-                out.add(PhotoGallerySearchWidget.Suggestion.text(set.name(), set.name()));
-                if (++added >= 40) break;
+            if (prefix.isEmpty()) {
+                out.add(PhotoGallerySearchWidget.Suggestion.prefix(
+                        Component.translatable("gui.lensouls.photos.search.mode.set").getString() + ":", "套装:"));
+                out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:", "tooltip:"));
+            }
+            if (prefix.isEmpty() || prefix.equalsIgnoreCase("tooltip:") || prefix.equalsIgnoreCase("tip:")) {
+                for (String kw : SET_PRESET_KEYWORDS) {
+                    if (needleLower.isEmpty() || kw.toLowerCase(java.util.Locale.ROOT).contains(needleLower)) {
+                        out.add(PhotoGallerySearchWidget.Suggestion.prefix("tooltip:" + kw, "tooltip:" + kw));
+                    }
+                }
+            }
+            if (prefix.isEmpty() || prefix.equals("套装:") || prefix.equalsIgnoreCase("set:")) {
+                List<PhotoGallerySearchWidget.Suggestion> starts = new ArrayList<>();
+                List<PhotoGallerySearchWidget.Suggestion> contains = new ArrayList<>();
+                for (PhotoGalleryNameIndex.SetEntry set : PhotoGalleryCatalog.setEntries()) {
+                    String name = set.name();
+                    if (needleLower.isEmpty()) {
+                        contains.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    } else if (name.toLowerCase(java.util.Locale.ROOT).startsWith(needleLower)) {
+                        starts.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    } else if (name.toLowerCase(java.util.Locale.ROOT).contains(needleLower)
+                            || PhotoGalleryNameIndex.matchesSetName(set.setId(), name, needle)) {
+                        contains.add(PhotoGallerySearchWidget.Suggestion.text(name, name));
+                    }
+                }
+                out.addAll(starts);
+                out.addAll(contains);
             }
         }
         this.search.setSuggestions(out);
@@ -555,10 +666,20 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     // ========== 渲染 ==========
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull GuiGraphics g, int rawMouseX, int rawMouseY, float partialTick) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        int mouseX = view.toVirtualIntX(rawMouseX);
+        int mouseY = view.toVirtualIntY(rawMouseY);
+
+        view.run(g, () -> renderInner(g, view, mouseX, mouseY, partialTick));
+        FeatherToast.render(g, this.width, this.height);
+    }
+
+    private void renderInner(GuiGraphics g, SurveyUiKit.UiViewport view, int mouseX, int mouseY, float partialTick) {
+        long nowNanos = System.nanoTime();
+        float dt = lastFrameNanos == 0L ? 0.016f : Math.min(0.05f, Math.max(0.0005f, (nowNanos - lastFrameNanos) / 1.0e9f));
+        lastFrameNanos = nowNanos;
         long now = Util.getMillis();
-        float dt = lastFrameMs == 0L ? 0.016f : Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
-        lastFrameMs = now;
 
         if (PhotoGalleryClientCache.revision() != lastSeenRevision) {
             lastSeenRevision = PhotoGalleryClientCache.revision();
@@ -579,14 +700,19 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
         float maxScr = maxScroll();
         targetScroll = Math.max(0f, Math.min(maxScr, targetScroll));
-        visualScroll = SurveyUiKit.approach(visualScroll, targetScroll, scrollDragging ? 32f : 16f, dt);
-        overscroll = SurveyUiKit.approach(overscroll, 0f, 14f, dt);
-        if (Math.abs(overscroll) < 0.05f) overscroll = 0f;
+        if (scrollDragging) {
+            visualScroll = targetScroll;
+            overscroll = 0f;
+        } else {
+            visualScroll = SurveyUiKit.approach(visualScroll, targetScroll, 16f, dt);
+            overscroll = SurveyUiKit.approach(overscroll, 0f, 14f, dt);
+            if (Math.abs(overscroll) < 0.05f) overscroll = 0f;
+        }
 
         pageTabSpring.setTarget(page);
         pageTabSpring.step(dt);
 
-        hoveredIndex = mouseOverPopup(mouseX, mouseY) ? -1 : indexAt(mouseX, mouseY);
+        hoveredIndex = (scrollDragging || mouseOverPopup(mouseX, mouseY)) ? -1 : indexAt(mouseX, mouseY);
         if (hoveredIndex != lastHoveredIndex) {
             if (hoveredIndex >= 0) SurveyUiSounds.playHover();
             lastHoveredIndex = hoveredIndex;
@@ -632,11 +758,11 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         locatePress.step(dt);
 
         // 1) 纯色平涂浅雾底
-        SurveyUiKit.fillBackdrop(g, this.width, this.height);
+        SurveyUiKit.fillBackdrop(g, view.width, view.height);
 
         // 2) 单行对齐顶栏
         renderTopBar(g, mouseX, mouseY, openEase);
-        SurveyUiKit.hLine(g, marginX, this.width - marginX, headerBottomY,
+        SurveyUiKit.hLine(g, marginX, view.width - marginX, headerBottomY,
                 SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, openEase));
 
         // 3) 左侧无框流派多选
@@ -647,7 +773,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         float gridAlpha = openEase * gridEase;
         float gridLift = (1f - gridEase) * 4f;
 
-        g.enableScissor(gridX, gridY, gridX + gridW, gridY + gridH);
+        SurveyUiKit.enableScissor(g, gridX, gridY, gridX + gridW, gridY + gridH);
         int first = firstCellAtY(gridY - cellH - 12);
         int end = firstCellAtY(gridY + gridH + 12);
         if (PhotoGalleryEntityCache.isLoading() && !entries.isEmpty()) {
@@ -709,7 +835,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        g.enableScissor(gridX, gridY, gridX + gridW, gridY + gridH);
+        SurveyUiKit.enableScissor(g, gridX, gridY, gridX + gridW, gridY + gridH);
         for (int i = first; i < end; i++) {
             GalleryEntry e = entries.get(i);
             int cx = cellX(i);
@@ -728,7 +854,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         }
 
         float vpRatio = contentHeight() > 0f ? gridH / contentHeight() : 1f;
-        boolean sbHover = scrollDragging || SurveyUiKit.isOver(mouseX, mouseY, scrollbarX - 4, gridY, 12, gridH);
+        boolean sbHover = scrollDragging || SurveyUiKit.isOver(mouseX, mouseY, scrollbarX - 5, gridY, 14, gridH);
         sbHoverAnim = SurveyUiKit.approach(sbHoverAnim, sbHover ? 1f : 0f, 16f, dt);
         SurveyUiKit.drawScrollbarSmooth(g, scrollbarX, gridY, gridH, 4f, sbHoverAnim,
                 visualScroll, maxScr, overscroll, vpRatio, openEase);
@@ -747,13 +873,16 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         if (!this.shortcuts.isOpen()) {
             this.search.render(g, mouseX, mouseY, partialTick);
         }
-        FeatherToast.render(g, this.width, this.height);
 
-        // 8) 浮层严格最后绘制，且两者互斥
+        // 8) 浮层严格最后绘制，且抬高 Z=400 彻底避免 ModernUI SDF 文字深度穿透
         g.flush();
+        g.pose().pushPose();
+        g.pose().translate(0f, 0f, 400f);
         this.search.renderSuggestions(g, mouseX, mouseY);
         g.flush();
         this.shortcuts.render(g, mouseX, mouseY, ruleLabel());
+        g.flush();
+        g.pose().popPose();
 
         RenderSystem.enableDepthTest();
     }
@@ -793,50 +922,51 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         boolean alreadyAtCurrent = stageFilter == targetVal;
 
         g.fill(stageBtnX, by, segRight, by + bh, SurveyUiKit.withAlpha(SurveyUiKit.RECESS, alpha));
-        if (stageHover > 0.02f) {
+        float stageBgAmt = Math.max(stageHover * 0.85f, Math.min(1f, stagePress.value() * 1.15f));
+        if (stageBgAmt > 0.02f) {
             g.fill(stageBtnX, by, locateStageX, by + bh,
-                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha * stageHover));
+                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha * stageBgAmt));
         }
-        if (locateHover > 0.02f) {
+        float locBgAmt = Math.max(locateHover * 0.85f, Math.min(1f, locatePress.value() * 1.15f));
+        if (locBgAmt > 0.02f) {
             g.fill(locateStageX, by, segRight, by + bh,
-                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha * locateHover));
+                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha * locBgAmt));
         }
         SurveyUiKit.vLine(g, locateStageX, by + 4, by + bh - 4, SurveyUiKit.withAlpha(0xFFC3CFE0, alpha));
 
         int stageTextCol = filtered ? SurveyUiKit.INK : SurveyUiKit.MUTED;
         long now = Util.getMillis();
-        float animT = stageAnimMs == 0L ? 1f : SurveyUiKit.clamp01((now - stageAnimMs) / STAGE_ANIM_DURATION_MS);
-        float ease = SurveyUiKit.easeOutCubic(animT);
+        float animT = stageAnimMs == 0L ? 1f : SurveyUiKit.clamp01((now - stageAnimMs) / 210f);
+        float ease = SurveyUiKit.easeOutQuart(animT);
         Component curTxt = Component.translatable("gui.lensouls.photos.stage.cycle", stageLabel(stageFilter));
         int baseTextY = by + (bh - 8) / 2;
-        float stagePressOffset = stagePress.value() * 0.8f;
         if (animT < 1f && prevStageFilter != stageFilter) {
             Component oldTxt = Component.translatable("gui.lensouls.photos.stage.cycle", stageLabel(prevStageFilter));
-            int slideDist = 11;
-            int oldY = baseTextY - Math.round(ease * slideDist * stageDir);
-            int newY = baseTextY + Math.round((1f - ease) * slideDist * stageDir);
-            g.enableScissor(stageBtnX + 1, by + 1, locateStageX - 1, by + bh - 1);
-            SurveyUiKit.drawTextAlpha(g, this.font, oldTxt,
-                    stageBtnX + (stageBtnW - this.font.width(oldTxt)) / 2, oldY,
-                    SurveyUiKit.withAlpha(stageTextCol, alpha * (1f - ease)));
-            SurveyUiKit.drawTextAlpha(g, this.font, curTxt,
-                    stageBtnX + (stageBtnW - this.font.width(curTxt)) / 2, newY,
-                    SurveyUiKit.withAlpha(stageTextCol, alpha * ease));
+            float slideDist = 11.0f;
+            float oldOff = -ease * slideDist * stageDir;
+            float newOff = (1f - ease) * slideDist * stageDir;
+            SurveyUiKit.enableScissor(g, stageBtnX + 1, by + 1, locateStageX - 1, by + bh - 1);
+            SurveyUiKit.withTranslate(g, 0f, oldOff, () ->
+                    SurveyUiKit.drawTextAlpha(g, this.font, oldTxt,
+                            stageBtnX + (stageBtnW - this.font.width(oldTxt)) / 2, baseTextY,
+                            SurveyUiKit.withAlpha(stageTextCol, alpha * (1f - ease))));
+            SurveyUiKit.withTranslate(g, 0f, newOff, () ->
+                    SurveyUiKit.drawTextAlpha(g, this.font, curTxt,
+                            stageBtnX + (stageBtnW - this.font.width(curTxt)) / 2, baseTextY,
+                            SurveyUiKit.withAlpha(stageTextCol, alpha * ease)));
             g.disableScissor();
         } else {
-            SurveyUiKit.withTranslate(g, 0f, stagePressOffset, () ->
-                    SurveyUiKit.drawTextAlpha(g, this.font, curTxt,
-                            stageBtnX + (stageBtnW - this.font.width(curTxt)) / 2,
-                            baseTextY, SurveyUiKit.withAlpha(stageTextCol, alpha)));
+            SurveyUiKit.drawTextAlpha(g, this.font, curTxt,
+                    stageBtnX + (stageBtnW - this.font.width(curTxt)) / 2,
+                    baseTextY, SurveyUiKit.withAlpha(stageTextCol, alpha));
         }
 
         Component locateLabel = Component.translatable("gui.lensouls.photos.stage.locate_short", current);
         int locTextCol = alreadyAtCurrent ? SurveyUiKit.SOFT
                 : SurveyUiKit.lerpColor(SurveyUiKit.INK, SurveyUiKit.COBALT, locateHover);
-        SurveyUiKit.withTranslate(g, 0f, locatePress.value() * 0.8f, () ->
-                SurveyUiKit.drawTextAlpha(g, this.font, locateLabel,
-                        locateStageX + (locateStageW - this.font.width(locateLabel)) / 2,
-                        baseTextY, SurveyUiKit.withAlpha(locTextCol, alpha)));
+        SurveyUiKit.drawTextAlpha(g, this.font, locateLabel,
+                locateStageX + (locateStageW - this.font.width(locateLabel)) / 2,
+                baseTextY, SurveyUiKit.withAlpha(locTextCol, alpha));
 
         // 右栏上方：快捷按钮（平滑三角 + 按压微缩）+ 关闭
         boolean quickOpen = this.shortcuts.isOpen();
@@ -1010,7 +1140,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             return;
         }
 
-        g.enableScissor(sx, sy, ex, ey);
+        SurveyUiKit.enableScissor(g, sx, sy, ex, ey);
         var pose = g.pose();
         Matrix4f saved = new Matrix4f(pose.last().pose());
         pose.pushPose();
@@ -1387,7 +1517,10 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     // ========== 交互 ==========
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
         // 1) 右上关闭 & 左下返回
         if (SurveyUiKit.isOver(mouseX, mouseY, closeX, closeY, closeSize, closeSize)) {
             pressedControl = PRESS_CLOSE;
@@ -1544,17 +1677,19 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         }
 
         // 11) 滚动条拖动/跳转
-        if (SurveyUiKit.isOver(mouseX, mouseY, scrollbarX - 4, gridY, 12, gridH) && maxScroll() > 0f) {
+        if (SurveyUiKit.isOver(mouseX, mouseY, scrollbarX - 5, gridY, 14, gridH) && maxScroll() > 0f) {
             float vpRatio = contentHeight() > 0f ? gridH / contentHeight() : 1f;
-            int thumbH = Math.max(16, Math.min(gridH, Math.round(gridH * vpRatio)));
-            int travel = Math.max(1, gridH - thumbH);
-            int thumbY = gridY + Math.round((visualScroll / maxScroll()) * travel);
-            if (mouseY >= thumbY && mouseY <= thumbY + thumbH) {
-                scrollDragging = true;
-                scrollGrabOffset = mouseY - thumbY;
+            float maxScr = maxScroll();
+            SurveyUiKit.ScrollbarMetrics m = SurveyUiKit.scrollbarMetrics(gridY, gridH, visualScroll, maxScr, 0f, vpRatio);
+            scrollDragging = true;
+            overscroll = 0f;
+            if (mouseY >= m.thumbY() && mouseY <= m.thumbY() + m.thumbH()) {
+                scrollGrabOffset = mouseY - m.thumbY();
             } else {
-                float ratio = (float) ((mouseY - gridY - thumbH / 2.0) / travel);
-                targetScroll = Math.max(0f, Math.min(maxScroll(), ratio * maxScroll()));
+                scrollGrabOffset = m.thumbH() * 0.5;
+                float ratio = m.travel() > 0f ? (float) ((mouseY - gridY - scrollGrabOffset) / m.travel()) : 0f;
+                targetScroll = Math.max(0f, Math.min(maxScr, ratio * maxScr));
+                visualScroll = targetScroll;
             }
             return true;
         }
@@ -1637,6 +1772,9 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             PhotoGalleryData.ClickRule next = (this.menu == null
                     ? PhotoGalleryData.ClickRule.GRANT : this.menu.clickRule()).next();
             PacketDistributor.sendToServer(PhotoGalleryActionPacket.setRule(next));
+        } else if (row == PhotoGalleryShortcutPanel.ROW_ORIGIN) {
+            this.onClose();
+            PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket());
         }
     }
 
@@ -1651,33 +1789,46 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         lastDetailId = null;
         resetScroll();
         computeLayout();
+        syncSearchRect();
         repopulate();
         gridRefreshAnim = 0f;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.scrollDragging && maxScroll() > 0f) {
-            float vpRatio = contentHeight() > 0f ? gridH / contentHeight() : 1f;
-            int thumbH = Math.max(16, Math.min(gridH, Math.round(gridH * vpRatio)));
-            int travel = Math.max(1, gridH - thumbH);
-            float ratio = (float) ((mouseY - scrollGrabOffset - gridY) / travel);
-            targetScroll = Math.max(0f, Math.min(maxScroll(), ratio * maxScroll()));
+    public boolean mouseDragged(double rawMouseX, double rawMouseY, int button, double dragX, double dragY) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
+        if (this.search != null && this.search.mouseDraggedSuggestions(mouseY)) {
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        if (this.scrollDragging && maxScroll() > 0f) {
+            float vpRatio = contentHeight() > 0f ? gridH / contentHeight() : 1f;
+            float maxScr = maxScroll();
+            SurveyUiKit.ScrollbarMetrics m = SurveyUiKit.scrollbarMetrics(gridY, gridH, visualScroll, maxScr, 0f, vpRatio);
+            float ratio = m.travel() > 0f ? (float) ((mouseY - scrollGrabOffset - gridY) / m.travel()) : 0f;
+            targetScroll = Math.max(0f, Math.min(maxScr, ratio * maxScr));
+            visualScroll = targetScroll;
+            overscroll = 0f;
+            return true;
+        }
+        return super.mouseDragged(rawMouseX, rawMouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(double rawMouseX, double rawMouseY, int button) {
+        if (this.search != null) this.search.mouseReleasedSuggestions();
         this.scrollDragging = false;
         this.pressedControl = PRESS_NONE;
         this.pressedCellId = null;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(rawMouseX, rawMouseY, button);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double rawMouseX, double rawMouseY, double scrollX, double scrollY) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
         if (this.search.isFocused() && this.search.mouseScrolledSuggestions(mouseX, mouseY, scrollY)) {
             return true;
         }
@@ -1696,7 +1847,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(rawMouseX, rawMouseY, scrollX, scrollY);
     }
 
     @Override

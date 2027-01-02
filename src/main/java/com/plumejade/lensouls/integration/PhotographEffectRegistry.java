@@ -79,14 +79,13 @@ public class PhotographEffectRegistry {
                 "§a挥击/远程命中时 20% 概率直接赋予目标 炽焰烙印1 效果",
                 "§a佩戴时赋予 火焰免疫 效果");
         add("cataclysm:netherite_monstrosity",
-                "§a挥击/远程命中时 12% 概率在目标脚下发动 地震践踏（半径 4 格）",
-                "§a地震践踏：范围内敌人受到 攻击面板 + min(攻击面板, 目标最大生命 8%) 的伤害并被上抛击飞",
-                "§a同时掀起碎石（纯视觉；伤害由践踏统一结算）",
+                "§a挥击/远程命中时 12% 概率在目标脚下喷发 熔岩火柱阵（十字 5 道）",
+                "§a熔岩火柱：单次造成 攻击面板 ×1.35 的火焰伤害（不击飞、不破坏方块）",
                 "§a佩戴时受到的近战伤害 -12%");
         add("cataclysm:the_harbinger",
                 "§a挥击/远程命中时 12% 概率锁定敌人射出 死亡激光",
                 "§a死亡激光：1 秒蓄力后朝锁定目标射出 30 格贯穿射线，持续约 1.5 秒",
-                "§a每段判定造成 等同攻击面板 + 至多目标最大生命 2% 的伤害",
+                "§a单次判定造成 攻击面板 ×1.65 的伤害",
                 "§a佩戴时受到的凋零伤害 -50%",
                 "§a佩戴时远程攻击伤害 +12%",
                 "§c佩戴时近战伤害 -12%");
@@ -97,8 +96,8 @@ public class PhotographEffectRegistry {
                 "§a被命中时 20% 概率获得 海豚恩惠3 效果（持续 5 秒）",
                 "");
         add("cataclysm:ancient_remnant",
-                "§a挥击/远程命中时 12% 概率在目标头顶召来 岩碑风暴（5 面，成环坠落）",
-                "§a岩碑：自约 14 格高空依次砸下，贯穿命中的敌人；落地碎裂造成 等同攻击面板 的伤害",
+                "§a挥击/远程命中时 12% 概率朝目标扇形推出 3 道 沙暴龙卷",
+                "§a沙暴龙卷：贴地贯穿前进，单次造成 攻击面板 ×0.90 的伤害",
                 "§a佩戴时受到的近战伤害 -12%");
         add("cataclysm:maledictus",
                 "§a挥击/远程命中时 15% 概率朝视线方向散射 3 支 追踪灵魂箭",
@@ -120,7 +119,7 @@ public class PhotographEffectRegistry {
                 "§c佩戴时近战伤害 -12%");
         add("legendary_monsters:cloud_golem",
                 "§a挥击/远程命中时 10% 概率从胸口射出 天穹激光",
-                "§a天穹激光：贯穿视线方向 30 格；每 0.25 秒造成 等同攻击面板 + 目标最大生命 1% 的伤害",
+                "§a天穹激光：贯穿视线方向 30 格；每 0.25 秒单次造成 等同攻击面板 的伤害",
                 "§a佩戴时免疫 摔落 伤害",
                 "§a佩戴时赋予 跳跃提升2 效果",
                 "§c佩戴时受到的所有来源伤害 +12%");
@@ -158,7 +157,7 @@ public class PhotographEffectRegistry {
         add("minecraft:strider","§a赋予 火焰免疫 效果；§a免疫 熔岩 伤害", "");
         add("minecraft:ravager");
         add("minecraft:vindicator", "§a佩戴时额外获得 1 个照片饰品栏位", "");
-        add("minecraft:evoker", "§a魔法攻击 +15%；§a你受到的魔法伤害 -12%", "§c近战伤害 -12%", "§a挥击/远程命中时 15% 概率在视线前方钻出 一排尖牙", "§a尖牙：对范围内目标造成 魔法伤害（原版固定值）");
+        add("minecraft:evoker", "§a魔法攻击 +15%；§a你受到的魔法伤害 -12%", "§c近战伤害 -12%", "§a挥击/远程命中时 15% 概率在目标方向钻出 5 道尖牙", "§a尖牙：单次造成 攻击面板 ×0.85 的魔法伤害");
         // 末影龙：赐福水晶（"免疫摔落"不是新加的 —— PhotoSpecialEffects 里早有
         // addRule("minecraft:ender_dragon", FALL, 0.0f)，这里只是把既有行为写进文案）
         add("minecraft:ender_dragon",
@@ -320,7 +319,7 @@ public class PhotographEffectRegistry {
         add("legendary_monsters:lava_eater", "§a赋予 火焰免疫 效果", "§c你受到的 冰冻 伤害 +12%");
         add("legendary_monsters:overgrown_colossus", "§a赋予 再生1 效果", "");
         add("legendary_monsters:endersent", "§a你受到的魔法伤害 -12%", "§c近战伤害 -5%");
-        add("legendary_monsters:the_obliterator", "§a你受到的所有来源伤害 -10%", "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光", "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；每段判定造成 等同攻击面板 + 目标最大生命 2% 的伤害", "§a削韧白霸体间隔 -15%");
+        add("legendary_monsters:the_obliterator", "§a你受到的所有来源伤害 -10%", "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光", "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；单次判定造成 攻击面板 ×1.75 的伤害", "§a削韧白霸体间隔 -15%");
         add("legendary_monsters:frostbitten_golem", "§a免疫 冰冻 伤害", "§c你受到的 火 伤害 +12%");
         add("legendary_monsters:withered_abomination","§a免疫 凋零 伤害", "§c你受到的治疗量 -10%");
         add("legendary_monsters:skeletosaurus", "§a免疫 箭矢/弹射物 伤害", "");
@@ -488,7 +487,7 @@ public class PhotographEffectRegistry {
     /** 应用该照片的常驻药水 + 元素活性灌注（等级与数据包匹配）。由 PhotoSpecialEffects 每 tick 调用。 */
     public static void applyEffects(LivingEntity player, String entityId) {
         var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(entityId);
-        if (pd != null && !pd.potions().isEmpty()) {
+        if (pd != null) {
             for (var p : pd.potions()) {
                 var rl = ResourceLocation.tryParse(p.effectId());
                 if (rl == null) continue;
@@ -691,9 +690,16 @@ public class PhotographEffectRegistry {
         StringBuilder sb = new StringBuilder();
         for (String line : lines) {
             if (line == null || line.isEmpty()) continue;
-            sb.append(' ').append(ChatFormatting.stripFormatting(line));
+            sb.append(' ').append(ChatFormatting.stripFormatting(formatPhotoLine(line, entityId)));
         }
         return sb.toString();
+    }
+
+    /** 将描述行中的 {entity} 占位符替换为当前语言下的实体译名。 */
+    public static String formatPhotoLine(String line, String entityId) {
+        if (line == null || !line.contains("{entity}")) return line == null ? "" : line;
+        String name = Component.translatable(entityIdToTranslationKey(entityId)).getString();
+        return line.replace("{entity}", name);
     }
 
     public static String entityIdToTranslationKey(String entityId) {
@@ -722,7 +728,7 @@ public class PhotographEffectRegistry {
         if (hasDesc) {
             for (String line : lines) {
                 if (line == null || line.isEmpty()) continue;
-                event.getToolTip().add(Component.literal(line));
+                event.getToolTip().add(Component.literal(formatPhotoLine(line, entityId)));
             }
         } else if (attrLines.isEmpty()) {
             event.getToolTip().add(Component.literal("§7无特殊效果").withStyle(ChatFormatting.GRAY));

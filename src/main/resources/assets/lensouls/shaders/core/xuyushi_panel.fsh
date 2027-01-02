@@ -20,6 +20,28 @@ float xysDiamondDist(vec2 uv, vec2 center, vec2 aspectScale) {
     return d.x + d.y;
 }
 
+// Continuous [0, 1) parameter running clockwise around a diamond centered at origin
+float xysDiamondPerim(vec2 uv, vec2 center, vec2 aspectScale) {
+    vec2 p = (uv - center) * aspectScale;
+    float d = max(1e-4, abs(p.x) + abs(p.y));
+    vec2 n = p / d;
+    if (n.x >= 0.0 && n.y < 0.0) return (n.x) * 0.25;               // top -> right
+    if (n.x >= 0.0 && n.y >= 0.0) return 0.25 + (1.0 - n.x) * 0.25; // right -> bottom
+    if (n.x < 0.0 && n.y >= 0.0) return 0.50 + (-n.x) * 0.25;       // bottom -> left
+    return 0.75 + (1.0 + n.x) * 0.25;                               // left -> top
+}
+
+// Dual-stream silky flowing rim shimmer along a diamond perimeter
+float xysRimFlow(float perim, float timeSec, float speed, float width) {
+    float a = fract(perim - timeSec * speed);
+    float b = fract(perim + 0.5 - timeSec * speed);
+    float dA = min(a, 1.0 - a);
+    float dB = min(b, 1.0 - b);
+    float streakA = exp(-dA * dA / (width * width));
+    float streakB = exp(-dB * dB / (width * width));
+    return clamp(streakA + streakB * 0.85, 0.0, 1.3);
+}
+
 float xysMoteLayer(vec2 uv, float t, float scaleY, float seedOff, float speed) {
     vec2 p = vec2(uv.x * scaleY * 1.77, uv.y * scaleY + t * speed);
     vec2 cell = floor(p);
@@ -43,7 +65,7 @@ void main() {
     float aspect = 1.77;
     vec2 aspectVec = vec2(aspect, 1.0);
 
-    // 1. Diagonal rift shimmer matching Scheme B's seam (top ~0.635, bottom ~0.365)
+    // 1. Diagonal rift shimmer matching Scheme B's seam
     float seam = (uv.x - 0.5) + (uv.y - 0.5) * 0.27;
     float absSeam = abs(seam);
     float seamCore = exp(-absSeam * 140.0);
@@ -72,15 +94,38 @@ void main() {
     vec3 auraCol = mix(vec3(0.95, 0.28, 0.38), vec3(0.32, 0.80, 1.0), XysBlueMode);
     col += auraCol * (crestSoft * 0.14 + crestRing * 0.12) * breath;
 
-    // 4. Left / Right diamond socket resonance (intensifies cleanly on hover)
-    float dLeft = xysDiamondDist(uv, vec2(0.256, 0.50), aspectVec);
-    float dRight = xysDiamondDist(uv, vec2(0.744, 0.50), aspectVec);
-    float leftRing = exp(-pow(abs(dLeft - 0.22), 1.25) * 44.0) * smoothstep(0.11, 0.16, dLeft);
-    float rightRing = exp(-pow(abs(dRight - 0.22), 1.25) * 44.0) * smoothstep(0.11, 0.16, dRight);
-    float leftPulse = 0.70 + 0.30 * sin(XysTime * 1.8);
-    float rightPulse = 0.70 + 0.30 * sin(XysTime * 1.8 + 1.57);
-    col += vec3(0.94, 0.24, 0.34) * leftRing * (0.09 * leftPulse + 0.24 * XysHover.x);
-    col += vec3(0.30, 0.79, 1.00) * rightRing * (0.09 * rightPulse + 0.24 * XysHover.y);
+    // 4. Left / Right diamond sockets: constant flowing rim light + silky hover intensification
+    float hRed = clamp(XysHover.x, 0.0, 1.0);
+    float hBlue = clamp(XysHover.y, 0.0, 1.0);
+
+    vec2 cLeft = vec2(0.256, 0.50);
+    vec2 cRight = vec2(0.744, 0.50);
+    float dLeft = xysDiamondDist(uv, cLeft, aspectVec);
+    float dRight = xysDiamondDist(uv, cRight, aspectVec);
+    float pLeft = xysDiamondPerim(uv, cLeft, aspectVec);
+    float pRight = xysDiamondPerim(uv, cRight, aspectVec);
+
+    // Sharp flowing rim aligned to the inner socket diamond (~0.19) + outer filigree halo (~0.23)
+    float redRimBand = exp(-pow(abs(dLeft - 0.192), 1.15) * 95.0);
+    float redOuterHalo = exp(-pow(abs(dLeft - 0.220), 1.25) * 40.0) * smoothstep(0.11, 0.16, dLeft);
+    float redFlowA = xysRimFlow(pLeft, XysTime, 0.22, 0.085 + 0.035 * hRed);
+    float redFlowB = xysRimFlow(pLeft, -XysTime + 1.3, 0.11, 0.11);
+    float redPulse = 0.78 + 0.22 * sin(XysTime * 2.1);
+    vec3 redBase = mix(vec3(0.95, 0.24, 0.34), vec3(1.0, 0.72, 0.62), redFlowA * 0.48 + hRed * 0.25);
+    col += redBase * redRimBand * (0.28 + 0.52 * redFlowA + 0.22 * redFlowB + 0.48 * hRed);
+    col += vec3(0.94, 0.22, 0.34) * redOuterHalo * (0.14 * redPulse + 0.30 * hRed + 0.12 * redFlowA);
+    // Subtle inner socket fill bloom strictly driven by continuous hRed
+    col += vec3(0.96, 0.28, 0.38) * (1.0 - smoothstep(0.08, 0.195, dLeft)) * (0.04 * redPulse + 0.14 * hRed);
+
+    float blueRimBand = exp(-pow(abs(dRight - 0.192), 1.15) * 95.0);
+    float blueOuterHalo = exp(-pow(abs(dRight - 0.220), 1.25) * 40.0) * smoothstep(0.11, 0.16, dRight);
+    float blueFlowA = xysRimFlow(pRight, -XysTime, 0.22, 0.085 + 0.035 * hBlue);
+    float blueFlowB = xysRimFlow(pRight, XysTime + 0.9, 0.11, 0.11);
+    float bluePulse = 0.78 + 0.22 * sin(XysTime * 2.1 + 1.57);
+    vec3 blueBase = mix(vec3(0.26, 0.78, 1.00), vec3(0.76, 0.96, 1.0), blueFlowA * 0.50 + hBlue * 0.25);
+    col += blueBase * blueRimBand * (0.28 + 0.52 * blueFlowA + 0.22 * blueFlowB + 0.48 * hBlue);
+    col += vec3(0.28, 0.78, 1.00) * blueOuterHalo * (0.14 * bluePulse + 0.30 * hBlue + 0.12 * blueFlowA);
+    col += vec3(0.28, 0.80, 1.00) * (1.0 - smoothstep(0.08, 0.195, dRight)) * (0.04 * bluePulse + 0.14 * hBlue);
 
     // 5. Restrained drifting motes (masked outside dark weapon icon sockets)
     float socketClear = smoothstep(0.11, 0.17, dLeft) * smoothstep(0.11, 0.17, dRight);

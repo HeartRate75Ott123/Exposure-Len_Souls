@@ -74,6 +74,13 @@ public class GunBulletEntity extends ThrowableItemProjectile {
         return switch (entityData.get(DATA_BULLET_TYPE)) {
             case 1 -> ModItems.HELL_BULLET.get();
             case 2 -> ModItems.ENDER_BULLET.get();
+            case 3 -> ModItems.TWILIGHT_BULLET.get();
+            case 4 -> ModItems.STARLIGHT_BULLET.get();
+            case 5 -> ModItems.SIFT_BULLET.get();
+            case 6 -> ModItems.RADIATION_BULLET.get();
+            case 7 -> ModItems.CALDERA_BULLET.get();
+            case 8 -> ModItems.OTHERSIDE_BULLET.get();
+            case 9 -> ModItems.DARKFORCE_BULLET.get();
             default -> ModItems.OVERWORLD_BULLET.get();
         };
     }
@@ -182,9 +189,11 @@ public class GunBulletEntity extends ThrowableItemProjectile {
         // 使用自定义 gun_bullet 伤害类型（带 cataclysm:bypasses_hurt_time 标签，绕过 DPS 桶）
         DamageSource gunSource = gunBulletDamage(owner instanceof LivingEntity lo ? lo : null);
 
-        // 地狱弹：先点燃目标
+        // 地狱弹：先点燃目标；火山口弹：点燃目标 4 秒
         if (type == 1) {
             living.setRemainingFireTicks(Config.DG_HELL_FIRE_DURATION.get() * 20);
+        } else if (type == 7) {
+            living.setRemainingFireTicks(80);
         }
         living.invulnerableTime = 0;
         living.hurt(gunSource, finalDamage);
@@ -198,6 +207,57 @@ public class GunBulletEntity extends ThrowableItemProjectile {
                     living.setDeltaMovement(living.getDeltaMovement().add(pull));
                     living.hurtMarked = true;
                 }
+            }
+            case 3 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 80, 1, false, false, true));
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.GLOWING, 120, 0, false, false, true));
+            }
+            case 4 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        com.plumejade.lensouls.effect.ModEffects.SUPPRESS_WATER, 100, 0, false, true, true));
+                if (owner instanceof net.minecraft.server.level.ServerPlayer sp
+                        && com.plumejade.lensouls.integration.ParagliderStamina.available()) {
+                    com.plumejade.lensouls.integration.ParagliderStamina.restore(sp, 40.0,
+                            sp.getAttributeValue(com.plumejade.lensouls.attribute.ModAttributes.MAX_STAMINA_BONUS));
+                }
+            }
+            case 5 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WEAKNESS, 80, 0, false, false, true));
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        com.plumejade.lensouls.effect.ModEffects.SUPPRESS_EARTH, 100, 0, false, true, true));
+            }
+            case 6 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.POISON, 80, 1, false, false, true));
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        com.plumejade.lensouls.effect.ModEffects.SUPPRESS_FIRE, 100, 0, false, true, true));
+            }
+            case 7 -> {
+                if (level() instanceof ServerLevel sl) {
+                    AABB shock = living.getBoundingBox().inflate(3.0);
+                    for (LivingEntity other : sl.getEntitiesOfClass(LivingEntity.class, shock,
+                            e -> e != living && e != owner && e.isAlive() && !isFriendlyTarget(e, owner))) {
+                        other.invulnerableTime = 0;
+                        other.hurt(gunSource, finalDamage * 0.6f);
+                    }
+                    sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                            living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(),
+                            12, 0.8, 0.4, 0.8, 0.08);
+                }
+            }
+            case 8 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        com.plumejade.lensouls.effect.ModEffects.SUPPRESS_ENDER, 100, 0, false, true, true));
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false, true));
+            }
+            case 9 -> {
+                living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0, false, false, true));
+                if (owner instanceof LivingEntity lo) lo.heal(1.5f);
             }
         }
 
@@ -227,14 +287,15 @@ public class GunBulletEntity extends ThrowableItemProjectile {
         discard();
     }
 
-    /** 发射命中粒子（按弹药类型：主世界→亮绿，地狱→橙，末地→紫） */
+    /** 发射命中粒子（按弹药类型分发） */
     private void playHitParticles(Entity target) {
         if (!(level() instanceof ServerLevel sl)) return;
         byte type = entityData.get(DATA_BULLET_TYPE);
         var pType = switch (type) {
-            case 0 -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK.get();      // 亮绿
-            case 2 -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK_PURPLE.get(); // 紫
-            default -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK_ORANGE.get(); // 橙
+            case 0 -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK.get();      // 主世界：亮绿
+            case 2, 4, 8 -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK_PURPLE.get(); // 末地/星光/幽邃：紫
+            case 3, 5, 6, 9 -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK.get();     // 暮色/筛界/辐射/暗力：亮绿
+            default -> com.plumejade.lensouls.particle.ModParticleTypes.HIT_SPARK_ORANGE.get();      // 地狱/火山口：橙
         };
         sl.sendParticles(pType, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                 9, 0.5, 0.3, 0.5, 0.15);
@@ -245,12 +306,13 @@ public class GunBulletEntity extends ThrowableItemProjectile {
     /** 穿甲值（百分点，0~80，config dgBase/dgMaxArmorPen） */
     public double getArmorPen() { return armorPen; }
 
-    /** 弹药类型→元素映射（0=土, 1=火, 2=末影） */
+    /** 弹药类型→元素映射（覆盖 0..9 全维度弹药） */
     public static ElementDamage getBulletElement(byte bulletType) {
         return switch (bulletType) {
-            case 0 -> ElementDamage.EARTH;
-            case 1 -> ElementDamage.FIRE;
-            case 2 -> ElementDamage.ENDER;
+            case 0, 5 -> ElementDamage.EARTH;
+            case 1, 6, 7 -> ElementDamage.FIRE;
+            case 2, 8, 9 -> ElementDamage.ENDER;
+            case 3, 4 -> ElementDamage.WATER;
             default -> null;
         };
     }

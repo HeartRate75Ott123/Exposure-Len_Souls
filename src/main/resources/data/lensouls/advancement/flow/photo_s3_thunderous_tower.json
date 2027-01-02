@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "captured": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "investigate",
+        "target_type": "structure",
+        "match": "harsh_encounters:thunderous_tower"
+      }
+    }
+  }
+}

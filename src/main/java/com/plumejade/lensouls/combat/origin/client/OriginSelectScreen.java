@@ -8,6 +8,7 @@ import com.plumejade.lensouls.client.ui.SurveyUiSounds;
 import com.plumejade.lensouls.combat.origin.OriginSelectPacket;
 import com.plumejade.lensouls.combat.origin.PlayerOrigin;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -75,6 +76,9 @@ public class OriginSelectScreen extends Screen {
     private final Spring backPress = Spring.tactile(0f);
     private int pressedControl = PRESS_NONE;
 
+    // 自适应高清逻辑视口
+    private SurveyUiKit.UiViewport vp;
+
     // 布局参数
     private int cardW, cardH, cardY, roninX, mechaX;
     private int headerY;
@@ -100,8 +104,25 @@ public class OriginSelectScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        int margin = SurveyUiKit.contentMarginX(this.width);
-        int availW = SurveyUiKit.contentWidth(this.width);
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        this.vp = SurveyUiKit.UiViewport.forScreen(mc);
+        computeLayout();
+    }
+
+    private SurveyUiKit.UiViewport ensureViewport() {
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        if (this.vp == null || !this.vp.matches(mc)) {
+            this.vp = SurveyUiKit.UiViewport.forScreen(mc);
+            computeLayout();
+        }
+        return this.vp;
+    }
+
+    private void computeLayout() {
+        int vw = vp != null ? vp.width : this.width;
+        int vh = vp != null ? vp.height : this.height;
+        int margin = SurveyUiKit.contentMarginX(vw);
+        int availW = SurveyUiKit.contentWidth(vw);
 
         int sepGap = Math.max(16, Math.min(26, availW / 24));
         int cardGap = 14;
@@ -112,14 +133,14 @@ public class OriginSelectScreen extends Screen {
 
         int leftAvail = Math.max(160, (sepX - sepGap) - margin);
         this.cardW = Math.max(76, Math.min(138, (leftAvail - cardGap) / 2));
-        this.cardH = Math.max(150, Math.min(204, Math.round(this.height * 0.62f)));
-        int maxCardH = Math.max(132, this.height - 86);
+        this.cardH = Math.max(150, Math.min(204, Math.round(vh * 0.62f)));
+        int maxCardH = Math.max(132, vh - 86);
         this.cardH = Math.min(this.cardH, maxCardH);
 
         int headerH = 20;
         int headerGap = 20;
         this.footerH = 18;
-        this.footerY = this.height - footerH - 14;
+        this.footerY = vh - footerH - 14;
         int blockH = headerH + headerGap + cardH;
         int availH = Math.max(blockH, footerY - 12);
         this.headerY = Math.max(16, (availH - blockH) / 2);
@@ -174,7 +195,14 @@ public class OriginSelectScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull GuiGraphics g, int rawMouseX, int rawMouseY, float partialTick) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        int mouseX = view.toVirtualIntX(rawMouseX);
+        int mouseY = view.toVirtualIntY(rawMouseY);
+        view.run(g, () -> renderInner(g, view, mouseX, mouseY));
+    }
+
+    private void renderInner(GuiGraphics g, SurveyUiKit.UiViewport view, int mouseX, int mouseY) {
         long now = Util.getMillis();
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
         lastFrameMs = now;
@@ -191,7 +219,7 @@ public class OriginSelectScreen extends Screen {
         }
 
         // 浅雾平涂底平滑淡入
-        g.fill(0, 0, this.width, this.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
+        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
 
         // 悬停探测与音效触发
         boolean hovRonin = !closing && SurveyUiKit.isOver(mouseX, mouseY, roninX, cardY, cardW, cardH);
@@ -485,8 +513,11 @@ public class OriginSelectScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
+        if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
         if (SurveyUiKit.isOver(mouseX, mouseY, backX, footerY, backW, footerH)) {
             pressedControl = PRESS_BACK;
             beginClose(null, false);

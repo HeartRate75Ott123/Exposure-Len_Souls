@@ -48,33 +48,39 @@ public abstract class ItemRendererMixin {
         CustomData cd = itemStackIn.get(DataComponents.CUSTOM_DATA);
         if (cd == null) return;
         CompoundTag tag = cd.getUnsafe();
+        ResourceLocation stolenEntityId = null;
         ItemStack badge;
         if (tag.contains(STOLEN_KEY)) {
-            ResourceLocation id = ResourceLocation.tryParse(tag.getString(STOLEN_KEY));
-            badge = PhotoBadgeIcon.getEggStack(id);
+            stolenEntityId = ResourceLocation.tryParse(tag.getString(STOLEN_KEY));
+            badge = PhotoBadgeIcon.getEggStack(stolenEntityId);
         } else {
             // 空间扭曲 / 时空回溯：角标用对应能力球贴图
             badge = PhotoBadgeIcon.getAbilityBadge(tag.getString(ABILITY_KEY));
         }
-        if (badge == null || badge.isEmpty()) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        boolean useFallbackEgg = stolenEntityId != null && (badge == null || badge.isEmpty() || PhotoBadgeIcon.isMissingModel(badge));
+        if (!useFallbackEgg && (badge == null || badge.isEmpty())) return;
         rendering = true;
         try {
-            ItemRenderer ir = mc.getItemRenderer();
-            BakedModel badgeModel = ir.getModel(badge, mc.level, null, 0);
             poseStackIn.pushPose();
             poseStackIn.translate(BADGE_X, BADGE_Y, 0.1);
             poseStackIn.scale(BADGE_SCALE, BADGE_SCALE, BADGE_SCALE);
-            // GUI 上下文保证正向朝上；显式 FULL_BRIGHT(0xF000F0) 避免被环境光压暗（前置光照）
-            // 关闭深度测试，使角标始终绘制在照片之上（z 在前、不被照片深度遮挡）
-            RenderSystem.disableDepthTest();
-            try {
-                ir.render(badge, ItemDisplayContext.GUI, leftHand, poseStackIn, bufferIn,
-                        0xF000F0, combinedOverlayIn, badgeModel);
-            } finally {
-                RenderSystem.enableDepthTest();
+            if (useFallbackEgg) {
+                PhotoBadgeIcon.renderFallbackEgg(poseStackIn, stolenEntityId);
+            } else {
+                ItemRenderer ir = mc.getItemRenderer();
+                BakedModel badgeModel = ir.getModel(badge, mc.level, null, 0);
+                // GUI 上下文保证正向朝上；显式 FULL_BRIGHT(0xF000F0) 避免被环境光压暗（前置光照）
+                // 关闭深度测试，使角标始终绘制在照片之上（z 在前、不被照片深度遮挡）
+                RenderSystem.disableDepthTest();
+                try {
+                    ir.render(badge, ItemDisplayContext.GUI, leftHand, poseStackIn, bufferIn,
+                            0xF000F0, combinedOverlayIn, badgeModel);
+                } finally {
+                    RenderSystem.enableDepthTest();
+                }
             }
             poseStackIn.popPose();
         } finally {

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.HashMap;
@@ -12,14 +13,18 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 装备套装生命周期管理器（S3）。
+ * 装备套装生命周期管理器。
  * <p>
- * 仅做只读匹配与状态维护，不施加任何属性、药水或写盘操作。
- * 规则表为空时所有监听 O(1) 短路返回。
+ * 驱动匹配引擎与 {@link EquipmentSetEffectApplier} 执行层：
+ * 换装/登录/重生/换维/离线/reload 精确同步并清除旧修饰符，规则表或药水活跃集为空时 O(1) 短路返回。
  */
 public final class EquipmentSetManager {
 
     private static final EquipmentSetEngine ENGINE = new EquipmentSetEngine();
+
+    static {
+        ENGINE.addListener(EquipmentSetEffectApplier.INSTANCE);
+    }
 
     private EquipmentSetManager() {
     }
@@ -29,11 +34,12 @@ public final class EquipmentSetManager {
     }
 
     public static void onDefinitionsReloaded(EquipmentSetRegistrySnapshot next) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (next == null || next.isEmpty()) {
+            EquipmentSetEffectApplier.INSTANCE.clearAll(server);
             ENGINE.replaceRegistry(EquipmentSetRegistrySnapshot.EMPTY, null);
             return;
         }
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         Map<UUID, EquipmentSnapshot> online = new HashMap<>();
         if (server != null) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -41,6 +47,12 @@ public final class EquipmentSetManager {
             }
         }
         ENGINE.replaceRegistry(next, online);
+        // 即使命中阈值集合未变化，规则数值可能已变更：对全部在线玩家无条件重新同步一次
+        if (server != null) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                EquipmentSetEffectApplier.INSTANCE.syncPlayer(player, ENGINE.currentResult(player.getUUID()), next);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -61,7 +73,8 @@ public final class EquipmentSetManager {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (ENGINE.registry().isEmpty()) return;
         if (event.getEntity() instanceof ServerPlayer player) {
-            ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetMatchResult res = ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetEffectApplier.INSTANCE.syncPlayer(player, res, ENGINE.registry());
         }
     }
 
@@ -69,7 +82,8 @@ public final class EquipmentSetManager {
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (ENGINE.registry().isEmpty()) return;
         if (event.getEntity() instanceof ServerPlayer player) {
-            ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetMatchResult res = ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetEffectApplier.INSTANCE.syncPlayer(player, res, ENGINE.registry());
         }
     }
 
@@ -77,18 +91,28 @@ public final class EquipmentSetManager {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (ENGINE.registry().isEmpty()) return;
         if (event.getEntity() instanceof ServerPlayer player) {
-            ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetMatchResult res = ENGINE.evaluateFull(player.getUUID(), EquipmentSnapshotAdapter.fromLivingEntity(player));
+            EquipmentSetEffectApplier.INSTANCE.syncPlayer(player, res, ENGINE.registry());
         }
     }
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() != null) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            EquipmentSetEffectApplier.INSTANCE.onPlayerLoggedOut(player);
+            ENGINE.removePlayer(player.getUUID());
+        } else if (event.getEntity() != null) {
             ENGINE.removePlayer(event.getEntity().getUUID());
         }
     }
 
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        EquipmentSetEffectApplier.INSTANCE.onServerTick(event.getServer());
+    }
+
     public static void clearAll() {
+        EquipmentSetEffectApplier.INSTANCE.clearAll(null);
         ENGINE.clearAll();
     }
 

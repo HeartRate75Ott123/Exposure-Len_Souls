@@ -200,6 +200,7 @@ public class PhotoInjectionHandler {
                     cacheStolenEntity(exposureId, stolenId);
                     bossFlagCache.put(exposureId, BossEntityLoader.isBoss(target));
                     com.plumejade.lensouls.flow.StealGuideTracker.onAbilitySteal(player, target);
+                    com.plumejade.lensouls.flow.PhotoCaptureTrigger.triggerEntity(player, "ability_steal", target);
                 } else {
                     PhotoLog.info("cache-steal-no-subject", () -> "能力窃取未缓存主体：帧内没有「非玩家且非友方」实体"
                             + "（exposureId=" + exposureId + "）——驯服宠物算友方、会被跳过（口径见 AllyFilter）；"

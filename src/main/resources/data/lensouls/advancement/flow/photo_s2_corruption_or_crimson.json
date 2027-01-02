@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "corruption": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "record",
+        "target_type": "biome",
+        "match": "confluence:the_corruption"
+      }
+    },
+    "crimson": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "record",
+        "target_type": "biome",
+        "match": "confluence:the_crimson"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "corruption",
+      "crimson"
+    ]
+  ]
+}

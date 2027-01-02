@@ -265,6 +265,20 @@ ITEMS.register("feather_zeroforge", () -> new FeatherCurseItem(com.plumejade.len
             () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> ENDER_BULLET = ITEMS.register("ender_bullet",
             () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> TWILIGHT_BULLET = ITEMS.register("twilight_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> STARLIGHT_BULLET = ITEMS.register("starlight_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> SIFT_BULLET = ITEMS.register("sift_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> RADIATION_BULLET = ITEMS.register("radiation_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> CALDERA_BULLET = ITEMS.register("caldera_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> OTHERSIDE_BULLET = ITEMS.register("otherside_bullet",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> DARKFORCE_BULLET = ITEMS.register("darkforce_bullet",
+            () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> DRAG_BULLET = ITEMS.register("drag_bullet",
             () -> new Item(new Item.Properties()));
 

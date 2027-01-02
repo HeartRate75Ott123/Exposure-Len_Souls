@@ -138,14 +138,28 @@ public class PhantomDamageHandler {
         float tierMult = pt != null ? pt.getTier().dmgMult() : 1.0f;
         ServerPlayer owner = resolveOwnerPlayer(event.getSource());
         double dmgAttr = owner != null ? owner.getAttributeValue(ModAttributes.PHANTOM_DAMAGE) : 1.0;
+        double panelRatio = owner != null ? Math.max(0.0, owner.getAttributeValue(ModAttributes.PHANTOM_PANEL_RATIO)) : 0.0;
+        double ownerAtk = owner != null
+                ? Math.max(0.0, owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
+                : 0.0;
         int activeCount = owner != null ? BossPhantomManager.getInstance().countActiveForPlayer(owner.getUUID()) : 1;
-        float synergyMult = activeCount >= 2 ? (float) Math.pow(0.85, activeCount - 1) : 1.0f;
+        double synergyDecay = com.plumejade.lensouls.combat.CombatFormulasLoader.phantomSynergyDecay();
+        float synergyMult = activeCount >= 2 ? (float) Math.pow(synergyDecay, activeCount - 1) : 1.0f;
 
-        float base = (float) (PEN_DAMAGE[level - 1] * roleMult * tierMult * dmgAttr * synergyMult);
-        // 独立随从（非本体）按 0.35x 结算，防止多体召唤物刷屏超模
+        double rawBase = com.plumejade.lensouls.combat.CombatFormulasLoader.phantomPenDamage(level) + ownerAtk * panelRatio;
+        float base = (float) (rawBase * roleMult * tierMult * dmgAttr * synergyMult);
+        // 独立随从（非本体）按配置倍率结算（默认 0.35x），防止多体召唤物刷屏超模
         boolean isMainBody = tag != null && tag.getBoolean(PHANTOM_TAG);
         if (!isMainBody) {
-            base *= 0.35f;
+            base *= com.plumejade.lensouls.combat.CombatFormulasLoader.phantomMinionMult();
+        }
+        // 对齐双防护甲减免（默认基线 30% 穿甲，可叠加玩家 phantom_inherit_pen，上限 85%）
+        if (com.plumejade.lensouls.Config.DUAL_DEFENSE_ENABLED.get()
+                && com.plumejade.lensouls.combat.CombatFormulasLoader.phantomApplyArmor()) {
+            base *= com.plumejade.lensouls.damage.DualDefenseHandler.physicalMultiplier(
+                    target, null,
+                    com.plumejade.lensouls.combat.CombatFormulasLoader.phantomArmorBypassRatio(),
+                    event.getSource());
         }
         event.setNewDamage(base);
     }

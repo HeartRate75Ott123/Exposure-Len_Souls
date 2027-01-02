@@ -20,7 +20,7 @@
         "effects": [
           "immune_fire",
           "cond:fire|maxhp:0.3",
-          "barrage_dmg:1.15"
+          "barrage_damage:0.15"
         ]
       }
     ]
@@ -54,9 +54,9 @@
     "tiers": [
       {
         "effects": [
-          "env:water_breath",
-          "cond:water|speed_mult:2.8",
-          "dot_mult:water:1.8"
+          "env:swim",
+          "cond:water|speed:1.8",
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -68,7 +68,7 @@
         "effects": [
           "env:water_breath",
           "kb_resist:0.2",
-          "dot_mult:water:2.5"
+          "dot_damage:0.45"
         ]
       }
     ]
@@ -79,7 +79,7 @@
       {
         "effects": [
           "kb_resist:0.2",
-          "dot_mult:ender:2.2",
+          "dot_damage:0.35",
           "barrage_trigger:1"
         ]
       }
@@ -91,7 +91,7 @@
       {
         "effects": [
           "kb_resist:0.25",
-          "dot_mult:earth:2.2"
+          "dot_damage:0.35"
         ]
       }
     ]
@@ -113,7 +113,7 @@
       {
         "effects": [
           "cond:night|infusion_boost:1",
-          "barrage_dmg:1.2"
+          "barrage_damage:0.2"
         ]
       }
     ]

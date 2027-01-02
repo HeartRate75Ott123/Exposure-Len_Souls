@@ -21,13 +21,19 @@ import org.lwjgl.opengl.GL11;
 public final class WorldFxPass {
 
     private static long lastNanos;
+    private static boolean drawnThisFrame;
     public static float time;
 
     private WorldFxPass() {
     }
 
+    public static void beginFrame() {
+        drawnThisFrame = false;
+    }
+
     public static void reset() {
         lastNanos = 0L;
+        drawnThisFrame = false;
         time = 0.0F;
     }
 
@@ -38,6 +44,8 @@ public final class WorldFxPass {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.screen != null) return;
         if (io.github.mortuusars.exposure.client.capture.task.BackgroundScreenshotCaptureTask.isCapturing()) return;
+        if (drawnThisFrame) return;
+        drawnThisFrame = true;
 
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0.0F : Math.min((now - lastNanos) / 1.0E9F, 0.1F);
@@ -94,7 +102,7 @@ public final class WorldFxPass {
                 if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt, event.getFrustum());
                 if (dots) SoulDotTargetRenderer.render(mc, camera, identity, time, dt);
                 if (blades) SoulBladeTrailRenderer.render(mc, camera, identity, time, dt);
-                if (combatArts) com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.render(mc, camera, identity, time, dt);
+                if (combatArts) com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.render(mc, camera, identity, time, dt, partialTick);
                 if (bursts) WorldFxBursts.render(mc, camera, identity, time, dt);
                 if (soulSever) SoulSeverRenderer.render(mc, camera, identity, time, dt);
                 if (weaknessFocus) WeaknessFocusRenderer.render(mc, camera, identity, time, dt);

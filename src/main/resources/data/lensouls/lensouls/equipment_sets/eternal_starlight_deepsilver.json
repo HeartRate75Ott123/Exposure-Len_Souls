@@ -1,0 +1,55 @@
+{
+  "slots": {
+    "head": [
+      "eternal_starlight:deepsilver_helmet"
+    ],
+    "chest": [
+      "eternal_starlight:deepsilver_chestplate"
+    ],
+    "legs": [
+      "eternal_starlight:deepsilver_leggings"
+    ],
+    "feet": [
+      "eternal_starlight:deepsilver_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 2.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": 0.05,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 4.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:max_stamina_bonus",
+          "amount": 15.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:dodge_chance",
+          "amount": 0.05,
+          "operation": "add_value"
+        }
+      ]
+    }
+  }
+}

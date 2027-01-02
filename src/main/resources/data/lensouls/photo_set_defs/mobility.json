@@ -5,7 +5,7 @@
       {
         "effects": [
           "env:water_breath",
-          "cond:water|speed_mult:3.5"
+          "cond:water|speed:2.5"
         ]
       }
     ]
@@ -16,7 +16,7 @@
       {
         "effects": [
           "env:water_breath",
-          "cond:water|speed_mult:2.8"
+          "cond:water|speed:1.8"
         ]
       }
     ]
@@ -27,7 +27,7 @@
       {
         "effects": [
           "env:dark_invis",
-          "cond:night|speed_mult:2.8"
+          "cond:night|speed:1.8"
         ]
       }
     ]
@@ -37,7 +37,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.2",
+          "speed:1.2",
           "maxhp:0.1"
         ]
       }
@@ -48,7 +48,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.2",
+          "speed:1.2",
           "maxhp:0.15"
         ]
       }
@@ -59,7 +59,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.5",
+          "speed:1.5",
           "maxhp:0.1"
         ]
       }
@@ -71,7 +71,7 @@
       {
         "effects": [
           "dodge:0.08",
-          "speed_mult:1.7"
+          "speed:0.7"
         ]
       }
     ]
@@ -81,7 +81,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:2.2",
+          "speed:1.2",
           "env:water_breath"
         ]
       }

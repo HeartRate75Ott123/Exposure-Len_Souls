@@ -58,6 +58,7 @@ public class LenSouls {
         ModEnchantments.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModDataComponents.register(modEventBus);
+        com.plumejade.lensouls.flow.PhotoCaptureTrigger.register(modEventBus);
         com.plumejade.lensouls.boss.ModAttachments.register(modEventBus);
         // 羽毛槽（5 槽 + 永久锁定标记，玩家附件，copyOnDeath）
         com.plumejade.lensouls.feather.FeatherAttachments.register(modEventBus);
@@ -100,6 +101,8 @@ public class LenSouls {
         modEventBus.addListener(this::registerConditions);
 
         NeoForge.EVENT_BUS.register(this);
+        // 武器跨阶段/跨流派收敛必须先于 DualDefenseHandler（同为 HIGHEST），确保缩放作用于护甲前伤害
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.WeaponBalanceHandler.class);
         // 双抗公式必须先于 DamageHandler 注册（同为 HIGHEST）：先撤销原版护甲，再套用双向双曲双抗
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.DualDefenseHandler.class);
         NeoForge.EVENT_BUS.register(DamageHandler.class);
@@ -321,6 +324,7 @@ public class LenSouls {
         event.addListener(new com.plumejade.lensouls.equipset.EquipmentSetLoader());
         // 一切唯心结构分类加载器（默认关闭，正式规则目录为空）
         event.addListener(new com.plumejade.lensouls.mindworld.MindWorldStructureLoader());
+        event.addListener(new com.plumejade.lensouls.combat.CombatFormulasLoader());
         event.addListener(new com.plumejade.lensouls.combat.CombatTierLoader());
         event.addListener(new com.plumejade.lensouls.boss.BossToughnessLoader());
         event.addListener(new com.plumejade.lensouls.config.PhotoDefLoader());

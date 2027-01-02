@@ -1456,5 +1456,170 @@
   },
   "wrathofpaimon:paimon": {
     "water": 0.45
+  },
+  "the_bumblezone:cosmic_crystal_entity": {
+    "fire": 0.5
+  },
+  "bosses_of_mass_destruction:gauntlet": {
+    "water": 0.5
+  },
+  "bosses_of_mass_destruction:lich": {
+    "fire": 0.5
+  },
+  "bosses_of_mass_destruction:obsidilith": {
+    "water": 0.5
+  },
+  "bosses_of_mass_destruction:void_blossom": {
+    "fire": 0.5
+  },
+  "xbbsroaringknightmod:roaring_knight": {
+    "fire": 0.5
+  },
+  "minecraft:wither_skeleton": {
+    "water": 0.5
+  },
+  "minecraft:endermite": {
+    "fire": 0.5
+  },
+  "minecraft:shulker": {
+    "fire": 0.5
+  },
+  "minecraft:magma_cube": {
+    "water": 0.5
+  },
+  "minecraft:blaze": {
+    "water": 0.5
+  },
+  "minecraft:ghast": {
+    "water": 0.5
+  },
+  "minecraft:guardian": {
+    "fire": 0.5
+  },
+  "minecraft:pillager": {
+    "fire": 0.5
+  },
+  "minecraft:vindicator": {
+    "fire": 0.5
+  },
+  "minecraft:ravager": {
+    "fire": 0.5
+  },
+  "minecraft:evoker": {
+    "fire": 0.5
+  },
+  "minecraft:illusioner": {
+    "fire": 0.5
+  },
+  "minecraft:silverfish": {
+    "fire": 0.5
+  },
+  "minecraft:hoglin": {
+    "water": 0.5
+  },
+  "minecraft:zoglin": {
+    "fire": 0.5
+  },
+  "minecraft:zombified_piglin": {
+    "water": 0.5
+  },
+  "minecraft:piglin": {
+    "water": 0.5
+  },
+  "minecraft:piglin_brute": {
+    "water": 0.5
+  },
+  "minecraft:breeze": {
+    "fire": 0.5
+  },
+  "minecraft:vex": {
+    "fire": 0.5
+  },
+  "twilightforest:slime_blob": {
+    "fire": 0.5
+  },
+  "twilightforest:upper_goblin_knight": {
+    "fire": 0.5
+  },
+  "the_bumblezone:rootmin": {
+    "fire": 0.5
+  },
+  "legendary_monsters:dark_cloud_golem": {
+    "fire": 0.5
+  },
+  "legendary_monsters:spiky_bug": {
+    "fire": 0.5
+  },
+  "block_factorys_bosses:frozen_skeleton": {
+    "fire": 0.5
+  },
+  "radiation_zone_reborn:dust_whirlwind": {
+    "fire": 0.5
+  },
+  "netherman:bell_guardian": {
+    "fire": 0.5
+  },
+  "netherman:welcomer": {
+    "fire": 0.5
+  },
+  "netherman:piglin_prisoner": {
+    "water": 0.5
+  },
+  "netherman:villager_prisoner": {
+    "fire": 0.5
+  },
+  "mutantmonsters:mutant_creeper": {
+    "fire": 0.5
+  },
+  "mutantmonsters:mutant_enderman": {
+    "fire": 0.5
+  },
+  "mutantmonsters:mutant_skeleton": {
+    "fire": 0.5
+  },
+  "mutantmonsters:mutant_zombie": {
+    "fire": 0.5
+  },
+  "mutantmonsters:mutant_zombie_villager": {
+    "fire": 0.5
+  },
+  "mutantmonsters:skull_spirit": {
+    "fire": 0.5
+  },
+  "eternal_starlight:tangled_husk": {
+    "fire": 0.5
+  },
+  "cataclysm:drowned_host": {
+    "fire": 0.5
+  },
+  "fdbosses:fire_malkuth_warrior": {
+    "water": 0.5
+  },
+  "fdbosses:ice_malkuth_warrior": {
+    "fire": 0.5
+  },
+  "royalvariations:royal_zombie": {
+    "fire": 0.5
+  },
+  "royalvariations:royal_skeleton": {
+    "fire": 0.5
+  },
+  "royalvariations:royal_creeper": {
+    "fire": 0.5
+  },
+  "royalvariations:royal_enderman": {
+    "fire": 0.5
+  },
+  "minecraft:player": {
+    "fire": 0.2,
+    "water": 0.2,
+    "earth": 0.2,
+    "ender": 0.2
+  },
+  "dummmmmmy:target_dummy": {
+    "fire": 0.5,
+    "water": 0.5,
+    "earth": 0.5,
+    "ender": 0.5
   }
 }

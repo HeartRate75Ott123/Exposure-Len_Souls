@@ -4,7 +4,7 @@
     "tiers": [
       {
         "effects": [
-          "dot_mult:fire:1.8"
+          "dot_damage:0.25"
         ],
         "when": "day"
       },
@@ -44,7 +44,7 @@
       },
       {
         "effects": [
-          "env:water_breath"
+          "dodge:0.08"
         ],
         "when": "night"
       }
@@ -55,7 +55,7 @@
     "tiers": [
       {
         "effects": [
-          "speed_mult:1.8"
+          "speed:0.8"
         ],
         "when": "day"
       },

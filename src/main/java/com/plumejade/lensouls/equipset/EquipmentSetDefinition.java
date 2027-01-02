@@ -4,14 +4,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * 不可变装备套装规则定义（S1）。
+ * 不可变装备套装规则定义。
  * <p>
- * 首版仅保存槽位匹配条件与触发件数阈值；{@code reservedEffectSpecs} 为未来扩展占位，不会被执行。
+ * 保存槽位匹配条件、触发件数阈值以及各阈值对应的正式效果规格（属性修饰符与按需续期药水）。
  */
 public final class EquipmentSetDefinition {
 
@@ -19,12 +20,23 @@ public final class EquipmentSetDefinition {
     private final Map<EquipmentSetSlot, List<EquipmentMatcherSpec>> slotMatchers;
     private final List<Integer> thresholds;
     private final List<String> reservedEffectSpecs;
+    private final Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> effectsByThreshold;
 
     public EquipmentSetDefinition(
             String id,
             Map<EquipmentSetSlot, List<EquipmentMatcherSpec>> slotMatchers,
             List<Integer> thresholds,
             List<String> reservedEffectSpecs
+    ) {
+        this(id, slotMatchers, thresholds, reservedEffectSpecs, Map.of());
+    }
+
+    public EquipmentSetDefinition(
+            String id,
+            Map<EquipmentSetSlot, List<EquipmentMatcherSpec>> slotMatchers,
+            List<Integer> thresholds,
+            List<String> reservedEffectSpecs,
+            Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> effectsByThreshold
     ) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("set id must not be empty");
@@ -62,10 +74,25 @@ public final class EquipmentSetDefinition {
         }
         Collections.sort(sorted);
 
+        Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> copiedEffects = new LinkedHashMap<>();
+        if (effectsByThreshold != null) {
+            for (Map.Entry<Integer, EquipmentSetEffectSpec.ThresholdEffects> entry : effectsByThreshold.entrySet()) {
+                Integer th = entry.getKey();
+                if (th == null || !seen.contains(th)) {
+                    throw new IllegalArgumentException("effects_by_threshold key '" + th + "' is not in declared thresholds " + sorted + " for set " + id);
+                }
+                EquipmentSetEffectSpec.ThresholdEffects fx = entry.getValue();
+                if (fx != null && !fx.isEmpty()) {
+                    copiedEffects.put(th, fx);
+                }
+            }
+        }
+
         this.id = id.trim();
         this.slotMatchers = Collections.unmodifiableMap(copiedSlots);
         this.thresholds = List.copyOf(sorted);
         this.reservedEffectSpecs = reservedEffectSpecs == null ? List.of() : List.copyOf(reservedEffectSpecs);
+        this.effectsByThreshold = copiedEffects.isEmpty() ? Map.of() : Collections.unmodifiableMap(copiedEffects);
     }
 
     public String id() {
@@ -82,5 +109,9 @@ public final class EquipmentSetDefinition {
 
     public List<String> reservedEffectSpecs() {
         return reservedEffectSpecs;
+    }
+
+    public Map<Integer, EquipmentSetEffectSpec.ThresholdEffects> effectsByThreshold() {
+        return effectsByThreshold;
     }
 }

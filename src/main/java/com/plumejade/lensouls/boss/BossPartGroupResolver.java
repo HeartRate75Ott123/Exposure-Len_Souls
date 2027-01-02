@@ -78,11 +78,14 @@ public final class BossPartGroupResolver {
         String name = cls.getName();
         boolean isDoG = name.startsWith("it.yuruni.dog.entity.segment.");
         boolean isConf = name.startsWith("org.confluence.mod.common.entity.boss.");
-        if (!isDoG && !isConf) {
+        boolean isBfBoss = name.startsWith("net.unusual.block_factorys_bosses.");
+        if (!isDoG && !isConf && !isBfBoss) {
             return MISSING;
         }
         String[] candidates = isDoG
                 ? new String[]{"resolveHead"}
+                : isBfBoss
+                ? new String[]{"getParent", "getOwner"}
                 : new String[]{"getOwner", "encounterOwner"};
         for (String methodName : candidates) {
             Method found = findNoArgMethod(cls, methodName);

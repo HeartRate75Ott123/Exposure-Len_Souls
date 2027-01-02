@@ -814,7 +814,8 @@
       "§a挥击/远程命中时 14% 概率释放【神明吞噬者】滞留域场",
       "§a滞留域场：消耗 280 精力，造成 1.85× 攻击面板的末影属性非物理伤害",
       "§a终局弹幕：并发上限 +1、韧性穿透 +18%、持续伤害 +20%",
-      "§a破韧定身时长 +18%"
+      "§a破韧定身时长 +18%",
+      "§a幻灵继承攻击面板 +15%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -844,6 +845,11 @@
         "attr": "lensouls:toughness_stun_bonus",
         "amount": 0.18,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.15,
+        "op": "add"
       }
     ],
     "immunities": [],
@@ -878,7 +884,8 @@
       "§a挥击/远程命中时 13% 概率释放【构思者·德维瑟】天坠轰击",
       "§a天坠轰击：消耗 230 精力，造成 1.55× 攻击面板的末影属性非物理伤害",
       "§a切换技冷却 -15%，韧性穿透 +12%，全减伤 10%",
-      "§a破韧定身时长 +15%"
+      "§a破韧定身时长 +15%",
+      "§a幻灵继承攻击面板 +12%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -903,6 +910,11 @@
         "attr": "lensouls:toughness_stun_bonus",
         "amount": 0.15,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.12,
+        "op": "add"
       }
     ],
     "immunities": [],
@@ -1236,7 +1248,8 @@
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【布莱克·初代勇者】虚影突袭",
       "§a虚影突袭：消耗 225 精力，造成 1.60× 攻击面板的末影属性非物理伤害",
-      "§a切换技冷却 -18%，护甲穿透 +14%，近战伤害 +12%"
+      "§a切换技冷却 -18%，护甲穿透 +14%，近战伤害 +12%",
+      "§a幻灵继承攻击面板 +15%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1256,6 +1269,11 @@
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.15,
+        "op": "add"
       }
     ],
     "immunities": [],
@@ -1289,7 +1307,8 @@
     "lines": [
       "§a挥击/远程命中时 15% 概率释放【露娜·月华】扇形弹幕",
       "§a扇形弹幕：消耗 205 精力，造成 1.45× 攻击面板的水属性非物理伤害",
-      "§a弹幕并发上限 +1，弹幕精力消耗 -10%"
+      "§a弹幕并发上限 +1，弹幕精力消耗 -10%",
+      "§a幻灵继承攻击面板 +10%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1309,6 +1328,11 @@
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.1,
+        "op": "add"
       }
     ],
     "immunities": [],
@@ -1438,7 +1462,8 @@
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【腐朽之主】扇形弹幕",
       "§a扇形弹幕：消耗 195 精力，造成 1.35× 攻击面板的土属性非物理伤害",
-      "§a持续伤害 +18%，护甲穿透 +10%"
+      "§a持续伤害 +18%，护甲穿透 +10%",
+      "§a幻灵继承攻击面板 +10%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -1458,6 +1483,11 @@
         "attr": "lensouls:barrage_damage",
         "amount": 0.08,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.1,
+        "op": "add"
       }
     ],
     "immunities": [],

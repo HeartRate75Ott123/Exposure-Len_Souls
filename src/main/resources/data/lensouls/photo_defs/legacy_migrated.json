@@ -1,0 +1,4906 @@
+{
+  "archaion:last_of_deepslate": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率发射 回声之星",
+      "§a回声之星：沿视线飞向被打中的敌人，命中处 3 格范围爆炸，造成 等同攻击面板 的伤害"
+    ],
+    "hit_chance": -0.24,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor_toughness",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      }
+    ]
+  },
+  "block_factorys_bosses:crossbow_pirate": {
+    "lines": [
+      "§a火器射速 +10%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:dragon_guard_sword": {
+    "lines": [
+      "§a浪人迅击移速转伤 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:flaming_skeleton_guard_fireball": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%",
+      "§a虚与实切换技伤害 +8%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:flaming_skeleton_guard_sword": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%",
+      "§a浪人蓄力速度 +8%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:kraken_tentacle": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "block_factorys_bosses:pile_of_bones": {
+    "lines": [
+      "§a构造体伤害 +8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:pirate_captain": {
+    "lines": [
+      "§a火器弹丸伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.05,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:pirate_rook": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "block_factorys_bosses:soul_knight_wither_skeleton": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a浪人完美力击倍率 +10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "block_factorys_bosses:soul_skeleton": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a次元枪基础伤害 +10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:amethyst_crab": {
+    "lines": [
+      "§a光点护盾冷却 -12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:ancient_remnant": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率朝目标扇形推出 3 道 沙暴龙卷",
+      "§a沙暴龙卷：贴地贯穿前进，单次造成 攻击面板 ×0.90 的伤害",
+      "§a佩戴时受到的近战伤害 -12%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:aptrgangr": {
+    "lines": [
+      "§a浪人迅击移速转伤 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:cindaria": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:clawdian": {
+    "lines": [
+      "§a构造体护盾容量 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:coral_golem": {
+    "lines": [
+      "§a光点护盾上限 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:coralssus": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:deepling": {
+    "lines": [
+      "§a赋予 水下呼吸 效果"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ]
+  },
+  "cataclysm:deepling_angler": {
+    "lines": [
+      "§a游泳 +15%"
+    ],
+    "hit_chance": 0.1
+  },
+  "cataclysm:deepling_brute": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:deepling_priest": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§c近战伤害 -5%"
+    ],
+    "hit_chance": 0.07,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ]
+  },
+  "cataclysm:draugr": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a浪人剑技蓄力速率 +10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:drowned_host": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:elite_draugr": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a浪人力击完美倍率 +12%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:ender_golem": {
+    "lines": [
+      "§a免疫 弹射物 伤害",
+      "§a构造体伤害 +14%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:ender_guardian": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率在视线前方地面升起 虚空符文",
+      "§a虚空符文：1.5 秒后引爆；对范围内目标造成 等同攻击面板 的魔法伤害",
+      "§a佩戴时受到的所有来源伤害 -15%",
+      "§a次元枪伤害 +14%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.85
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.block_interaction_range",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:endermaptera": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§a次元枪射速与蓄力耗时 -10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:hippocamtus": {
+    "lines": [
+      "§a游泳 +20%"
+    ],
+    "hit_chance": 0.1
+  },
+  "cataclysm:ignis": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率连发 3 颗 烈焰轰击（不破坏方块）",
+      "§a烈焰轰击：命中造成 6 点 + 目标最大生命 2% 的火焰伤害",
+      "§a烈焰轰击命中时赋予目标 炽焰烙印2 效果（防具/韧性 -20%）",
+      "§a挥击/远程命中时 20% 概率直接赋予目标 炽焰烙印1 效果",
+      "§a佩戴时赋予 火焰免疫 效果",
+      "§a火器弹丸伤害 +14%"
+    ],
+    "hit_chance": -0.24,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.burning_time",
+        "amount": -0.5,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:ignited_berserker": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:ignited_revenant": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:kobolediator": {
+    "lines": [
+      "§a浪人迅击移速转伤 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:koboleton": {
+    "lines": [
+      "§a虚与实红槽增益时长 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:lionfish": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +20%",
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 1.05
+      }
+    ]
+  },
+  "cataclysm:maledictus": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率朝视线方向散射 3 支 追踪灵魂箭",
+      "§a灵魂箭：追踪目标；每支造成 等同攻击面板 的幽灵伤害",
+      "§a佩戴时免疫 深渊诅咒、沙漠诅咒 效果",
+      "§a佩戴时受到的魔法伤害 -12%",
+      "§a虚与实切换技伤害 +14%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_speed",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:modern_remnant": {
+    "lines": [
+      "§a次元枪射速与蓄力 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:netherite_ministrosity": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:netherite_monstrosity": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率在目标脚下喷发 熔岩火柱阵（十字 5 道）",
+      "§a熔岩火柱：单次造成 攻击面板 ×1.35 的火焰伤害（不击飞、不破坏方块）",
+      "§a佩戴时受到的近战伤害 -12%",
+      "§a光点护盾上限 +14%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.6,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:royal_draugr": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a浪人架势精力消耗 -12%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:scylla": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率掀起 3 道水波（扇形扩散）",
+      "§a水波：命中造成 等同攻击面板 的伤害、赋予 湿润1 效果并扑灭目标身上的火（击退已大幅减弱）",
+      "§a佩戴时受到的魔法伤害 -12%",
+      "§a虚与实蓝槽弹反增幅 +12%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "neoforge:swim_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:symbiocto": {
+    "lines": [
+      "§a赋予 水下呼吸 效果",
+      "§a火器散布 -8%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:the_baby_leviathan": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +20%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ]
+  },
+  "cataclysm:the_harbinger": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率锁定敌人射出 死亡激光",
+      "§a死亡激光：1 秒蓄力后朝锁定目标射出 30 格贯穿射线，持续约 1.5 秒",
+      "§a单次判定造成 攻击面板 ×1.65 的伤害",
+      "§a佩戴时受到的凋零伤害 -50%",
+      "§a佩戴时远程攻击伤害 +12%",
+      "§c佩戴时近战伤害 -12%",
+      "§a火器弹速 +15%"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.5
+      }
+    ],
+    "melee_bonus": 0.88,
+    "ranged_bonus": 1.12,
+    "attributes": [
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.15,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:the_leviathan": {
+    "lines": [
+      "§a挥击/远程命中时 10% 概率在视线前方地面裂开 深渊裂缝",
+      "§a深渊裂缝：2 秒后射出激光柱；造成 等同攻击面板 + 目标最大生命 5% 的魔法伤害",
+      "§a佩戴时赋予 水下呼吸 效果",
+      "§a被命中时 20% 概率获得 海豚恩惠3 效果（持续 5 秒）"
+    ],
+    "hit_chance": -0.24,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:dolphins_grace",
+        "amplifier": 1
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "neoforge:swim_speed",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "cataclysm:the_prowler": {
+    "lines": [
+      "§a你受到的远程伤害 -12%",
+      "§a虚与实切换冷却 -12%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "ranged",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:the_watcher": {
+    "lines": [
+      "§c近战伤害 -12%",
+      "§a火器散布 -12%"
+    ],
+    "hit_chance": 0.1,
+    "melee_bonus": 0.88,
+    "ranged_bonus": 1.15,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "cataclysm:urchinkin": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 1.05
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:aethersent_golem": {
+    "lines": [
+      "§a构造体伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:aurora_deer": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "eternal_starlight:creteor": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§a次元枪伤害 +10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:crystallized_moth": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:ent": {
+    "lines": [
+      "§a赋予 再生1 效果"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": 6.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.15,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "eternal_starlight:gleech": {
+    "lines": [
+      "§a火器弹速 +8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:grimstone_golem": {
+    "lines": [
+      "§a光点护盾冷却 -10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:lonestar_skeleton": {
+    "lines": [
+      "§a火器弹速 +12%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:luminaris": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +15%"
+    ],
+    "hit_chance": 0.1
+  },
+  "eternal_starlight:luminofish": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +15%"
+    ],
+    "hit_chance": 0.1
+  },
+  "eternal_starlight:nightfall_spider": {
+    "lines": [
+      "§c你受到的近战伤害 +5%",
+      "§a虚与实切换冷却 -8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:permafrost": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ]
+  },
+  "eternal_starlight:ratlin": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:rookfish": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +15%"
+    ],
+    "hit_chance": 0.1
+  },
+  "eternal_starlight:seeker": {
+    "lines": [
+      "§a虚与实红槽增伤时长 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:shadow_snail": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:shimmer_lacewing": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:starfire_bird": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "eternal_starlight:stranghoul": {
+    "lines": [
+      "§a虚与实切换技伤害 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:tangled": {
+    "lines": [
+      "§a构造体护盾冷却 -8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:tangled_skull": {
+    "lines": [
+      "§a次元枪弹药回复 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:thirst_walker": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "eternal_starlight:tiny_creteor": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§a次元枪回弹速度 +8%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:twilight_gaze": {
+    "lines": [
+      "§a次元枪射速与蓄力耗时 -8%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "eternal_starlight:yeti": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "eternal_starlight:zombified_ratlin": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "fdbosses:chesed": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率在被打中的敌人位置竖起 动能力场",
+      "§a动能力场：困住目标，每 0.25 秒对其造成 攻击面板×0.5 的电击伤害（共 6 次），1.5 秒后消散"
+    ],
+    "hit_chance": -0.24,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor_toughness",
+        "amount": 7.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dodge_chance",
+        "amount": 0.12,
+        "op": "add"
+      }
+    ]
+  },
+  "fdbosses:geburah": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率在身前浮现 青色法阵",
+      "§a法阵：短暂蓄力后朝锁定的敌人射出 20 格贯穿射线，造成 等同攻击面板 的伤害"
+    ],
+    "hit_chance": -0.24,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor_toughness",
+        "amount": 7.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dodge_chance",
+        "amount": 0.12,
+        "op": "add"
+      }
+    ]
+  },
+  "fdbosses:malkuth": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率在自身位置拔起 巨剑（面朝被打中的敌人）",
+      "§a巨剑：短暂蓄力后朝敌人方向大范围竖劈，对敌人造成 等同攻击面板 的伤害（不伤自己）"
+    ],
+    "hit_chance": -0.24,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor_toughness",
+        "amount": 7.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dodge_chance",
+        "amount": 0.23,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:ambusher": {
+    "lines": [
+      "§a虚与实红槽增伤时长 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -4.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:beheaded_knight": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:bomber": {
+    "lines": [
+      "§a免疫 爆炸 伤害",
+      "§a火器装填速度 +12%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "explosion",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:chorusling": {
+    "lines": [
+      "§a免疫 末影珍珠 伤害",
+      "§c你受到的魔法伤害 +12%",
+      "§a次元枪射速与蓄力耗时 -10%"
+    ],
+    "hit_chance": 0.07,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:cloud_golem": {
+    "lines": [
+      "§a挥击/远程命中时 10% 概率从胸口射出 天穹激光",
+      "§a天穹激光：贯穿视线方向 30 格；每 0.25 秒单次造成 等同攻击面板 的伤害",
+      "§a佩戴时免疫 摔落 伤害",
+      "§a佩戴时赋予 跳跃提升2 效果",
+      "§c佩戴时受到的所有来源伤害 +12%"
+    ],
+    "hit_chance": -0.24,
+    "potions": [
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 1
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.16,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:flame_drifter": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%",
+      "§a火器伤害 +10%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "irons_artifice:damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:flameborn_guard": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%",
+      "§a火器射速 +10%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:fire_rate",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:flameborn_warrior": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%",
+      "§a浪人架势精力消耗 -8%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:fractured": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§a虚与实切换冷却 -10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:fractured_apostle": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%",
+      "§a虚与实弹反窗口 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:guard": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:haunted_guard": {
+    "lines": [
+      "§a浪人完美力击倍率 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:haunted_knight": {
+    "lines": [
+      "§a浪人力击完美倍率 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:hovering_hurricane": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.3,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:knights_armor": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.6,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "legendary_monsters:mossy_golem": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "legendary_monsters:posessed_paladin": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率在目标脚下逐排升起 3 根灵魂尖刺",
+      "§a灵魂尖刺：命中造成 等同攻击面板 的幽灵伤害",
+      "§a佩戴时赋予 抗性提升1 效果",
+      "§c佩戴时近战伤害 -12%",
+      "§a浪人力击完美倍率 +14%"
+    ],
+    "hit_chance": -0.24,
+    "potions": [
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.14,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:resurrected_knight": {
+    "lines": [
+      "§a免疫 凋零 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:skeloraptor": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:spiky_bug": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:stratling": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "legendary_monsters:the_obliterator": {
+    "lines": [
+      "§a你受到的所有来源伤害 -10%",
+      "§a挥击/远程命中时 15% 概率向视线方向发射 湮灭激光",
+      "§a湮灭激光：30 格贯穿射线，持续 1.5 秒；单次判定造成 攻击面板 ×1.75 的伤害",
+      "§a削韧白霸体间隔 -15%",
+      "§a火器弹丸穿透 +1"
+    ],
+    "hit_chance": -0.24,
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.9
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_interval_mult",
+        "amount": -0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:piercing",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ]
+  },
+  "legendary_monsters:wandering_eye": {
+    "lines": [
+      "§a次元枪回弹速度 +12%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "legendary_monsters:warped_fungussus": {
+    "lines": [
+      "§a赋予 再生1 效果",
+      "§a构造体伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "lensouls:twitcher": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:allay": {
+    "lines": [
+      "§a 8 格内的掉落物自动吸向玩家"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:armadillo": {
+    "lines": [
+      "§a光点护盾上限 +8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.block_interaction_range",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:axolotl": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a水下受到伤害 -10%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:bat": {
+    "lines": [
+      "§a创造飞行§c（飞行时造成的伤害 -90%）"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.4,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:bee": {
+    "lines": [],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:bogged": {
+    "lines": [
+      "§a免疫 中毒 效果"
+    ],
+    "hit_chance": 0.1,
+    "immunities": [
+      "poison"
+    ],
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:camel": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.12,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:cat": {
+    "lines": [
+      "§a周围 8 格内的 爬行者/幻翼 不会靠近"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:cave_spider": {
+    "lines": [
+      "§a免疫 中毒 效果",
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.07,
+    "immunities": [
+      "poison"
+    ],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 1.05
+      }
+    ]
+  },
+  "minecraft:chicken": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:cod": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +10%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:cow": {
+    "lines": [
+      "§a赋予 再生1 效果"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.2,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:creeper": {
+    "lines": [
+      "§a免疫 爆炸 伤害；§a受到所有来源伤害 -10%",
+      "§a火器装填速度 +8%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "explosion",
+        "mult": 0.0
+      },
+      {
+        "kind": "all",
+        "mult": 0.9
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:dolphin": {
+    "lines": [
+      "§a赋予 海豚恩惠3 效果；§a游泳 +30%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:dolphins_grace",
+        "amplifier": 2
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:donkey": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:drowned": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a水下攻击 +10%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:ender_dragon": {
+    "lines": [
+      "§a挥击/远程命中时 10% 概率在自身周围召唤 3 枚 末影水晶（持续 2 秒）",
+      "§a末影水晶：存在期间每 tick 恢复 0.5% 最大生命（单次合计 20%）",
+      "§a末影水晶无法被破坏，也不会爆炸伤到你或地形",
+      "§a佩戴时免疫 摔落 伤害",
+      "§a削韧伤害 +3.0",
+      "§a次元枪回弹速度 +16%"
+    ],
+    "hit_chance": 0.07,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:toughness_hits_bonus",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.16,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:enderman": {
+    "lines": [
+      "§a末影人不主动攻击；§a免疫 末影珍珠 伤害",
+      "§c你受到的 魔法 伤害 +12%",
+      "§a虚与实切换冷却 -8%"
+    ],
+    "hit_chance": 0.07,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 1.12
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:endermite": {
+    "lines": [
+      "§a你受到的魔法伤害 -12%；§a免疫 末影珍珠 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:evoker": {
+    "lines": [
+      "§a魔法攻击 +15%；§a你受到的魔法伤害 -12%",
+      "§c近战伤害 -12%",
+      "§a挥击/远程命中时 15% 概率在目标方向钻出 5 道尖牙",
+      "§a尖牙：单次造成 攻击面板 ×0.85 的魔法伤害"
+    ],
+    "hit_chance": -0.06,
+    "melee_bonus": 0.88,
+    "magic_bonus": 1.15
+  },
+  "minecraft:fox": {
+    "lines": [
+      "§c受到所有来源伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 1.05
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:frog": {
+    "lines": [],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 1
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:glow_squid": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +10%",
+      "§a次元枪弹药回复 +8%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:goat": {
+    "lines": [
+      "§a次元枪射速与蓄力 +8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:dg_fire_rate",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:hoglin": {
+    "lines": [
+      "§c你受到的魔法伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:horse": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:husk": {
+    "lines": [
+      "§a免疫 饥饿 效果"
+    ],
+    "hit_chance": 0.1,
+    "immunities": [
+      "hunger"
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:illusioner": {
+    "lines": [
+      "§a挥击/远程命中时 12% 概率在敌人身边召唤 3 只 幻影幻翼（持续 5 秒）",
+      "§a幻翼锁定最近的敌人并主动追击，每次接触造成 等同攻击面板 的伤害",
+      "§a你打到新的敌人时，幻翼会改扑那个新目标",
+      "§a幻翼在消散前会逐渐变淡，直至完全透明",
+      "§a幻翼不会被你或你的弹幕误伤",
+      "§a佩戴时免疫 黑暗 效果，并自带 夜视",
+      "§a佩戴时 幻翼/幻术师 进入 6 格会现形 3 秒",
+      "§c佩戴时 你的攻击有 12% 概率落空"
+    ],
+    "hit_chance": -0.12,
+    "potions": [
+      {
+        "effect": "minecraft:night_vision",
+        "amplifier": 0
+      }
+    ],
+    "immunities": [
+      "darkness"
+    ]
+  },
+  "minecraft:iron_golem": {
+    "lines": [
+      "§a免疫 箭矢/弹射物 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor_toughness",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.8,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:llama": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:magma_cube": {
+    "lines": [
+      "§a赋予 火焰免疫 效果；§a免疫 摔落 伤害",
+      "§c你受到的 冰冻 伤害 +12%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ]
+  },
+  "minecraft:mooshroom": {
+    "lines": [
+      "§a赋予 再生1 效果",
+      "§a构造体护盾容量 +8%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.2,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:mule": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:ocelot": {
+    "lines": [],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:panda": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:parrot": {
+    "lines": [
+      "§a跳跃提升 + 免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 1,
+    "potions": [
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:phantom": {
+    "lines": [
+      "§a创造飞行§c（飞行时造成的伤害 -90%）",
+      "§a虚与实蓝槽弹反增幅 +8%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.burning_time",
+        "amount": 0.5,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:pig": {
+    "lines": [
+      "§a每秒恢复 0.5 点 饥饿值"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.03,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:piglin": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的魔法伤害 +10%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:piglin_brute": {
+    "lines": [
+      "§a浪人力击完美倍率 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_perfect_mult",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:pillager": {
+    "lines": [
+      "§a火器散布 -8%"
+    ],
+    "hit_chance": 0.1,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:spread",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:polar_bear": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:pufferfish": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:rabbit": {
+    "lines": [
+      "§a火器装填速度 +8%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.25,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:ravager": {
+    "lines": [
+      "§a浪人架势精力消耗 -10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.8,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:salmon": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +10%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:sheep": {
+    "lines": [
+      "§a免疫 细雪 减速效果"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:silverfish": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 1.05
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.2,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_speed",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:skeleton": {
+    "lines": [
+      "§a挥击/远程命中时 15% 概率朝视线方向射出 3 支弓箭",
+      "§a弓箭：每支造成 等同攻击面板 的伤害"
+    ],
+    "hit_chance": -0.06,
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_speed",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:skeleton_horse": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:skeletosaurus": {
+    "lines": [],
+    "hit_chance": 0.12,
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.0
+      }
+    ]
+  },
+  "minecraft:slime": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.25,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:sniffer": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:spider": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 1.05
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:squid": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +10%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 2,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:stray": {
+    "lines": [
+      "§a免疫 冰冻 伤害",
+      "§a火器弹速 +10%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
+    "ranged_bonus": 1.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "irons_artifice:bullet_speed",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:strider": {
+    "lines": [
+      "§a赋予 火焰免疫 效果；§a免疫 熔岩 伤害"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.12,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:tadpole": {
+    "lines": [
+      "§a游泳 +15%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:trader_llama": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:tropical_fish": {
+    "lines": [
+      "§a赋予 水下呼吸 效果；§a游泳 +10%"
+    ],
+    "hit_chance": 0.14,
+    "weak_slot_bonus": 3,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:turtle": {
+    "lines": [
+      "§a赋予 水下呼吸 效果",
+      "§a光点护盾冷却 -8%"
+    ],
+    "hit_chance": 0.1,
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.4,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.block_interaction_range",
+        "amount": -1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -1.0,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_shield_cooldown",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:vex": {
+    "lines": [
+      "§a虚与实红槽增伤时长 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.3,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_speed",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_red_duration",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:villager": {
+    "lines": [
+      "§a交易价格优惠 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:vindicator": {
+    "lines": [
+      "§a佩戴时额外获得 1 个照片饰品栏位"
+    ],
+    "hit_chance": 0.1
+  },
+  "minecraft:wandering_trader": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.luck",
+        "amount": 1.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:wither_skeleton": {
+    "lines": [
+      "§a免疫 凋零 伤害",
+      "§a浪人剑技蓄力速率 +8%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "minecraft:wolf": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.12,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:zoglin": {
+    "lines": [
+      "§c你受到的魔法伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "minecraft:zombie": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": 6.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:zombie_horse": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "minecraft:zombified_piglin": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的魔法伤害 +10%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ]
+  },
+  "twilightforest:armored_giant": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.6,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.15,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:bighorn_sheep": {
+    "lines": [
+      "§a免疫 细雪 减速"
+    ],
+    "hit_chance": 0.1
+  },
+  "twilightforest:blockchain_goblin": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:boar": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:carminite_broodling": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:carminite_ghastguard": {
+    "lines": [
+      "§a免疫 爆炸 伤害；§a免疫 弹射物 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "explosion",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:carminite_ghastling": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:carminite_golem": {
+    "lines": [
+      "§a免疫 爆炸 伤害；§a免疫 弹射物 伤害",
+      "§a构造体伤害 +12%"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "explosion",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:deer": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:dwarf_rabbit": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:fire_beetle": {
+    "lines": [
+      "§a赋予 火焰免疫 效果",
+      "§c你受到的 冰冻 伤害 +12%"
+    ],
+    "hit_chance": 0.07,
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ]
+  },
+  "twilightforest:giant_miner": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:player.block_break_speed",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:hedge_spider": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:helmet_crab": {
+    "lines": [
+      "§a光点护盾上限 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.3,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:gy_shield_capacity",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:hostile_wolf": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.1,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:ice_crystal": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:king_spider": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:kobold": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:lich_minion": {
+    "lines": [
+      "§a魔法攻击 +5%"
+    ],
+    "hit_chance": 0.1,
+    "magic_bonus": 1.05
+  },
+  "twilightforest:lower_goblin_knight": {
+    "lines": [
+      "§a浪人架势精力消耗 -8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:loyal_zombie": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": 4.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:maze_slime": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.3,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:minotaur": {
+    "lines": [
+      "§a浪人剑技蓄力速率 +8%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.08,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:mist_wolf": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.1,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:mosquito_swarm": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:penguin": {
+    "lines": [
+      "§a游泳 +15%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "neoforge:swim_speed",
+        "amount": 0.15,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:pinch_beetle": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:quest_ram": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:raven": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:redcap": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:redcap_sapper": {
+    "lines": [
+      "§a火器装填速度 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "irons_artifice:reload_speed_multiplier",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:rising_zombie": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.05,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:skeleton_druid": {
+    "lines": [
+      "§a魔法攻击 +10%"
+    ],
+    "hit_chance": 0.1,
+    "magic_bonus": 1.1
+  },
+  "twilightforest:slime_beetle": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:snow_guardian": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:squirrel": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:stable_ice_core": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:swarm_spider": {
+    "lines": [
+      "§c你受到的近战伤害 +5%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": 0.3,
+        "op": "multiply_total"
+      }
+    ]
+  },
+  "twilightforest:tiny_bird": {
+    "lines": [
+      "§a免疫 摔落 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "fall",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.2,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:towerwood_borer": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:player.block_break_speed",
+        "amount": 0.1,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.max_health",
+        "amount": -2.0,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:troll": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.15,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 3.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": 0.6,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.attack_knockback",
+        "amount": 0.5,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.15,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:player.entity_interaction_range",
+        "amount": -0.5,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:unstable_ice_core": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ]
+  },
+  "twilightforest:upper_goblin_knight": {
+    "lines": [
+      "§a浪人迅击移速转伤 +10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.armor",
+        "amount": 2.0,
+        "op": "add"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.05,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_speed_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:winter_wolf": {
+    "lines": [],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.1,
+        "op": "add"
+      }
+    ]
+  },
+  "twilightforest:wraith": {
+    "lines": [
+      "§a潜行速度 +20%",
+      "§a虚与实切换冷却 -10%"
+    ],
+    "hit_chance": 0.1,
+    "attributes": [
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:player.sneaking_speed",
+        "amount": 0.2,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.knockback_resistance",
+        "amount": -0.3,
+        "op": "add"
+      },
+      {
+        "attr": "lensouls:switch_cooldown",
+        "amount": -0.1,
+        "op": "multiply_base"
+      }
+    ]
+  },
+  "twilightforest:yeti": {
+    "lines": [
+      "§a免疫 冰冻 伤害"
+    ],
+    "hit_chance": 0.1,
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
+    "attributes": [
+      {
+        "attr": "minecraft:generic.attack_damage",
+        "amount": 0.1,
+        "op": "multiply_base"
+      },
+      {
+        "attr": "minecraft:generic.movement_speed",
+        "amount": -0.08,
+        "op": "multiply_total"
+      },
+      {
+        "attr": "minecraft:generic.jump_strength",
+        "amount": -0.1,
+        "op": "multiply_total"
+      }
+    ]
+  }
+}

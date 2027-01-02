@@ -186,7 +186,9 @@ public final class XuYuShiHandler {
             return;
         }
 
-        int cdTicks = Math.max(20, (int) Math.round(BASE_COOLDOWN_TICKS * player.getAttributeValue(ModAttributes.SWITCH_COOLDOWN)));
+        int cdTicks = Math.max(20, (int) Math.round(
+                com.plumejade.lensouls.combat.CombatFormulasLoader.xysBaseCooldownTicks()
+                        * player.getAttributeValue(ModAttributes.SWITCH_COOLDOWN)));
         if (isOffensiveTrigger) {
             SHARED_CD_UNTIL.put(player.getUUID(), now + cdTicks);
             fireRedSkill(player, targetStack);
@@ -216,8 +218,18 @@ public final class XuYuShiHandler {
 
         double skillDmgMult = player.getAttributeValue(ModAttributes.SWITCH_SKILL_DAMAGE);
         if (kind == ElementFusionHelper.WeaponKind.GUN) {
-            double basePower = Math.max(atk, 10.0 + maxElem * 4.0);
-            float blastDmg = (float) (basePower * 1.70 * skillDmgMult);
+            double reinfPts = com.plumejade.lensouls.reinforce.ReinforceHelper.totalReinforceAttackPoints(weapon);
+            int usedCnt = com.plumejade.lensouls.reinforce.ReinforceHelper.usedCount(weapon);
+            double stageFloor = com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedGunStageFloor(
+                    com.plumejade.lensouls.combat.TierSuppressionHandler.unlockedStage(player));
+            double msMult = 1.0 + Math.min(
+                    com.plumejade.lensouls.combat.CombatFormulasLoader.meleeMilestoneCap(),
+                    usedCnt * com.plumejade.lensouls.combat.CombatFormulasLoader.meleeMilestonePerCount());
+            double gunPower = (stageFloor
+                    + maxElem * com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedGunElemPerLevel()
+                    + reinfPts * com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedGunReinfWeight()) * msMult;
+            double basePower = Math.max(atk, gunPower);
+            float blastDmg = (float) (basePower * com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedGunSkillMult() * skillDmgMult);
             Vec3 spawn = eye.add(dir.scale(0.8)).subtract(0, 0.12, 0);
             double speedPerTick = 1.65;
             ACTIVE_MISSILES.add(new ActiveMissile(sl, player, spawn, dir, speedPerTick, blastDmg, 11));
@@ -228,7 +240,7 @@ public final class XuYuShiHandler {
                     .map(weapon::getEnchantmentLevel)
                     .orElse(0);
             double basePower = Math.max(atk, 9.0 + maxElem * 3.5 + powerLvl * 2.5);
-            float dmg = (float) (basePower * 1.65 * skillDmgMult);
+            float dmg = (float) (basePower * com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedBowSkillMult() * skillDmgMult);
             float beamLen = 16.0f;
             Vec3 end = eye.add(dir.scale(beamLen));
             boolean hitAny = false;
@@ -245,7 +257,7 @@ public final class XuYuShiHandler {
             }
         } else {
             double basePower = Math.max(6.0, atk);
-            float perHitDmg = (float) (basePower * 0.55 * skillDmgMult); // 最多 3 段帧伤 ≈ 1.65×
+            float perHitDmg = (float) (basePower * com.plumejade.lensouls.combat.CombatFormulasLoader.xysRedMeleePerHitMult() * skillDmgMult); // 最多 3 段帧伤
             Vec3 start = eye.add(dir.scale(0.9)).subtract(0, 0.25, 0);
             ACTIVE_WAVES.add(new ActiveWave(sl, player, start, dir, perHitDmg, 9));
             broadcastFx(player, CombatArtsFxPacket.KIND_XYS_RED_MELEE_WAVE, start, dir, 10.8f, 0f);
@@ -261,7 +273,9 @@ public final class XuYuShiHandler {
         Vec3 center = player.position().add(0, 1.0, 0);
         Vec3 look = player.getViewVector(1.0f).normalize();
         if (kind == ElementFusionHelper.WeaponKind.MELEE) {
-            int parryTicks = Math.max(6, (int) Math.round(PARRY_WINDOW_TICKS * player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS)));
+            int parryTicks = Math.max(6, (int) Math.round(
+                    com.plumejade.lensouls.combat.CombatFormulasLoader.xysParryWindowTicks()
+                            * player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS)));
             PARRY_WINDOW_UNTIL.put(player.getUUID(), now + parryTicks);
             broadcastFx(player, CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE, center, look, parryTicks / 20.0f, 0f);
             player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.blue_parry_ready")
@@ -435,15 +449,15 @@ public final class XuYuShiHandler {
         }
     }
 
-    /** 服务端防误丢双保险：刚执行过 Q 键切换的 2 tick 内若漏出丢弃包，拦截并放回背包。 */
+    /** 服务端防误丢双保险：刚执行过 Q 键切换的 4 tick 内，或手持保护中物品在非打开容器时漏出丢弃包，拦截并放回背包。 */
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         ItemStack tossed = event.getEntity().getItem();
-        if (!XuYuShiData.hasBundle(tossed)) return;
+        if (!XuYuShiData.isQProtected(tossed, player.registryAccess())) return;
         long now = player.level().getGameTime();
         long lastSwitch = RECENT_SWITCH_TICK.getOrDefault(player.getUUID(), -100L);
-        if (now - lastSwitch <= 2L) {
+        if (now - lastSwitch <= 4L) {
             event.setCanceled(true);
             if (player.getMainHandItem().isEmpty()) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, tossed);

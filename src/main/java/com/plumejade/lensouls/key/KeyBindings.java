@@ -65,10 +65,12 @@ public class KeyBindings {
     /** 诅咒页面：直接打开羽毛装配界面（默认句号键） */
     public static final String KEY_CURSE_PAGE = "key.lensouls.curse_page";
 
-    /** 浪人剑技架势切换键（默认 R） */
+    /** 浪人剑技架势键（默认 R：按住蓄力、松手或左键释放） */
     public static final String KEY_RONIN_STANCE = "key.lensouls.ronin_stance";
-    /** 虚与实红蓝槽位切换键（默认 Q；仅手持虚与实/携带数据包时拦截原版丢弃键） */
+    /** 虚与实红蓝槽位切换键（默认 Q；仅虚与实切出武器/已装刀本体占用 Q） */
     public static final String KEY_XUYUSHI_SWITCH = "key.lensouls.xuyushi_switch";
+    /** 切换职业键（默认 U） */
+    public static final String KEY_ORIGIN_SELECT = "key.lensouls.origin_select";
     /** 打开战斗教学目录键（默认 K） */
     public static final String KEY_TRAINING_CATALOG = "key.lensouls.training_catalog";
     /** 重开当前教学关要点卡键（默认 H，仅在教学维度内生效） */
@@ -150,6 +152,11 @@ public class KeyBindings {
                     KEY_XUYUSHI_SWITCH, KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q, KEY_CATEGORY));
 
+    private static final Lazy<net.minecraft.client.KeyMapping> ORIGIN_SELECT_KEY =
+            Lazy.of(() -> new net.minecraft.client.KeyMapping(
+                    KEY_ORIGIN_SELECT, KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, KEY_CATEGORY));
+
     private static final Lazy<net.minecraft.client.KeyMapping> TRAINING_CATALOG_KEY =
             Lazy.of(() -> new net.minecraft.client.KeyMapping(
                     KEY_TRAINING_CATALOG, KeyConflictContext.IN_GAME,
@@ -206,6 +213,7 @@ public class KeyBindings {
         event.register(CURSE_PAGE_KEY.get());
         event.register(RONIN_STANCE_KEY.get());
         event.register(XUYUSHI_SWITCH_KEY.get());
+        event.register(ORIGIN_SELECT_KEY.get());
         event.register(TRAINING_CATALOG_KEY.get());
         event.register(TRAINING_GUIDE_KEY.get());
         event.register(PHOTO_GALLERY_KEY.get());
@@ -304,11 +312,12 @@ public class KeyBindings {
             event.setCanceled(true);
             return;
         }
-        // 浪人剑技架势中左键按下 → 释放力击 / 迅击突进斩
-        if (event.getAction() == GLFW.GLFW_PRESS && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        // 浪人剑技架势中攻击键按下 → 提前释放力击 / 迅击突进斩
+        if (event.getAction() == GLFW.GLFW_PRESS) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.screen == null
-                    && com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()) {
+                    && com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()
+                    && mc.options.keyAttack.matchesMouse(event.getButton())) {
                 event.setCanceled(true);
                 PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
                         com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_RELEASE_ATTACK, 0));
@@ -387,7 +396,7 @@ public class KeyBindings {
         return mc.screen != null && !(mc.screen instanceof SoulSelectOverlay);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void onKeyInput(InputEvent.Key event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
@@ -431,21 +440,45 @@ public class KeyBindings {
             mc.player.displayClientMessage(tamedSubjectStatusMessage(nowIncluded), true);
         }
 
-        // 浪人剑技架势开关（默认 R）：仅在合法近战或已入架势时发包，持枪时静默放行给装填
-        if (mc.screen == null && RONIN_STANCE_KEY.get().consumeClick()
-                && (com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()
-                || com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.isEligibleMelee(mc.player, mc.player.getMainHandItem()))) {
-            PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
-                    com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_TOGGLE_STANCE, 0));
+        // 切换职业快捷键（默认 U）
+        if (mc.screen == null && event.getAction() == GLFW.GLFW_PRESS && isKeyMatch(ORIGIN_SELECT_KEY.get(), event)) {
+            while (ORIGIN_SELECT_KEY.get().consumeClick()) {}
+            PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket());
+            return;
         }
 
-        // 虚与实红蓝槽位切换（默认 Q）：仅手持虚与实/携带数据包时拦截，不影响原版 Q 丢弃
+        // 浪人剑技（默认 R）：显式边沿检测，彻底屏蔽 GLFW_REPEAT 连发抽搐；
+        // 按住 R 稳定蓄力/疾驰，松开 R 自动释放（蓄力中点左键也可提前释放）
+        if (isKeyMatch(RONIN_STANCE_KEY.get(), event)) {
+            while (RONIN_STANCE_KEY.get().consumeClick()) {}
+            if (event.getAction() == GLFW.GLFW_REPEAT) {
+                return;
+            }
+            if (event.getAction() == GLFW.GLFW_PRESS) {
+                if (mc.screen == null && !roninKeyHeld
+                        && (com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()
+                        || com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler.isEligibleMelee(mc.player, mc.player.getMainHandItem()))) {
+                    roninKeyHeld = true;
+                    PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                            com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_ENTER_STANCE, 0));
+                }
+            } else if (event.getAction() == GLFW.GLFW_RELEASE && roninKeyHeld) {
+                roninKeyHeld = false;
+                if (com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()) {
+                    PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                            com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_RELEASE_ATTACK, 0));
+                }
+            }
+        }
+
+        // 虚与实红蓝槽位切换（默认 Q）：仅对切出武器 / 已装刀本体抢占 Q 键并防丢，其余所有手持物 100% 放行原版 Q 丢弃
         if (mc.screen == null && event.getAction() == GLFW.GLFW_PRESS
-                && com.plumejade.lensouls.combat.xuyushi.XuYuShiData.hasBundle(mc.player.getMainHandItem())
+                && mc.level != null
+                && com.plumejade.lensouls.combat.xuyushi.XuYuShiData.isQProtected(mc.player.getMainHandItem(), mc.level.registryAccess())
                 && isKeyMatch(XUYUSHI_SWITCH_KEY.get(), event)) {
             while (mc.options.keyDrop.consumeClick()) {}
             mc.options.keyDrop.setDown(false);
-            suppressDropUntilTick = mc.player.tickCount + 2;
+            suppressDropUntilNanos = System.nanoTime() + 120_000_000L;
             PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket(
                     com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.ACTION_TOGGLE_SWITCH, ""));
         }
@@ -484,19 +517,42 @@ public class KeyBindings {
         }
     }
 
-    /** 精准模式：长按超阈值时确保容器菜单已打开（RequestPacket 异步到达，无需本地重建） */
-    private static int suppressDropUntilTick = -1;
+    /** 精准模式：长按超阈值时确保容器菜单已打开；同时用真实纳秒窗防止虚与实 Q 切刀穿透成原版丢弃。 */
+    private static long suppressDropUntilNanos = 0L;
+    private static boolean roninKeyHeld = false;
+
+    public static void resetTransientInputs() {
+        suppressDropUntilNanos = 0L;
+        roninKeyHeld = false;
+    }
 
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null) return;
-        boolean suppress = mc.player.tickCount <= suppressDropUntilTick
-                || (com.plumejade.lensouls.combat.xuyushi.XuYuShiData.hasBundle(mc.player.getMainHandItem())
-                && isKeyHeld(mc, XUYUSHI_SWITCH_KEY.get()));
+        if (mc.player == null || mc.level == null) {
+            resetTransientInputs();
+            return;
+        }
+        if (mc.screen != null) {
+            if (roninKeyHeld) {
+                roninKeyHeld = false;
+                if (com.plumejade.lensouls.combat.ronin.client.RoninClientHud.isInStance()) {
+                    PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.ronin.RoninActionPacket(
+                            com.plumejade.lensouls.combat.ronin.RoninActionPacket.ACTION_EXIT_STANCE, 0));
+                }
+            }
+            return;
+        }
+        // 严格限定主手为虚与实保护物品时才抑制 keyDrop，切到任何普通物品立刻恢复正常 Q 丢弃
+        boolean qProtected = com.plumejade.lensouls.combat.xuyushi.XuYuShiData.isQProtected(
+                mc.player.getMainHandItem(), mc.level.registryAccess());
+        boolean suppress = qProtected && (System.nanoTime() <= suppressDropUntilNanos
+                || isKeyHeld(mc, XUYUSHI_SWITCH_KEY.get()));
         if (suppress) {
             while (mc.options.keyDrop.consumeClick()) {}
             mc.options.keyDrop.setDown(false);
+        } else if (!qProtected) {
+            suppressDropUntilNanos = 0L;
         }
     }
 

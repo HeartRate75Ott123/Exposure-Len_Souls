@@ -15,6 +15,7 @@ public class GameRendererFrameEndMixin {
     private void lensouls$beginFrame(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
         com.plumejade.lensouls.client.fx.FrameEntitiesIndex.clear();
         com.plumejade.lensouls.client.fx.ScreenFxManager.beginFrame();
+        com.plumejade.lensouls.client.fx.WorldFxPass.beginFrame();
     }
 
     @Inject(method = "render", at = @At("RETURN"), require = 1)

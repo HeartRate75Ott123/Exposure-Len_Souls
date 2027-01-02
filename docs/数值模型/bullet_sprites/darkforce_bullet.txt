@@ -1,0 +1,29 @@
+# darkforce_bullet - 暗力维度 (lensouls:darkforce)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #9ba6b5
+# B = #626d7d
+# C = #d6dde6
+# D = #ffffff
+# E = #0a0c12
+# F = #262e40
+# G = #161b26
+# H = #eef6ff
+# I = #73b4ff
+# J = #2a5cb0
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

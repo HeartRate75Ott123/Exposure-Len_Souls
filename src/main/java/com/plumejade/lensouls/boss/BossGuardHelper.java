@@ -29,5 +29,16 @@ public final class BossGuardHelper {
     public static boolean isBlockFactorysBoss(LivingEntity entity) {
         return BOSS_IDS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
     }
+
+    /** 周围 radius 格内是否存在处于破刹/时停定身状态的 block_factorys_bosses 真 Boss。 */
+    public static boolean hasStunnedBlockFactorysBossNearby(LivingEntity mob, double radius) {
+        if (mob == null || mob.level() == null) return false;
+        var list = mob.level().getEntitiesOfClass(
+                LivingEntity.class,
+                mob.getBoundingBox().inflate(radius),
+                e -> e != mob && e.isAlive() && isBlockFactorysBoss(e) && StunPauseHelper.isStunPaused(e)
+        );
+        return !list.isEmpty();
+    }
 }
 

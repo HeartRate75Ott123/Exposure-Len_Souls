@@ -187,6 +187,41 @@ public class BossPhotoProjHelper {
         }
     }
 
+    /** 幻灵套装 {@code phantom_inherit_barrage} 联动：幻灵命中时协同触发 1 发召唤者的照片弹幕（轮询、防递归）。 */
+    public static void triggerPhantomBarrage(ServerPlayer owner, @javax.annotation.Nullable LivingEntity hitTarget) {
+        if (owner == null || !com.plumejade.lensouls.util.BarrageToggle.isEnabled(owner)) return;
+        if (hitTarget == null || !hitTarget.isAlive()) return;
+        if (Boolean.TRUE.equals(IN_TRIGGER.get())) return;
+        IN_TRIGGER.set(true);
+        try {
+            List<String> gear = PhotoSpecialEffects.collectGearEntities(owner);
+            if (gear.isEmpty()) return;
+            List<String> candidates = new ArrayList<>();
+            for (String id : gear) {
+                var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
+                if (TRIGGER.containsKey(id) || (pd != null && pd.barrage() != null)) {
+                    candidates.add(id);
+                }
+            }
+            if (candidates.isEmpty()) return;
+            int n = candidates.size();
+            int startIdx = Math.floorMod(ROUND_ROBIN_INDEX.getOrDefault(owner.getUUID(), 0), n);
+            String pick = candidates.get(startIdx);
+            ROUND_ROBIN_INDEX.put(owner.getUUID(), (startIdx + 1) % n);
+            var mutators = com.plumejade.lensouls.barrage.BarrageMutator.activeOf(owner);
+            var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(pick);
+            var bdef = pd != null ? pd.barrage() : null;
+            if (TRIGGER.containsKey(pick)) {
+                fireBossSkill(owner, pick, hitTarget);
+            } else if (bdef != null) {
+                com.plumejade.lensouls.barrage.BarrageArchetypeExecutor.execute(
+                        owner, bdef, hitTarget, mutators, 0f, false);
+            }
+        } finally {
+            IN_TRIGGER.set(false);
+        }
+    }
+
     /**
      * 远程伤害命中触发（{@link LivingDamageEvent.Pre}，仅服务端）。
      * <p>
@@ -299,9 +334,11 @@ public class BossPhotoProjHelper {
         boolean hasOvercharge = mutators.contains(com.plumejade.lensouls.barrage.BarrageMutator.OVERCHARGE);
         long now = player.level().getGameTime();
 
+        double rangedAtkCap = com.plumejade.lensouls.combat.CombatFormulasLoader.rangedBarrageAtkCap(
+                com.plumejade.lensouls.combat.TierSuppressionHandler.unlockedStage(player));
         double meleeAtk = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double effectiveAtk = (isRanged && Float.isFinite(triggerRawDamage) && triggerRawDamage > 0f)
-                ? Math.max(meleeAtk, Math.min(triggerRawDamage, RANGED_BARRAGE_ATK_CAP))
+                ? Math.max(meleeAtk, Math.min(triggerRawDamage, rangedAtkCap))
                 : meleeAtk;
 
         float procCoeff = com.plumejade.lensouls.combat.ProcCoefficientHelper.computeForBarrage(player, isRanged, TRIGGER_DEDUP_TICKS);
@@ -472,30 +509,14 @@ public class BossPhotoProjHelper {
     private static final int QUAKE_DEBRIS = 5;
 
     /**
-     * 下界合金巨兽：<b>地震践踏</b>（照抄本体 {@code Netherite_Monstrosity_Entity.EarthQuake}）
-     * + 掀地落石（纯视觉）。
-     * <p>
-     * 为什么是这个形态（对着 3.32 jar 反编译核实过）：
-     * <ul>
-     *   <li>{@code Cm_Falling_Block_Entity} 是<b>零伤害的装饰实体</b>（全类只有 {@code tick/move}，
-     *       没有 hurt/explode/setOwner/setDamage）；本体从来是「装饰物 + 另一段独立 AABB 伤害」两件事。
-     *       旧照片版只搬了装饰物 ⇒ 落石砸下来<b>一点血都不掉</b>，这就是「鸡肋」的字面根因。</li>
-     *   <li>本体真正的招牌是 {@code EarthQuake(6.25)}：{@code getBoundingBox().inflate(6.25)} 内全部结算
-     *       {@code ATTACK_DAMAGE + min(ATTACK_DAMAGE, 目标最大生命 × 0.08)}，命中后上抛
-     *       （{@code launch(entity, 2.0, 0.6)}）、破盾 120t、狂暴时点燃 6s。照片版照这个口径做成
-     *       <b>以敌人为中心的地震</b>，只是把半径收到 4 格、去掉点燃。</li>
-     *   <li>落点从「玩家视线前 3 格」改成<b>最近敌人脚下</b>（找不到才退回视线前方）——
-     *       原来的固定落点几乎总是砸在空地上。</li>
-     * </ul>
-     * 伤害走 {@code playerAttack} 归属玩家（吃摄魂/元素/套装加成，不算远程、不会回头触发弹幕）；
-     * 落石只做视觉，<b>不再单独结算</b>，避免同一个目标被「践踏 + 石柱」结算两次。
+     * 下界合金巨兽（重制版）：<b>熔岩火柱阵</b> —— 5 道 {@code Flame_Jet_Entity} 十字喷发，
+     * 单次造成 攻击面板 ×1.35 的火焰伤害（无上抛推飞、无 % maxHP、不破坏地形）。
      */
     private static void spawnFallingBlocks(ServerPlayer player) {
         Level level = player.level();
         Vec3 look = player.getViewVector(1.0F);
         LivingEntity target = findNearestNonPlayer(player, 16.0);
 
-        // 践踏中心：最近敌人脚下；没有敌人则落在视线前 4 格地面
         double cx, cz, fromY;
         if (target != null) {
             cx = target.getX();
@@ -506,50 +527,27 @@ public class BossPhotoProjHelper {
             cz = player.getZ() + look.z * 4.0;
             fromY = player.getY();
         }
-        double gy = findGroundY(level, cx, fromY, cz);
-        if (gy < level.getMinBuildHeight() + 1) return;
-
-        // ── ① 地震践踏：范围内全部结算「面板 + min(面板, 目标最大生命 8%)」并上抛 ──
-        float panel = playerFinalDamage(player);
-        net.minecraft.world.phys.AABB quake = new net.minecraft.world.phys.AABB(
-                cx - QUAKE_RADIUS, gy - 1.5D, cz - QUAKE_RADIUS,
-                cx + QUAKE_RADIUS, gy + 3.0D, cz + QUAKE_RADIUS);
-        // 部件感知：多子部件 BOSS（九头蛇头/娜迦体节）的碰撞体是 PartEntity，只查 LivingEntity 会漏
-        for (LivingEntity e : com.plumejade.lensouls.util.PartHitUtil.livingTargetsInBox(level, quake)) {
-            if (e == player || e instanceof net.minecraft.world.entity.player.Player) continue;
-            if (!e.isAlive()) continue;
-            float dmg = panel + Math.min(panel, e.getMaxHealth() * QUAKE_HP_PART);
-            e.invulnerableTime = 0;
-            if (e.hurt(player.damageSources().playerAttack(player), dmg)) {
-                // 本体 launch(entity, 2.0D, 0.6D)：水平朝外推 + 上抛
-                double dx = e.getX() - cx;
-                double dz = e.getZ() - cz;
-                // 除数必须是「长度」而不是「长度的平方」：这一格原本把 dx/d2 当单位方向用，
-                // 平方距离最小只夹到 0.001 ⇒ 贴脸的敌人会被推 1000 格/tick（非 NaN，但同样是把
-                // 实体位移写飞）。这里按原版 Entity#push 的写法先开方再夹下限。
-                double len = Math.sqrt(Math.max(dx * dx + dz * dz, 1.0E-4D));
-                e.push(dx / len * 2.0D, 0.6D, dz / len * 2.0D);
-                e.hurtMarked = true;
-            }
+        float yawRad = (float) (player.getYRot() * Math.PI / 180.0);
+        float dmg = playerFinalDamage(player) * 1.35f;
+        double[][] offsets = {
+                {0.0, 0.0},
+                {2.0, 0.0},
+                {-2.0, 0.0},
+                {0.0, 2.0},
+                {0.0, -2.0}
+        };
+        int[] warmups = {3, 6, 6, 9, 9};
+        for (int i = 0; i < offsets.length; i++) {
+            double px = cx + offsets[i][0];
+            double pz = cz + offsets[i][1];
+            double gy = findGroundY(level, px, fromY, pz);
+            if (gy < level.getMinBuildHeight() + 1) continue;
+            var jet = new com.github.L_Ender.cataclysm.entity.projectile.Flame_Jet_Entity(
+                    level, px, gy, pz, yawRad, warmups[i], dmg, player);
+            markAndSpawn(jet);
         }
-
-        // ── ② 掀地落石：纯视觉（本体同款装饰实体），撒在践踏圈内 ──
-        BlockState block = Blocks.NETHERRACK.defaultBlockState();
-        for (int i = 0; i < QUAKE_DEBRIS; i++) {
-            double ang = level.random.nextDouble() * Math.PI * 2.0;
-            double r = level.random.nextDouble() * QUAKE_RADIUS * 0.8;
-            double x = cx + Math.cos(ang) * r;
-            double z = cz + Math.sin(ang) * r;
-            double y = findGroundY(level, x, gy, z);
-            if (y < level.getMinBuildHeight() + 1) continue;
-            var fb = new com.github.L_Ender.cataclysm.entity.effect.Cm_Falling_Block_Entity(level, x, y, z, block, 10);
-            fb.push(0, 0.2 + level.random.nextGaussian() * 0.04, 0);
-            markAndSpawn(fb);
-        }
-
-        // 本体 EarthQuake 也播爆炸音；旧照片版整段静音
-        level.playSound(null, cx, gy, cz, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.15f);
+        level.playSound(null, cx, fromY, cz, SoundEvents.BLAZE_SHOOT,
+                SoundSource.PLAYERS, 0.9f, 0.75f);
     }
 
     /** 死亡激光存活 tick（本体 {@code setDuration(60)}，照片版收一半，20tick 蓄力另计） */
@@ -784,56 +782,61 @@ public class BossPhotoProjHelper {
     /** 岩碑坠落高度（本体在「天花板之下、约 bossY+17」生成，这里按地形自适应） */
     private static final int STELE_FALL_HEIGHT = 14;
 
+    private static java.lang.reflect.Constructor<?> sandstormCtor333;
+    private static java.lang.reflect.Constructor<?> sandstormCtor332;
+    private static boolean sandstormCtorChecked = false;
+
     /**
-     * 远古遗魂：<b>岩碑风暴</b>——5 面沙岩碑从目标头顶高空成环坠落，贯穿命中。
-     * <p>
-     * <b>为什么必须重做</b>（对已安装的<b>灾变 3.32 jar</b> 反编译核实；注意
-     * {@code 参考项目的源码\灾变} 是 3.33 源码树，两版实现不同）：
-     * <ul>
-     *   <li>3.32 的 {@code Ancient_Desert_Stele_Entity extends Projectile}，<b>没有</b>落地 AoE
-     *       （{@code setImpactDamage}/{@code setImpactRadius} 是 3.33 才加的，写上去编不过），
-     *       {@code onHitBlock} 是空实现，伤害<b>只</b>来自每 tick 的移动射线命中实体；</li>
-     *   <li>旧照片版用 {@code findGroundY} 把石碑<b>贴地</b>生成 ⇒ warmup 结束后第一个移动 tick
-     *       的射线（起点是脚底）立刻打中脚下的方块 → {@code onHitBlock}（空）→ {@code onHit()} →
-     *       放个音效粒子就 {@code discard()} ⇒ <b>伤害恒为 0</b>，与韧性减伤、命中率都无关；</li>
-     *   <li>本体用法是从目标 Y 向上扫到 {@code min(maxBuildHeight, bossY+20)}，在<b>约 17 格高空</b>
-     *       生成、{@code delay = 1..16} 分批砸落（一次 144 个）。</li>
-     * </ul>
-     * 现在：以敌人为中心画一圈半径 1.2~2.0 的落点，出生高度取
-     * {@link #findAirSpawnY}（天花板之下的最高空气位，洞穴战不会卡进方块），warmup 1/3/5/7/9
-     * 依次砸下（岩碑风暴的「分批」感），伤害直接用玩家攻击面板（3.32 不会像 3.33 那样额外 ×0.6）。
+     * 远古遗魂（重制版）：<b>沙暴龙卷 ×3</b> —— 14° 水平扇形推出 3 道 {@code Sandstorm_Projectile}，
+     * 单次造成 攻击面板 ×0.90 的伤害（无天花板限制、无 3.32 细射线失灵、不破坏地形）。
+     * 通过缓存反射同时兼容 Cataclysm 3.33（运行时）与 3.32（compileOnly）。
      */
     private static void spawnDesertStele(ServerPlayer player) {
         Level level = player.level();
-        Vec3 look = player.getViewVector(1.0F);
-        float yawRad = (float) (player.getYRot() * Math.PI / 180.0);
-        float dmg = playerFinalDamage(player);
-        LivingEntity target = findNearestNonPlayer(player, 16.0);
-        double bx, bz, by;
-        if (target != null) {
-            bx = target.getX();
-            bz = target.getZ();
-            by = target.getY();
-        } else {
-            Vec3 eye = player.getEyePosition();
-            bx = eye.x + look.x * 4.0;
-            bz = eye.z + look.z * 4.0;
-            by = player.getY();
+        if (!sandstormCtorChecked) {
+            sandstormCtorChecked = true;
+            Class<?> cls = com.github.L_Ender.cataclysm.entity.projectile.Sandstorm_Projectile.class;
+            try {
+                sandstormCtor333 = cls.getConstructor(Level.class, LivingEntity.class, Vec3.class, float.class);
+            } catch (Throwable ignored) {}
+            try {
+                sandstormCtor332 = cls.getConstructor(LivingEntity.class, double.class, double.class, double.class, Level.class, float.class);
+            } catch (Throwable ignored) {}
         }
-        for (int i = 0; i < STELE_COUNT; i++) {
-            // 环形落点（风车阵的原版味道），带一点随机偏移免得每次都一模一样
-            double ang = (Math.PI * 2.0 / STELE_COUNT) * i + level.random.nextDouble() * 0.3;
-            double r = 1.2 + level.random.nextDouble() * 0.8;
-            double px = bx + Math.cos(ang) * r;
-            double pz = bz + Math.sin(ang) * r;
-            double py = findAirSpawnY(level, px, pz, by, STELE_FALL_HEIGHT);
-            if (py < level.getMinBuildHeight() + 1) continue;
-            var stele = new com.github.L_Ender.cataclysm.entity.projectile.Ancient_Desert_Stele_Entity(
-                    level, px, py, pz, yawRad, 1 + i * 2, dmg, player);
-            // 3.32 的 DAMAGE 是同步数据：构造后再显式设一次，避免版本差异导致 0 伤害
-            try { stele.setDamage(dmg); } catch (Throwable ignored) {}
-            markAndSpawn(stele);
+        if (sandstormCtor333 == null && sandstormCtor332 == null) return;
+
+        LivingEntity target = findNearestNonPlayer(player, 18.0);
+        Vec3 origin = player.getEyePosition().add(0.0, -0.35, 0.0);
+        Vec3 baseDir = target != null
+                ? safeDir(target.getBoundingBox().getCenter(), origin, player.getViewVector(1.0F), "沙暴龙卷")
+                : player.getViewVector(1.0F);
+        baseDir = new Vec3(baseDir.x, 0.0, baseDir.z);
+        if (baseDir.lengthSqr() < 1.0E-4) baseDir = new Vec3(0.0, 0.0, 1.0);
+        baseDir = baseDir.normalize();
+
+        float dmg = playerFinalDamage(player) * 0.90f;
+        for (int i = 0; i < 3; i++) {
+            double spreadRad = (i - 1) * Math.toRadians(14.0);
+            Vec3 dir = baseDir.yRot((float) spreadRad).normalize();
+            try {
+                com.github.L_Ender.cataclysm.entity.projectile.Sandstorm_Projectile proj;
+                if (sandstormCtor333 != null) {
+                    proj = (com.github.L_Ender.cataclysm.entity.projectile.Sandstorm_Projectile)
+                            sandstormCtor333.newInstance(level, player, dir.scale(0.85), dmg);
+                } else {
+                    proj = (com.github.L_Ender.cataclysm.entity.projectile.Sandstorm_Projectile)
+                            sandstormCtor332.newInstance(player, dir.x * 0.85, 0.0, dir.z * 0.85, level, dmg);
+                }
+                proj.setPos(origin.x + dir.x * 0.9, origin.y, origin.z + dir.z * 0.9);
+                proj.setDamage(dmg);
+                markAndSpawn(proj);
+            } catch (Throwable ex) {
+                com.plumejade.lensouls.LenSouls.LOGGER.warn("[PhotoBoss] 沙暴龙卷弹幕失败", ex);
+                break;
+            }
         }
+        level.playSound(null, player.blockPosition(), SoundEvents.SAND_BREAK,
+                SoundSource.PLAYERS, 0.9f, 0.7f);
     }
 
     /**
@@ -1043,18 +1046,24 @@ public class BossPhotoProjHelper {
         markPercentAndSpawn(beam);
     }
 
-    /** 唤魔者：尖牙一排（从玩家视线前方地面钻出；群伤，伤害为原版固定值——Minecraft 未暴露 setter，无法挂面板） */
+    /** 唤魔者（重制版）：尖牙一排（朝最近敌人延伸，伤害由 onIncomingDamage 改写为 攻击面板 ×0.85） */
     private static void spawnEvokerFangs(ServerPlayer player) {
         Level level = player.level();
         Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getViewVector(1.0F).normalize();
-        float yawRad = (float) (player.getYRot() * Math.PI / 180.0);
+        LivingEntity target = findNearestNonPlayer(player, 12.0);
+        Vec3 look = target != null
+                ? safeDir(target.position(), player.position(), player.getViewVector(1.0F), "唤魔尖牙")
+                : player.getViewVector(1.0F).normalize();
+        Vec3 horiz = new Vec3(look.x, 0.0, look.z);
+        if (horiz.lengthSqr() < 1.0E-4) horiz = new Vec3(0.0, 0.0, 1.0);
+        horiz = horiz.normalize();
+        float yawRad = (float) Math.atan2(horiz.z, horiz.x);
         for (int i = 1; i <= 5; i++) {
-            double dx = eye.x + look.x * i;
-            double dz = eye.z + look.z * i;
-            double dy = findGroundY(level, dx, eye.y, dz);
+            double dx = player.getX() + horiz.x * (i * 1.15);
+            double dz = player.getZ() + horiz.z * (i * 1.15);
+            double dy = findGroundY(level, dx, player.getY(), dz);
             if (dy < level.getMinBuildHeight() + 1) continue;
-            EvokerFangs fang = new EvokerFangs(level, dx, dy, dz, yawRad, 6, player);
+            EvokerFangs fang = new EvokerFangs(level, dx, dy, dz, yawRad, i * 2, player);
             markAndSpawn(fang);
         }
     }
@@ -1714,8 +1723,16 @@ public class BossPhotoProjHelper {
     @SubscribeEvent
     public static void onIncomingDamage(
             net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        if (event.getEntity().level().isClientSide || GEBURAH_RAYS.isEmpty()) return;
+        if (event.getEntity().level().isClientSide) return;
         net.minecraft.world.damagesource.DamageSource src = event.getSource();
+        // 唤魔者尖牙重制：将原版固定 6 点伤害改写为召唤者 攻击面板 ×0.85（随 S0–S5 成长）
+        if (src.getDirectEntity() instanceof EvokerFangs fang
+                && com.plumejade.lensouls.util.PhotoProjMarker.isBarrage(fang)
+                && fang.getOwner() instanceof ServerPlayer fangOwner) {
+            event.setAmount(playerFinalDamage(fangOwner) * 0.85f);
+            return;
+        }
+        if (GEBURAH_RAYS.isEmpty()) return;
         var key = src.typeHolder().unwrapKey();
         boolean isLaser = key.isPresent()
                 ? GEBURAH_LASER_ID.equals(key.get().location())

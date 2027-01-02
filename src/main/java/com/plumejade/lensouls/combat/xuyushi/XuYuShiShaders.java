@@ -18,9 +18,12 @@ public final class XuYuShiShaders {
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xuyushi_panel");
     public static final ResourceLocation SLASH_ID =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_slash");
+    public static final ResourceLocation RONIN_BAR_ID =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ronin_charge_bar");
 
     private static ShaderInstance panelShader;
     private static ShaderInstance slashShader;
+    private static ShaderInstance roninBarShader;
     private static boolean registered;
 
     private XuYuShiShaders() {}
@@ -31,6 +34,10 @@ public final class XuYuShiShaders {
 
     public static ShaderInstance slash() {
         return slashShader;
+    }
+
+    public static ShaderInstance roninBar() {
+        return roninBarShader;
     }
 
     public static void register(IEventBus modEventBus) {
@@ -64,6 +71,19 @@ public final class XuYuShiShaders {
             LenSouls.LOGGER.error("[CombatArts] 3D 刀光着色器加载失败：{}", SLASH_ID, e);
         } catch (Throwable t) {
             LenSouls.LOGGER.error("[CombatArts] 注册 3D 刀光着色器异常", t);
+        }
+
+        try {
+            ShaderInstance bar = new ShaderInstance(
+                    event.getResourceProvider(), RONIN_BAR_ID, DefaultVertexFormat.POSITION_TEX_COLOR);
+            event.registerShader(bar, loaded -> {
+                roninBarShader = loaded;
+                LenSouls.LOGGER.info("[Ronin] 剑技蓄力条着色器加载完成：{}", RONIN_BAR_ID);
+            });
+        } catch (IOException e) {
+            LenSouls.LOGGER.error("[Ronin] 剑技蓄力条着色器加载失败：{}", RONIN_BAR_ID, e);
+        } catch (Throwable t) {
+            LenSouls.LOGGER.error("[Ronin] 注册剑技蓄力条着色器异常", t);
         }
     }
 }

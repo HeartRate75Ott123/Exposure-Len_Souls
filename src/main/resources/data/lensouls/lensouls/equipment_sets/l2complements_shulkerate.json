@@ -1,0 +1,64 @@
+{
+  "slots": {
+    "head": [
+      "l2complements:shulkerate_helmet"
+    ],
+    "chest": [
+      "l2complements:shulkerate_chestplate"
+    ],
+    "legs": [
+      "l2complements:shulkerate_leggings"
+    ],
+    "feet": [
+      "l2complements:shulkerate_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 4.0,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:ender_infusion",
+          "amplifier": 1,
+          "duration_ticks": 220
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 6.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": 0.2,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:ender_infusion",
+          "amplifier": 3,
+          "duration_ticks": 220
+        },
+        {
+          "id": "minecraft:regeneration",
+          "amplifier": 0,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

@@ -48,6 +48,9 @@ public final class RoninSwordArtsHandler {
     private static final double BASE_STAMINA_PER_TICK = 12.0;
     private static final double VIRTUAL_MAX_STAMINA = 1000.0;
     private static final double VIRTUAL_REGEN_PER_TICK = 16.0;
+    private static final int RELEASE_COOLDOWN_TICKS = 7; // 0.35s 防白嫖短冷却
+    private static final int STAMINA_RECOVERY_DELAY_TICKS = 10;
+    private static final double MIN_ENTER_STAMINA_RATIO = 0.10;
     private static final ResourceLocation SWIFT_SPEED_MOD =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ronin_swift_speed");
 
@@ -58,6 +61,7 @@ public final class RoninSwordArtsHandler {
         boolean wasInPerfect = false;
         double virtualStamina = VIRTUAL_MAX_STAMINA;
         double currentSpeedBonus = 0.0;
+        long cooldownUntilTick = -1L;
     }
 
     private static final Map<UUID, PlayerState> STATES = new ConcurrentHashMap<>();
@@ -76,6 +80,10 @@ public final class RoninSwordArtsHandler {
     public static boolean hasRoninPermission(Player player) {
         if (player == null) return false;
         if (TEMP_TRAINING_GRANT.contains(player.getUUID())) return true;
+        // 联机客户端也能直接根据当前所在教学维度判断权限，不依赖服务端静态集合
+        if (com.plumejade.lensouls.training.TrainingDimension.in(player.level())) {
+            return true;
+        }
         return OriginAttachments.get(player) == PlayerOrigin.RONIN;
     }
 
@@ -151,6 +159,24 @@ public final class RoninSwordArtsHandler {
         }
         PlayerState st = state(player);
         if (st.inStance) return;
+        long nowTick = player.level().getGameTime();
+        if (nowTick < st.cooldownUntilTick) return;
+
+        // 精力入门检查：防止 0 精力瞬间进架势白嫖斩击或反复闪现
+        boolean lowStamina;
+        if (ParagliderStamina.available()) {
+            double r = ParagliderStamina.ratio(player);
+            lowStamina = ParagliderStamina.isDepleted(player)
+                    || (Double.isFinite(r) && r < MIN_ENTER_STAMINA_RATIO);
+        } else {
+            lowStamina = st.virtualStamina < VIRTUAL_MAX_STAMINA * MIN_ENTER_STAMINA_RATIO;
+        }
+        if (lowStamina) {
+            player.displayClientMessage(Component.translatable("message.lensouls.ronin.swift_exhausted")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+
         st.inStance = true;
         st.stanceTicks = 0;
         st.wasInPerfect = false;
@@ -191,6 +217,7 @@ public final class RoninSwordArtsHandler {
         } else {
             executeSwiftStrike(player, st.currentSpeedBonus);
         }
+        st.cooldownUntilTick = player.level().getGameTime() + RELEASE_COOLDOWN_TICKS;
         exitStance(player, false);
     }
 
@@ -201,7 +228,8 @@ public final class RoninSwordArtsHandler {
         if (effSec < 0.55) {
             mult = 1.0 + (effSec / 0.55) * 0.9;
         } else if (perfect) {
-            mult = 2.6 * player.getAttributeValue(ModAttributes.RONIN_PERFECT_MULT);
+            mult = com.plumejade.lensouls.combat.CombatFormulasLoader.roninPowerStrikeMult()
+                    * player.getAttributeValue(ModAttributes.RONIN_PERFECT_MULT);
         } else {
             mult = 1.85;
         }
@@ -288,7 +316,8 @@ public final class RoninSwordArtsHandler {
             return;
         }
 
-        double cost = BASE_STAMINA_PER_TICK * player.getAttributeValue(ModAttributes.RONIN_STANCE_COST);
+        double cost = com.plumejade.lensouls.combat.CombatFormulasLoader.roninBaseStaminaPerTick()
+                * player.getAttributeValue(ModAttributes.RONIN_STANCE_COST);
         boolean exhausted;
         float ratio;
         if (ParagliderStamina.available()) {
@@ -298,9 +327,9 @@ public final class RoninSwordArtsHandler {
                 exhausted = false;
                 ratio = 1.0f;
             } else {
-                ParagliderStamina.consume(player, cost);
+                ParagliderStamina.consumeWithDelay(player, cost, STAMINA_RECOVERY_DELAY_TICKS);
                 double after = Math.max(0.0, cur - cost);
-                exhausted = after <= 0.5;
+                exhausted = after <= 0.5 || ParagliderStamina.isDepleted(player);
                 ratio = (float) (after / max);
             }
         } else {
@@ -316,7 +345,9 @@ public final class RoninSwordArtsHandler {
         if (exhausted) {
             if (st.mode == RoninArtMode.POWER_STRIKE) {
                 executePowerStrike(player, effSec);
+                st.cooldownUntilTick = player.level().getGameTime() + RELEASE_COOLDOWN_TICKS;
             } else {
+                st.cooldownUntilTick = player.level().getGameTime() + RELEASE_COOLDOWN_TICKS;
                 player.displayClientMessage(Component.translatable("message.lensouls.ronin.swift_exhausted")
                         .withStyle(ChatFormatting.GRAY), true);
             }
@@ -377,6 +408,27 @@ public final class RoninSwordArtsHandler {
         UUID id = event.getEntity().getUUID();
         STATES.remove(id);
         TEMP_TRAINING_GRANT.remove(id);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            exitStance(player, false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            exitStance(player, false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            exitStance(player, false);
+        }
     }
 
     private static void broadcastFx(ServerPlayer player, int kind, Vec3 pos, Vec3 dir, float scale, float extra) {

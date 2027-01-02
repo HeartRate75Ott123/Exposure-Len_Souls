@@ -59,7 +59,7 @@ public final class TierSuppressionHandler {
             if ("critter".equals(targetTier.role())) return;
             int gap = targetTier.stage() - unlockedStage(attacker);
             if (gap > 0) {
-                float mult = (gap == 1) ? 0.35f : 0.08f;
+                float mult = (gap == 1) ? CombatFormulasLoader.tierDealtGap1() : CombatFormulasLoader.tierDealtGap2Plus();
                 event.setNewDamage(dmg * mult);
                 warnPlayer(attacker, gap);
             }
@@ -73,7 +73,7 @@ public final class TierSuppressionHandler {
             if ("critter".equals(mobTier.role())) return;
             int gap = mobTier.stage() - unlockedStage(defender);
             if (gap > 0) {
-                float mult = (gap == 1) ? 1.65f : 2.50f;
+                float mult = (gap == 1) ? CombatFormulasLoader.tierTakenGap1() : CombatFormulasLoader.tierTakenGap2Plus();
                 event.setNewDamage(dmg * mult);
                 warnPlayer(defender, gap);
             }

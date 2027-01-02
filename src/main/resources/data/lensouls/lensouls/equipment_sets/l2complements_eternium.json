@@ -1,0 +1,69 @@
+{
+  "slots": {
+    "head": [
+      "l2complements:eternium_helmet"
+    ],
+    "chest": [
+      "l2complements:eternium_chestplate"
+    ],
+    "legs": [
+      "l2complements:eternium_leggings"
+    ],
+    "feet": [
+      "l2complements:eternium_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.armor",
+          "amount": 4.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 4.0,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:ender_infusion",
+          "amplifier": 2,
+          "duration_ticks": 220
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 8.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": 0.25,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:armor_pen",
+          "amount": 0.1,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:ender_infusion",
+          "amplifier": 4,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

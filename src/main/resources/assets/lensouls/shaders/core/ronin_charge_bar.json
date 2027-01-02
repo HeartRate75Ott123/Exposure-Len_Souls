@@ -1,0 +1,18 @@
+{
+    "vertex": "lensouls:ronin_charge_bar",
+    "fragment": "lensouls:ronin_charge_bar",
+    "samplers": [],
+    "attributes": [ "Position", "UV0", "Color" ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "RcbTime", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "RcbAspect", "type": "float", "count": 1, "values": [ 7.5 ] },
+        { "name": "RcbProgress", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "RcbMode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "RcbPerfect", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "RcbFlash", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "RcbStamina", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "RcbAlpha", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

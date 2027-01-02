@@ -1,0 +1,64 @@
+{
+  "slots": {
+    "head": [
+      "l2complements:poseidite_helmet"
+    ],
+    "chest": [
+      "l2complements:poseidite_chestplate"
+    ],
+    "legs": [
+      "l2complements:poseidite_leggings"
+    ],
+    "feet": [
+      "l2complements:poseidite_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": 0.08,
+          "operation": "add_multiplied_base"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:water_infusion",
+          "amplifier": 1,
+          "duration_ticks": 220
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "lensouls:max_stamina_bonus",
+          "amount": 20.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:dodge_chance",
+          "amount": 0.06,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:water_infusion",
+          "amplifier": 2,
+          "duration_ticks": 220
+        },
+        {
+          "id": "minecraft:speed",
+          "amplifier": 1,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

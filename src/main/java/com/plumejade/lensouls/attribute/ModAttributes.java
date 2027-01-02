@@ -141,6 +141,9 @@ public class ModAttributes {
     /** 幻灵继承元素活性时的额外等级加成（默认 0，上限 3） */
     public static final DeferredHolder<Attribute, Attribute> PHANTOM_ELEM_BONUS =
             register("phantom_elem_bonus", 0.0, 0.0, 3.0);
+    /** 幻灵继承召唤者攻击面板的比例（默认 0，上限 2.0；仅通过高投入照片/套装堆叠） */
+    public static final DeferredHolder<Attribute, Attribute> PHANTOM_PANEL_RATIO =
+            register("phantom_panel_ratio", 0.0, 0.0, 2.0);
 
     // ── 虚与实切换流新增属性 ──
 

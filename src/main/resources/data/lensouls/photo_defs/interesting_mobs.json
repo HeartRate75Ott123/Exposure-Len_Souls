@@ -54,7 +54,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -282,7 +287,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -311,7 +321,12 @@
     ],
     "hit_chance": -0.08,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:stamina_regen_bonus",
@@ -396,7 +411,16 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "explosion",
+        "mult": 0.8
+      },
+      {
+        "kind": "fire",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -425,7 +449,12 @@
     ],
     "hit_chance": -0.08,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:stamina_regen_bonus",
@@ -510,7 +539,16 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      },
+      {
+        "kind": "fire",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -548,7 +586,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,

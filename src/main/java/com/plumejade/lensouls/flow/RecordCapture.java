@@ -62,8 +62,20 @@ public final class RecordCapture {
         ItemStack camera = event.getCamera();
         if (!HookPermission.enabled() || camera != CameraStacks.getWieldedCamera(player)
                 || !player.getUUID().equals(frame.photographer().uuid())
-                || CameraAbilityStore.getSelected(camera, player) != AbilityType.RECORD
-                || !KingCommission.authorized(player, camera)) return;
+                || CameraAbilityStore.getSelected(camera, player) != AbilityType.RECORD) return;
+
+        // 通用拍摄进度触发（record）：只要是服务端校验通过的有效记录快门即可触发，不依赖老国王委托回合
+        ResourceLocation frameBiome = frame.extraData().get(Frame.BIOME).orElse(null);
+        List<ResourceLocation> frameStructures = frame.extraData().get(Frame.STRUCTURES).orElse(List.of());
+        java.util.ArrayList<ResourceLocation> frameEntityIds = new java.util.ArrayList<>();
+        for (var entity : event.getEntitiesInFrame()) {
+            if (!entity.isAlive() || entity.level() != player.level() || !player.hasLineOfSight(entity)) continue;
+            ResourceLocation eId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            if (eId != null && !frameEntityIds.contains(eId)) frameEntityIds.add(eId);
+        }
+        PhotoCaptureTrigger.triggerFrame(player, "record", frameEntityIds, frameStructures, frameBiome);
+
+        if (!KingCommission.authorized(player, camera)) return;
 
         CompoundTag proof = new CompoundTag();
         proof.putInt("version", 1);

@@ -319,8 +319,13 @@ public class BossPhantomManager {
                                       double cx, double cy, double cz, Entity self, UUID ownerId,
                                       boolean resonanceFallback) {
         double aoeMult = player != null ? player.getAttributeValue(ModAttributes.PHANTOM_AOE_MULT) : 1.0;
+        double panelRatio = player != null ? Math.max(0.0, player.getAttributeValue(ModAttributes.PHANTOM_PANEL_RATIO)) : 0.0;
+        double ownerAtk = player != null
+                ? Math.max(0.0, player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
+                : 0.0;
         double range = type.getRole().aoeRadius() * Math.min(1.5, Math.sqrt(Math.max(0.25, aoeMult)));
-        float aoeDamage = (float) (type.getRole().aoeBase() * type.getTier().aoeMult()
+        double rawAoe = type.getRole().aoeBase() + ownerAtk * panelRatio * 1.25;
+        float aoeDamage = (float) (rawAoe * type.getTier().aoeMult()
                 * aoeMult * (resonanceFallback ? 1.25 : 1.0));
         DamageSource piercing = buildPhantomAOESource(level, self, ownerId);
         AABB aabb = new AABB(cx - range, cy - range, cz - range,

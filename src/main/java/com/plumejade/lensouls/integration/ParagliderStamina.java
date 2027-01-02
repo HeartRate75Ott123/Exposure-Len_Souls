@@ -23,6 +23,7 @@ public final class ParagliderStamina {
 
     private static final String MODID = "paraglider";
     private static final String API_CLASS = "tictim.paraglider.api.stamina.Stamina";
+    private static final String MOVEMENT_API_CLASS = "tictim.paraglider.api.movement.Movement";
 
     /** 三态：null = 还没解析过 */
     private static Boolean loaded;
@@ -30,6 +31,9 @@ public final class ParagliderStamina {
     private static Method apiStamina;
     private static Method apiMax;
     private static Method apiSet;
+    private static Method apiIsDepleted;
+    private static Method movGet;
+    private static Method movSetRecoveryDelay;
 
     private ParagliderStamina() {
     }
@@ -61,6 +65,15 @@ public final class ParagliderStamina {
      * @return 实际消耗掉的量（模组缺席时返回 0）
      */
     public static double consume(Player player, double amount) {
+        return consumeWithDelay(player, amount, 0);
+    }
+
+    /**
+     * 消耗精力并可选写入恢复延迟（防止站立/走路时滑翔伞每 tick +20 立即盖掉剑技持续扣耗）。
+     *
+     * @return 实际消耗掉的量（模组缺席时返回 0）
+     */
+    public static double consumeWithDelay(Player player, double amount, int recoveryDelayTicks) {
         if (player == null || amount <= 0.0 || !available()) return 0.0;
         try {
             Object stamina = apiGet.invoke(null, player);
@@ -68,9 +81,24 @@ public final class ParagliderStamina {
             double cur = (Double) apiStamina.invoke(stamina);
             double after = Math.max(0.0, cur - amount);
             apiSet.invoke(stamina, after);
+            if (recoveryDelayTicks > 0 && movGet != null && movSetRecoveryDelay != null) {
+                Object mov = movGet.invoke(null, player);
+                if (mov != null) movSetRecoveryDelay.invoke(mov, recoveryDelayTicks);
+            }
             return cur - after;
         } catch (Throwable ignored) {
             return 0.0;
+        }
+    }
+
+    /** 玩家是否处于滑翔伞精力枯竭状态。 */
+    public static boolean isDepleted(Player player) {
+        if (player == null || !available() || apiIsDepleted == null) return false;
+        try {
+            Object stamina = apiGet.invoke(null, player);
+            return stamina != null && Boolean.TRUE.equals(apiIsDepleted.invoke(stamina));
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
@@ -129,6 +157,19 @@ public final class ParagliderStamina {
                 apiStamina = api.getMethod("stamina");
                 apiMax = api.getMethod("maxStamina");
                 apiSet = api.getMethod("setStamina", double.class);
+                try {
+                    apiIsDepleted = api.getMethod("isDepleted");
+                } catch (Throwable ignored) {
+                    apiIsDepleted = null;
+                }
+                try {
+                    Class<?> movApi = Class.forName(MOVEMENT_API_CLASS);
+                    movGet = movApi.getMethod("get", Player.class);
+                    movSetRecoveryDelay = movApi.getMethod("setRecoveryDelay", int.class);
+                } catch (Throwable ignored) {
+                    movGet = null;
+                    movSetRecoveryDelay = null;
+                }
                 loaded = true;
             } catch (Throwable t) {
                 loaded = false;

@@ -96,6 +96,8 @@ public class LenSoulsClient {
                     com.plumejade.lensouls.client.photogallery.PhotoGalleryEntityCache.onResourceReload();
                     com.plumejade.lensouls.client.photogallery.PhotoGalleryCatalog.onResourceReload();
                     com.plumejade.lensouls.client.photogallery.PhotoGalleryNameIndex.invalidate();
+                    com.plumejade.lensouls.client.PhotoBadgeIcon.clearCache();
+                    com.plumejade.lensouls.combat.xuyushi.XuYuShiScreen.clearModelFitCache();
                 }));
 
         // 客户端游戏事件（RenderLevelStageEvent）
@@ -152,6 +154,7 @@ public class LenSoulsClient {
             com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.reset();
             com.plumejade.lensouls.combat.origin.ClientOriginCache.clear();
             com.plumejade.lensouls.combat.ronin.client.RoninClientHud.clear();
+            com.plumejade.lensouls.key.KeyBindings.resetTransientInputs();
             com.plumejade.lensouls.training.client.TrainingHudOverlay.clear();
             com.plumejade.lensouls.negative.client.NegativeClientEvents.reset();
         });

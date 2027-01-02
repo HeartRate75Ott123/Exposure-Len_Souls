@@ -1,0 +1,29 @@
+# radiation_bullet - 辐射荒原 (radiation_zone)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #967022
+# B = #634814
+# C = #c9a03c
+# D = #f0cf70
+# E = #272d22
+# F = #536147
+# G = #3b4533
+# H = #e0ff52
+# I = #9ee01f
+# J = #569c0e
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

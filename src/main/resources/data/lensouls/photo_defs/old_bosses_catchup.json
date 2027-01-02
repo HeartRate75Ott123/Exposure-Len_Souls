@@ -1,7 +1,7 @@
 {
   "archaion:brave": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Brave】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -32,7 +32,7 @@
   },
   "archaion:deepslate_sentinel": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Deepslate Sentinel】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -63,7 +63,7 @@
   },
   "archaion:grimoray": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Grimoray】追踪灵弹",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】追踪灵弹",
       "§a追踪灵弹：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -94,7 +94,7 @@
   },
   "archaion:haunter": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Haunter】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -125,7 +125,7 @@
   },
   "archaion:slated": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Slated】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -156,7 +156,7 @@
   },
   "archaion:wight": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Wight】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -187,15 +187,29 @@
   },
   "block_factorys_bosses:infernal_dragon": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Infernal Dragon】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.0
+      },
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -218,12 +232,17 @@
   },
   "block_factorys_bosses:kraken": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Kraken】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:water_breathing",
+        "amplifier": 0
+      }
+    ],
     "attributes": [],
     "immunities": [],
     "damage_taken": [],
@@ -249,7 +268,7 @@
   },
   "block_factorys_bosses:sandworm": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Sandworm】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -280,12 +299,17 @@
   },
   "block_factorys_bosses:underworld_knight": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Underworld Knight】虚影突袭",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】虚影突袭",
       "§a虚影突袭：消耗 200 精力，造成 1.42× 攻击面板的火属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:barrage_damage",
@@ -294,7 +318,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -317,15 +346,25 @@
   },
   "block_factorys_bosses:yeti": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Yeti】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      }
+    ],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -348,7 +387,7 @@
   },
   "deeperdarker:stalker": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Stalker】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -385,7 +424,7 @@
   },
   "eternal_starlight:lunar_monstrosity": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Lunar Monstrosity】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -393,7 +432,12 @@
     "potions": [],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -416,7 +460,7 @@
   },
   "eternal_starlight:solar_creeper": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Solar Creeper】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -447,7 +491,7 @@
   },
   "eternal_starlight:starlight_golem": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Starlight Golem】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -478,7 +522,7 @@
   },
   "eternal_starlight:the_gatekeeper": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【The Gatekeeper】虚影突袭",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】虚影突袭",
       "§a虚影突袭：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -486,7 +530,12 @@
     "potions": [],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -509,7 +558,7 @@
   },
   "legendary_monsters:ancient_guardian": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Ancient Guardian】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 200 精力，造成 1.42× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -523,7 +572,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -546,9 +600,10 @@
   },
   "legendary_monsters:annihilation_pursuer": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Annihilation Pursuer】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 220 精力，造成 1.56× 攻击面板的土属性非物理伤害",
-      "§a火器终局（S4）：火器弹丸伤害 +20%，火器射速 +15%"
+      "§a火器终局（S4）：火器弹丸伤害 +20%，火器射速 +15%",
+      "§a幻灵继承攻击面板 +12%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
@@ -568,10 +623,20 @@
         "attr": "irons_artifice:fire_rate",
         "amount": 0.15,
         "op": "multiply_base"
+      },
+      {
+        "attr": "lensouls:phantom_panel_ratio",
+        "amount": 0.12,
+        "op": "add"
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "melee",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -594,7 +659,7 @@
   },
   "legendary_monsters:dune_sentinel": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Dune Sentinel】裂地冲击波",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
       "§a裂地冲击波：消耗 200 精力，造成 1.42× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -631,7 +696,7 @@
   },
   "legendary_monsters:endersent": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Endersent】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 220 精力，造成 1.56× 攻击面板的末影属性非物理伤害",
       "§a次元枪终局（S4）：次元枪伤害 +20%，回弹速度 +22%"
     ],
@@ -656,7 +721,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -679,7 +749,7 @@
   },
   "legendary_monsters:frostbitten_golem": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Frostbitten Golem】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -693,7 +763,16 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      },
+      {
+        "kind": "fire",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -716,12 +795,17 @@
   },
   "legendary_monsters:lava_eater": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Lava Eater】追踪灵弹",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】追踪灵弹",
       "§a追踪灵弹：消耗 200 精力，造成 1.42× 攻击面板的火属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:barrage_damage",
@@ -730,7 +814,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -753,12 +842,17 @@
   },
   "legendary_monsters:overgrown_colossus": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Overgrown Colossus】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 200 精力，造成 1.42× 攻击面板的火属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:barrage_damage",
@@ -790,7 +884,7 @@
   },
   "legendary_monsters:shulker_mimic": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Shulker Mimic】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 220 精力，造成 1.56× 攻击面板的末影属性非物理伤害",
       "§a次元枪终局（S4）：次元枪伤害 +16%，射速与蓄力耗时 -14%"
     ],
@@ -838,7 +932,7 @@
   },
   "legendary_monsters:skeletosaurus": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Skeletosaurus】追踪灵弹",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】追踪灵弹",
       "§a追踪灵弹：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -852,7 +946,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -875,7 +974,7 @@
   },
   "legendary_monsters:withered_abomination": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Withered Abomination】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -889,7 +988,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -912,15 +1016,27 @@
   },
   "lensouls:level2_staff_boss": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Level2 Staff Boss】扇形弹幕",
-      "§a扇形弹幕：消耗 180 精力，造成 1.28× 攻击面板的火属性非物理伤害"
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
+      "§a扇形弹幕：消耗 180 精力，造成 1.28× 攻击面板的火属性非物理伤害",
+      "§a虚与实切换技伤害 +12%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
     "potions": [],
-    "attributes": [],
+    "attributes": [
+      {
+        "attr": "lensouls:switch_skill_damage",
+        "amount": 0.12,
+        "op": "multiply_base"
+      }
+    ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "all",
+        "mult": 0.9
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -943,7 +1059,7 @@
   },
   "lensouls:twilight_harbinger": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Twilight Harbinger】裂地冲击波",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
       "§a裂地冲击波：消耗 240 精力，造成 1.70× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -980,7 +1096,7 @@
   },
   "lensouls:twilight_twisted_jicanggui": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Twilight Twisted Jicanggui】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 240 精力，造成 1.70× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1017,7 +1133,7 @@
   },
   "lensouls:wen_jing": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Wen Jing】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害",
       "§a削韧白霸体间隔 -12%"
     ],
@@ -1060,12 +1176,17 @@
   },
   "minecraft:elder_guardian": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Elder Guardian】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:dolphins_grace",
+        "amplifier": 2
+      }
+    ],
     "attributes": [],
     "immunities": [],
     "damage_taken": [],
@@ -1091,7 +1212,7 @@
   },
   "minecraft:warden": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Warden】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的末影属性非物理伤害",
       "§a削韧伤害 +2.0"
     ],
@@ -1134,7 +1255,7 @@
   },
   "minecraft:wither": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Wither】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1148,7 +1269,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -1171,7 +1297,7 @@
   },
   "the_sift:monarch": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Monarch】追踪灵弹",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】追踪灵弹",
       "§a追踪灵弹：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1202,7 +1328,7 @@
   },
   "thedecay:blanche": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Blanche】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a虚与实高阶（S3）：红槽增伤时长 +18%，切换技伤害 +15%"
     ],
@@ -1250,7 +1376,7 @@
   },
   "thedecay:corona": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Corona】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a火器高阶（S3）：火器弹丸伤害 +18%，弹丸穿透 +1"
     ],
@@ -1298,7 +1424,7 @@
   },
   "thedecay:empress_of_wither": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Empress Of Wither】裂地冲击波",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
       "§a裂地冲击波：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1335,7 +1461,7 @@
   },
   "thedecay:fotifo": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Fotifo】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1372,7 +1498,7 @@
   },
   "thedecay:girl44": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Girl44】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1409,7 +1535,7 @@
   },
   "thedecay:guard_captain": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Guard Captain】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a虚与实高阶（S3）：蓝槽弹反增幅 +18%，切换技伤害 +14%"
     ],
@@ -1457,7 +1583,7 @@
   },
   "thedecay:incomplete_wither_princess": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Incomplete Wither Princess】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1494,7 +1620,7 @@
   },
   "thedecay:ivel": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Ivel】延爆法阵",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】延爆法阵",
       "§a延爆法阵：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1531,7 +1657,7 @@
   },
   "thedecay:joyful_reaper": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Joyful Reaper】滞留域场",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",
       "§a滞留域场：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1568,7 +1694,7 @@
   },
   "thedecay:lionheart": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Lionheart】裂地冲击波",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
       "§a裂地冲击波：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a浪人高阶（S3）：力击完美倍率 +18%，迅击移速转伤 +14%"
     ],
@@ -1616,7 +1742,7 @@
   },
   "thedecay:loppresseur": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Loppresseur】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1653,7 +1779,7 @@
   },
   "thedecay:milky_whale": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Milky Whale】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1690,7 +1816,7 @@
   },
   "thedecay:qilin": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Qilin】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1727,7 +1853,7 @@
   },
   "thedecay:ragon": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Ragon】贯穿射线",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
       "§a贯穿射线：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a次元枪高阶（S3）：次元枪伤害 +18%，射速与蓄力耗时 -12%"
     ],
@@ -1775,7 +1901,7 @@
   },
   "thedecay:repentantor": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Repentantor】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1812,7 +1938,7 @@
   },
   "thedecay:silverblood_heart": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Silverblood Heart】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 200 精力，造成 1.42× 攻击面板的土属性非物理伤害",
       "§a机兵高阶（S3）：光点护盾上限 +20%，护盾冷却 -12%"
     ],
@@ -1860,7 +1986,7 @@
   },
   "twilightforest:alpha_yeti": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Alpha Yeti】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1868,7 +1994,12 @@
     "potions": [],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "freeze",
+        "mult": 0.0
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -1891,13 +2022,18 @@
   },
   "twilightforest:hydra": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Hydra】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害",
       "§a破韧定身时长 +10%"
     ],
     "hit_chance": -0.24,
     "weak_slot_bonus": 0,
-    "potions": [],
+    "potions": [
+      {
+        "effect": "minecraft:fire_resistance",
+        "amplifier": 0
+      }
+    ],
     "attributes": [
       {
         "attr": "lensouls:toughness_stun_bonus",
@@ -1906,7 +2042,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "projectile",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -1929,7 +2070,7 @@
   },
   "twilightforest:knight_phantom": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Knight Phantom】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1937,7 +2078,12 @@
     "potions": [],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "wither",
+        "mult": 0.75
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -1960,7 +2106,7 @@
   },
   "twilightforest:lich": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Lich】追踪灵弹",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】追踪灵弹",
       "§a追踪灵弹：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -1968,7 +2114,12 @@
     "potions": [],
     "attributes": [],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "magic",
+        "mult": 0.88
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -1991,7 +2142,7 @@
   },
   "twilightforest:minoshroom": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Minoshroom】裂地冲击波",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
       "§a裂地冲击波：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -2022,7 +2173,7 @@
   },
   "twilightforest:naga": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Naga】虚影突袭",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】虚影突袭",
       "§a虚影突袭：消耗 160 精力，造成 1.14× 攻击面板的土属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -2053,7 +2204,7 @@
   },
   "twilightforest:plateau_boss": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Plateau Boss】环绕星环",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
       "§a环绕星环：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
     ],
     "hit_chance": -0.24,
@@ -2084,7 +2235,7 @@
   },
   "twilightforest:snow_queen": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Snow Queen】扇形弹幕",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】扇形弹幕",
       "§a扇形弹幕：消耗 160 精力，造成 1.14× 攻击面板的水属性非物理伤害",
       "§a削韧伤害 +1.0"
     ],
@@ -2099,7 +2250,12 @@
       }
     ],
     "immunities": [],
-    "damage_taken": [],
+    "damage_taken": [
+      {
+        "kind": "fire",
+        "mult": 1.12
+      }
+    ],
     "melee_bonus": 1.0,
     "ranged_bonus": 1.0,
     "magic_bonus": 1.0,
@@ -2122,7 +2278,7 @@
   },
   "twilightforest:ur_ghast": {
     "lines": [
-      "§a挥击/远程命中时 14% 概率释放【Ur Ghast】天坠轰击",
+      "§a挥击/远程命中时 14% 概率释放【{entity}】天坠轰击",
       "§a天坠轰击：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害",
       "§a削韧白霸体间隔 -8%"
     ],

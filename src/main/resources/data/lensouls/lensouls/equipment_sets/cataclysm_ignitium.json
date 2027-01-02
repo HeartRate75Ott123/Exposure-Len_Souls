@@ -1,0 +1,70 @@
+{
+  "slots": {
+    "head": [
+      "cataclysm:ignitium_helmet"
+    ],
+    "chest": [
+      "cataclysm:ignitium_chestplate",
+      "cataclysm:ignitium_elytra_chestplate"
+    ],
+    "legs": [
+      "cataclysm:ignitium_leggings"
+    ],
+    "feet": [
+      "cataclysm:ignitium_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.armor",
+          "amount": 4.0,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "amplifier": 0,
+          "duration_ticks": 220
+        },
+        {
+          "id": "lensouls:fire_infusion",
+          "amplifier": 1,
+          "duration_ticks": 220
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 10.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.armor_toughness",
+          "amount": 4.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:armor_pen",
+          "amount": 0.12,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:fire_infusion",
+          "amplifier": 3,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

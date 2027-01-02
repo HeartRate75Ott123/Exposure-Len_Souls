@@ -192,9 +192,14 @@ public class XuYuShiRadialScreen extends Screen {
                 g.renderItem(e.icon(), ix - 8, iy - 8);
                 g.setColor(1f, 1f, 1f, 1f);
             } else {
-                int alpha = (int) (Math.min(1f, fade) * 180f);
-                g.drawCenteredString(this.font, Component.literal("—"), ix, iy - 4,
-                        (alpha << 24) | (e.accentColor() & 0x00FFFFFF));
+                // 使用 MC 原版像素下划线 "_" 几何字形（避开 ModernUI 将破折号渲染成圆角横杠）
+                int alpha = (int) (Math.min(1f, fade) * 200f);
+                int shadowA = (int) (Math.min(1f, fade) * 140f);
+                int rgb = e.accentColor() & 0x00FFFFFF;
+                int x0 = ix - 3;
+                int y0 = iy + 2;
+                g.fill(x0 + 1, y0 + 1, x0 + 7, y0 + 2, (shadowA << 24));
+                g.fill(x0, y0, x0 + 6, y0 + 1, (alpha << 24) | rgb);
             }
         }
 

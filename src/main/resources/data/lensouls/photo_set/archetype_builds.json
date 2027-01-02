@@ -63,7 +63,8 @@
     "phantom_legion_command"
   ],
   "dog:devourer_head": [
-    "phantom_apex_resonance"
+    "phantom_apex_resonance",
+    "phantom_barrage_choir"
   ],
   "dwarfs_tyranny:dwarf_blacksmith": [
     "ronin_steel_stance"
@@ -219,12 +220,109 @@
     "phantom_legion_command"
   ],
   "twilightforest:lich": [
-    "phantom_early_echo"
+    "phantom_early_echo",
+    "xuyushi_twilight_mirror"
   ],
   "twilightforest:snow_queen": [
     "phantom_early_echo"
   ],
   "wrathofpaimon:paimon": [
     "phantom_twin_pact"
+  ],
+  "cataclysm:the_harbinger": [
+    "phantom_barrage_choir"
+  ],
+  "cataclysm:ignis": [
+    "phantom_barrage_choir"
+  ],
+  "legendary_monsters:the_obliterator": [
+    "phantom_barrage_choir"
+  ],
+  "cataclysm:draugr": [
+    "ronin_draugr_oath"
+  ],
+  "cataclysm:elite_draugr": [
+    "ronin_draugr_oath"
+  ],
+  "cataclysm:royal_draugr": [
+    "ronin_draugr_oath"
+  ],
+  "twilightforest:wraith": [
+    "xuyushi_twilight_mirror"
+  ],
+  "twilightforest:knight_phantom": [
+    "xuyushi_twilight_mirror"
+  ],
+  "eternal_starlight:creteor": [
+    "dgun_void_capacitor"
+  ],
+  "eternal_starlight:twilight_gaze": [
+    "dgun_void_capacitor"
+  ],
+  "cataclysm:endermaptera": [
+    "dgun_void_capacitor"
+  ],
+  "twilightforest:carminite_golem": [
+    "gy_carminite_array"
+  ],
+  "twilightforest:helmet_crab": [
+    "gy_carminite_array"
+  ],
+  "eternal_starlight:astral_golem": [
+    "gy_carminite_array"
+  ],
+  "block_factorys_bosses:crossbow_pirate": [
+    "iron_corsair_volley"
+  ],
+  "block_factorys_bosses:pirate_captain": [
+    "iron_corsair_volley"
+  ],
+  "block_factorys_bosses:pirate_rook": [
+    "iron_corsair_volley"
+  ],
+  "block_factorys_bosses:flaming_skeleton_guard_sword": [
+    "ronin_ember_edge"
+  ],
+  "block_factorys_bosses:soul_knight_wither_skeleton": [
+    "ronin_ember_edge"
+  ],
+  "block_factorys_bosses:sandworm": [
+    "ronin_ember_edge"
+  ],
+  "block_factorys_bosses:soul_skeleton": [
+    "dgun_tactical_link"
+  ],
+  "eternal_starlight:tangled_skull": [
+    "dgun_tactical_link"
+  ],
+  "minecraft:glow_squid": [
+    "dgun_tactical_link"
+  ],
+  "netherman:guardian": [
+    "xuyushi_cult_mirror"
+  ],
+  "netherman:ghastly": [
+    "xuyushi_cult_mirror"
+  ],
+  "radiation_zone_reborn:decayed_giant": [
+    "xuyushi_cult_mirror"
+  ],
+  "cataclysm:clawdian": [
+    "gy_abyss_carapace"
+  ],
+  "cataclysm:the_baby_leviathan": [
+    "gy_abyss_carapace"
+  ],
+  "legendary_monsters:warped_fungussus": [
+    "gy_abyss_carapace"
+  ],
+  "legendary_monsters:flame_drifter": [
+    "iron_ashen_volley"
+  ],
+  "legendary_monsters:flameborn_guard": [
+    "iron_ashen_volley"
+  ],
+  "cataclysm:symbiocto": [
+    "iron_ashen_volley"
   ]
 }

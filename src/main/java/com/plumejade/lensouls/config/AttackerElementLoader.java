@@ -94,7 +94,40 @@ public class AttackerElementLoader extends SimpleJsonResourceReloadListener {
         for (JsonObject obj : entries) {
             String elementName = obj.has("element") ? obj.get("element").getAsString() : null;
             if (elementName == null) {
-                LenSouls.LOGGER.warn("[AttackerElement] 缺少 element 字段 (实体: {}, 文件: {})", entityKey, sourceFile);
+                // 兼容旧扁平格式：{"fire": 2} / {"earth": 1, "fire": 3}
+                boolean parsedLegacy = false;
+                for (String key : obj.keySet()) {
+                    if ("projectile".equalsIgnoreCase(key)) {
+                        continue;
+                    }
+                    ElementDamage legacyEl = ElementDamage.byName(key);
+                    if (legacyEl == null || legacyEl == ElementDamage.PROJECTILE) {
+                        continue;
+                    }
+                    int level;
+                    try {
+                        level = obj.get(key).getAsInt();
+                    } catch (Exception e) {
+                        LenSouls.LOGGER.warn("[AttackerElement] 旧格式等级无效: {}={} (实体: {}, 文件: {})",
+                                key, obj.get(key), entityKey, sourceFile);
+                        continue;
+                    }
+                    if (level < 0) {
+                        LenSouls.LOGGER.warn("[AttackerElement] 等级不能为负 (实体: {}, 文件: {})", entityKey, sourceFile);
+                        level = 0;
+                    }
+                    if (level > MAX_LEVEL) {
+                        LenSouls.LOGGER.warn("[AttackerElement] 等级 {} 超过上限 9 (实体: {}, 文件: {}), 钳位为 9", level, entityKey, sourceFile);
+                        level = MAX_LEVEL;
+                    }
+                    result.put(legacyEl, level);
+                    parsedLegacy = true;
+                }
+                if (parsedLegacy) {
+                    LenSouls.LOGGER.warn("[AttackerElement] 检测到旧扁平格式并已兼容解析 (实体: {}, 文件: {})", entityKey, sourceFile);
+                } else {
+                    LenSouls.LOGGER.warn("[AttackerElement] 缺少 element 字段 (实体: {}, 文件: {})", entityKey, sourceFile);
+                }
                 continue;
             }
             ElementDamage element = ElementDamage.byName(elementName);

@@ -1,0 +1,57 @@
+{
+  "slots": {
+    "head": [
+      "twilightforest:steeleaf_helmet"
+    ],
+    "chest": [
+      "twilightforest:steeleaf_chestplate"
+    ],
+    "legs": [
+      "twilightforest:steeleaf_leggings"
+    ],
+    "feet": [
+      "twilightforest:steeleaf_boots"
+    ]
+  },
+  "thresholds": [
+    2,
+    4
+  ],
+  "effects_by_threshold": {
+    "2": {
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": 0.06,
+          "operation": "add_multiplied_base"
+        },
+        {
+          "attribute": "minecraft:generic.attack_speed",
+          "amount": 0.06,
+          "operation": "add_multiplied_base"
+        }
+      ]
+    },
+    "4": {
+      "attributes": [
+        {
+          "attribute": "lensouls:max_stamina_bonus",
+          "amount": 15.0,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "lensouls:armor_pen",
+          "amount": 0.04,
+          "operation": "add_value"
+        }
+      ],
+      "mob_effects": [
+        {
+          "id": "lensouls:earth_infusion",
+          "amplifier": 0,
+          "duration_ticks": 220
+        }
+      ]
+    }
+  }
+}

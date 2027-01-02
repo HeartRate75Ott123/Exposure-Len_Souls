@@ -36,49 +36,49 @@ public final class SurveyUiSounds {
         if (now - lastHoverMs < 55L) return;
         lastHoverMs = now;
         float pitch = Math.max(0.92f, Math.min(1.15f, 1.0f + pitchOffset));
-        play(ModSounds.UI_SURVEY_HOVER, pitch, 0.15f);
+        play(ModSounds.UI_SURVEY_HOVER, pitch, 0.42f);
     }
 
     public static void playTap() {
         long now = Util.getMillis();
         if (now - lastTapMs < 35L) return;
         lastTapMs = now;
-        play(ModSounds.UI_SURVEY_TAP, 1.0f, 0.26f);
+        play(ModSounds.UI_SURVEY_TAP, 1.0f, 0.66f);
     }
 
     public static void playConfirm() {
         long now = Util.getMillis();
         if (now - lastConfirmMs < 45L) return;
         lastConfirmMs = now;
-        play(ModSounds.UI_SURVEY_CONFIRM, 1.0f, 0.34f);
+        play(ModSounds.UI_SURVEY_CONFIRM, 1.0f, 0.80f);
     }
 
     public static void playToggle(boolean on) {
         long now = Util.getMillis();
         if (now - lastToggleMs < 35L) return;
         lastToggleMs = now;
-        play(on ? ModSounds.UI_SURVEY_TOGGLE_ON : ModSounds.UI_SURVEY_TOGGLE_OFF, 1.0f, 0.26f);
+        play(on ? ModSounds.UI_SURVEY_TOGGLE_ON : ModSounds.UI_SURVEY_TOGGLE_OFF, 1.0f, 0.66f);
     }
 
     public static void playSwitch() {
         long now = Util.getMillis();
         if (now - lastSwitchMs < 50L) return;
         lastSwitchMs = now;
-        play(ModSounds.UI_SURVEY_SWITCH, 1.04f, 0.22f);
+        play(ModSounds.UI_SURVEY_SWITCH, 1.04f, 0.70f);
     }
 
     public static void playOpen() {
         long now = Util.getMillis();
         if (now - lastOpenMs < 80L) return;
         lastOpenMs = now;
-        play(ModSounds.UI_SURVEY_OPEN, 1.0f, 0.20f);
+        play(ModSounds.UI_SURVEY_OPEN, 1.0f, 0.60f);
     }
 
     public static void playClose() {
         long now = Util.getMillis();
         if (now - lastCloseMs < 80L) return;
         lastCloseMs = now;
-        play(ModSounds.UI_SURVEY_CLOSE, 1.0f, 0.18f);
+        play(ModSounds.UI_SURVEY_CLOSE, 1.0f, 0.56f);
     }
 
     private static void play(DeferredHolder<SoundEvent, SoundEvent> holder, float pitch, float volume) {

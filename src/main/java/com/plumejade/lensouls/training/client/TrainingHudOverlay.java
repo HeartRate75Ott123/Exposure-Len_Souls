@@ -189,9 +189,15 @@ public final class TrainingHudOverlay {
         visualProgress = SurveyUiKit.approach(visualProgress, targetRatio, 10f, dt);
         visualMetricA = SurveyUiKit.approach(visualMetricA, metricA, 12f, dt);
 
+        SurveyUiKit.UiViewport vp = SurveyUiKit.UiViewport.forScreen(mc, 380f);
+        vp.run(g, () -> renderHudCard(g, mc, vp, m, now, dt));
+    }
+
+    private static void renderHudCard(GuiGraphics g, Minecraft mc, SurveyUiKit.UiViewport vp,
+                                      TrainingModule m, long now, float dt) {
         boolean showTelemetry = shouldShowTelemetry(m);
-        int indexW = 26;
-        int bodyW = 212;
+        int indexW = 24;
+        int bodyW = 204;
         int totalW = indexW + bodyW;
         int chamfer = 7;
 
@@ -199,12 +205,13 @@ public final class TrainingHudOverlay {
         Component curHint = renderedHintKey.isEmpty() ? Component.empty() : Component.translatable(renderedHintKey);
         var curLines = mc.font.split(curHint, bodyW - 18);
         int telemetryH = showTelemetry ? 19 : 0;
-        float targetH = Math.max(46, 34 + curLines.size() * 10 + telemetryH);
+        float targetH = Math.max(44, 32 + curLines.size() * 10 + telemetryH);
         visualHeight = SurveyUiKit.approach(visualHeight, targetH, 14f, dt);
         int h = Math.round(visualHeight);
 
-        int x = 12 - Math.round(SurveyUiKit.easeOutQuart(hudSlide) * 18f);
-        int y = 12;
+        // 顶部居中定位（让出左上角给目标血条 HUD），进场从顶部轻滑落下
+        int x = (vp.width - totalW) / 2;
+        int y = 10 - Math.round(SurveyUiKit.easeOutQuart(hudSlide) * 14f);
         int bx = x + indexW;
         boolean done = stepTotal > 0 && stepIndex >= stepTotal;
         float alpha = hudAlpha;
@@ -222,21 +229,16 @@ public final class TrainingHudOverlay {
         // 2) 左侧实心序号块（完成时显示对勾）
         g.fill(x, y, bx, y + h, SurveyUiKit.withAlpha(accent, alpha));
 
-        // 3) 细深边与分隔线
+        // 3) 矢量切角细边框与中竖分隔线
         int border = SurveyUiKit.withAlpha(0xFF28384D, alpha);
-        g.fill(x, y, x + totalW, y + 1, border);
-        g.fill(x, y, x + 1, y + h, border);
-        g.fill(bx, y, bx + 1, y + h, border);
-        g.fill(x + totalW - 1, y, x + totalW, y + h - chamfer, border);
-        g.fill(x, y + h - 1, x + totalW - chamfer, y + h, border);
-        for (int i = 0; i < chamfer; i++) {
-            int px = x + totalW - 1 - i;
-            int py = y + h - chamfer + i;
-            g.fill(px, py, px + 1, py + 1, border);
-        }
+        SurveyUiKit.outlineChamfer(g, x, y, totalW, h, chamfer, border, 1);
+        SurveyUiKit.vLine(g, bx, y, y + h, border);
 
-        // 4) 右上角 4px 猩红校准角标（面积 < 3%）
-        g.fill(x + totalW - 7, y + 4, x + totalW - 3, y + 8, SurveyUiKit.withAlpha(SurveyUiKit.CRIMSON, alpha));
+        // 4) 右上贴角 45° 矢量三角标（替代旧版红方块点）
+        boolean urgentWarn = (m == TrainingModule.XUYUSHI_PARRY && stepIndex == 1 && metricB > 0.5f)
+                || (m == TrainingModule.BARRAGE_STAMINA && stepIndex < stepTotal && visualMetricA < 0.10f);
+        int cornerCol = done ? SurveyUiKit.EMERALD : (urgentWarn ? SurveyUiKit.CRIMSON : SurveyUiKit.COBALT);
+        SurveyUiKit.fillTopRightTriangle(g, x + totalW - 1, y + 1, 8, SurveyUiKit.withAlpha(cornerCol, alpha));
 
         // 5) 左侧两位序号（完成态叠加小对勾）
         if (done) {
@@ -292,14 +294,15 @@ public final class TrainingHudOverlay {
             g.fill(barX, barY, barX + fillW, barY + 2, SurveyUiKit.withAlpha(accent, alpha));
         }
 
-        // 10) 卡片下方极简快捷键条（目录 + 要点卡）
+        // 10) 卡片下方居中的极简快捷键条（目录 + 要点卡）
         Component footer = Component.translatable("training.lensouls.hud.footer_full",
                 KeyBindings.trainingCatalogKeyName(), KeyBindings.trainingGuideKeyName());
         int footW = mc.font.width(footer) + 10;
+        int footX = x + (totalW - footW) / 2;
         int footY = y + h + 3;
-        g.fill(x, footY, x + footW, footY + 12, SurveyUiKit.withAlpha(0xD8141C2B, alpha));
-        g.fill(x, footY, x + 2, footY + 12, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, alpha));
-        SurveyUiKit.drawTextAlpha(g, mc.font, footer, x + 5, footY + 2,
+        g.fill(footX, footY, footX + footW, footY + 12, SurveyUiKit.withAlpha(0xD8141C2B, alpha));
+        g.fill(footX, footY, footX + 2, footY + 12, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, alpha));
+        SurveyUiKit.drawTextAlpha(g, mc.font, footer, footX + 5, footY + 2,
                 SurveyUiKit.withAlpha(0xFFE6ECF3, alpha));
     }
 

@@ -27,6 +27,14 @@ public final class InvestigateHandler {
         }
         Frame frame = event.getFrame();
         List<ResourceLocation> structures = frame.extraData().get(Frame.STRUCTURES).orElse(List.of());
+        ResourceLocation biome = frame.extraData().get(Frame.BIOME).orElse(null);
+        java.util.ArrayList<ResourceLocation> entityIds = new java.util.ArrayList<>();
+        for (var entity : event.getEntitiesInFrame()) {
+            if (!entity.isAlive() || entity.level() != player.level() || !player.hasLineOfSight(entity)) continue;
+            ResourceLocation eId = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            if (eId != null && !entityIds.contains(eId)) entityIds.add(eId);
+        }
+        PhotoCaptureTrigger.triggerFrame(player, "investigate", entityIds, structures, biome);
         String dim = player.level().dimension().location().toString();
         BlockPos pos = player.blockPosition();
         if (structures.isEmpty()) {

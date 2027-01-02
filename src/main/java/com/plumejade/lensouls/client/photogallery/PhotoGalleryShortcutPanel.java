@@ -21,6 +21,8 @@ public final class PhotoGalleryShortcutPanel {
     public static final int ROW_CLEAR = 0;
     public static final int ROW_DEDUPE = 1;
     public static final int ROW_RULE = 2;
+    public static final int ROW_ORIGIN = 3;
+    private static final int ROW_COUNT = 4;
 
     private final int x;
     private final int y;
@@ -64,7 +66,7 @@ public final class PhotoGalleryShortcutPanel {
     }
 
     public int height() {
-        return rowHeight * 3;
+        return rowHeight * ROW_COUNT;
     }
 
     public boolean isOver(double mouseX, double mouseY) {
@@ -75,7 +77,7 @@ public final class PhotoGalleryShortcutPanel {
     private int rowAt(double mouseX, double mouseY) {
         if (!isOver(mouseX, mouseY)) return -1;
         int row = (int) ((mouseY - y) / rowHeight);
-        return row >= 0 && row < 3 ? row : -1;
+        return row >= 0 && row < ROW_COUNT ? row : -1;
     }
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, Component ruleLabel) {
@@ -114,7 +116,7 @@ public final class PhotoGalleryShortcutPanel {
         hoverRowY.step(dt);
         hoverRowAlpha = SurveyUiKit.approach(hoverRowAlpha, hovered >= 0 ? 1f : 0f, 18f, dt);
 
-        graphics.enableScissor(x, topY, x + width, topY + clipH);
+        SurveyUiKit.enableScissor(graphics, x, topY, x + width, topY + clipH);
         graphics.fill(x, topY, x + width, topY + totalH, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, ease));
         graphics.renderOutline(x, topY, width, totalH, SurveyUiKit.withAlpha(SurveyUiKit.INK, ease));
 
@@ -131,7 +133,8 @@ public final class PhotoGalleryShortcutPanel {
         List<Component> rows = List.of(
                 Component.translatable("gui.lensouls.photos.shortcut.clear"),
                 Component.translatable("gui.lensouls.photos.shortcut.dedupe"),
-                ruleLabel);
+                ruleLabel,
+                Component.translatable("gui.lensouls.photos.shortcut.origin"));
 
         for (int i = 0; i < rows.size(); i++) {
             int rowY = y + i * rowHeight;

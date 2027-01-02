@@ -6,10 +6,5 @@
   ],
   "required_server_mods": [
     "lensouls"
-  ],
-  "tooltip": [
-    {
-      "translate": "sidebar_button.lensouls.gacha"
-    }
   ]
 }

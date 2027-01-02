@@ -1,0 +1,29 @@
+# otherside_bullet - 幽邃黑暗 (otherside)
+# 16x16 RGBA, '.' = transparent (alpha 0), others = solid (alpha 255)
+# A = #559496
+# B = #336369
+# C = #8ec9c5
+# D = #d2f0ec
+# E = #08181f
+# F = #184452
+# G = #0f2b36
+# H = #7affff
+# I = #14d6eb
+# J = #05859e
+
+................
+.AB..........BA.
+.CDB..CDDC..BDC.
+..CABCEAEECBAC..
+...BCEFCFFECB...
+...CEFFDGFFEC...
+..CEFFGAGGFFEC..
+..DEFGGHIADCAD..
+..DACDAIJGGFED..
+..CEFFGGAGFFEC..
+...CEFFGDFFEC...
+...BCEFFCFECB...
+..CABCEEAECBAC..
+.CDB..CDDC..BDC.
+.AB..........BA.
+................

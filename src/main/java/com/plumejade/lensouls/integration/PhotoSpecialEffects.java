@@ -1076,7 +1076,7 @@ public class PhotoSpecialEffects {
             Set<String> waived = readWaivedEntities(player);
             for (String id : gear) {
                 var pd = com.plumejade.lensouls.config.PhotoDefLoader.get(id);
-                if (pd != null && !pd.damageTaken().isEmpty()) {
+                if (pd != null) {
                     for (var r : pd.damageTaken()) {
                         if (r.mult() > 1.0f && waived.contains(id)) continue;
                         if (matchesDamageKind(event, r.kind())) {

@@ -147,6 +147,27 @@ public final class ReinforceHelper {
         return true;
     }
 
+    /** 汇总已强化材料对主手 {@link Attributes#ATTACK_DAMAGE} 的 ADD_VALUE 总点数（兼容历史存档）。 */
+    public static double totalReinforceAttackPoints(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return 0.0;
+        List<String> used = getUsedMaterialIds(stack);
+        if (used.isEmpty()) return 0.0;
+        double sum = 0.0;
+        for (String idStr : used) {
+            ResourceLocation id = ResourceLocation.tryParse(idStr);
+            if (id == null) continue;
+            ReinforceMaterial mat = ReinforceDataLoader.getMaterial(id);
+            if (mat == null) continue;
+            for (ReinforceModifier mod : mat.modifiers()) {
+                if (mod.attribute().is(Attributes.ATTACK_DAMAGE)
+                        && mod.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                    sum += mod.amount();
+                }
+            }
+        }
+        return sum;
+    }
+
     /**
      * 把材料的修饰符写入 {@code ATTRIBUTE_MODIFIERS} 组件。
      * <p>
@@ -155,6 +176,11 @@ public final class ReinforceHelper {
      */
     public static void addModifiers(ItemStack stack, ReinforceMaterial material) {
         if (material.modifiers().isEmpty()) return;
+        // TaCZ 枪械强化由 WeaponBalanceHandler / DualDefenseHandler 按 ModDataComponents.REINFORCED 动态结算，
+        // 不写入无意义的近战 ATTACK_DAMAGE 修饰符，避免 tooltip 出现误导行。
+        if (com.plumejade.lensouls.config.ItemElementActivityLoader.resolveGunId(stack) != null) {
+            return;
+        }
         ItemAttributeModifiers existing = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
         ItemAttributeModifiers base = existing != null
                 ? existing
@@ -179,10 +205,11 @@ public final class ReinforceHelper {
 
             double dmgDelta = 0.0;
             double handlingSteps = 0.0;
+            double ironDmgPerPt = com.plumejade.lensouls.combat.CombatFormulasLoader.ironGunDamagePerPoint();
             for (ReinforceModifier modifier : material.modifiers()) {
                 if (modifier.attribute().is(Attributes.ATTACK_DAMAGE)) {
                     if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
-                        dmgDelta += modifier.amount() * 0.05;
+                        dmgDelta += modifier.amount() * ironDmgPerPt;
                         handlingSteps += Math.max(1.0, Math.min(2.5, Math.abs(modifier.amount()) / 3.0));
                     } else {
                         dmgDelta += modifier.amount();

@@ -108,13 +108,28 @@ public abstract class YetiStunPassiveMixin {
             lensoulsSavedEnrage = enraged;
             data.set(BlockFactorysSyncData.enraged(), LENSOULS_YETI_ENRAGED_DONE);
         }
+
+        // 定身期 tick 被 HEAD 取消，护甲清零改为 hurt HEAD 暂存归零 + RETURN 立即还原
+        AttributeInstance armor = self.getAttribute(Attributes.ARMOR);
+        if (armor != null && lensoulsSavedArmor < 0) {
+            lensoulsSavedArmor = armor.getBaseValue();
+            armor.setBaseValue(0.0);
+        }
     }
 
-    /** {@code hurt} 的所有返回路径统一还原被临时改写的狂暴相位。 */
+    /** {@code hurt} 的所有返回路径统一还原被临时改写的狂暴相位与护甲基础值。 */
     @Inject(method = "hurt", at = @At("RETURN"), remap = false, require = 0)
     private void lensoulsRestoreEnrage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (lensoulsSavedArmor >= 0) {
+            AttributeInstance armor = self.getAttribute(Attributes.ARMOR);
+            if (armor != null) {
+                armor.setBaseValue(lensoulsSavedArmor);
+            }
+            lensoulsSavedArmor = -1;
+        }
         if (lensoulsSavedEnrage < 0) return;
-        SynchedEntityData data = ((LivingEntity) (Object) this).getEntityData();
+        SynchedEntityData data = self.getEntityData();
         EntityDataAccessor<Integer> enraged = BlockFactorysSyncData.enraged();
         if (enraged != null) {
             data.set(enraged, lensoulsSavedEnrage);
@@ -123,25 +138,19 @@ public abstract class YetiStunPassiveMixin {
     }
 
     /**
-     * 定身期间把 {@code ServerConfiguration.YETI_ARMOR} 写进属性基础值的高护甲清零，解冻还原。
-     * <p>
-     * 注意注入点是 {@code tick} 的 RETURN，而定身期间 {@code tick} 已被
-     * {@link BlockFactorysBossStunMixin} 在 HEAD 整段取消 —— 也就是说本方法在定身期间<b>实际不生效</b>
-     * （定身时护甲照旧）；它只在「未被取消的 tick」上做「不在定身 → 还原」这一半。
-     * 保持现状是有意的：改成在受击前清零会实打实提高定身期的伤害，属于另一件事，未经测试不擅自引入。
+     * 兜底还原：正常情况下护甲已在 {@code hurt} 的 RETURN 立即还原；
+     * 若因异常中断导致 {@code lensoulsSavedArmor >= 0} 残留，在非定身 tick 安全恢复。
      */
     @Inject(method = "tick", at = @At("RETURN"), remap = false, require = 0)
     private void lensoulsNeutralizeArmor(CallbackInfo ci) {
+        if (lensoulsSavedArmor < 0) return;
         Entity self = (Entity) (Object) this;
+        if (StunPauseHelper.isStunPaused(self)) return;
         AttributeInstance armor = ((LivingEntity) (Object) this).getAttribute(Attributes.ARMOR);
-        if (armor == null) return;
-        if (StunPauseHelper.isStunPaused(self)) {
-            if (lensoulsSavedArmor < 0) lensoulsSavedArmor = armor.getBaseValue();
-            armor.setBaseValue(0);
-        } else if (lensoulsSavedArmor >= 0) {
+        if (armor != null) {
             armor.setBaseValue(lensoulsSavedArmor);
-            lensoulsSavedArmor = -1;
         }
+        lensoulsSavedArmor = -1;
     }
 
     @Unique

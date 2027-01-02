@@ -6,6 +6,7 @@ import com.plumejade.lensouls.client.ui.SurveyUiSounds;
 import com.plumejade.lensouls.training.TrainingActionPacket;
 import com.plumejade.lensouls.training.TrainingDimension.TrainingModule;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -67,6 +68,9 @@ public class TrainingPopupScreen extends Screen {
     private boolean completePopped = false;
     private int pressedControl = PRESS_NONE;
 
+    // 自适应高清逻辑视口
+    private SurveyUiKit.UiViewport vp;
+
     // 布局参数
     private int cardW, cardH, cardX, cardY;
     private int closeX, closeY, closeSize;
@@ -93,19 +97,32 @@ public class TrainingPopupScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        this.vp = SurveyUiKit.UiViewport.forScreen(mc);
         computeLayout();
     }
 
+    private SurveyUiKit.UiViewport ensureViewport() {
+        Minecraft mc = this.minecraft != null ? this.minecraft : Minecraft.getInstance();
+        if (this.vp == null || !this.vp.matches(mc)) {
+            this.vp = SurveyUiKit.UiViewport.forScreen(mc);
+            computeLayout();
+        }
+        return this.vp;
+    }
+
     private void computeLayout() {
-        this.cardW = Math.max(264, Math.min(336, this.width - 40));
-        this.cardH = (mode == Mode.BRIEFING) ? 186 : 182;
-        this.cardX = (this.width - cardW) / 2;
-        int centerBias = (mode == Mode.BRIEFING) ? 12 : 0;
-        this.cardY = Math.max(18, Math.min(this.height - cardH - 18, (this.height - cardH) / 2 + centerBias));
+        int vw = vp != null ? vp.width : this.width;
+        int vh = vp != null ? vp.height : this.height;
+        this.cardW = Math.max(264, Math.min(352, vw - 40));
+        this.cardH = (mode == Mode.BRIEFING) ? 190 : 184;
+        this.cardX = (vw - cardW) / 2;
+        int centerBias = (mode == Mode.BRIEFING) ? 10 : 0;
+        this.cardY = Math.max(18, Math.min(vh - cardH - 18, (vh - cardH) / 2 + centerBias));
 
         this.closeSize = 18;
-        this.closeX = cardX + cardW - closeSize - 8;
-        this.closeY = cardY + 7;
+        this.closeX = cardX + cardW - closeSize - 10;
+        this.closeY = cardY + 9;
 
         this.footerY = cardY + cardH - 30;
         this.ctaH = 22;
@@ -181,7 +198,14 @@ public class TrainingPopupScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull GuiGraphics g, int rawMouseX, int rawMouseY, float partialTick) {
+        SurveyUiKit.UiViewport view = ensureViewport();
+        int mouseX = view.toVirtualIntX(rawMouseX);
+        int mouseY = view.toVirtualIntY(rawMouseY);
+        view.run(g, () -> renderInner(g, view, mouseX, mouseY));
+    }
+
+    private void renderInner(GuiGraphics g, SurveyUiKit.UiViewport view, int mouseX, int mouseY) {
         long now = Util.getMillis();
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
         lastFrameMs = now;
@@ -247,7 +271,7 @@ public class TrainingPopupScreen extends Screen {
         }
 
         // 安静冷灰平涂遮罩
-        SurveyUiKit.fillMistScrim(g, this.width, this.height, alpha);
+        SurveyUiKit.fillMistScrim(g, view.width, view.height, alpha);
 
         float finalAlpha = alpha;
         float finalCardScale = cardScale;
@@ -292,8 +316,9 @@ public class TrainingPopupScreen extends Screen {
                 SurveyUiKit.withAlpha(SurveyUiKit.INK, alpha));
 
         if (mode == Mode.BRIEFING) {
-            SurveyUiKit.drawCrimsonPip(g, cardX + cardW - 33, badgeY + 7, 3);
+            SurveyUiKit.fillTopRightTriangle(g, cardX + cardW, cy, 10, SurveyUiKit.withAlpha(accent, alpha));
         } else {
+            SurveyUiKit.fillTopRightTriangle(g, cardX + cardW, cy, 10, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
             Component doneBadge = Component.translatable("training.lensouls.complete.badge");
             int bw = this.font.width(doneBadge);
             SurveyUiKit.drawTextAlpha(g, this.font, doneBadge, closeX - bw - 8, badgeY + 5,
@@ -436,7 +461,7 @@ public class TrainingPopupScreen extends Screen {
                 float popScale = completePop.value();
                 SurveyUiKit.withScaleAround(g, cx, railY, popScale, () -> {
                     SurveyUiKit.fillChamfer(g, bx, by, w, h, 4, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
-                    SurveyUiKit.drawCrimsonPip(g, bx + w - 4, by + 2, 2);
+                    SurveyUiKit.fillTopRightTriangle(g, bx + w, by, 5, SurveyUiKit.withAlpha(0xFF7BE3B6, alpha));
                     SurveyUiKit.drawTextAlpha(g, this.font, num, cx - this.font.width(num) / 2, railY - 4,
                             SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
                 });
@@ -516,8 +541,11 @@ public class TrainingPopupScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
+        if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        SurveyUiKit.UiViewport view = ensureViewport();
+        double mouseX = view.toVirtualX(rawMouseX);
+        double mouseY = view.toVirtualY(rawMouseY);
         if (SurveyUiKit.isOver(mouseX, mouseY, closeX, closeY, closeSize, closeSize)) {
             pressedControl = PRESS_CLOSE;
             closePress.impulse(4.5f);

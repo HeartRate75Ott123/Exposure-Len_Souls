@@ -15,7 +15,7 @@
     "tiers": [
       {
         "effects": [
-          "dot_mult:ender:2.2",
+          "dot_damage:0.35",
           "barrage_trigger:1"
         ]
       }
@@ -27,7 +27,7 @@
       {
         "effects": [
           "barrage_trigger:1",
-          "dot_mult:water:2.5"
+          "dot_damage:0.45"
         ]
       }
     ]
@@ -93,8 +93,8 @@
     "tiers": [
       {
         "effects": [
-          "barrage_dmg:1.15",
-          "cond:night|speed_mult:2.2",
+          "barrage_damage:0.15",
+          "cond:night|speed:1.2",
           "dmg_element:poison:2.2"
         ]
       }
@@ -107,7 +107,7 @@
         "effects": [
           "barrage_mutator:ricochet",
           "barrage_stamina_cost:-0.15",
-          "dot_mult:water:2.5",
+          "dot_damage:0.45",
           "barrage_trigger:1"
         ]
       }
@@ -120,7 +120,7 @@
         "effects": [
           "barrage_mutator:ricochet",
           "barrage_stamina_cost:-0.15",
-          "dot_mult:water:1.8"
+          "dot_damage:0.25"
         ]
       }
     ]
@@ -130,7 +130,7 @@
     "tiers": [
       {
         "effects": [
-          "dot_mult:earth:2.2",
+          "dot_damage:0.35",
           "armor:0.1"
         ]
       }
@@ -156,7 +156,7 @@
           "dmg_mod:boss_barrage:1.45",
           "barrage_mutator:overcharge",
           "barrage_trigger:1",
-          "barrage_dmg:1.5"
+          "barrage_damage:0.5"
         ]
       }
     ]

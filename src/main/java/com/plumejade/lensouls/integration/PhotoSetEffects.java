@@ -80,7 +80,10 @@ public class PhotoSetEffects {
     private static final ResourceLocation ID_PHANTOM_MAX_ACTIVE = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_max_active");
     private static final ResourceLocation ID_PHANTOM_AOE_MULT = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_aoe_mult");
     private static final ResourceLocation ID_PHANTOM_ELEM_BONUS = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_elem_bonus");
+    private static final ResourceLocation ID_PHANTOM_PANEL_RATIO = ResourceLocation.fromNamespaceAndPath("lensouls", "set_phantom_panel_ratio");
     private static final Map<UUID, Long> PHANTOM_CDR_LAST_TICK = new ConcurrentHashMap<>();
+    private static final Map<String, Long> PHANTOM_SUPPRESS_ICD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> PHANTOM_BARRAGE_ICD = new ConcurrentHashMap<>();
     private static final ResourceLocation ID_SWITCH_SKILL_DMG = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_skill_dmg");
     private static final ResourceLocation ID_SWITCH_RED_DUR = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_red_dur");
     private static final ResourceLocation ID_SWITCH_PARRY = ResourceLocation.fromNamespaceAndPath("lensouls", "set_switch_parry");
@@ -132,6 +135,7 @@ public class PhotoSetEffects {
             com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_MAX_ACTIVE,
             com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_AOE_MULT,
             com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_ELEM_BONUS,
+            com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_PANEL_RATIO,
             com.plumejade.lensouls.attribute.ModAttributes.SWITCH_SKILL_DAMAGE,
             com.plumejade.lensouls.attribute.ModAttributes.SWITCH_RED_DURATION,
             com.plumejade.lensouls.attribute.ModAttributes.SWITCH_PARRY_BONUS,
@@ -232,6 +236,9 @@ public class PhotoSetEffects {
         PLAN_CACHE.clear();
         APPLIED.clear();
         LAST_PLAN_EMPTY.clear();
+        PHANTOM_CDR_LAST_TICK.clear();
+        PHANTOM_SUPPRESS_ICD.clear();
+        PHANTOM_BARRAGE_ICD.clear();
     }
 
     private static GearCache gearCache(ServerPlayer player) {
@@ -355,7 +362,7 @@ public class PhotoSetEffects {
         double roninCharge = 0, roninPerfect = 0, roninSpeedDmg = 0, roninStanceCost = 0;
         double gyConstructDmg = 0, gyShieldCap = 0, gyShieldCd = 0;
         double phantomDur = 0, phantomCd = 0;
-        double phantomMaxActive = 0, phantomAoeMult = 0, phantomElemBonus = 0;
+        double phantomMaxActive = 0, phantomAoeMult = 0, phantomElemBonus = 0, phantomPanelRatio = 0;
         double switchSkillDmg = 0, switchRedDur = 0, switchParry = 0;
         double dgDmg = 0, dgFireRate = 0, dgAmmoRegen = 0;
         Map<DynamicAttrKey, Double> dynamicAttrs = empty ? Map.of() : new LinkedHashMap<>();
@@ -470,6 +477,11 @@ public class PhotoSetEffects {
                         case "phantom_taunt" -> flags.putInt("phantom_taunt",
                                 Math.max(flags.getInt("phantom_taunt"), rule.fields().integer(1)));
                         case "phantom_phase2_sync" -> flags.putBoolean("phantom_phase2_sync", true);
+                        case "phantom_panel_ratio" -> phantomPanelRatio += rule.fields().decimal(1);
+                        case "phantom_inherit_dot" -> flags.putBoolean("phantom_inherit_dot", true);
+                        case "phantom_inherit_suppress" -> flags.putBoolean("phantom_inherit_suppress", true);
+                        case "phantom_inherit_barrage" -> flags.putBoolean("phantom_inherit_barrage", true);
+                        case "phantom_inherit_pen" -> flags.putBoolean("phantom_inherit_pen", true);
                         case "switch_skill_damage" -> switchSkillDmg += rule.fields().decimal(1);
                         case "switch_red_duration" -> switchRedDur += rule.fields().decimal(1);
                         case "switch_parry_bonus" -> switchParry += rule.fields().decimal(1);
@@ -545,6 +557,7 @@ public class PhotoSetEffects {
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_MAX_ACTIVE, ID_PHANTOM_MAX_ACTIVE, phantomMaxActive, AttributeModifier.Operation.ADD_VALUE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_AOE_MULT, ID_PHANTOM_AOE_MULT, phantomAoeMult, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_ELEM_BONUS, ID_PHANTOM_ELEM_BONUS, phantomElemBonus, AttributeModifier.Operation.ADD_VALUE, desired);
+        applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.PHANTOM_PANEL_RATIO, ID_PHANTOM_PANEL_RATIO, phantomPanelRatio, AttributeModifier.Operation.ADD_VALUE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_SKILL_DAMAGE, ID_SWITCH_SKILL_DMG, switchSkillDmg, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_RED_DURATION, ID_SWITCH_RED_DUR, switchRedDur, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
         applyAttr(player, com.plumejade.lensouls.attribute.ModAttributes.SWITCH_PARRY_BONUS, ID_SWITCH_PARRY, switchParry, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, desired);
@@ -757,6 +770,22 @@ public class PhotoSetEffects {
         return player != null ? player.getPersistentData().getCompound(FLAGS).getInt("phantom_taunt") : 0;
     }
 
+    public static boolean hasPhantomInheritDot(ServerPlayer player) {
+        return player != null && player.getPersistentData().getCompound(FLAGS).getBoolean("phantom_inherit_dot");
+    }
+
+    public static boolean hasPhantomInheritSuppress(ServerPlayer player) {
+        return player != null && player.getPersistentData().getCompound(FLAGS).getBoolean("phantom_inherit_suppress");
+    }
+
+    public static boolean hasPhantomInheritBarrage(ServerPlayer player) {
+        return player != null && player.getPersistentData().getCompound(FLAGS).getBoolean("phantom_inherit_barrage");
+    }
+
+    public static boolean hasPhantomInheritPen(ServerPlayer player) {
+        return player != null && player.getPersistentData().getCompound(FLAGS).getBoolean("phantom_inherit_pen");
+    }
+
     private static void applyPhantomHitCdr(ServerPlayer player, LivingEntity target) {
         CompoundTag flags = player.getPersistentData().getCompound(FLAGS);
         float cdrSec = flags.getFloat("phantom_hit_cdr");
@@ -832,6 +861,36 @@ public class PhotoSetEffects {
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide()) return;
+
+        // ── 幻灵命中继承玩家特性（抑制/命中减益/弹幕协同，仅激活对应套装词条时触发） ──
+        Entity phantomSrc = com.plumejade.lensouls.entity.PhantomDamageHandler.resolvePhantomEntity(event.getSource());
+        if (phantomSrc != null
+                && !(event.getEntity() instanceof Player)
+                && !com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(event.getEntity())) {
+            ServerPlayer owner = com.plumejade.lensouls.entity.PhantomDamageHandler.resolveOwnerPlayer(event.getSource());
+            if (owner != null) {
+                LivingEntity target = event.getEntity();
+                long now = target.level().getGameTime();
+                if (hasPhantomInheritSuppress(owner)) {
+                    String skey = owner.getUUID() + "|" + target.getId();
+                    Long lastSup = PHANTOM_SUPPRESS_ICD.get(skey);
+                    if (lastSup == null || now - lastSup >= 10L || now < lastSup) {
+                        PHANTOM_SUPPRESS_ICD.put(skey, now);
+                        GearCache cache = gearCache(owner);
+                        cache.resolveElements();
+                        applyGenericSuppress(owner, target, cache.suppression, 1.0f);
+                        applySetOnHit(owner, target, 1.0f);
+                    }
+                }
+                if (hasPhantomInheritBarrage(owner)) {
+                    Long lastBar = PHANTOM_BARRAGE_ICD.get(owner.getUUID());
+                    if (lastBar == null || now - lastBar >= 30L || now < lastBar) {
+                        PHANTOM_BARRAGE_ICD.put(owner.getUUID(), now);
+                        BossPhotoProjHelper.triggerPhantomBarrage(owner, target);
+                    }
+                }
+            }
+        }
 
         // ── 玩家造成伤害（排除幻灵直接攻击/入场冲击波） ──
         if (event.getSource().getEntity() instanceof ServerPlayer player

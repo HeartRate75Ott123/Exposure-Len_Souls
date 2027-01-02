@@ -52,7 +52,9 @@ public class GachaSurveyScreen extends Screen {
 
     private enum Phase { PREVIEW, ROLLING, RESULT }
 
-    private static final float OPEN_MS = 180f;
+    private static final float OPEN_MS = 220f;
+    private static final float BACKDROP_OPEN_MS = 170f;
+    private static final float CLOSE_MS = 150f;
     private static final float ROLL_DURATION_MS = 2350f;
     private static final float RESULT_STAGGER_MS = 45f;
     private static final int ROLL_STRIP_LEN = 56;
@@ -102,6 +104,8 @@ public class GachaSurveyScreen extends Screen {
     // 动效
     private final long openMs;
     private long lastFrameNanos = 0L;
+    private boolean closing = false;
+    private long closeStartMs = 0L;
     private String cachedTooltipEntryId = null;
     private List<String> cachedTooltipLines = List.of();
     private final float[] poolSweep;
@@ -401,6 +405,26 @@ public class GachaSurveyScreen extends Screen {
         return vp != null ? vp.height : this.height;
     }
 
+    private void beginClose() {
+        if (closing) {
+            finishCloseNow();
+            return;
+        }
+        closing = true;
+        closeStartMs = Util.getMillis();
+        SurveyUiSounds.playClose();
+    }
+
+    private void finishCloseNow() {
+        closing = false;
+        super.onClose();
+    }
+
+    @Override
+    public void onClose() {
+        beginClose();
+    }
+
     @Override
     public void render(@NotNull GuiGraphics g, int rawMouseX, int rawMouseY, float partialTick) {
         SurveyUiKit.UiViewport view = ensureViewport();
@@ -414,31 +438,72 @@ public class GachaSurveyScreen extends Screen {
         float dt = lastFrameNanos == 0L ? 0.016f : Math.min(0.05f, Math.max(0.0005f, (nowNanos - lastFrameNanos) / 1.0e9f));
         lastFrameNanos = nowNanos;
         long now = Util.getMillis();
-        float openT = SurveyUiKit.easeOutQuart((now - openMs) / OPEN_MS);
 
-        SurveyUiKit.fillBackdrop(g, view.width, view.height);
+        float openRaw = SurveyUiKit.clamp01((now - openMs) / OPEN_MS);
+        float openT = SurveyUiKit.easeOutQuart(openRaw);
+        float backdropAlpha = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / BACKDROP_OPEN_MS));
+        float contentAlpha = openT;
+        float contentDy = (1f - openT) * 10f;
+        float contentScale = 0.985f + 0.015f * openT;
 
-        // 边缘极淡星盘装饰弧线（单轴 1px 极淡，无网格无光晕）
-        drawHeader(g, mouseX, mouseY, dt, openT);
-
-        switch (phase) {
-            case PREVIEW -> renderPreview(g, mouseX, mouseY, dt, openT);
-            case ROLLING -> renderRolling(g, now, openT);
-            case RESULT -> renderResult(g, mouseX, mouseY, dt, now, openT);
+        if (closing) {
+            float closeRaw = SurveyUiKit.clamp01((now - closeStartMs) / CLOSE_MS);
+            float closeEase = SurveyUiKit.easeOutCubic(closeRaw);
+            if (closeRaw >= 1f) {
+                finishCloseNow();
+                return;
+            }
+            backdropAlpha *= (1f - closeEase);
+            contentAlpha *= (float) Math.pow(1f - closeEase, 1.35);
+            contentDy += 8f * closeEase;
+            contentScale *= (1f - 0.015f * closeEase);
         }
 
-        // 顶部提示条（仅出错或系统反馈时出现，互斥简洁）
-        if (toastText != null && now < toastUntilMs) {
-            float fade = Math.min(1f, (toastUntilMs - now) / 350f);
-            int tw = font.width(toastText) + 18;
-            int tx = (view.width - tw) / 2;
-            int ty = headerY + headerH + 6;
-            g.fill(tx, ty, tx + tw, ty + 16, SurveyUiKit.withAlpha(SurveyUiKit.INK, fade * 0.92f));
-            g.fill(tx, ty, tx + 3, ty + 16, SurveyUiKit.withAlpha(toastColor, fade));
-            SurveyUiKit.drawTextAlpha(g, font, toastText, tx + 9, ty + 4, SurveyUiKit.withAlpha(SurveyUiKit.WHITE, fade));
-        } else if (toastText != null && now >= toastUntilMs) {
-            toastText = null;
-        }
+        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, backdropAlpha));
+
+        final float fBackdropAlpha = backdropAlpha;
+        final float fContentAlpha = contentAlpha;
+        final float fContentDy = contentDy;
+        final float fContentScale = contentScale;
+        final float cx = view.width * 0.5f;
+        final float cy = view.height * 0.5f;
+
+        SurveyUiKit.withTranslate(g, 0f, fContentDy, () ->
+                SurveyUiKit.withScaleAround(g, cx, cy, fContentScale, () -> {
+                    // 边缘极淡星盘装饰弧线（单轴 1px 极淡，无网格无光晕）
+                    drawHeader(g, mouseX, mouseY, dt, fContentAlpha);
+
+                    switch (phase) {
+                        case PREVIEW -> renderPreview(g, mouseX, mouseY, dt, fContentAlpha);
+                        case ROLLING -> renderRolling(g, now, fContentAlpha);
+                        case RESULT -> renderResult(g, mouseX, mouseY, dt, now, fContentAlpha);
+                    }
+
+                    // 物品图标不吃 vertex alpha，淡入淡出期间用浅雾遮罩柔和融入背景
+                    if (fContentAlpha < 0.98f && fBackdropAlpha > 0.02f) {
+                        float veilAlpha = (1f - fContentAlpha) * fBackdropAlpha;
+                        if (veilAlpha > 0.01f) {
+                            g.flush();
+                            g.pose().pushPose();
+                            g.pose().translate(0f, 0f, 300f);
+                            g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, veilAlpha));
+                            g.pose().popPose();
+                        }
+                    }
+
+                    // 顶部提示条（仅出错或系统反馈时出现，互斥简洁）
+                    if (toastText != null && now < toastUntilMs) {
+                        float fade = Math.min(1f, (toastUntilMs - now) / 350f) * fContentAlpha;
+                        int tw = font.width(toastText) + 18;
+                        int tx = (view.width - tw) / 2;
+                        int ty = headerY + headerH + 6;
+                        g.fill(tx, ty, tx + tw, ty + 16, SurveyUiKit.withAlpha(SurveyUiKit.INK, fade * 0.92f));
+                        g.fill(tx, ty, tx + 3, ty + 16, SurveyUiKit.withAlpha(toastColor, fade));
+                        SurveyUiKit.drawTextAlpha(g, font, toastText, tx + 9, ty + 4, SurveyUiKit.withAlpha(SurveyUiKit.WHITE, fade));
+                    } else if (toastText != null && now >= toastUntilMs) {
+                        toastText = null;
+                    }
+                }));
     }
 
     private void drawHeader(GuiGraphics g, int mouseX, int mouseY, float dt, float openT) {
@@ -459,7 +524,9 @@ public class GachaSurveyScreen extends Screen {
 
         // 签券图标与余额
         int tkX = stageX + stW + 10;
-        g.renderItem(ticketIconStack, tkX, headerY + 2);
+        if (openT > 0.16f) {
+            g.renderItem(ticketIconStack, tkX, headerY + 2);
+        }
         String tkTxt = String.valueOf(tickets);
         SurveyUiKit.drawTextAlpha(g, font, tkTxt, tkX + 18, headerY + 7,
                 SurveyUiKit.withAlpha(tickets > 0 ? SurveyUiKit.INK : SurveyUiKit.CRIMSON, openT));
@@ -647,11 +714,13 @@ public class GachaSurveyScreen extends Screen {
                 g.fill(cx, dy + cellSize - barH, cx + cellSize, dy + cellSize, SurveyUiKit.withAlpha(barCol, cellAlpha * (0.72f + 0.28f * hAnim)));
 
                 // 放大居中渲染真实物品图标
-                float iconScale = cellSize >= 42 ? 1.32f : 1.15f;
-                float icx = cx + cellSize * 0.5f;
-                float icy = dy + (cellSize - 2) * 0.5f;
-                SurveyUiKit.withScaleAround(g, icx, icy, iconScale, () ->
-                        g.renderItem(e.previewStack(), cx + (cellSize - 16) / 2, dy + (cellSize - 16) / 2 - 1));
+                if (cellAlpha > 0.16f) {
+                    float iconScale = cellSize >= 42 ? 1.32f : 1.15f;
+                    float icx = cx + cellSize * 0.5f;
+                    float icy = dy + (cellSize - 2) * 0.5f;
+                    SurveyUiKit.withScaleAround(g, icx, icy, iconScale, () ->
+                            g.renderItem(e.previewStack(), cx + (cellSize - 16) / 2, dy + (cellSize - 16) / 2 - 1));
+                }
 
                 // 未解锁条目右上角极简阶段标识（仅异常态贴标）
                 if (e.locked()) {
@@ -746,8 +815,10 @@ public class GachaSurveyScreen extends Screen {
         g.fill(rx, dy + 30, rx + 32, dy + 32, SurveyUiKit.withAlpha(focus.locked() ? SurveyUiKit.SOFT : rarity.color(), da));
         EntrySnapshot finalFocus = focus;
         final int iconY = dy + 7;
-        SurveyUiKit.withScaleAround(g, rx + 16f, dy + 15f, 1.35f, () ->
-                g.renderItem(finalFocus.previewStack(), rx + 8, iconY));
+        if (da > 0.16f) {
+            SurveyUiKit.withScaleAround(g, rx + 16f, dy + 15f, 1.35f, () ->
+                    g.renderItem(finalFocus.previewStack(), rx + 8, iconY));
+        }
 
         String itemName = focus.previewStack().getHoverName().getString();
         SurveyUiKit.drawTextAlpha(g, font, SurveyUiKit.ellipsize(font, itemName, rightW - 40),
@@ -1056,14 +1127,14 @@ public class GachaSurveyScreen extends Screen {
     @Override
     public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
         if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        if (closing) return true;
         SurveyUiKit.UiViewport view = ensureViewport();
         double mouseX = view.toVirtualX(rawMouseX);
         double mouseY = view.toVirtualY(rawMouseY);
 
         if (SurveyUiKit.isOver(mouseX, mouseY, closeX - 2, closeY - 2, 20, 20)) {
             pressedControl = PRESS_CLOSE;
-            SurveyUiSounds.playClose();
-            onClose();
+            beginClose();
             return true;
         }
 
@@ -1093,8 +1164,7 @@ public class GachaSurveyScreen extends Screen {
         if (SurveyUiKit.isOver(mouseX, mouseY, backX, footerY, backW, footerH)) {
             pressedControl = PRESS_BACK;
             backPress.impulse(12f);
-            SurveyUiSounds.playClose();
-            onClose();
+            beginClose();
             return true;
         }
 
@@ -1244,8 +1314,7 @@ public class GachaSurveyScreen extends Screen {
                 enterResultPhase();
                 return true;
             }
-            SurveyUiSounds.playClose();
-            onClose();
+            beginClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

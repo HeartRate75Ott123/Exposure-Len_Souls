@@ -239,12 +239,6 @@
     "stun_ticks": 200,
     "invincible_ticks": 60
   },
-  "eternal_starlight:solar_creeper": {
-    "tier": 1,
-    "required_hits": 8,
-    "stun_ticks": 200,
-    "invincible_ticks": 60
-  },
   "eternal_starlight:starlight_golem": {
     "tier": 1,
     "required_hits": 8,
@@ -600,12 +594,6 @@
     "invincible_ticks": 60
   },
   "twilightforest:naga": {
-    "tier": 1,
-    "required_hits": 8,
-    "stun_ticks": 200,
-    "invincible_ticks": 60
-  },
-  "twilightforest:plateau_boss": {
     "tier": 1,
     "required_hits": 8,
     "stun_ticks": 200,

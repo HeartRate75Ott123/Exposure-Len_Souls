@@ -167,6 +167,32 @@ public class ModSounds {
             SOUNDS.register("ui.survey.close", () -> SoundEvent.createVariableRangeEvent(
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ui.survey.close")));
 
+    // 虚与实与浪人剑技
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SWITCH = registerSound("xuyushi.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SWITCH_RED_MELEE = registerSound("xuyushi.switch_red_melee");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SWITCH_RED_BOW = registerSound("xuyushi.switch_red_bow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SWITCH_RED_GUN = registerSound("xuyushi.switch_red_gun");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SWITCH_BLUE_MELEE = registerSound("xuyushi.switch_blue_melee");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SHIELD_OPEN = registerSound("xuyushi.shield_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_PERFECT_PARRY = registerSound("xuyushi.perfect_parry");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_SHIELD_HIT = registerSound("xuyushi.shield_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_BUFF_GAIN = registerSound("xuyushi.buff_gain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_BUFF_HIT = registerSound("xuyushi.buff_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> XYS_GUN_IMPACT = registerSound("xuyushi.gun_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_POWER_CHARGE = registerSound("ronin.power_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_PERFECT_WINDOW = registerSound("ronin.perfect_window");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_POWER_MISS = registerSound("ronin.power_miss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_POWER_HIT = registerSound("ronin.power_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_POWER_PERFECT_HIT = registerSound("ronin.power_perfect_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_SWIFT_WIND = registerSound("ronin.swift_wind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_SWIFT_HIT = registerSound("ronin.swift_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RONIN_STANCE_BREAK = registerSound("ronin.stance_break");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> registerSound(String path) {
+        return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(
+                ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, path)));
+    }
+
     public static void register(IEventBus modEventBus) {
         SOUNDS.register(modEventBus);
     }

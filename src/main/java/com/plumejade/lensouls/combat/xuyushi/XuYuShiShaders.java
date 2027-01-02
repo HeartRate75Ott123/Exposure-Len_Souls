@@ -26,10 +26,16 @@ public final class XuYuShiShaders {
     private static ShaderInstance roninBarShader;
     private static ShaderInstance flow;
     private static ShaderInstance crest;
+    private static ShaderInstance volume;
+    private static ShaderInstance sigil;
+    private static ShaderInstance edge;
     private static boolean registered;
 
     public static ShaderInstance flow() { return flow; }
     public static ShaderInstance crest() { return crest; }
+    public static ShaderInstance volume() { return volume; }
+    public static ShaderInstance sigil() { return sigil; }
+    public static ShaderInstance edge() { return edge; }
 
     private XuYuShiShaders() {}
 
@@ -59,8 +65,17 @@ public final class XuYuShiShaders {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_crest"),
                     DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> crest = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_volume"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), loaded -> volume = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_sigil"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> sigil = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xuyushi_edge"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> edge = loaded);
         } catch (IOException e) {
-            LenSouls.LOGGER.error("[CombatArts] Failed to register flow or crest shader", e);
+            LenSouls.LOGGER.error("[CombatArts] Failed to register combat world shaders", e);
         }
         try {
             ShaderInstance panel = new ShaderInstance(

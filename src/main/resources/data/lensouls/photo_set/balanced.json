@@ -2,9 +2,6 @@
   "block_factorys_bosses:kraken": [
     "kraken_grip"
   ],
-  "block_factorys_bosses:kraken_tentacle": [
-    "kraken_grip"
-  ],
   "cataclysm:hippocamtus": [
     "kraken_grip"
   ],
@@ -77,5 +74,8 @@
   ],
   "twilightforest:yeti": [
     "frozen_tundra"
+  ],
+  "minecraft:pufferfish": [
+    "kraken_grip"
   ]
 }

@@ -266,6 +266,9 @@ public final class RoninSwordArtsHandler {
             target.push(kb.x, perfect ? 0.22 : 0.12, kb.z);
             hitCount++;
         }
+        if (hitCount == 0) {
+            broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_MISS, fxCenter, forwardXZ, 1, RoninArtMode.POWER_STRIKE.index());
+        }
 
         if (perfect) {
             player.displayClientMessage(Component.translatable("message.lensouls.ronin.perfect_strike")
@@ -295,7 +298,8 @@ public final class RoninSwordArtsHandler {
         double dmgScale = player.getAttributeValue(ModAttributes.RONIN_SPEED_DAMAGE);
         float dmg = (float) (atk * (1.2 + speedBonus * 1.8 * dmgScale));
 
-        broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH, start.add(0, 0.85, 0), dir, (float) (dashDist + 1.8), 0f);
+        Vec3 fxCenter = start.add(0, 0.85, 0);
+        broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH, fxCenter, dir, (float) (dashDist + 1.8), 0f);
 
         boolean confirmed = false;
         for (LivingEntity target : sl.getEntitiesOfClass(LivingEntity.class, path, e -> e != player && e.isAlive() && AllyFilter.isEnemyOf(player, e))) {
@@ -303,6 +307,9 @@ public final class RoninSwordArtsHandler {
                 confirmed = true;
                 broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_HIT, target.getBoundingBox().getCenter(), dir, 1, 2);
             }
+        }
+        if (!confirmed) {
+            broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_MISS, fxCenter, dir, 1, RoninArtMode.SWIFT_STRIKE.index());
         }
         player.displayClientMessage(Component.translatable("message.lensouls.ronin.swift_strike")
                 .withStyle(ChatFormatting.AQUA), true);

@@ -797,8 +797,6 @@ public class PhotoSpecialEffects {
         attr("block_factorys_bosses:dragon_guard_sword", Attributes.MOVEMENT_SPEED.value(), "dgs_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:flaming_skeleton_guard_fireball", Attributes.ATTACK_DAMAGE.value(), "fsf_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         attr("block_factorys_bosses:flaming_skeleton_guard_sword", Attributes.ATTACK_DAMAGE.value(), "fss_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        attr("block_factorys_bosses:kraken_tentacle", Attributes.ATTACK_DAMAGE.value(), "kt_atk", 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        attr("block_factorys_bosses:kraken_tentacle", Attributes.MOVEMENT_SPEED.value(), "kt_spd", -0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attr("block_factorys_bosses:pile_of_bones", Attributes.ARMOR.value(), "pob_armor", 2.0, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:pile_of_bones", Attributes.KNOCKBACK_RESISTANCE.value(), "pob_kb", -0.2, AttributeModifier.Operation.ADD_VALUE);
         attr("block_factorys_bosses:pirate_captain", Attributes.ATTACK_DAMAGE.value(), "pc_atk", 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);

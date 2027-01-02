@@ -31,30 +31,6 @@
     "element": "water",
     "level": 1
   },
-  "block_factorys_bosses:anchor": {
-    "element": "ender",
-    "level": 2
-  },
-  "block_factorys_bosses:big_cage": {
-    "element": "earth",
-    "level": 2
-  },
-  "block_factorys_bosses:big_cage_skelly": {
-    "element": "earth",
-    "level": 2
-  },
-  "block_factorys_bosses:cage": {
-    "element": "fire",
-    "level": 2
-  },
-  "block_factorys_bosses:cage_skelly": {
-    "element": "water",
-    "level": 2
-  },
-  "block_factorys_bosses:crate_pile": {
-    "element": "ender",
-    "level": 2
-  },
   "block_factorys_bosses:crossbow_pirate": {
     "element": "fire",
     "level": 2
@@ -219,20 +195,12 @@
     "element": "water",
     "level": 4
   },
-  "cataclysm:nameless_sorcerer": {
-    "element": "ender",
-    "level": 4
-  },
   "cataclysm:netherite_ministrosity": {
     "element": "fire",
     "level": 4
   },
   "cataclysm:netherite_monstrosity": {
     "element": "fire",
-    "level": 4
-  },
-  "cataclysm:octohost": {
-    "element": "earth",
     "level": 4
   },
   "cataclysm:onyx": {
@@ -279,10 +247,6 @@
     "element": "ender",
     "level": 4
   },
-  "confluence:angry_bones": {
-    "element": "earth",
-    "level": 3
-  },
   "confluence:blood_crawler": {
     "element": "fire",
     "level": 3
@@ -307,15 +271,7 @@
     "element": "earth",
     "level": 3
   },
-  "confluence:boss_worm_segment": {
-    "element": "earth",
-    "level": 3
-  },
   "confluence:bouncy_slime": {
-    "element": "water",
-    "level": 3
-  },
-  "confluence:brain_fake": {
     "element": "water",
     "level": 3
   },
@@ -349,10 +305,6 @@
   },
   "confluence:crimson_mimic": {
     "element": "earth",
-    "level": 3
-  },
-  "confluence:crown_of_king_slime_model": {
-    "element": "water",
     "level": 3
   },
   "confluence:crystal_slime": {
@@ -483,7 +435,7 @@
     "element": "earth",
     "level": 3
   },
-  "confluence:hungry": {
+  "confluence:the_hungry": {
     "element": "water",
     "level": 3
   },
@@ -547,14 +499,6 @@
     "element": "earth",
     "level": 4
   },
-  "confluence:plantera_hook": {
-    "element": "ender",
-    "level": 3
-  },
-  "confluence:plantera_tentacle": {
-    "element": "water",
-    "level": 3
-  },
   "confluence:prismatic_lacewing": {
     "element": "earth",
     "level": 3
@@ -587,28 +531,12 @@
     "element": "water",
     "level": 3
   },
-  "confluence:skeleton_commando": {
-    "element": "earth",
-    "level": 3
-  },
-  "confluence:skeleton_sniper": {
-    "element": "earth",
-    "level": 3
-  },
   "confluence:skeletron": {
     "element": "earth",
     "level": 2
   },
-  "confluence:skeletron_hand": {
-    "element": "ender",
-    "level": 3
-  },
   "confluence:skeletron_prime": {
     "element": "fire",
-    "level": 3
-  },
-  "confluence:skeletron_prime_arm": {
-    "element": "earth",
     "level": 3
   },
   "confluence:slimer": {
@@ -633,10 +561,6 @@
   },
   "confluence:spore_zombie": {
     "element": "water",
-    "level": 3
-  },
-  "confluence:tactical_skeleton": {
-    "element": "earth",
     "level": 3
   },
   "confluence:tainted_ghoul": {
@@ -863,10 +787,6 @@
     "element": "ender",
     "level": 2
   },
-  "eternal_starlight:solar_creeper": {
-    "element": "fire",
-    "level": 2
-  },
   "eternal_starlight:starfire_bird": {
     "element": "fire",
     "level": 2
@@ -921,14 +841,6 @@
   },
   "fdbosses:malkuth": {
     "element": "earth",
-    "level": 4
-  },
-  "fdbosses:malkuth_fire_warrior": {
-    "element": "fire",
-    "level": 4
-  },
-  "fdbosses:malkuth_ice_warrior": {
-    "element": "water",
     "level": 4
   },
   "harsh_encounters:deviser": {
@@ -986,10 +898,6 @@
   "legendary_monsters:endersent": {
     "element": "ender",
     "level": 5
-  },
-  "legendary_monsters:fatal_mortar": {
-    "element": "ender",
-    "level": 4
   },
   "legendary_monsters:flame_drifter": {
     "element": "fire",
@@ -1057,10 +965,6 @@
   },
   "legendary_monsters:skeloraptor": {
     "element": "ender",
-    "level": 4
-  },
-  "legendary_monsters:spike_bug": {
-    "element": "earth",
     "level": 4
   },
   "legendary_monsters:stratling": {
@@ -1417,10 +1321,6 @@
   },
   "radiation_zone_reborn:giant_rat": {
     "element": "fire",
-    "level": 3
-  },
-  "radiation_zone_reborn:giant_rat_spawn_entity": {
-    "element": "ender",
     "level": 3
   },
   "radiation_zone_reborn:giantrock_golem": {
@@ -1849,10 +1749,6 @@
   },
   "twilightforest:pinch_beetle": {
     "element": "earth",
-    "level": 2
-  },
-  "twilightforest:plateau_boss": {
-    "element": "ender",
     "level": 2
   },
   "twilightforest:quest_ram": {

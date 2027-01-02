@@ -134,22 +134,6 @@
       }
     ]
   },
-  "block_factorys_bosses:kraken_tentacle": {
-    "lines": [],
-    "hit_chance": 0.1,
-    "attributes": [
-      {
-        "attr": "minecraft:generic.attack_damage",
-        "amount": 0.05,
-        "op": "multiply_base"
-      },
-      {
-        "attr": "minecraft:generic.movement_speed",
-        "amount": -0.05,
-        "op": "multiply_total"
-      }
-    ]
-  },
   "block_factorys_bosses:pile_of_bones": {
     "lines": [
       "§a构造体伤害 +8%"

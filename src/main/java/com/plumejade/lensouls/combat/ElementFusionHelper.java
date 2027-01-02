@@ -5,10 +5,10 @@ import com.plumejade.lensouls.damage.ElementDamage;
 import com.plumejade.lensouls.item.DimensionalGunItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,11 +81,14 @@ public final class ElementFusionHelper {
                 || isIronGun(stack)) {
             return WeaponKind.GUN;
         }
-        ItemAttributeModifiers mods = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {
-            if (entry.attribute().is(Attributes.ATTACK_DAMAGE) && entry.modifier().amount() > 0.0) {
-                return WeaponKind.MELEE;
+        final boolean[] hasAttackDamage = {false};
+        stack.forEachModifier(EquipmentSlotGroup.MAINHAND, (attr, mod) -> {
+            if (attr.is(Attributes.ATTACK_DAMAGE) && mod.amount() > 0.0) {
+                hasAttackDamage[0] = true;
             }
+        });
+        if (hasAttackDamage[0]) {
+            return WeaponKind.MELEE;
         }
         return WeaponKind.NONE;
     }

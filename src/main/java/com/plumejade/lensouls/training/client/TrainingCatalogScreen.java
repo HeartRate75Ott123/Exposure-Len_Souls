@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.training.client;
 
+import com.plumejade.lensouls.client.ui.SurveyScreenTransition;
 import com.plumejade.lensouls.client.ui.SurveyUiKit;
 import com.plumejade.lensouls.client.ui.SurveyUiKit.Spring;
 import com.plumejade.lensouls.client.ui.SurveyUiSounds;
@@ -23,8 +24,10 @@ import org.lwjgl.glfw.GLFW;
 @OnlyIn(Dist.CLIENT)
 public class TrainingCatalogScreen extends Screen {
 
-    private static final float OPEN_MS = 200f;
-    private static final float CLOSE_MS = 140f;
+    private static final float OPEN_MS = 230f;
+    private static final float BACKDROP_OPEN_MS = 175f;
+    private static final float CLOSE_MS = 150f;
+    private static final float SWITCH_CLOSE_MS = 105f;
     private static final float STRIP_FADE_MS = 150f;
 
     private static final int PRESS_NONE = -1;
@@ -37,10 +40,14 @@ public class TrainingCatalogScreen extends Screen {
     private int focusedModule = 0;
 
     // 动画状态（帧率无关）
+    private final int incomingSwitchDir;
     private final long openMs;
     private long lastFrameMs;
     private boolean closing = false;
+    private boolean closingForSwitch = false;
+    private int switchOutDir = 1;
     private long closeStartMs = 0L;
+    private Runnable pendingAfterClose = null;
 
     private final float[] cardSweep = new float[8];
     private final Spring[] cardLift = new Spring[8];
@@ -93,9 +100,14 @@ public class TrainingCatalogScreen extends Screen {
         this.cardSweep[this.focusedModule] = 1f;
         this.lastStripModule = this.focusedModule;
         this.prevStripModule = this.focusedModule;
+        this.incomingSwitchDir = SurveyScreenTransition.consumeIncomingDirection();
         this.openMs = Util.getMillis();
         this.lastFrameMs = this.openMs;
-        SurveyUiSounds.playOpen();
+        if (this.incomingSwitchDir != 0) {
+            SurveyUiSounds.playSwitch();
+        } else {
+            SurveyUiSounds.playOpen();
+        }
     }
 
     @Override
@@ -205,18 +217,48 @@ public class TrainingCatalogScreen extends Screen {
     }
 
     private void beginClose() {
+        beginClose(false, 0, null);
+    }
+
+    private void beginClose(boolean forSwitch, int outDir, Runnable afterClose) {
         if (closing) {
-            super.onClose();
+            finishCloseNow(afterClose != null ? afterClose : pendingAfterClose);
             return;
         }
         closing = true;
+        closingForSwitch = forSwitch;
+        switchOutDir = outDir >= 0 ? 1 : -1;
         closeStartMs = Util.getMillis();
-        SurveyUiSounds.playClose();
+        pendingAfterClose = afterClose;
+        if (forSwitch) {
+            SurveyScreenTransition.beginSwitch(switchOutDir);
+        } else {
+            SurveyUiSounds.playClose();
+        }
+    }
+
+    private void finishCloseNow(Runnable after) {
+        closing = false;
+        closingForSwitch = false;
+        pendingAfterClose = null;
+        super.onClose();
+        if (after != null) after.run();
     }
 
     @Override
     public void onClose() {
         beginClose();
+    }
+
+    /** 关闭界面后再执行，用于 O/U/K 等界面入口之间的直接跳转。 */
+    public void closeThen(Runnable afterClose) {
+        beginClose(false, 0, afterClose);
+    }
+
+    /** 跨页面无缝切换：浅雾底板常驻，内容沿方向滑出后衔接新页。 */
+    public void closeForSwitch(int targetPage, Runnable afterClose) {
+        int dir = SurveyScreenTransition.directionBetween(SurveyScreenTransition.PAGE_TRAINING, targetPage);
+        beginClose(true, dir, afterClose);
     }
 
     @Override
@@ -232,19 +274,39 @@ public class TrainingCatalogScreen extends Screen {
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
         lastFrameMs = now;
 
-        float openEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / OPEN_MS));
-        float screenAlpha = openEase;
+        float openT = SurveyUiKit.clamp01((now - openMs) / OPEN_MS);
+        float openEase = SurveyUiKit.easeOutQuart(openT);
+        float backdropAlpha = (incomingSwitchDir != 0)
+                ? 1f
+                : SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / BACKDROP_OPEN_MS));
+        float contentAlpha = openEase;
+        float exitDx = (incomingSwitchDir != 0) ? (1f - openEase) * 18f * incomingSwitchDir : 0f;
+        float exitDy = (incomingSwitchDir == 0) ? (1f - openEase) * 10f : 0f;
+        float exitScale = (incomingSwitchDir == 0) ? (0.98f + 0.02f * openEase) : (0.992f + 0.008f * openEase);
+
         if (closing) {
-            float closeT = SurveyUiKit.clamp01((now - closeStartMs) / CLOSE_MS);
-            screenAlpha = (1f - SurveyUiKit.easeOutCubic(closeT)) * openEase;
+            float dur = closingForSwitch ? SWITCH_CLOSE_MS : CLOSE_MS;
+            float closeT = SurveyUiKit.clamp01((now - closeStartMs) / dur);
+            float closeEase = SurveyUiKit.easeOutCubic(closeT);
             if (closeT >= 1f) {
-                super.onClose();
+                finishCloseNow(pendingAfterClose);
                 return;
+            }
+            if (closingForSwitch) {
+                backdropAlpha = 1f;
+                contentAlpha *= (1f - closeEase);
+                exitDx += -14f * switchOutDir * closeEase;
+                exitScale *= (1f - 0.008f * closeEase);
+            } else {
+                backdropAlpha *= (1f - closeEase);
+                contentAlpha *= (float) Math.pow(1f - closeEase, 1.35);
+                exitDy += 9f * closeEase;
+                exitScale *= (1f - 0.015f * closeEase);
             }
         }
 
-        // 纯色浅雾底平滑淡入
-        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
+        // 纯色浅雾底平滑淡入（跨页切换时常驻不闪 3D 世界）
+        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, backdropAlpha));
 
         // 悬停卡片或节点实时更新焦点
         if (!closing) {
@@ -287,35 +349,44 @@ public class TrainingCatalogScreen extends Screen {
         backPress.step(dt);
         closePress.step(dt);
 
-        // 顶部标题与完成度
-        float topOffset = (1f - openEase) * 6f;
-        float finalScreenAlpha = screenAlpha;
-        SurveyUiKit.withTranslate(g, 0f, topOffset, () -> {
-            SurveyUiKit.drawScaledStringAlpha(g, this.font, this.title, contentX, headerY, 1.3f,
-                    SurveyUiKit.withAlpha(SurveyUiKit.INK, finalScreenAlpha));
-            String countText = completedCount() + " / 8";
-            SurveyUiKit.drawScaledStringAlpha(g, this.font, countText,
-                    contentX + contentW - Math.round(this.font.width(countText) * 1.1f),
-                    headerY + 2, 1.1f, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, finalScreenAlpha));
-        });
+        float finalContentAlpha = contentAlpha;
+        float finalExitDx = exitDx;
+        float finalExitDy = exitDy;
+        float finalExitScale = exitScale;
+        float screenCx = view.width * 0.5f;
+        float screenCy = view.height * 0.5f;
 
-        // 醒目 8 节点步进条（含共享滑移群青游标 + 翠绿轨展开）
-        renderStepper(g, now, screenAlpha);
+        SurveyUiKit.withTranslate(g, finalExitDx, finalExitDy, () ->
+                SurveyUiKit.withScaleAround(g, screenCx, screenCy, finalExitScale, () -> {
+                    // 顶部标题与完成度
+                    float topOffset = (incomingSwitchDir == 0 ? (1f - openEase) * 6f : 0f);
+                    SurveyUiKit.withTranslate(g, 0f, topOffset, () -> {
+                        SurveyUiKit.drawScaledStringAlpha(g, this.font, this.title, contentX, headerY, 1.3f,
+                                SurveyUiKit.withAlpha(SurveyUiKit.INK, finalContentAlpha));
+                        String countText = completedCount() + " / 8";
+                        SurveyUiKit.drawScaledStringAlpha(g, this.font, countText,
+                                contentX + contentW - Math.round(this.font.width(countText) * 1.1f),
+                                headerY + 2, 1.1f, SurveyUiKit.withAlpha(SurveyUiKit.COBALT, finalContentAlpha));
+                    });
 
-        // 2x4 极简切角关卡片（错峰落位 + 左→右群青扫色 + 微抬与按压回弹）
-        for (TrainingModule m : TrainingModule.values()) {
-            int i = m.index;
-            float cardT = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - i * 22f) / 210f));
-            float dy = (1f - cardT) * 8f + cardLift[i].displayValue();
-            float cardAlpha = screenAlpha * cardT;
-            renderModuleCard(g, m, cardX(i), cardY(i), dy, cardAlpha, cardSweep[i], cardPress[i].value());
-        }
+                    // 醒目 8 节点步进条（含共享滑移群青游标 + 翠绿轨展开）
+                    renderStepper(g, now, finalContentAlpha);
 
-        // 底部单行焦点详情（双向交叉淡入）
-        renderFocusStrip(g, now, screenAlpha);
+                    // 2x4 极简切角关卡片（错峰落位 + 左→右群青扫色 + 微抬与按压回弹）
+                    for (TrainingModule m : TrainingModule.values()) {
+                        int i = m.index;
+                        float cardT = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - i * 22f) / 210f));
+                        float dy = (incomingSwitchDir == 0 ? (1f - cardT) * 8f : 0f) + cardLift[i].displayValue();
+                        float cardAlpha = finalContentAlpha * cardT;
+                        renderModuleCard(g, m, cardX(i), cardY(i), dy, cardAlpha, cardSweep[i], cardPress[i].value());
+                    }
 
-        // 页脚
-        renderFooter(g, screenAlpha);
+                    // 底部单行焦点详情（双向交叉淡入）
+                    renderFocusStrip(g, now, finalContentAlpha);
+
+                    // 页脚
+                    renderFooter(g, finalContentAlpha);
+                }));
     }
 
     private void renderStepper(GuiGraphics g, long now, float alpha) {
@@ -498,6 +569,7 @@ public class TrainingCatalogScreen extends Screen {
     @Override
     public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
         if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        if (closing) return true;
         SurveyUiKit.UiViewport view = ensureViewport();
         double mouseX = view.toVirtualX(rawMouseX);
         double mouseY = view.toVirtualY(rawMouseY);

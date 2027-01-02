@@ -393,7 +393,6 @@ public class PhotographEffectRegistry {
         add("block_factorys_bosses:dragon_guard_sword");
         add("block_factorys_bosses:flaming_skeleton_guard_fireball","§a赋予 火焰免疫 效果", "§c你受到的 冰冻 伤害 +12%");
         add("block_factorys_bosses:flaming_skeleton_guard_sword","§a赋予 火焰免疫 效果", "§c你受到的 冰冻 伤害 +12%");
-        add("block_factorys_bosses:kraken_tentacle");
         add("block_factorys_bosses:pile_of_bones", "", "");
         add("block_factorys_bosses:pirate_captain");
         add("block_factorys_bosses:pirate_rook");

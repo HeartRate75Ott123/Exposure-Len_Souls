@@ -110,6 +110,8 @@ public class LenSoulsClient {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.vfx.CombatHandAnimator.class);
         // 屏幕抖动（削韧反馈）：抖相机角度，走 ViewportEvent.ComputeCameraAngles
         NeoForge.EVENT_BUS.addListener(com.plumejade.lensouls.client.fx.CameraShake::onComputeCameraAngles);
+        // 白雾测绘全屏界面（图鉴 / 出身 / 教学 / 补给）无缝底板承接
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.ui.SurveyScreenTransition.class);
         // 断线清理客户端特效缓存
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> {
             com.plumejade.lensouls.client.fx.ScreenFxManager.clear();
@@ -157,11 +159,13 @@ public class LenSoulsClient {
             com.plumejade.lensouls.key.KeyBindings.resetTransientInputs();
             com.plumejade.lensouls.training.client.TrainingHudOverlay.clear();
             com.plumejade.lensouls.negative.client.NegativeClientEvents.reset();
+            com.plumejade.lensouls.client.ui.SurveyScreenTransition.reset();
         });
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.SanBarOverlay.class);
         // 特化版实体信息显示区 HUD（方案 A：折角战术玻璃 + 液态血条 + 4 元素着色器 + 两栏药水滚动）
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.client.hud.EntityInfoHudOverlay.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.ronin.client.RoninClientHud.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.xuyushi.XuYuShiScreenOverlay.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.client.TrainingArenaRenderer.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.training.client.TrainingHudOverlay.class);
         // 汇流来世（Confluence）客户端 HUD 精简层：仅在检测到 confluence 时注册

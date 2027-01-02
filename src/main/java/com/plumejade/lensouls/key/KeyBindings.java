@@ -7,10 +7,13 @@ import com.plumejade.lensouls.ability.gui.AbilityRadialScreen;
 import com.plumejade.lensouls.ability.handler.CameraInputHandler;
 import com.plumejade.lensouls.client.ClientBarrageState;
 import com.plumejade.lensouls.client.ClientTamedPhotoSubject;
+import com.plumejade.lensouls.client.photogallery.PhotoGalleryScreen;
+import com.plumejade.lensouls.combat.origin.client.OriginSelectScreen;
 import com.plumejade.lensouls.component.ModDataComponents;
 import com.plumejade.lensouls.gui.ModMenus;
 import com.plumejade.lensouls.gui.SoulSelectOverlay;
 import com.plumejade.lensouls.item.ConverterItem;
+import com.plumejade.lensouls.training.client.TrainingCatalogScreen;
 import com.plumejade.lensouls.network.BarrageTogglePacket;
 import com.plumejade.lensouls.network.ConverterMenuActivatePacket;
 import com.plumejade.lensouls.network.ConverterMenuRequestPacket;
@@ -19,6 +22,8 @@ import com.plumejade.lensouls.network.ConverterTriggerPacket;
 import com.plumejade.lensouls.network.PhotoOpenPacket;
 import com.plumejade.lensouls.network.TamedPhotoSubjectTogglePacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -396,12 +401,92 @@ public class KeyBindings {
         return mc.screen != null && !(mc.screen instanceof SoulSelectOverlay);
     }
 
+    private static boolean isTextInputFocused(Screen screen) {
+        return screen != null
+                && screen.getFocused() instanceof EditBox editBox
+                && editBox.canConsumeInput();
+    }
+
+    /**
+     * 蓝雾测绘的三个入口（O 图鉴 / U 职业 / K 教学）：再次按当前键关闭，按另一个键直接跳转。
+     * 搜索框聚焦时不抢键，避免输入 O/U/K 被当成界面快捷键。
+     */
+    private static boolean handleSurveyScreenHotkey(Minecraft mc, InputEvent.Key event) {
+        if (event.getAction() != GLFW.GLFW_PRESS) return false;
+        Screen current = mc.screen;
+        if (!(current instanceof PhotoGalleryScreen)
+                && !(current instanceof OriginSelectScreen)
+                && !(current instanceof TrainingCatalogScreen)) {
+            return false;
+        }
+        if (isTextInputFocused(current)) return false;
+
+        boolean photo = isKeyMatch(PHOTO_GALLERY_KEY.get(), event);
+        boolean origin = isKeyMatch(ORIGIN_SELECT_KEY.get(), event);
+        boolean training = isKeyMatch(TRAINING_CATALOG_KEY.get(), event);
+        if (!photo && !origin && !training) return false;
+
+        // 这三个键的 KeyMapping click 不能留到界面关闭后再触发，否则会二次开屏。
+        while (PHOTO_GALLERY_KEY.get().consumeClick()) {}
+        while (ORIGIN_SELECT_KEY.get().consumeClick()) {}
+        while (TRAINING_CATALOG_KEY.get().consumeClick()) {}
+
+        if (current instanceof PhotoGalleryScreen gallery) {
+            if (photo) {
+                gallery.onClose();
+            } else if (origin) {
+                gallery.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_ORIGIN,
+                        () -> PacketDistributor.sendToServer(
+                                new com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket()));
+            } else {
+                gallery.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_TRAINING,
+                        () -> PacketDistributor.sendToServer(
+                                new com.plumejade.lensouls.training.TrainingActionPacket(
+                                        com.plumejade.lensouls.training.TrainingActionPacket.ACTION_OPEN_CATALOG, 0)));
+            }
+            return true;
+        }
+
+        if (current instanceof TrainingCatalogScreen trainingScreen) {
+            if (training) {
+                trainingScreen.onClose();
+            } else if (origin) {
+                trainingScreen.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_ORIGIN,
+                        () -> PacketDistributor.sendToServer(
+                                new com.plumejade.lensouls.combat.origin.OriginOpenRequestPacket()));
+            } else {
+                trainingScreen.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_GALLERY,
+                        () -> PacketDistributor.sendToServer(
+                                com.plumejade.lensouls.network.PhotoGalleryActionPacket.openGallery()));
+            }
+            return true;
+        }
+
+        OriginSelectScreen originScreen = (OriginSelectScreen) current;
+        if (origin) {
+            originScreen.onClose();
+        } else if (photo) {
+            originScreen.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_GALLERY,
+                    () -> PacketDistributor.sendToServer(
+                            com.plumejade.lensouls.network.PhotoGalleryActionPacket.openGallery()));
+        } else {
+            originScreen.closeForSwitch(com.plumejade.lensouls.client.ui.SurveyScreenTransition.PAGE_TRAINING,
+                    () -> PacketDistributor.sendToServer(
+                            new com.plumejade.lensouls.training.TrainingActionPacket(
+                                    com.plumejade.lensouls.training.TrainingActionPacket.ACTION_OPEN_CATALOG, 0)));
+        }
+        return true;
+    }
+
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void onKeyInput(InputEvent.Key event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
-        if (PHOTO_GUI_KEY.get().consumeClick()) {
+        if (handleSurveyScreenHotkey(mc, event)) return;
+        boolean textInputFocused = isTextInputFocused(mc.screen);
+
+        if (!textInputFocused && PHOTO_GUI_KEY.get().consumeClick()) {
             PacketDistributor.sendToServer(new PhotoOpenPacket());
         }
 
@@ -421,20 +506,20 @@ public class KeyBindings {
         }
 
         // 诅咒页面（默认句号键）：与点「羽毛装配」分页同一套——服务端开屏，客户端复原光标
-        if (CURSE_PAGE_KEY.get().consumeClick()) {
+        if (!textInputFocused && CURSE_PAGE_KEY.get().consumeClick()) {
             com.plumejade.lensouls.client.feather.CursorKeeper.remember();
             PacketDistributor.sendToServer(new com.plumejade.lensouls.network.FeatherOpenPacket());
         }
 
         // 弹幕开关（B 键）：本地乐观翻转保证提示即时，再上报服务端翻转权威状态
-        if (BARRAGE_KEY.get().consumeClick()) {
+        if (!textInputFocused && BARRAGE_KEY.get().consumeClick()) {
             boolean nowOn = ClientBarrageState.toggle();
             PacketDistributor.sendToServer(new BarrageTogglePacket());
             mc.player.displayClientMessage(barrageStatusMessage(nowOn), true);
         }
 
         // 拍摄主体开关（[ 键）：同上一套做法——本地乐观翻转，服务端权威裁决
-        if (TAMED_SUBJECT_KEY.get().consumeClick()) {
+        if (!textInputFocused && TAMED_SUBJECT_KEY.get().consumeClick()) {
             boolean nowIncluded = ClientTamedPhotoSubject.toggle();
             PacketDistributor.sendToServer(new TamedPhotoSubjectTogglePacket());
             mc.player.displayClientMessage(tamedSubjectStatusMessage(nowIncluded), true);

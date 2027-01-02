@@ -2,6 +2,7 @@ package com.plumejade.lensouls.combat.origin.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.plumejade.lensouls.LenSouls;
+import com.plumejade.lensouls.client.ui.SurveyScreenTransition;
 import com.plumejade.lensouls.client.ui.SurveyUiKit;
 import com.plumejade.lensouls.client.ui.SurveyUiKit.Spring;
 import com.plumejade.lensouls.client.ui.SurveyUiSounds;
@@ -11,6 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -18,6 +20,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL30;
 
 /**
  * 浪人 / 机兵轻出身选择界面（白雾测绘风：错峰入场、弹簧抬升按压、定向交叉淡入、追踪悬停条、微音效）。
@@ -30,9 +35,14 @@ public class OriginSelectScreen extends Screen {
     private static final ResourceLocation MECHA_EMBLEM =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "textures/gui/origin_mecha.png");
 
-    private static final float OPEN_MS = 210f;
-    private static final float CLOSE_MS = 130f;
+    private static final float OPEN_MS = 230f;
+    private static final float BACKDROP_OPEN_MS = 175f;
+    private static final float CLOSE_MS = 150f;
+    private static final float SWITCH_CLOSE_MS = 105f;
     private static final float DETAIL_FADE_MS = 155f;
+
+    private static int roninMipmapGlId = -1;
+    private static int mechaMipmapGlId = -1;
 
     private static final int PRESS_NONE = 0;
     private static final int PRESS_RONIN = 1;
@@ -44,9 +54,12 @@ public class OriginSelectScreen extends Screen {
     private PlayerOrigin prevSelected;
 
     // 动效状态
+    private final int incomingSwitchDir;
     private final long openMs;
     private long lastFrameMs;
     private boolean closing = false;
+    private boolean closingForSwitch = false;
+    private int switchOutDir = 1;
     private long closeStartMs = 0L;
     private Runnable pendingAfterClose = null;
 
@@ -95,10 +108,15 @@ public class OriginSelectScreen extends Screen {
         this.mechaSel = Spring.snappy(r ? 0f : 1f);
         this.roninLift = Spring.smooth(r ? -3f : 0f);
         this.mechaLift = Spring.smooth(r ? 0f : -3f);
+        this.incomingSwitchDir = SurveyScreenTransition.consumeIncomingDirection();
         this.openMs = Util.getMillis();
         this.lastFrameMs = this.openMs;
         this.detailChangeMs = this.openMs;
-        SurveyUiSounds.playOpen();
+        if (this.incomingSwitchDir != 0) {
+            SurveyUiSounds.playSwitch();
+        } else {
+            SurveyUiSounds.playOpen();
+        }
     }
 
     @Override
@@ -169,29 +187,45 @@ public class OriginSelectScreen extends Screen {
         SurveyUiSounds.playSwitch();
     }
 
-    private void beginClose(Runnable afterClose, boolean confirmed) {
+    private void beginClose(boolean forSwitch, int outDir, Runnable afterClose, boolean confirmed) {
         if (closing) {
             finishCloseNow(afterClose != null ? afterClose : pendingAfterClose);
             return;
         }
         closing = true;
+        closingForSwitch = forSwitch;
+        switchOutDir = outDir >= 0 ? 1 : -1;
         closeStartMs = Util.getMillis();
         pendingAfterClose = afterClose;
-        if (!confirmed) {
+        if (forSwitch) {
+            SurveyScreenTransition.beginSwitch(switchOutDir);
+        } else if (!confirmed) {
             SurveyUiSounds.playClose();
         }
     }
 
     private void finishCloseNow(Runnable after) {
         closing = false;
+        closingForSwitch = false;
         pendingAfterClose = null;
-        if (after != null) after.run();
         super.onClose();
+        if (after != null) after.run();
     }
 
     @Override
     public void onClose() {
-        beginClose(null, false);
+        beginClose(false, 0, null, false);
+    }
+
+    /** 关闭界面后再执行，用于 O/U/K 等界面入口之间的直接跳转。 */
+    public void closeThen(Runnable afterClose) {
+        beginClose(false, 0, afterClose, false);
+    }
+
+    /** 跨页面无缝切换：浅雾底板常驻，内容沿方向滑出后衔接新页。 */
+    public void closeForSwitch(int targetPage, Runnable afterClose) {
+        int dir = SurveyScreenTransition.directionBetween(SurveyScreenTransition.PAGE_ORIGIN, targetPage);
+        beginClose(true, dir, afterClose, false);
     }
 
     @Override
@@ -207,19 +241,39 @@ public class OriginSelectScreen extends Screen {
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameMs) / 1000f));
         lastFrameMs = now;
 
-        float openEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / OPEN_MS));
-        float screenAlpha = openEase;
+        float openT = SurveyUiKit.clamp01((now - openMs) / OPEN_MS);
+        float openEase = SurveyUiKit.easeOutQuart(openT);
+        float backdropAlpha = (incomingSwitchDir != 0)
+                ? 1f
+                : SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / BACKDROP_OPEN_MS));
+        float contentAlpha = openEase;
+        float exitDx = (incomingSwitchDir != 0) ? (1f - openEase) * 18f * incomingSwitchDir : 0f;
+        float exitDy = (incomingSwitchDir == 0) ? (1f - openEase) * 10f : 0f;
+        float exitScale = (incomingSwitchDir == 0) ? (0.98f + 0.02f * openEase) : (0.992f + 0.008f * openEase);
+
         if (closing) {
-            float closeT = SurveyUiKit.clamp01((now - closeStartMs) / CLOSE_MS);
-            screenAlpha = (1f - SurveyUiKit.easeOutCubic(closeT)) * openEase;
+            float dur = closingForSwitch ? SWITCH_CLOSE_MS : CLOSE_MS;
+            float closeT = SurveyUiKit.clamp01((now - closeStartMs) / dur);
+            float closeEase = SurveyUiKit.easeOutCubic(closeT);
             if (closeT >= 1f) {
                 finishCloseNow(pendingAfterClose);
                 return;
             }
+            if (closingForSwitch) {
+                backdropAlpha = 1f;
+                contentAlpha *= (1f - closeEase);
+                exitDx += -14f * switchOutDir * closeEase;
+                exitScale *= (1f - 0.008f * closeEase);
+            } else {
+                backdropAlpha *= (1f - closeEase);
+                contentAlpha *= (float) Math.pow(1f - closeEase, 1.35);
+                exitDy += 9f * closeEase;
+                exitScale *= (1f - 0.016f * closeEase);
+            }
         }
 
-        // 浅雾平涂底平滑淡入
-        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, screenAlpha));
+        // 浅雾平涂底平滑淡入（跨页切换时常驻不闪 3D 世界）
+        g.fill(0, 0, view.width, view.height, SurveyUiKit.withAlpha(SurveyUiKit.MIST_BG, backdropAlpha));
 
         // 悬停探测与音效触发
         boolean hovRonin = !closing && SurveyUiKit.isOver(mouseX, mouseY, roninX, cardY, cardW, cardH);
@@ -258,38 +312,51 @@ public class OriginSelectScreen extends Screen {
         backHover = SurveyUiKit.approach(backHover, hovBack ? 1f : 0f, 15f, dt);
         detailAnim = Math.min(1f, detailAnim + (dt * 1000f) / DETAIL_FADE_MS);
 
-        // 顶部主标题（轻落位）
-        float finalScreenAlpha = screenAlpha;
-        float titleEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / 190f));
-        SurveyUiKit.withTranslate(g, 0f, (1f - titleEase) * 6f, () ->
-                SurveyUiKit.drawScaledStringAlpha(g, this.font, this.title, roninX, headerY, 1.35f,
-                        SurveyUiKit.withAlpha(SurveyUiKit.INK, finalScreenAlpha * titleEase)));
+        float finalContentAlpha = contentAlpha;
+        float finalExitDx = exitDx;
+        float finalExitDy = exitDy;
+        float finalExitScale = exitScale;
+        float screenCx = view.width * 0.5f;
+        float screenCy = view.height * 0.5f;
 
-        // 左侧双徽章面板（错峰 35ms + 弹簧微抬与按压回弹）
-        float rOpen = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - 20f) / 220f));
-        float mOpen = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - 55f) / 220f));
-        renderOriginCard(g, PlayerOrigin.RONIN, roninX, "01",
-                Component.translatable("origin.lensouls.ronin"),
-                roninSel.value(), roninHover, roninLift.displayValue() + (1f - rOpen) * 8f,
-                roninPress.value(), 0.985f + 0.015f * rOpen, screenAlpha * rOpen);
-        renderOriginCard(g, PlayerOrigin.MECHA, mechaX, "02",
-                Component.translatable("origin.lensouls.mecha"),
-                mechaSel.value(), mechaHover, mechaLift.displayValue() + (1f - mOpen) * 8f,
-                mechaPress.value(), 0.985f + 0.015f * mOpen, screenAlpha * mOpen);
+        SurveyUiKit.withTranslate(g, finalExitDx, finalExitDy, () ->
+                SurveyUiKit.withScaleAround(g, screenCx, screenCy, finalExitScale, () -> {
+                    // 顶部主标题（轻落位）
+                    float titleEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs) / 190f));
+                    SurveyUiKit.withTranslate(g, 0f, (incomingSwitchDir == 0 ? (1f - titleEase) * 6f : 0f), () ->
+                            SurveyUiKit.drawScaledStringAlpha(g, this.font, this.title, roninX, headerY, 1.35f,
+                                    SurveyUiKit.withAlpha(SurveyUiKit.INK, finalContentAlpha * titleEase)));
 
-        // 中部竖分割线（自上而下生长）
-        float sepEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 40f) / 220f));
-        int sepEndY = cardY + Math.round(cardH * sepEase);
-        SurveyUiKit.vLine(g, sepX, cardY, sepEndY, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, screenAlpha));
+                    // 左侧双徽章面板（错峰 35ms + 弹簧微抬与按压回弹）
+                    float rOpen = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - 20f) / 220f));
+                    float mOpen = SurveyUiKit.easeOutQuart(SurveyUiKit.clamp01((now - openMs - 55f) / 220f));
+                    float rDy = roninLift.displayValue() + (incomingSwitchDir == 0 ? (1f - rOpen) * 10f : 0f);
+                    float mDy = mechaLift.displayValue() + (incomingSwitchDir == 0 ? (1f - mOpen) * 10f : 0f);
+                    renderOriginCard(g, PlayerOrigin.RONIN, roninX, "01",
+                            Component.translatable("origin.lensouls.ronin"),
+                            roninSel.value(), roninHover, rDy,
+                            roninPress.value(), 0.985f + 0.015f * rOpen, finalContentAlpha * rOpen);
+                    renderOriginCard(g, PlayerOrigin.MECHA, mechaX, "02",
+                            Component.translatable("origin.lensouls.mecha"),
+                            mechaSel.value(), mechaHover, mDy,
+                            mechaPress.value(), 0.985f + 0.015f * mOpen, finalContentAlpha * mOpen);
 
-        // 右侧无框高对比详情栏（定向交叉淡入 + 悬停追踪条）
-        float detailOpen = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 70f) / 220f));
-        renderDetail(g, now, dt, mouseX, mouseY, screenAlpha * detailOpen);
+                    // 中部竖分割线（自上而下生长）
+                    float sepEase = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 40f) / 220f));
+                    int sepEndY = cardY + Math.round(cardH * sepEase);
+                    SurveyUiKit.vLine(g, sepX, cardY, sepEndY, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, finalContentAlpha));
 
-        // 页脚返回锚点
-        SurveyUiKit.drawBackAnchorAnimated(g, this.font, backX, footerY, footerH,
-                Component.translatable("button.lensouls.origin.skip"),
-                backHover, backPress.value(), screenAlpha, true);
+                    // 右侧无框高对比详情栏（定向交叉淡入 + 悬停追踪条）
+                    float detailOpen = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 70f) / 220f));
+                    float detailShift = (incomingSwitchDir == 0) ? (1f - detailOpen) * 6f : (1f - detailOpen) * 8f * incomingSwitchDir;
+                    SurveyUiKit.withTranslate(g, detailShift, 0f, () ->
+                            renderDetail(g, now, dt, mouseX, mouseY, finalContentAlpha * detailOpen));
+
+                    // 页脚返回锚点
+                    SurveyUiKit.drawBackAnchorAnimated(g, this.font, backX, footerY, footerH,
+                            Component.translatable("button.lensouls.origin.skip"),
+                            backHover, backPress.value(), finalContentAlpha, true);
+                }));
     }
 
     private void renderOriginCard(GuiGraphics g, PlayerOrigin origin, int x, String num, Component name,
@@ -349,15 +416,44 @@ public class OriginSelectScreen extends Screen {
                 }));
     }
 
+    private static void ensureSmoothMipmap(ResourceLocation tex, boolean isRonin) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        AbstractTexture texture = mc.getTextureManager().getTexture(tex);
+        if (texture == null) return;
+        int glId = texture.getId();
+        if (glId <= 0) return;
+        if (isRonin && roninMipmapGlId == glId) return;
+        if (!isRonin && mechaMipmapGlId == glId) return;
+
+        RenderSystem.bindTexture(glId);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+
+        if (isRonin) {
+            roninMipmapGlId = glId;
+        } else {
+            mechaMipmapGlId = glId;
+        }
+    }
+
     private void drawEmblem(GuiGraphics g, PlayerOrigin origin, int x, int y, int areaW, int areaH,
                             float scale, float alpha) {
         if (alpha <= 0.02f) return;
-        ResourceLocation tex = (origin == PlayerOrigin.RONIN) ? RONIN_EMBLEM : MECHA_EMBLEM;
+        boolean isRonin = (origin == PlayerOrigin.RONIN);
+        ResourceLocation tex = isRonin ? RONIN_EMBLEM : MECHA_EMBLEM;
         int size = Math.max(48, Math.min(areaW - 20, areaH - 16));
         int ex = x + (areaW - size) / 2;
         int ey = y + (areaH - size) / 2;
         SurveyUiKit.withScaleAround(g, ex + size * 0.5f, ey + size * 0.5f, scale, () -> {
+            // blit 走立即绘制，先把 fillChamfer 的 gui 批次提交；否则卡底会盖住纹章。
+            g.flush();
+            ensureSmoothMipmap(tex, isRonin);
             RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
             g.blit(tex, ex, ey, size, size, 0, 0, 256, 256, 256, 256);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -509,18 +605,19 @@ public class OriginSelectScreen extends Screen {
     private void confirm() {
         SurveyUiSounds.playConfirm();
         PacketDistributor.sendToServer(new OriginSelectPacket(selected.id()));
-        beginClose(null, true);
+        beginClose(false, 0, null, true);
     }
 
     @Override
     public boolean mouseClicked(double rawMouseX, double rawMouseY, int button) {
         if (button != 0) return super.mouseClicked(rawMouseX, rawMouseY, button);
+        if (closing) return true;
         SurveyUiKit.UiViewport view = ensureViewport();
         double mouseX = view.toVirtualX(rawMouseX);
         double mouseY = view.toVirtualY(rawMouseY);
         if (SurveyUiKit.isOver(mouseX, mouseY, backX, footerY, backW, footerH)) {
             pressedControl = PRESS_BACK;
-            beginClose(null, false);
+            beginClose(false, 0, null, false);
             return true;
         }
         if (SurveyUiKit.isOver(mouseX, mouseY, roninX, cardY, cardW, cardH)) {
@@ -553,7 +650,7 @@ public class OriginSelectScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            beginClose(null, false);
+            beginClose(false, 0, null, false);
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {

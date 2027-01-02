@@ -107,13 +107,23 @@ public final class CombatHandAnimator {
                 impact(Math.max(now,startMs+(swift ? 55 : 74)),perfect ? 2.45f : 0.85f,
                         perfect ? 205 : swift ? 105 : 90,swift ? -0.64f : 0.39f);
             }
-            case CombatArtsFxPacket.KIND_XYS_HIT -> impact(now,0.83f,125,0.32f);
+            case CombatArtsFxPacket.KIND_XYS_HIT -> {
+                if (Math.round(p.extra()) == CombatArtsFxPacket.XYS_HIT_BOW) {
+                    impact(now, -1.08f, 118, 0.12f);
+                } else {
+                    int seg = Math.max(1, Math.min(3, Math.round(p.scale())));
+                    impact(now, 1.02f + 0.16f * seg, 130 + 12 * seg, (seg % 2 == 0 ? -0.44f : 0.44f));
+                }
+            }
             case CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT -> impact(now,-0.54f,98,-0.24f);
             case CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE -> {
                 if (p.extra() > 0) impact(now,1.1f,135,0.31f);
             }
             case CombatArtsFxPacket.KIND_XYS_RED_MELEE_WAVE -> trigger(p.kind(), 0.28f, false, now);
-            case CombatArtsFxPacket.KIND_XYS_RED_BOW_BEAM -> trigger(p.kind(), 0.24f, false, now);
+            case CombatArtsFxPacket.KIND_XYS_RED_BOW_BEAM -> {
+                impact(now, -0.78f, 95, 0.08f);
+                trigger(p.kind(), 0.24f, false, now);
+            }
             case CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH -> trigger(p.kind(), 0.22f, false, now);
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE -> trigger(p.kind(), Math.max(0.30f, p.scale()), false, now);
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {

@@ -23,24 +23,6 @@
   "artifacts:mimic": {
     "ender": 0.4
   },
-  "block_factorys_bosses:anchor": {
-    "water": 0.4
-  },
-  "block_factorys_bosses:big_cage": {
-    "fire": 0.4
-  },
-  "block_factorys_bosses:big_cage_skelly": {
-    "fire": 0.4
-  },
-  "block_factorys_bosses:cage": {
-    "earth": 0.4
-  },
-  "block_factorys_bosses:cage_skelly": {
-    "ender": 0.4
-  },
-  "block_factorys_bosses:crate_pile": {
-    "water": 0.4
-  },
   "block_factorys_bosses:crossbow_pirate": {
     "earth": 0.4
   },
@@ -164,17 +146,11 @@
   "cataclysm:modern_remnant": {
     "ender": 0.4
   },
-  "cataclysm:nameless_sorcerer": {
-    "water": 0.4
-  },
   "cataclysm:netherite_ministrosity": {
     "water": 0.5
   },
   "cataclysm:netherite_monstrosity": {
     "water": 0.5
-  },
-  "cataclysm:octohost": {
-    "fire": 0.4
   },
   "cataclysm:onyx": {
     "water": 0.4
@@ -209,9 +185,6 @@
   "cataclysm:wadjet": {
     "water": 0.4
   },
-  "confluence:angry_bones": {
-    "earth": 0.45
-  },
   "confluence:blood_crawler": {
     "earth": 0.4
   },
@@ -230,13 +203,7 @@
   "confluence:bone_serpent": {
     "earth": 0.45
   },
-  "confluence:boss_worm_segment": {
-    "earth": 0.45
-  },
   "confluence:bouncy_slime": {
-    "earth": 0.45
-  },
-  "confluence:brain_fake": {
     "earth": 0.45
   },
   "confluence:brain_of_cthulhu": {
@@ -262,9 +229,6 @@
   },
   "confluence:crimson_mimic": {
     "fire": 0.4
-  },
-  "confluence:crown_of_king_slime_model": {
-    "earth": 0.45
   },
   "confluence:crystal_slime": {
     "earth": 0.45
@@ -362,7 +326,7 @@
   "confluence:hornet": {
     "earth": 0.45
   },
-  "confluence:hungry": {
+  "confluence:the_hungry": {
     "ender": 0.4
   },
   "confluence:illuminant_bat": {
@@ -410,12 +374,6 @@
   "confluence:plantera": {
     "fire": 0.5
   },
-  "confluence:plantera_hook": {
-    "water": 0.4
-  },
-  "confluence:plantera_tentacle": {
-    "ender": 0.4
-  },
   "confluence:prismatic_lacewing": {
     "fire": 0.4
   },
@@ -440,23 +398,11 @@
   "confluence:sharkron": {
     "earth": 0.45
   },
-  "confluence:skeleton_commando": {
-    "fire": 0.45
-  },
-  "confluence:skeleton_sniper": {
-    "earth": 0.45
-  },
   "confluence:skeletron": {
     "earth": 0.5
   },
-  "confluence:skeletron_hand": {
-    "water": 0.4
-  },
   "confluence:skeletron_prime": {
     "water": 0.5
-  },
-  "confluence:skeletron_prime_arm": {
-    "fire": 0.4
   },
   "confluence:slimer": {
     "earth": 0.45
@@ -475,9 +421,6 @@
   },
   "confluence:spore_zombie": {
     "ender": 0.4
-  },
-  "confluence:tactical_skeleton": {
-    "earth": 0.45
   },
   "confluence:tainted_ghoul": {
     "water": 0.4
@@ -647,9 +590,6 @@
   "eternal_starlight:shimmer_lacewing": {
     "ender": 0.45
   },
-  "eternal_starlight:solar_creeper": {
-    "water": 0.5
-  },
   "eternal_starlight:starfire_bird": {
     "water": 0.5
   },
@@ -692,12 +632,6 @@
   "fdbosses:malkuth": {
     "fire": 0.4
   },
-  "fdbosses:malkuth_fire_warrior": {
-    "water": 0.5
-  },
-  "fdbosses:malkuth_ice_warrior": {
-    "earth": 0.45
-  },
   "harsh_encounters:deviser": {
     "earth": 0.55
   },
@@ -739,9 +673,6 @@
   },
   "legendary_monsters:endersent": {
     "ender": 0.45
-  },
-  "legendary_monsters:fatal_mortar": {
-    "water": 0.4
   },
   "legendary_monsters:flame_drifter": {
     "water": 0.5
@@ -793,9 +724,6 @@
   },
   "legendary_monsters:skeloraptor": {
     "water": 0.4
-  },
-  "legendary_monsters:spike_bug": {
-    "earth": 0.45
   },
   "legendary_monsters:stratling": {
     "fire": 0.4
@@ -1063,9 +991,6 @@
   },
   "radiation_zone_reborn:giant_rat": {
     "earth": 0.4
-  },
-  "radiation_zone_reborn:giant_rat_spawn_entity": {
-    "water": 0.4
   },
   "radiation_zone_reborn:giantrock_golem": {
     "fire": 0.45
@@ -1387,9 +1312,6 @@
   },
   "twilightforest:pinch_beetle": {
     "earth": 0.45
-  },
-  "twilightforest:plateau_boss": {
-    "water": 0.4
   },
   "twilightforest:quest_ram": {
     "fire": 0.4

@@ -1,15 +1,21 @@
 package com.plumejade.lensouls.combat.vfx;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.plumejade.lensouls.combat.xuyushi.XuYuShiShaders;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Camera-relative curved strips. Batch consecutive strips and crystals between blade draws. */
+/**
+ * 专职双频滚动风噪连续拖尾丝带批处理绘制器（绑定 combat_flow 着色器）。
+ * 仅用于疾行风带、突进残带、剑气尾丝、飞弹尾迹与切槽单弧残影。
+ */
 final class CombatFlow {
-    static final int THREAD = 0, SILK = 1, EDGE = 2, CRYSTAL = 3;
-    private static final Vec3 UP = new Vec3(0,1,0);
     private final Vec3 eye;
     private final Matrix4f pose;
     private BufferBuilder buffer;
@@ -22,125 +28,116 @@ final class CombatFlow {
     void finish(float time) {
         if (buffer == null) return;
         var shader = XuYuShiShaders.flow();
-        RenderSystem.setShader(() -> shader);
-        shader.safeGetUniform("FlowTime").set(time);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        MeshData mesh = buffer.build();
         buffer = null;
+        if (mesh == null) return;
+        if (shader == null) {
+            mesh.close();
+            return;
+        }
+        RenderSystem.setShader(() -> shader);
+        var uTime = shader.getUniform("FlowTime");
+        if (uTime != null) uTime.set(time);
+        BufferUploader.drawWithShader(mesh);
     }
 
-    private void begin() {
-        if (buffer == null) buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-                DefaultVertexFormat.POSITION_TEX_COLOR);
+    private boolean ensureOpen() {
+        if (XuYuShiShaders.flow() == null) return false;
+        if (buffer == null) {
+            buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
+                    DefaultVertexFormat.POSITION_TEX_COLOR);
+        }
+        return true;
     }
 
-    void line(Vec3 a, Vec3 b, double width, int rgb, float alpha) {
-        Vec3 across = b.subtract(a).cross(eye.subtract(a));
-        if (across.lengthSqr() < 1e-8) across = new Vec3(1, 0, 0);
-        strip(a, b, Vec3.ZERO, across.normalize().scale(width), THREAD, rgb, alpha, 2);
+    /** 面向相机的单道直拉流光尾迹（u: 0 尾 -> 1 头）。 */
+    void straightRibbon(Vec3 tail, Vec3 head, double halfWidth, int rgb, float alpha) {
+        if (alpha < 0.008f || halfWidth <= 1e-4) return;
+        Vec3 span = head.subtract(tail);
+        if (span.lengthSqr() < 1e-5) return;
+        Vec3 mid = tail.add(head).scale(0.5);
+        Vec3 across = span.cross(eye.subtract(mid));
+        if (across.lengthSqr() < 1e-6) across = new Vec3(0, 1, 0);
+        arcRibbon(tail, head, Vec3.ZERO, across.normalize().scale(halfWidth), rgb, alpha, 4);
     }
 
-    void segment(Vec3 a, Vec3 b, double width, float alpha, float phase, int rgb) {
-        if (alpha < 0.005f || XuYuShiShaders.flow() == null) return;
-        begin();
-        float red = ((rgb >> 16) & 255) / 255f;
-        float green = ((rgb >> 8) & 255) / 255f;
-        float blue = (rgb & 255) / 255f;
-        float u = 2.94f-phase*0.86f;
-        vertex(a.x-eye.x,a.y-eye.y,a.z-eye.z,UP,-width,u,red,green,blue,alpha);
-        vertex(a.x-eye.x,a.y-eye.y,a.z-eye.z,UP,width,u,red,green,blue,alpha);
-        vertex(b.x-eye.x,b.y-eye.y,b.z-eye.z,UP,width,u-0.036f,red,green,blue,alpha);
-        vertex(b.x-eye.x,b.y-eye.y,b.z-eye.z,UP,-width,u-0.036f,red,green,blue,alpha);
-    }
-
-    // bend is the displacement at the midpoint. Explicit ribbon axes keep arcs stable on camera turns.
-    void strip(Vec3 a, Vec3 b, Vec3 bend, Vec3 across, int material, int rgb, float alpha, int segments) {
-        if (alpha < 0.005f || XuYuShiShaders.flow() == null) return;
-        begin();
+    /** 平滑弯曲单道风噪丝带（bend 为中点拱起偏移，halfAcross 为半宽轴）。 */
+    void arcRibbon(Vec3 a, Vec3 b, Vec3 bend, Vec3 halfAcross, int rgb, float alpha, int segments) {
+        if (alpha < 0.008f || segments < 1 || !ensureOpen()) return;
         float red = ((rgb >> 16) & 255) / 255f;
         float green = ((rgb >> 8) & 255) / 255f;
         float blue = (rgb & 255) / 255f;
         float opacity = Math.min(alpha, 1f);
-        double x0 = a.x-eye.x, y0 = a.y-eye.y, z0 = a.z-eye.z;
-        double x = x0, y = y0, z = z0;
-        double size = 0.06;
-        float u = material * 2;
+
+        double x0 = a.x - eye.x, y0 = a.y - eye.y, z0 = a.z - eye.z;
+        double dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        double px = x0, py = y0, pz = z0;
+        double prevScale = 0.16;
+        float prevU = 0f;
+
         for (int i = 1; i <= segments; i++) {
-            float t = (float) i / segments;
-            float wave = 4*t*(1-t);
-            double nx = x0+(b.x-a.x)*t+bend.x*wave;
-            double ny = y0+(b.y-a.y)*t+bend.y*wave;
-            double nz = z0+(b.z-a.z)*t+bend.z*wave;
-            double next = 0.06 + 0.94*Math.sqrt(wave);
-            float nu = material*2+t;
-            vertex(x,y,z,across,-size,u,red,green,blue,opacity);
-            vertex(x,y,z,across,size,u,red,green,blue,opacity);
-            vertex(nx,ny,nz,across,next,nu,red,green,blue,opacity);
-            vertex(nx,ny,nz,across,-next,nu,red,green,blue,opacity);
-            x = nx;
-            y = ny;
-            z = nz;
-            size = next;
-            u = nu;
+            float u = (float) i / segments;
+            float arch = 4f * u * (1f - u);
+            double nx = x0 + dx * u + bend.x * arch;
+            double ny = y0 + dy * u + bend.y * arch;
+            double nz = z0 + dz * u + bend.z * arch;
+            double nextScale = 0.16 + 0.84 * Math.sqrt(Math.max(0f, arch));
+
+            emitVertex(px, py, pz, halfAcross, -prevScale, prevU, -1f, red, green, blue, opacity);
+            emitVertex(px, py, pz, halfAcross, prevScale, prevU, 1f, red, green, blue, opacity);
+            emitVertex(nx, ny, nz, halfAcross, nextScale, u, 1f, red, green, blue, opacity);
+            emitVertex(nx, ny, nz, halfAcross, -nextScale, u, -1f, red, green, blue, opacity);
+
+            px = nx;
+            py = ny;
+            pz = nz;
+            prevScale = nextScale;
+            prevU = u;
         }
     }
 
-    /** A twisted ribbon with its width carried by the local radial axis. */
-    void helix(Vec3 start, Vec3 end, Vec3 right, Vec3 up, double phase, double turns,
-               double radius, double width, int rgb, float alpha, int steps) {
-        if (alpha < 0.005f || XuYuShiShaders.flow() == null) return;
-        begin();
-        float red = (rgb >> 16 & 255) / 255f, green = (rgb >> 8 & 255) / 255f, blue = (rgb & 255) / 255f;
-        Vec3 origin = start.subtract(eye);
-        Vec3 delta = end.subtract(start);
-        for (int i = 0; i <= steps; i++) {
-            float t = (float)i / steps;
-            double angle = phase + turns * Math.PI * 2 * t;
-            Vec3 axis = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
-            double taper = Math.sin(Math.PI * t);
-            Vec3 point = origin.add(delta.scale(t)).add(axis.scale(radius * (0.32 + 0.68 * taper)));
-            double w = width * (0.05 + 0.95 * taper);
-            float u = 2 * SILK + t;
-            for (int edge = 0; edge < 2; edge++) {
-                if ((edge == 0 && i == 0) || (edge == 1 && i == steps)) continue;
-                double size = edge == 0 ? w : -w;
-                vertex(point.x,point.y,point.z,axis,size,u,red,green,blue,alpha);
-                vertex(point.x,point.y,point.z,axis,-size,u,red,green,blue,alpha);
-            }
+    /**
+     * 连续无缝轨迹丝带（pts[0] 为最旧尾部 u=0，pts[count-1] 为最新头部 u=1）。
+     */
+    void trailRibbon(Vec3[] pts, Vec3[] halfWidths, float[] alphas, int count, int rgb) {
+        if (count < 2 || !ensureOpen()) return;
+        float red = ((rgb >> 16) & 255) / 255f;
+        float green = ((rgb >> 8) & 255) / 255f;
+        float blue = (rgb & 255) / 255f;
+        float denom = (float) (count - 1);
+
+        for (int i = 0; i < count - 1; i++) {
+            float a0 = Math.min(alphas[i], 1f);
+            float a1 = Math.min(alphas[i + 1], 1f);
+            if (a0 < 0.006f && a1 < 0.006f) continue;
+
+            Vec3 p0 = pts[i];
+            Vec3 p1 = pts[i + 1];
+            if (p0.distanceToSqr(p1) < 1e-6) continue;
+
+            Vec3 w0 = halfWidths[i];
+            Vec3 w1 = halfWidths[i + 1];
+            float u0 = i / denom;
+            float u1 = (i + 1) / denom;
+
+            double x0 = p0.x - eye.x, y0 = p0.y - eye.y, z0 = p0.z - eye.z;
+            double x1 = p1.x - eye.x, y1 = p1.y - eye.y, z1 = p1.z - eye.z;
+
+            emitVertex(x0, y0, z0, w0, -1.0, u0, -1f, red, green, blue, a0);
+            emitVertex(x0, y0, z0, w0, 1.0, u0, 1f, red, green, blue, a0);
+            emitVertex(x1, y1, z1, w1, 1.0, u1, 1f, red, green, blue, a1);
+            emitVertex(x1, y1, z1, w1, -1.0, u1, -1f, red, green, blue, a1);
         }
     }
 
-    /** Four kite faces, each catching a different amount of light as the shard tumbles. */
-    void crystal(Vec3 center, Vec3 tip, Vec3 wide, Vec3 deep, int rgb, float alpha) {
-        if (alpha < 0.005f || XuYuShiShaders.flow() == null) return;
-        begin();
-        Vec3 top = center.add(tip), bottom = center.subtract(tip.scale(0.56));
-        Vec3 a = center.add(wide), b = center.add(deep);
-        Vec3 c = center.subtract(wide), d = center.subtract(deep);
-        face(top, a, bottom, b, rgb, alpha);
-        face(top, b, bottom, c, rgb, alpha);
-        face(top, c, bottom, d, rgb, alpha);
-        face(top, d, bottom, a, rgb, alpha);
-    }
-
-    private void face(Vec3 top, Vec3 a, Vec3 bottom, Vec3 b, int rgb, float alpha) {
-        Vec3 normal = a.subtract(top).cross(b.subtract(top)).normalize();
-        float light = (float)Math.abs(normal.dot(eye.subtract(top).normalize()));
-        float u = 2 * CRYSTAL + light * 0.98f;
-        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, blue = (rgb & 255) / 255f;
-        facetVertex(top, u, 1, r, g, blue, alpha);
-        facetVertex(a, u, 0, r, g, blue, alpha);
-        facetVertex(bottom, u, -1, r, g, blue, alpha);
-        facetVertex(b, u, 0, r, g, blue, alpha);
-    }
-
-    private void facetVertex(Vec3 p, float u, float v, float r, float g, float b, float a) {
-        buffer.addVertex(pose, (float)(p.x-eye.x), (float)(p.y-eye.y), (float)(p.z-eye.z))
-                .setUv(u,v).setColor(r,g,b,a);
-    }
-
-    private void vertex(double x, double y, double z, Vec3 axis, double scale, float u,
-                        float red, float green, float blue, float alpha) {
-        buffer.addVertex(pose, (float)(x+axis.x*scale), (float)(y+axis.y*scale), (float)(z+axis.z*scale))
-                .setUv(u, scale < 0 ? -1 : 1).setColor(red, green, blue, alpha);
+    private void emitVertex(double x, double y, double z, Vec3 axis, double scale,
+                            float u, float v, float r, float g, float b, float a) {
+        buffer.addVertex(pose,
+                        (float) (x + axis.x * scale),
+                        (float) (y + axis.y * scale),
+                        (float) (z + axis.z * scale))
+                .setUv(u, v)
+                .setColor(r, g, b, a);
     }
 }
+

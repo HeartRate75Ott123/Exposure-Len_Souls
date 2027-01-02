@@ -478,9 +478,9 @@ public final class SurveyUiKit {
     public static void drawSearchIcon(GuiGraphics g, int cx, int cy, int color) {
         if (((color >>> 24) & 0xFF) == 0) return;
         float ox = cx - 0.6f;
-        float oy = cy - 0.6f;
-        drawRingAA(g, ox, oy, 2.6f, 1.05f, color, 24);
-        drawStrokeAA(g, ox + 1.8f, oy + 1.8f, ox + 4.1f, oy + 4.1f, 1.15f, color);
+        float oy = cy - 0.85f;
+        drawRingAA(g, ox, oy, 2.45f, 1.05f, color, 24);
+        drawStrokeAA(g, ox + 1.75f, oy + 1.75f, ox + 3.65f, oy + 3.65f, 1.15f, color);
     }
 
     /** 矢量五角星（11×11 crisp 像素星标，代替 Unicode 星号）。 */

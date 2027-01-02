@@ -458,37 +458,6 @@
       "native_class": null
     }
   },
-  "eternal_starlight:solar_creeper": {
-    "lines": [
-      "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
-      "§a贯穿射线：消耗 160 精力，造成 1.14× 攻击面板的火属性非物理伤害"
-    ],
-    "hit_chance": -0.24,
-    "weak_slot_bonus": 0,
-    "potions": [],
-    "attributes": [],
-    "immunities": [],
-    "damage_taken": [],
-    "melee_bonus": 1.0,
-    "ranged_bonus": 1.0,
-    "magic_bonus": 1.0,
-    "barrage": {
-      "archetype": "BEAM_RAY",
-      "chance": 0.14,
-      "stamina_cost": 160,
-      "icd_ticks": 16,
-      "damage_mult": 1.14,
-      "count": 1,
-      "spread_deg": 14,
-      "range": 20,
-      "element": "fire",
-      "status_effect": "lensouls:suppress_fire",
-      "status_duration": 80,
-      "status_amp": 0,
-      "color": 16739125,
-      "native_class": null
-    }
-  },
   "eternal_starlight:starlight_golem": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【{entity}】贯穿射线",
@@ -2199,37 +2168,6 @@
       "status_duration": 80,
       "status_amp": 0,
       "color": 4231532,
-      "native_class": null
-    }
-  },
-  "twilightforest:plateau_boss": {
-    "lines": [
-      "§a挥击/远程命中时 14% 概率释放【{entity}】环绕星环",
-      "§a环绕星环：消耗 160 精力，造成 1.14× 攻击面板的末影属性非物理伤害"
-    ],
-    "hit_chance": -0.24,
-    "weak_slot_bonus": 0,
-    "potions": [],
-    "attributes": [],
-    "immunities": [],
-    "damage_taken": [],
-    "melee_bonus": 1.0,
-    "ranged_bonus": 1.0,
-    "magic_bonus": 1.0,
-    "barrage": {
-      "archetype": "ORBITAL_RING",
-      "chance": 0.14,
-      "stamina_cost": 160,
-      "icd_ticks": 16,
-      "damage_mult": 1.14,
-      "count": 3,
-      "spread_deg": 14,
-      "range": 20,
-      "element": "ender",
-      "status_effect": "lensouls:suppress_ender",
-      "status_duration": 80,
-      "status_amp": 0,
-      "color": 11868062,
       "native_class": null
     }
   },

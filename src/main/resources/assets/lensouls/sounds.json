@@ -1172,5 +1172,158 @@
         "stream": false
       }
     ]
+  },
+  "xuyushi.buff_gain": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/buff_gain",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.perfect_parry": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/perfect_parry",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.shield_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/shield_hit",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.shield_open": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/shield_open",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.switch": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/switch",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.switch_blue_melee": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/switch_blue_melee",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.switch_red_bow": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/switch_red_bow",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.switch_red_gun": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/switch_red_gun",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.switch_red_melee": {
+    "sounds": [
+      {
+        "name": "lensouls:xuyushi/switch_red_melee",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.perfect_window": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/perfect_window",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.power_charge": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/power_charge",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.power_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/power_hit",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.power_miss": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/power_miss",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.power_perfect_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/power_perfect_hit",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.swift_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/swift_hit",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.swift_wind": {
+    "sounds": [
+      {
+        "name": "lensouls:ronin/swift_wind",
+        "stream": false
+      }
+    ]
+  },
+  "xuyushi.buff_hit": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/graze_spark",
+        "stream": false,
+        "volume": 0.95
+      }
+    ]
+  },
+  "xuyushi.gun_impact": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/meteor_impact",
+        "stream": false
+      }
+    ]
+  },
+  "ronin.stance_break": {
+    "sounds": [
+      {
+        "name": "lensouls:wenjing/shield_break",
+        "stream": false
+      }
+    ]
   }
 }

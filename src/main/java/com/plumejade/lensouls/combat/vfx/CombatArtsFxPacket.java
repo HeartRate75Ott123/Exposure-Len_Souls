@@ -22,7 +22,8 @@ import org.jetbrains.annotations.NotNull;
 public record CombatArtsFxPacket(
         int kind,
         int actorId,
-        float x, float y, float z,
+        long startTick,
+        double x, double y, double z,
         float dx, float dy, float dz,
         float scale,
         float extra
@@ -44,6 +45,13 @@ public record CombatArtsFxPacket(
     public static final int KIND_RONIN_SWIFT_SLASH = 13;
     public static final int KIND_RONIN_STANCE_BREAK = 14;
 
+    public static final int KIND_SWITCH = 15;
+    public static final int KIND_RONIN_HIT = 16;
+    public static final int KIND_RONIN_EXIT = 17;
+    public static final int KIND_COUNTER = 18;
+    public static final int KIND_XYS_HIT = 19;
+    public static final int KIND_RONIN_RESUME = 20;
+
     public static final Type<CombatArtsFxPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_arts_fx"));
 
@@ -52,8 +60,8 @@ public record CombatArtsFxPacket(
         public CombatArtsFxPacket decode(ByteBuf buf) {
             return new CombatArtsFxPacket(
                     buf.readInt(),
-                    buf.readInt(),
-                    buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                    buf.readInt(), buf.readLong(),
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(),
                     buf.readFloat(), buf.readFloat(), buf.readFloat(),
                     buf.readFloat(), buf.readFloat()
             );
@@ -63,9 +71,10 @@ public record CombatArtsFxPacket(
         public void encode(ByteBuf buf, CombatArtsFxPacket p) {
             buf.writeInt(p.kind);
             buf.writeInt(p.actorId);
-            buf.writeFloat(p.x);
-            buf.writeFloat(p.y);
-            buf.writeFloat(p.z);
+            buf.writeLong(p.startTick);
+            buf.writeDouble(p.x);
+            buf.writeDouble(p.y);
+            buf.writeDouble(p.z);
             buf.writeFloat(p.dx);
             buf.writeFloat(p.dy);
             buf.writeFloat(p.dz);
@@ -104,6 +113,17 @@ public record CombatArtsFxPacket(
             float pitch = 1.0f;
             boolean allowDistanceAttenuation = false;
             switch (p.kind()) {
+                case KIND_SWITCH -> {
+                    sound = ModSounds.GUN_MODE_CHANGE.get();
+                    vol = 0.56f;
+                    pitch = p.extra() > 0 ? 1.17f : 0.86f;
+                }
+                case KIND_RONIN_HIT -> {
+                    sound = p.extra() == 1 ? WenJingSounds.MIRAGE_HIT_HEAVY_BLOCK.get()
+                            : WenJingSounds.MIRAGE_MARTIAL_HIT.get();
+                    vol = 0.8f;
+                    pitch = p.extra() == 2 ? 1.18f : 0.94f;
+                }
                 case KIND_XYS_RED_MELEE_WAVE -> {
                     sound = JicangguiSounds.SWING_FLAME.get();
                     vol = 1.00f;
@@ -136,8 +156,8 @@ public record CombatArtsFxPacket(
                     pitch = 1.02f;
                 }
                 case KIND_XYS_BLUE_RANGED_GUARD -> {
-                    sound = ModSounds.GUN_MODE_CHANGE.get();
-                    vol = 1.00f;
+                    sound = WenJingSounds.MIRAGE_HIT_BLOCK.get();
+                    vol = 0.65f;
                     pitch = 1.12f;
                 }
                 case KIND_XYS_RED_BUFF_ACTIVATE -> {

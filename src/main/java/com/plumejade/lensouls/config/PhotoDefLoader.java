@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.plumejade.lensouls.LenSouls;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -84,6 +85,14 @@ public class PhotoDefLoader extends SimpleJsonResourceReloadListener {
         }
         defs = Map.copyOf(newMap);
         LenSouls.LOGGER.info("[PhotoDefs] 加载了 {} 张数据驱动照片定义", defs.size());
+        List<String> unavailable = defs.keySet().stream().filter(id -> {
+            ResourceLocation key = ResourceLocation.tryParse(id);
+            return key == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(key);
+        }).sorted().toList();
+        if (!unavailable.isEmpty()) {
+            LenSouls.LOGGER.info("[PhotoDefs] {} 张照片的实体未注册，已从图鉴候选中排除: {}",
+                    unavailable.size(), unavailable);
+        }
     }
 
     private static PhotoDef parseEntry(String entityId, JsonObject o) {

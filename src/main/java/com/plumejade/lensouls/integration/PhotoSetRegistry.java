@@ -307,7 +307,7 @@ public class PhotoSetRegistry {
     private static String entityName(String id) {
         try {
             ResourceLocation rl = ResourceLocation.parse(id);
-            EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.get(rl);
+            EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.getOptional(rl).orElse(null);
             if (et != null) return et.getDescription().getString();
             return Component.translatable("entity." + id.replace(':', '.')).getString();
         } catch (Exception e) {

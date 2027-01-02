@@ -24,7 +24,12 @@ public final class XuYuShiShaders {
     private static ShaderInstance panelShader;
     private static ShaderInstance slashShader;
     private static ShaderInstance roninBarShader;
+    private static ShaderInstance flow;
+    private static ShaderInstance crest;
     private static boolean registered;
+
+    public static ShaderInstance flow() { return flow; }
+    public static ShaderInstance crest() { return crest; }
 
     private XuYuShiShaders() {}
 
@@ -47,6 +52,16 @@ public final class XuYuShiShaders {
     }
 
     private static void onRegisterShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_flow"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> flow = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_crest"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> crest = loaded);
+        } catch (IOException e) {
+            LenSouls.LOGGER.error("[CombatArts] Failed to register flow or crest shader", e);
+        }
         try {
             ShaderInstance panel = new ShaderInstance(
                     event.getResourceProvider(), PANEL_ID, DefaultVertexFormat.POSITION_TEX);

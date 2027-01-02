@@ -6,13 +6,10 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.plumejade.lensouls.client.fx.CameraShake;
 import com.plumejade.lensouls.client.fx.ElementGpuParticles;
-import com.plumejade.lensouls.combat.ronin.RoninArtMode;
 import com.plumejade.lensouls.combat.ronin.client.RoninClientHud;
 import com.plumejade.lensouls.combat.xuyushi.XuYuShiShaders;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -23,464 +20,476 @@ import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.Iterator;
 import java.util.List;
 
-/**
- * 「虚与实 / 浪人剑技」真 3D 体积世界特效渲染器（挂 {@code WorldFxPass}，Iris 光影兼容，零原版粒子）。
- * <p>
- * 视觉语言：黑暗幻想 / 哥特晶棱 / 厚重有分量的多层 3D 弯曲刃弧、锥柱光矛、双螺旋光带、
- * 棱晶穹壳护盾与多面体冲击壳，杜绝平面 2D 纸片感与单薄细线。
- */
+import com.plumejade.lensouls.combat.xuyushi.GuardTimerPacket;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.AABB;
+import java.util.HashMap;
+import java.util.Map;
+import static com.plumejade.lensouls.combat.vfx.CombatArtsFxPacket.*;
+import static com.plumejade.lensouls.combat.vfx.CombatFlow.*;
+
 @OnlyIn(Dist.CLIENT)
 public final class CombatArtsWorldRenderer {
-
-    private static final float PAL_CRIMSON = 0.0f;
-    private static final float PAL_ICE = 1.0f;
-    private static final float PAL_GOLD = 2.0f;
-    private static final float PAL_SWIFT = 3.0f;
-    private static final float PAL_STEEL = 4.0f;
-
-    private static final class ActiveFx {
-        final int kind;
-        final int actorId;
-        final Vec3 origin;
-        final Vec3 dir;
-        final float scale;
-        final float extra;
-        final float duration;
-        float t;
-        final Deque<Vec3> trail = new ArrayDeque<>();
-        int sparkAccum;
-
-        ActiveFx(CombatArtsFxPacket p, float duration) {
-            this.kind = p.kind();
-            this.actorId = p.actorId();
-            this.origin = new Vec3(p.x(), p.y(), p.z());
-            Vec3 d = new Vec3(p.dx(), p.dy(), p.dz());
-            this.dir = d.lengthSqr() > 1e-6 ? d.normalize() : new Vec3(0, 0, 1);
-            this.scale = p.scale() <= 0f ? 1.0f : p.scale();
-            this.extra = p.extra();
-            this.duration = Math.max(0.12f, duration);
-        }
-    }
-
-    private static final class RibbonSample {
-        final Vec3 pos;
-        final long bornNanos;
-
-        RibbonSample(Vec3 pos, long bornNanos) {
-            this.pos = pos;
-            this.bornNanos = bornNanos;
-        }
-    }
-
-    private static final List<ActiveFx> EFFECTS = new ArrayList<>();
-    private static final Deque<RibbonSample> SWIFT_LEFT = new ArrayDeque<>();
-    private static final Deque<RibbonSample> SWIFT_RIGHT = new ArrayDeque<>();
-    private static long lastSwiftSampleNanos = 0L;
+    private static final int RED = 0xFF2449, ICE = 0x53CCFF, GOLD = 0xFFB842, STEEL = 0xA6D4EF, WIND = 0x40F3EA;
+    private static final Vec3 UP = new Vec3(0, 1, 0);
+    private static final List<Burst> bursts = new ArrayList<>();
+    private static final Map<Integer, Aura> auras = new HashMap<>();
+    private static final Map<Integer, Trail> trails = new HashMap<>();
 
     private CombatArtsWorldRenderer() {}
 
+    private record Burst(CombatArtsFxPacket event, Vec3 origin, Vec3 dir, double born, float duration) {}
+
+    private static final class Aura {
+        final GuardTimerPacket[] timers = new GuardTimerPacket[4];
+        CombatArtsFxPacket stance;
+        double lastSwitch = -100;
+        double parry = -100;
+        double opened = -100;
+        double activated = -100;
+
+        float remaining(int kind, double tick) {
+            GuardTimerPacket timer = timers[kind];
+            if (timer == null || timer.duration() <= 0) return 0;
+            return Mth.clamp((float)((timer.endTick() - tick) / timer.duration()), 0, 1);
+        }
+
+        float envelope(int kind, double tick) {
+            GuardTimerPacket timer = timers[kind];
+            if (timer == null || timer.duration() <= 0) return 0;
+            double left = timer.endTick() - tick;
+            return (float) Mth.clamp(Math.min(left / 3, (timer.duration() - left) / 1.5), 0, 1);
+        }
+
+        boolean expired(double tick) {
+            if (stance != null || tick - Math.max(lastSwitch, Math.max(parry, activated)) < 12) return false;
+            for (GuardTimerPacket timer : timers) if (timer != null && timer.endTick() + 8 > tick) return false;
+            return true;
+        }
+    }
+
     public static void clear() {
-        EFFECTS.clear();
-        SWIFT_LEFT.clear();
-        SWIFT_RIGHT.clear();
-        lastSwiftSampleNanos = 0L;
+        bursts.clear();
+        auras.clear();
+        trails.clear();
     }
 
     public static boolean wantsRender() {
-        if (!EFFECTS.isEmpty() || !SWIFT_LEFT.isEmpty() || !SWIFT_RIGHT.isEmpty()) return true;
-        return RoninClientHud.isInStance()
-                && RoninClientHud.currentMode() == RoninArtMode.SWIFT_STRIKE
-                && RoninClientHud.chargeProgress() > 0.18f;
+        return !bursts.isEmpty() || !auras.isEmpty() || !trails.isEmpty();
+    }
+
+    public static void timer(GuardTimerPacket timer) {
+        Aura aura = auras.computeIfAbsent(timer.actorId(), key -> new Aura());
+        aura.timers[timer.kind()] = timer;
+    }
+
+    public static float remaining(int actor, int kind, double tick) {
+        Aura aura = auras.get(actor);
+        return aura == null ? 0 : aura.remaining(kind, tick);
+    }
+
+    public static float pulse(int actor, int kind, double tick) {
+        Aura aura = auras.get(actor);
+        if (aura == null) return 0;
+        double start = switch (kind) {
+            case KIND_SWITCH -> aura.lastSwitch;
+            case KIND_XYS_BLUE_PARRY_SUCCESS -> aura.parry;
+            default -> aura.activated;
+        };
+        return Mth.clamp(1 - (float)(tick - start) / 7, 0, 1);
     }
 
     public static void accept(CombatArtsFxPacket p) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        double now = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
+        boolean self = mc.player != null && p.actorId() == mc.player.getId();
         Vec3 pos = new Vec3(p.x(), p.y(), p.z());
-        Vec3 rawDir = new Vec3(p.dx(), p.dy(), p.dz());
-        Vec3 dir = rawDir.lengthSqr() > 1e-6 ? rawDir.normalize() : new Vec3(0, 0, 1);
-        Vector3f fwd = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z);
-        Vector3f right = computeRight(fwd);
-        Vector3f up = new Vector3f(right).cross(fwd).normalize();
-
+        Vec3 dir = new Vec3(p.dx(), p.dy(), p.dz()).normalize();
+        if (dir.lengthSqr() < 0.01) dir = new Vec3(0,0,1);
+        Aura aura = auras.computeIfAbsent(p.actorId(), key -> new Aura());
+        float duration;
         switch (p.kind()) {
-            case CombatArtsFxPacket.KIND_XYS_RED_MELEE_WAVE -> {
-                EFFECTS.add(new ActiveFx(p, 0.48f));
-                ElementGpuParticles.spawnBladeSwingSparks(pos, right, fwd, 0, 1.35f);
+            case KIND_RONIN_STANCE_ENTER, KIND_RONIN_RESUME -> {
+                aura.stance = p;
+                return;
             }
-            case CombatArtsFxPacket.KIND_XYS_RED_BOW_BEAM -> {
-                EFFECTS.add(new ActiveFx(p, 0.60f));
-                ElementGpuParticles.spawnHitSplash(pos.add(dir.scale(1.6)), fwd, up, 0, 1.4f);
+            case KIND_RONIN_EXIT -> {
+                aura.stance = null;
+                return;
             }
-            case CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH -> {
-                EFFECTS.add(new ActiveFx(p, 0.56f));
-                ElementGpuParticles.spawnHitSplash(pos, fwd, up, 0, 1.15f);
+            case KIND_SWITCH -> {
+                aura.lastSwitch = now;
+                duration = 0.23f;
             }
-            case CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE -> {
-                // 终止同施法者的飞行中飞弹
-                EFFECTS.removeIf(e -> e.kind == CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH && e.actorId == p.actorId());
-                EFFECTS.add(new ActiveFx(p, 0.55f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 0, 2.2f);
-                if (mc.player != null && p.actorId() == mc.player.getId()) {
-                    CameraShake.trigger(false);
+            case KIND_XYS_BLUE_PARRY_STANCE -> {
+                aura.opened = now;
+                return;
+            }
+            case KIND_XYS_BLUE_PARRY_SUCCESS -> {
+                aura.parry = now;
+                aura.activated = now;
+                duration = 0.32f;
+            }
+            case KIND_XYS_RED_BUFF_ACTIVATE, KIND_XYS_BLUE_RANGED_GUARD -> {
+                aura.activated = now;
+                return;
+            }
+            case KIND_XYS_RED_MELEE_WAVE -> duration = 0.48f;
+            case KIND_XYS_RED_GUN_LAUNCH -> duration = 0.56f;
+            case KIND_XYS_RED_GUN_EXPLODE -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_GUN_LAUNCH && b.event.actorId() == p.actorId());
+                duration = 0.46f;
+            }
+            case KIND_XYS_RED_BOW_BEAM -> duration = 0.31f;
+            case KIND_RONIN_POWER_SLASH, KIND_RONIN_SWIFT_SLASH -> {
+                boolean swift = p.kind() == KIND_RONIN_SWIFT_SLASH;
+                duration = swift ? 0.38f : 0.46f;
+                if (self || mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(pos) < 400) {
+                    Vector3f fwd = dir.toVector3f();
+                    ElementGpuParticles.spawnBladeSwingSparks(pos, computeRight(fwd), fwd,
+                            p.extra() > 0 ? 2 : 1, swift ? 1.5f : p.extra() > 0 ? 1.8f : 1.15f);
                 }
             }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE -> {
-                EFFECTS.removeIf(e -> e.kind == CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE && e.actorId == p.actorId());
-                EFFECTS.add(new ActiveFx(p, Math.max(0.25f, p.scale())));
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {
-                EFFECTS.removeIf(e -> e.kind == CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE && e.actorId == p.actorId());
-                EFFECTS.add(new ActiveFx(p, 0.48f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 1, 2.1f);
-                if (mc.player != null && p.actorId() == mc.player.getId()) {
-                    CameraShake.trigger(false);
-                }
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_RANGED_GUARD ->
-                    EFFECTS.add(new ActiveFx(p, 0.40f));
-            case CombatArtsFxPacket.KIND_XYS_RED_BUFF_ACTIVATE ->
-                    EFFECTS.add(new ActiveFx(p, 0.48f));
-            case CombatArtsFxPacket.KIND_XYS_RED_BUFF_HIT -> {
-                EFFECTS.add(new ActiveFx(p, 0.26f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 0, 1.0f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT -> {
-                EFFECTS.add(new ActiveFx(p, 0.26f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 1, 0.9f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_STANCE_ENTER ->
-                    EFFECTS.add(new ActiveFx(p, 0.46f));
-            case CombatArtsFxPacket.KIND_RONIN_POWER_PERFECT_PING -> {
-                EFFECTS.add(new ActiveFx(p, 0.38f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 2, 1.3f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_POWER_SLASH -> {
-                EFFECTS.add(new ActiveFx(p, 0.46f));
-                boolean perfect = p.extra() > 0.5f;
-                ElementGpuParticles.spawnBladeSwingSparks(pos, right, fwd, perfect ? 2 : 1, perfect ? 1.8f : 1.15f);
-                if (perfect && mc.player != null && p.actorId() == mc.player.getId()) {
-                    CameraShake.trigger(false);
-                }
-            }
-            case CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH -> {
-                EFFECTS.add(new ActiveFx(p, 0.38f));
-                ElementGpuParticles.spawnBladeSwingSparks(pos, right, fwd, 1, 1.5f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_STANCE_BREAK -> {
-                EFFECTS.add(new ActiveFx(p, 0.42f));
-                ElementGpuParticles.spawnHitSplash(pos, right, up, 3, 1.3f);
-            }
+            case KIND_RONIN_HIT, KIND_XYS_HIT, KIND_XYS_RED_BUFF_HIT -> duration = 0.23f;
+            case KIND_COUNTER -> duration = 0.25f;
+            case KIND_RONIN_POWER_PERFECT_PING -> duration = 0.16f;
+            case KIND_RONIN_STANCE_BREAK, KIND_XYS_BLUE_DR_HIT -> duration = 0.28f;
+            default -> { return; }
         }
+        if (bursts.size() >= 128) bursts.remove(0);
+        boolean moving = p.kind() == KIND_XYS_RED_MELEE_WAVE || p.kind() == KIND_XYS_RED_GUN_LAUNCH;
+        double born = moving ? Mth.clamp((double)p.startTick(), now - 4, now) : now;
+        bursts.add(new Burst(p, pos, dir, born, duration));
     }
 
-    public static void render(Minecraft mc, Vec3 cam, Matrix4f pose, float time, float dt) {
-        render(mc, cam, pose, time, dt, 1.0f);
-    }
+    public static void render(Minecraft mc, Vec3 eye, Matrix4f pose, float time, float partial, Frustum frustum) {
+        if (mc.level == null || mc.player == null) return;
+        double tick = mc.level.getGameTime() + partial;
+        CombatFlow flow = new CombatFlow(eye, pose);
+        var actors = auras.entrySet().iterator();
+        while (actors.hasNext()) {
+            var entry = actors.next();
+            Aura aura = entry.getValue();
+            Entity actor = mc.level.getEntity(entry.getKey());
+            if (aura.expired(tick) || actor == null || !actor.isAlive()) {
+                if (actor == null || !actor.isAlive()) trails.remove(entry.getKey());
+                actors.remove();
+                continue;
+            }
+            if (actor != mc.player && (actor.distanceToSqr(eye) > 48*48
+                    || !frustum.isVisible(actor.getBoundingBox().inflate(2)))) continue;
+            drawAura(mc, actor, aura, flow, tick, partial, time);
+        }
+        var paths = trails.values().iterator();
+        while (paths.hasNext()) if (!paths.next().draw(flow, tick)) paths.remove();
 
-    public static void render(Minecraft mc, Vec3 cam, Matrix4f pose, float time, float dt, float partialTick) {
-        long now = System.nanoTime();
-        sampleSwiftRibbons(mc, now, partialTick);
-
-        Iterator<ActiveFx> it = EFFECTS.iterator();
+        var it = bursts.iterator();
         while (it.hasNext()) {
-            ActiveFx fx = it.next();
-            fx.t += dt;
-            float prog = fx.t / fx.duration;
-            if (prog >= 1.0f) {
+            Burst b = it.next();
+            float age = Math.max(0, (float)((tick - b.born) / 20));
+            if (age >= b.duration) {
                 it.remove();
                 continue;
             }
-            renderOne(mc, cam, pose, fx, prog, time, partialTick);
+            if (b.event.actorId() != mc.player.getId()) {
+                double span = Math.max(6, Math.min(48, b.event.scale()));
+                if (eye.distanceToSqr(b.origin) > 80*80
+                        || !frustum.isVisible(new AABB(b.origin, b.origin.add(b.dir.scale(span))).inflate(6))) continue;
+            }
+            drawBurst(mc, flow, b, age, time, pose, eye, partial);
         }
-
-        renderSwiftRibbons(mc, cam, pose, now, partialTick);
+        flow.finish(time);
     }
 
-    private static Vec3 interpolatedCenter(Entity actor, float partialTick, double yOffset) {
-        return actor.getPosition(partialTick).add(0.0, yOffset, 0.0);
+    private static Vec3 side(Vec3 dir) {
+        Vec3 right = dir.cross(UP);
+        return right.lengthSqr() < 0.0001 ? new Vec3(1,0,0) : right.normalize();
     }
 
-    private static void renderOne(Minecraft mc, Vec3 cam, Matrix4f pose, ActiveFx fx, float prog, float time, float partialTick) {
-        Vector3f fwd = new Vector3f((float) fx.dir.x, (float) fx.dir.y, (float) fx.dir.z).normalize();
-        Vector3f right = computeRight(fwd);
-        Vector3f up = new Vector3f(right).cross(fwd).normalize();
-        float easeOut = 1.0f - (1.0f - prog) * (1.0f - prog);
-
-        switch (fx.kind) {
-            case CombatArtsFxPacket.KIND_XYS_RED_MELEE_WAVE -> {
-                double travel = (fx.scale <= 0.1f ? 10.8 : fx.scale) * easeOut;
-                Vec3 center = fx.origin.add(fx.dir.scale(travel));
-                if (fx.trail.isEmpty() || fx.trail.peekLast().distanceToSqr(center) > 0.08) {
-                    fx.trail.addLast(center);
-                    while (fx.trail.size() > 14) fx.trail.pollFirst();
-                }
-                if (fx.sparkAccum++ % 5 == 0) {
-                    ElementGpuParticles.spawnBladeSwingSparks(center, right, fwd, 0, 0.9f);
-                }
-                // 3 层交错饱满 3D 弯曲月牙刃弧 + 纵脊斩刃 + 尾迹丝带
-                drawCurvedArcSlash(pose, cam, center, fwd, right, up, 2.55f, 1.12f, 134f, 11f, PAL_CRIMSON, prog, time, 1.35f, 0.96f);
-                drawCurvedArcSlash(pose, cam, center.add(fx.dir.scale(-0.35)), fwd, right, up, 2.15f, 0.88f, 118f, -18f, PAL_CRIMSON, prog, time + 0.6f, 1.15f, 0.82f);
-                drawCurvedArcSlash(pose, cam, center.add(fx.dir.scale(-0.15)), fwd, up, right, 1.85f, 0.72f, 92f, 0f, PAL_CRIMSON, prog, time + 1.2f, 1.10f, 0.74f);
-                drawTrailRibbon(pose, cam, fx.trail, up, 0.52f * (1f - prog * 0.4f), 0xE62848, 0xFFE6A0, 0.72f * (1f - prog));
-            }
-            case CombatArtsFxPacket.KIND_XYS_RED_BOW_BEAM -> {
-                float len = fx.scale <= 0.5f ? 16.0f : fx.scale;
-                float fade = 1.0f - prog * prog;
-                // 8 面 3D 锥柱光矛（外绯红能鞘 + 内香槟金核）
-                drawEnergyCylinder(pose, cam, fx.origin, fx.dir, len, 0.36f * (1.0f - prog * 0.65f), 0.16f * (1.0f - prog * 0.65f), 0xE82648, 0x520718, fade * 0.84f);
-                drawEnergyCylinder(pose, cam, fx.origin, fx.dir, len, 0.15f * (1.0f - prog * 0.6f), 0.06f * (1.0f - prog * 0.6f), 0xFFE8A8, 0xF04462, fade * 0.96f);
-                // 双螺旋 3D 光带
-                drawHelicalRibbon(pose, cam, fx.origin, fx.dir, right, up, len, 0.62f + prog * 0.45f, 0.22f * fade, 2.8f, time * 5.0f, 0xF03252, 0xFFE6A2, fade * 0.78f);
-                drawHelicalRibbon(pose, cam, fx.origin, fx.dir, right, up, len, 0.62f + prog * 0.45f, 0.18f * fade, 2.8f, time * 5.0f + (float) Math.PI, 0xFFE296, 0xE82648, fade * 0.70f);
-                // 沿途 3 道扩张 3D 菱形音爆锥环
-                for (int i = 0; i < 3; i++) {
-                    float dAt = 3.2f + i * 4.2f;
-                    float localP = Mth.clamp((prog - i * 0.08f) / 0.80f, 0f, 1f);
-                    if (localP <= 0f || localP >= 1f) continue;
-                    Vec3 rp = fx.origin.add(fx.dir.scale(dAt));
-                    float rr = 0.55f + localP * 1.65f;
-                    drawDiamondRing3D(pose, cam, rp, fwd, right, up, rr, 0.24f * (1f - localP * 0.45f), 0.35f, 0x4E0818, 0xF23656, 0xFFE4A0, (1f - localP) * 0.90f);
-                }
-            }
-            case CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH -> {
-                double speed = fx.scale <= 1f ? 32.0 : fx.scale;
-                Vec3 pos = fx.origin.add(fx.dir.scale(fx.t * speed));
-                fx.trail.addLast(pos);
-                while (fx.trail.size() > 18) fx.trail.pollFirst();
-                drawSpinningOctahedron(pose, cam, pos, fwd, right, up, 0.42f, 0.92f, time * 11.0f, 0x520818, 0xFF3456, 0xFFEAA8, 0.96f);
-                drawTrailRibbon(pose, cam, fx.trail, up, 0.34f, 0xE82648, 0xFFE8A4, 0.90f);
-                drawTrailRibbon(pose, cam, fx.trail, right, 0.34f, 0x5A0A1A, 0xFF5670, 0.72f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE -> {
-                float maxR = fx.scale <= 0.5f ? 3.8f : fx.scale;
-                float r = 0.55f + maxR * easeOut;
-                float fade = 1.0f - prog;
-                // 3D 多面体扩张冲击穹壳
-                drawFacetedSphereShell(pose, cam, fx.origin, r, 0x4E0818, 0xEE2B4D, 0xFFE6A2, fade * 0.68f);
-                // 双道正交倾斜 3D 菱形冲击环
-                drawDiamondRing3D(pose, cam, fx.origin, new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), r * 1.18f, 0.48f * fade + 0.12f, 0.42f, 0x4E0818, 0xF03252, 0xFFE296, fade * 0.92f);
-                drawDiamondRing3D(pose, cam, fx.origin, fwd, right, up, r * 1.05f, 0.38f * fade + 0.10f, 0.34f, 0x4A0817, 0xFF6076, 0xFFF0C2, fade * 0.85f);
-                drawCrystalStar3D(pose, cam, fx.origin, 1.35f + maxR * 0.45f * easeOut, 0.24f * fade, 0xF03252, 0xFFE9A8, fade * 0.92f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE -> {
-                Vec3 center = fx.origin.add(fx.dir.scale(1.22));
-                Vector3f sFwd = fwd, sRight = right, sUp = up;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                if (actor != null) {
-                    Vec3 look = actor.getViewVector(partialTick).normalize();
-                    sFwd = new Vector3f((float) look.x, (float) look.y, (float) look.z);
-                    sRight = computeRight(sFwd);
-                    sUp = new Vector3f(sRight).cross(sFwd).normalize();
-                    center = actor.getEyePosition(partialTick).add(look.scale(1.18)).subtract(0, 0.14, 0);
-                }
-                float open = Math.min(1f, fx.t / 0.09f);
-                float out = prog > 0.82f ? (1f - prog) / 0.18f : 1f;
-                float env = open * out;
-                // 真 3D 前凸 8 面棱晶穹壳护盾 + 外圈慢转香槟金菱环
-                drawCrystalShieldDome(pose, cam, center, sFwd, sRight, sUp, 1.28f * (0.75f + 0.25f * open), 0.34f, time, env);
-                float ang = time * 1.8f;
-                Vector3f rRot = new Vector3f(sRight).mul((float) Math.cos(ang)).add(new Vector3f(sUp).mul((float) Math.sin(ang)));
-                Vector3f uRot = new Vector3f(sRight).mul((float) -Math.sin(ang)).add(new Vector3f(sUp).mul((float) Math.cos(ang)));
-                drawDiamondRing3D(pose, cam, center.add(new Vec3(sFwd.x, sFwd.y, sFwd.z).scale(0.18)), sFwd, rRot, uRot, 1.38f * (0.8f + 0.2f * open), 0.13f, 0.22f, 0x204258, 0x4AD6FF, 0xE6D3A2, env * 0.90f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {
-                float r1 = 0.8f + 3.4f * easeOut;
-                float r2 = 0.5f + 2.4f * easeOut;
-                float fade = 1f - prog;
-                drawDiamondRing3D(pose, cam, fx.origin, fwd, right, up, r1, 0.42f * fade + 0.10f, 0.40f, 0x0C2A42, 0x44DCFF, 0xF2FAFF, fade * 0.96f);
-                drawDiamondRing3D(pose, cam, fx.origin, new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), r2, 0.32f * fade + 0.08f, 0.32f, 0x0D2C44, 0x7AEBFF, 0xE6D5A6, fade * 0.88f);
-                drawCrystalStar3D(pose, cam, fx.origin, 1.1f + 2.6f * easeOut, 0.22f * fade + 0.04f, 0x4AD8FF, 0xF4FBFF, fade * 0.96f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_BLUE_RANGED_GUARD -> {
-                float r = 1.65f - 0.65f * easeOut;
-                float fade = 1f - prog;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                Vec3 center = actor != null ? interpolatedCenter(actor, partialTick, 1.0) : fx.origin;
-                drawDiamondRing3D(pose, cam, center, new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), r, 0.28f, 0.36f, 0x0E2F4C, 0x42D8FF, 0xF0FAFF, fade * 0.90f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_RED_BUFF_ACTIVATE -> {
-                float fade = 1f - prog;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                Vec3 feet = actor != null ? actor.getPosition(partialTick) : fx.origin.subtract(0, 0.95, 0);
-                drawHelicalRibbon(pose, cam, feet, new Vec3(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 2.15f * easeOut + 0.4f, 1.05f, 0.26f * fade, 1.8f, time * 6.0f, 0xE8244A, 0xFFE6A2, fade * 0.88f);
-                drawHelicalRibbon(pose, cam, feet, new Vec3(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 2.15f * easeOut + 0.4f, 1.05f, 0.24f * fade, 1.8f, time * 6.0f + (float) Math.PI, 0x56091B, 0xFF6076, fade * 0.80f);
-            }
-            case CombatArtsFxPacket.KIND_XYS_RED_BUFF_HIT ->
-                    drawCurvedArcSlash(pose, cam, fx.origin, fwd, right, up, 1.38f, 0.54f, 140f, 28f, PAL_CRIMSON, prog, time, 1.25f, 0.94f);
-            case CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT ->
-                    drawCrystalShieldDome(pose, cam, fx.origin, fwd, right, up, 1.05f + 0.35f * easeOut, 0.26f, time * 2f, 1f - prog);
-            case CombatArtsFxPacket.KIND_RONIN_STANCE_ENTER -> {
-                float pal = fx.extra > 0.5f ? PAL_SWIFT : PAL_GOLD;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                Vec3 center = actor != null ? interpolatedCenter(actor, partialTick, 0.9) : fx.origin;
-                drawCurvedArcSlash(pose, cam, center, new Vector3f(0, 0, 1), new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), 2.1f - 0.5f * easeOut, 0.65f, 260f, 0f, pal, prog, time, 1.05f, 0.84f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_POWER_PERFECT_PING -> {
-                float fade = 1f - prog;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                Vec3 center = fx.origin;
-                Vector3f pFwd = fwd, pRight = right, pUp = up;
-                if (actor != null) {
-                    Vec3 look = actor.getViewVector(partialTick).normalize();
-                    pFwd = new Vector3f((float) look.x, (float) look.y, (float) look.z);
-                    pRight = computeRight(pFwd);
-                    pUp = new Vector3f(pRight).cross(pFwd).normalize();
-                    center = actor.getEyePosition(partialTick).add(look.scale(1.25)).subtract(0, 0.15, 0);
-                }
-                drawCrystalStar3D(pose, cam, center, 0.55f + 1.15f * easeOut, 0.16f * fade + 0.03f, 0xFFB81C, 0xFFF8D6, fade * 0.98f);
-                drawDiamondRing3D(pose, cam, center, pFwd, pRight, pUp, 1.25f - 0.62f * easeOut, 0.18f, 0.22f, 0x5A2704, 0xFFBC1F, 0xFFF6CF, fade * 0.94f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_POWER_SLASH -> {
-                boolean perfect = fx.extra > 0.5f;
-                if (perfect) {
-                    // 史诗双层交错熔金巨弧 + 地面冲击锥环
-                    drawCurvedArcSlash(pose, cam, fx.origin, fwd, right, up, 5.1f, 1.65f, 198f, 9f, PAL_GOLD, prog, time, 1.40f, 0.98f);
-                    drawCurvedArcSlash(pose, cam, fx.origin.add(0, 0.25, 0), fwd, right, up, 4.4f, 1.32f, 178f, -15f, PAL_GOLD, prog, time + 0.5f, 1.25f, 0.88f);
-                    float gr = 1.2f + 4.8f * easeOut;
-                    drawDiamondRing3D(pose, cam, fx.origin.subtract(0, 1.0, 0), new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), gr, 0.62f * (1f - prog) + 0.12f, 0.45f, 0x5E2804, 0xFFB81C, 0xFFF7D4, (1f - prog) * 0.90f);
-                } else {
-                    drawCurvedArcSlash(pose, cam, fx.origin, fwd, right, up, 3.85f, 1.24f, 170f, 8f, PAL_STEEL, prog, time, 1.22f, 0.94f);
-                }
-            }
-            case CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH -> {
-                float dist = Math.max(2.0f, fx.scale);
-                Vec3 end = fx.origin.add(fx.dir.scale(dist));
-                drawCurvedArcSlash(pose, cam, end, fwd, right, up, 3.8f, 1.15f, 190f, 3f, PAL_SWIFT, prog, time, 1.32f, 0.96f);
-                // 沿突进位移的双道疾风 3D 残影带
-                Deque<Vec3> pathL = new ArrayDeque<>();
-                Deque<Vec3> pathR = new ArrayDeque<>();
-                Vec3 rOff = new Vec3(right.x, right.y, right.z).scale(0.65);
-                for (int i = 0; i <= 8; i++) {
-                    Vec3 p = fx.origin.lerp(end, i / 8.0).add(0, 0.9, 0);
-                    pathL.addLast(p.subtract(rOff));
-                    pathR.addLast(p.add(rOff));
-                }
-                float fade = 1f - prog;
-                drawTrailRibbon(pose, cam, pathL, new Vector3f(0, 1, 0), 0.42f * fade, 0x38E4F0, 0xF0FFFF, fade * 0.85f);
-                drawTrailRibbon(pose, cam, pathR, new Vector3f(0, 1, 0), 0.42f * fade, 0x0B3E4C, 0x7FF6FF, fade * 0.80f);
-            }
-            case CombatArtsFxPacket.KIND_RONIN_STANCE_BREAK -> {
-                float fade = 1f - prog;
-                Entity actor = mc.level != null ? mc.level.getEntity(fx.actorId) : null;
-                Vec3 center = actor != null ? interpolatedCenter(actor, partialTick, 1.0) : fx.origin;
-                drawDiamondRing3D(pose, cam, center, new Vector3f(0, 1, 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 1.0f + 1.9f * easeOut, 0.28f * fade + 0.06f, 0.35f, 0x4E1A0C, 0xFF5648, 0xFFE6C8, fade * 0.92f);
+    private static void drawAura(Minecraft mc, Entity actor, Aura aura, CombatFlow flow,
+                                 double tick, float partial, float time) {
+        boolean self = actor == mc.player;
+        boolean first = self && mc.options.getCameraType().isFirstPerson();
+        Vec3 base = actor.getPosition(partial);
+        Vec3 aim = first ? new Vec3(mc.gameRenderer.getMainCamera().getLookVector()) : actor.getViewVector(partial);
+        Vec3 right = side(aim);
+        if (first) right = new Vec3(mc.gameRenderer.getMainCamera().getLeftVector()).scale(-1);
+        Vec3 front = UP.cross(right);
+        Vec3 eye = first ? mc.gameRenderer.getMainCamera().getPosition() : actor.getEyePosition(partial);
+        Vec3 anchor = first ? eye.add(aim.scale(0.86)).subtract(0,0.37,0) : base.add(0,1.02,0);
+        boolean near = self || mc.player.distanceToSqr(base) < 18*18;
+        float guard = aura.envelope(GuardTimerPacket.PARRY, tick);
+        // Continue the last frame of the guard into the impact, even after its timer is consumed.
+        if (aura.parry >= aura.opened && tick-aura.parry < 2)
+            guard = Math.max(guard, (float)Math.max(0, 1-(tick-aura.parry)/2));
+        if (guard > 0) {
+            Vec3 center = eye.add(aim.scale(1.05)).subtract(0,0.18,0);
+            Vec3 up = right.cross(aim);
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Vec3 outward = right.scale(sign);
+                flow.strip(center.add(outward.scale(0.22)).subtract(up.scale(0.29)),
+                        center.add(outward.scale(0.76)).add(up.scale(0.49)),
+                        outward.scale(0.26).add(aim.scale(0.17)), outward.scale(0.115),
+                        SILK, ICE, guard*0.75f, 12);
             }
         }
-    }
-
-    private static void sampleSwiftRibbons(Minecraft mc, long now, float partialTick) {
-        long maxAge = 280_000_000L;
-        while (!SWIFT_LEFT.isEmpty() && now - SWIFT_LEFT.peekFirst().bornNanos > maxAge) SWIFT_LEFT.pollFirst();
-        while (!SWIFT_RIGHT.isEmpty() && now - SWIFT_RIGHT.peekFirst().bornNanos > maxAge) SWIFT_RIGHT.pollFirst();
-
-        Player p = mc.player;
-        if (p == null || !RoninClientHud.isInStance()
-                || RoninClientHud.currentMode() != RoninArtMode.SWIFT_STRIKE
-                || RoninClientHud.smoothChargeProgress() <= 0.18f) {
+        for (int kind = GuardTimerPacket.RED; kind <= GuardTimerPacket.GUARD; kind++) {
+            float strength = aura.envelope(kind, tick);
+            if (strength <= 0) continue;
+            boolean red = kind == GuardTimerPacket.RED;
+            int color = red ? RED : ICE;
+            float activation = pulse(actor.getId(), KIND_XYS_RED_BUFF_ACTIVATE, tick);
+            float opacity = strength*(0.44f+activation*0.48f);
+            for (int i = 0; i < (near ? 3 : 1); i++) {
+                double phase = time*2.8 + i*2.1;
+                double sign = red ? 1 : -1;
+                if (actor instanceof Player player && player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT)
+                    sign = -sign;
+                Vec3 offset = right.scale(sign*(0.35+0.055*Math.sin(phase)));
+                Vec3 a = anchor.add(offset).add(0,-0.35+i*0.085,0);
+                Vec3 b = anchor.add(offset.scale(1.42)).add(0,first ? 0.21 : 0.54,0);
+                Vec3 bow = front.scale(0.23*Math.sin(phase)).add(right.scale(sign*0.13));
+                flow.strip(a,b,bow,right.scale(i == 0 ? 0.11 : 0.035),i == 0 ? SILK : THREAD,
+                        color,opacity,near ? 9 : 4);
+            }
+        }
+        var stance = aura.stance;
+        if (stance == null) return;
+        boolean swift = stance.extra() > 0.5f;
+        float seconds = Math.max(0, (float)(tick-stance.startTick())*stance.scale()/20);
+        float progress = self ? RoninClientHud.smoothChargeProgress() : Math.min(1, seconds/(swift ? 1.5f : 1.15f));
+        if (swift) {
+            if (progress > 0.05f) trails.computeIfAbsent(actor.getId(), id -> new Trail())
+                    .sample(base.add(0,0.81,0), right, tick);
             return;
         }
-        Vec3 look = p.getViewVector(partialTick);
-        Vector3f fwd = new Vector3f((float) look.x, 0f, (float) look.z);
-        if (fwd.lengthSquared() < 1e-4f) fwd.set(0f, 0f, 1f);
-        else fwd.normalize();
-        Vector3f r = computeRight(fwd);
-        Vec3 waist = p.getPosition(partialTick).add(0, 0.95, 0);
-        Vec3 leftPos = waist.subtract(r.x * 0.58, 0, r.z * 0.58);
-        Vec3 rightPos = waist.add(r.x * 0.58, 0, r.z * 0.58);
-
-        // 传送断链保护：位移异常直接清空历史节点
-        if (!SWIFT_LEFT.isEmpty() && SWIFT_LEFT.peekLast().pos.distanceToSqr(leftPos) > 16.0) {
-            SWIFT_LEFT.clear();
-            SWIFT_RIGHT.clear();
-        }
-        boolean timeDue = (now - lastSwiftSampleNanos >= 12_000_000L);
-        boolean distDue = SWIFT_LEFT.isEmpty() || SWIFT_LEFT.peekLast().pos.distanceToSqr(leftPos) > 0.0064;
-        if (!timeDue && !distDue) return;
-        lastSwiftSampleNanos = now;
-
-        SWIFT_LEFT.addLast(new RibbonSample(leftPos, now));
-        SWIFT_RIGHT.addLast(new RibbonSample(rightPos, now));
-        while (SWIFT_LEFT.size() > 22) SWIFT_LEFT.pollFirst();
-        while (SWIFT_RIGHT.size() > 22) SWIFT_RIGHT.pollFirst();
-    }
-
-    private static void renderSwiftRibbons(Minecraft mc, Vec3 cam, Matrix4f pose, long now, float partialTick) {
-        long maxAge = 280_000_000L;
-        // 头部锚点实时读取当前帧插值腰位，消除 20Hz / 55Hz 拍频轻颤
-        Vec3 liveL = null, liveR = null;
-        Player p = mc.player;
-        if (p != null && RoninClientHud.isInStance()
-                && RoninClientHud.currentMode() == RoninArtMode.SWIFT_STRIKE
-                && RoninClientHud.smoothChargeProgress() > 0.18f) {
-            Vec3 look = p.getViewVector(partialTick);
-            Vector3f fwd = new Vector3f((float) look.x, 0f, (float) look.z);
-            if (fwd.lengthSquared() < 1e-4f) fwd.set(0f, 0f, 1f);
-            else fwd.normalize();
-            Vector3f r = computeRight(fwd);
-            Vec3 waist = p.getPosition(partialTick).add(0, 0.95, 0);
-            liveL = waist.subtract(r.x * 0.58, 0, r.z * 0.58);
-            liveR = waist.add(r.x * 0.58, 0, r.z * 0.58);
-        }
-
-        if (!SWIFT_LEFT.isEmpty()) {
-            drawAgeTrailRibbon(pose, cam, SWIFT_LEFT, liveL, now, maxAge, new Vector3f(0, 1, 0), 0.24f, 0x38E4F0, 0xEFFFFF, 0.72f);
-        }
-        if (!SWIFT_RIGHT.isEmpty()) {
-            drawAgeTrailRibbon(pose, cam, SWIFT_RIGHT, liveR, now, maxAge, new Vector3f(0, 1, 0), 0.24f, 0x0C3C4A, 0x80F5FF, 0.68f);
+        boolean perfect = self ? RoninClientHud.inPerfectWindow() : seconds >= 0.55 && seconds <= 0.9;
+        int color = perfect ? GOLD : progress > 0.783 ? 0xC58B57 : STEEL;
+        float energy = Math.min(1, progress*2.1f);
+        // Converging pressure fronts rise from the ground, leaving the sight line open.
+        for (int i = 0; i < (near ? 8 : 3); i++) {
+            int sign = (i & 1) == 0 ? -1 : 1;
+            double phase = time*1.8 + (i/2)*0.27;
+            double u = phase-Math.floor(phase);
+            double radius = (1-u)*(1-u)*(1.18-0.54*energy)+0.46;
+            Vec3 foot = base.add(front.scale((first ? 1.35 : 0.1)+0.33*Math.sin(i*4.2)))
+                    .add(right.scale(sign*radius)).add(0,0.07,0);
+            Vec3 top = anchor.add(right.scale(sign*(0.33+0.17*(1-u)))).add(0,0.14*u,0);
+            float alpha = (float)Math.sin(Math.PI*u)*energy*(perfect ? 0.91f : 0.58f);
+            flow.strip(foot,top,right.scale(-sign*0.23).add(0,-0.32,0),
+                    right.scale(0.046+0.042*energy),i%3 == 0 ? SILK : THREAD,color,alpha,near ? 9 : 4);
+            if (near) flow.line(foot,foot.add(right.scale(-sign*0.45)),0.038,color,alpha);
         }
     }
 
-    /** 按节点真实存活年龄（ms）连续插值宽度与颜色，彻底消除出队时的跳阶与轻颤。 */
-    private static void drawAgeTrailRibbon(Matrix4f pose, Vec3 cam, Deque<RibbonSample> samples,
-                                           Vec3 liveHead, long now, long maxAgeNanos,
-                                           Vector3f sideAxis, float maxWidth,
-                                           int tailCol, int headCol, float alpha) {
-        int total = samples.size() + (liveHead != null ? 1 : 0);
-        if (total < 2) return;
-        float tr = ((tailCol >>> 16) & 0xFF) / 255f;
-        float tg = ((tailCol >>> 8) & 0xFF) / 255f;
-        float tb = (tailCol & 0xFF) / 255f;
-        float hr = ((headCol >>> 16) & 0xFF) / 255f;
-        float hg = ((headCol >>> 8) & 0xFF) / 255f;
-        float hb = (headCol & 0xFF) / 255f;
+    /** Fixed-distance history. The head moves every frame, even before another sample is due. */
+    private static final class Trail {
+        final Vec3[] points = new Vec3[24];
+        final Vec3[] axes = new Vec3[24];
+        final double[] birth = new double[24];
+        Vec3 head, axis;
+        double updated;
+        int index, count;
 
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (RibbonSample s : samples) {
-            float life = 1.0f - Mth.clamp((now - s.bornNanos) / (float) maxAgeNanos, 0f, 1f);
-            float hw = maxWidth * 0.5f * life;
-            float a = Mth.clamp(alpha * life * life, 0f, 1f);
-            float mr = Mth.lerp(life, tr, hr) * a;
-            float mg = Mth.lerp(life, tg, hg) * a;
-            float mb = Mth.lerp(life, tb, hb) * a;
-            float x = (float) (s.pos.x - cam.x);
-            float y = (float) (s.pos.y - cam.y);
-            float z = (float) (s.pos.z - cam.z);
-            buf.addVertex(pose, x + sideAxis.x * hw, y + sideAxis.y * hw, z + sideAxis.z * hw).setColor(mr, mg, mb, a);
-            buf.addVertex(pose, x - sideAxis.x * hw, y - sideAxis.y * hw, z - sideAxis.z * hw).setColor(mr, mg, mb, a);
+        void sample(Vec3 pos, Vec3 right, double now) {
+            if (head == null || head.distanceToSqr(pos) > 9 || now-updated > 2) count = 0;
+            head = pos;
+            axis = right;
+            updated = now;
+            if (count == 0) {
+                add(pos,right,now);
+                return;
+            }
+            Vec3 last = points[index];
+            Vec3 oldAxis = axes[index];
+            double start = birth[index];
+            double distance = last.distanceTo(pos);
+            if (distance < 0.085) return;
+            int steps = Math.min(12,(int)(distance/0.085));
+            for (int i = 1; i <= steps; i++) {
+                double f = (double)i/steps;
+                add(last.lerp(pos,f),oldAxis.lerp(right,f),start+(now-start)*f);
+            }
         }
-        if (liveHead != null) {
-            float hw = maxWidth * 0.5f;
-            float a = Mth.clamp(alpha, 0f, 1f);
-            float mr = hr * a, mg = hg * a, mb = hb * a;
-            float x = (float) (liveHead.x - cam.x);
-            float y = (float) (liveHead.y - cam.y);
-            float z = (float) (liveHead.z - cam.z);
-            buf.addVertex(pose, x + sideAxis.x * hw, y + sideAxis.y * hw, z + sideAxis.z * hw).setColor(mr, mg, mb, a);
-            buf.addVertex(pose, x - sideAxis.x * hw, y - sideAxis.y * hw, z - sideAxis.z * hw).setColor(mr, mg, mb, a);
+
+        void add(Vec3 pos, Vec3 right, double now) {
+            index = (index+1)%points.length;
+            count = Math.min(points.length,count+1);
+            points[index] = pos;
+            axes[index] = right;
+            birth[index] = now;
         }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
+
+        boolean draw(CombatFlow flow, double now) {
+            if (now-updated > 5.5) return false;
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Vec3 prev = head.add(axis.scale(sign*0.46));
+                for (int i = 0; i < count; i++) {
+                    int j = (index-i+points.length)%points.length;
+                    double age = now-birth[j];
+                    if (age > 5.5) break;
+                    float strength = (float)Math.max(0,1-age/5.5);
+                    Vec3 next = points[j].add(axes[j].scale(sign*0.46));
+                    if (next.distanceToSqr(prev) > 0.00001)
+                        flow.segment(prev,next,0.15*strength,0.74f*strength,i/(float)points.length,WIND);
+                    prev = next;
+                }
+            }
+            return true;
+        }
     }
 
-    // =========================================================================
-    //  3D 立体网格原语（全部支持深度测试与预乘 Alpha，无 2D 纸片感）
-    // =========================================================================
+    private static void drawBurst(Minecraft mc, CombatFlow flow, Burst b, float age, float time,
+                                  Matrix4f pose, Vec3 eye, float partial) {
+        var p = b.event;
+        float t = age/b.duration;
+        float fade = 1-t;
+        float ease = 1-fade*fade;
+        Vec3 pos = b.origin;
+        Vec3 dir = b.dir;
+        Vec3 right = side(dir);
+        Vec3 up = right.cross(dir);
+        boolean near = eye.distanceToSqr(pos) < 24*24;
+        int steps = near ? 22 : 10;
+        switch (p.kind()) {
+            case KIND_SWITCH, KIND_RONIN_POWER_PERFECT_PING, KIND_RONIN_STANCE_BREAK -> {
+                Entity actor = mc.level.getEntity(p.actorId());
+                if (actor == null) return;
+                boolean first = actor == mc.player && mc.options.getCameraType().isFirstPerson();
+                Vec3 look = first ? new Vec3(mc.gameRenderer.getMainCamera().getLookVector()) : actor.getViewVector(partial);
+                Vec3 axis = side(look);
+                Vec3 center = first ? eye.add(look.scale(0.92)).subtract(0,0.33,0)
+                        : actor.getPosition(partial).add(0,1.12,0);
+                if (p.kind() == KIND_SWITCH) {
+                    double sign = p.extra() < 0 ? -1 : 1;
+                    double hand = actor instanceof Player player && player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT ? -1 : 1;
+                    Vec3 pivot = center.add(axis.scale(hand*(0.34+0.17*ease)));
+                    for (int i = 0; i < 3; i++) {
+                        Vec3 tip = pivot.add(axis.scale(hand*(0.12+0.07*i+0.14*ease))).add(0,0.49-0.13*i,0);
+                        flow.strip(pivot.subtract(0,0.22,0),tip,axis.scale(sign*0.12*fade),axis.scale(0.085),
+                                EDGE,i == 2 ? STEEL : sign < 0 ? ICE : RED,fade*0.85f,8);
+                    }
+                } else if (p.kind() == KIND_RONIN_POWER_PERFECT_PING) {
+                    for (int sign = -1; sign <= 1; sign += 2) {
+                        Vec3 pin = center.add(axis.scale(sign*0.34)).add(0,0.15,0);
+                        flow.line(pin,pin.add(axis.scale(sign*(0.18+0.51*ease))),0.044,GOLD,fade);
+                        flow.line(pin.subtract(0,0.19,0),pin.add(0,0.19,0),0.045,GOLD,fade);
+                    }
+                } else spray(flow,center,axis,UP,ease,fade,0xFF7854,8);
+            }
+            case KIND_XYS_RED_MELEE_WAVE -> {
+                Vec3 head = pos.add(dir.scale(Math.min(p.scale(),age*24)));
+                Vec3 span = right.scale(1.92).add(up.scale(0.51));
+                Vec3 bow = dir.scale(0.94).add(up.scale(-0.19));
+                Vec3 middle = head.subtract(bow);
+                Vec3 width = up.scale(0.39).add(dir.scale(-0.52));
+                float alpha = Math.min(1,fade*5);
+                flow.strip(middle.subtract(span),middle.add(span),bow,width,EDGE,RED,alpha,steps);
+                for (int i=1; i <= (near ? 4 : 1); i++) {
+                    Vec3 offset = dir.scale(-i*0.22).add(up.scale(0.18*Math.sin(i*1.7+age*12)));
+                    flow.strip(middle.subtract(span).add(offset.scale(2)),middle.add(span).add(offset),
+                            bow.add(up.scale(i*0.069)),width.scale(0.42/i),SILK,RED,alpha*0.66f,steps);
+                }
+            }
+            case KIND_XYS_RED_BOW_BEAM -> {
+                Vec3 tip = pos.add(dir.scale(p.scale()));
+                // Offset only the near end, leaving the server's piercing line legible when looking down it.
+                Vec3 start = pos.add(right.scale(0.24*fade)).subtract(up.scale(0.18));
+                flow.line(start,tip,0.105*fade,RED,fade);
+                for (int i=0; i<(near ? 4 : 2); i++) {
+                    Vec3 point = pos.add(dir.scale(p.scale()*(0.18+i*0.21+0.08*ease)));
+                    Vec3 tail = point.subtract(dir.scale(1.15));
+                    for (int sign=-1; sign<=1; sign+=2)
+                        flow.strip(tail.add(right.scale(sign*0.25)),point,up.scale(0.05),
+                                up.scale(0.105),EDGE,RED,fade*fade,5);
+                }
+            }
+            case KIND_XYS_RED_GUN_LAUNCH -> {
+                Vec3 head = pos.add(dir.scale(Math.min(age,0.55f)*p.scale()));
+                Vec3 tail = head.subtract(dir.scale(Math.min(3.8,age*p.scale())));
+                flow.line(head.subtract(right.scale(0.28)),head.add(right.scale(0.28)),0.18,RED,1);
+                flow.line(head.subtract(up.scale(0.27)),head.add(up.scale(0.27)),0.14,GOLD,1);
+                for (int sign=-1; sign<=1; sign+=2)
+                    flow.strip(tail,head,up.scale(0.13*sign).add(right.scale(0.08*Math.sin(time*16))),
+                            right.scale(0.21),SILK,RED,0.93f,9);
+            }
+            case KIND_XYS_RED_GUN_EXPLODE -> {
+                float impulse = Mth.clamp((age-0.045f)/0.31f,0,1);
+                float spread = 1-(1-impulse)*(1-impulse);
+                Vec3 core = pos.add(dir.scale(0.09));
+                spray(flow,core,right,up,0.13+spread,fade,RED,near ? 15 : 6);
+                int petals = near ? 13 : 6;
+                for (int i=0;i<petals;i++) {
+                    double angle = i*2*Math.PI/petals;
+                    Vec3 axis = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+                    Vec3 tangent = axis.cross(dir);
+                    double length = age < 0.045 ? 0.72-age*12 : 0.18+spread*p.scale()*(0.80+0.17*Math.sin(i*7));
+                    Vec3 tip = core.add(axis.scale(length)).add(dir.scale(length*(i%3)*0.16));
+                    flow.strip(core,tip,dir.scale(length*0.28).add(tangent.scale(0.26*spread)),
+                            tangent.add(dir).scale(0.48*fade),i%2 == 0 ? SILK : EDGE,RED,fade,near ? 10 : 5);
+                }
+            }
+            case KIND_XYS_BLUE_PARRY_SUCCESS, KIND_XYS_BLUE_DR_HIT -> {
+                boolean parry = p.kind() == KIND_XYS_BLUE_PARRY_SUCCESS;
+                double width = parry ? 0.72+ease*0.8 : 0.52;
+                Vec3 start = pos.subtract(right.scale(width)).add(up.scale(-0.24));
+                Vec3 end = pos.add(right.scale(width)).add(up.scale(0.51));
+                flow.strip(start,end,dir.scale(0.24+ease*0.37).add(up.scale(-0.26)),
+                        up.scale(0.32),SILK,ICE,fade,steps);
+                spray(flow,pos,right,up,ease*0.7,fade,ICE,parry ? 11 : 5);
+            }
+            case KIND_COUNTER -> {
+                Vec3 end = pos.add(dir.scale(p.scale()));
+                if (p.extra() > 0) flow.strip(pos,end,up.scale(0.16),right.scale(0.18),SILK,ICE,fade,12);
+                Vec3 reach = right.scale(0.81*ease).add(up.scale(0.44));
+                flow.strip(end.subtract(reach),end.add(reach),dir.scale(0.41),
+                        up.scale(0.34),EDGE,ICE,fade,steps);
+                spray(flow,end,right,up,ease,fade,ICE,7);
+            }
+            case KIND_RONIN_HIT, KIND_XYS_HIT, KIND_XYS_RED_BUFF_HIT -> {
+                int color = p.kind() != KIND_RONIN_HIT ? RED : p.extra() == 1 ? GOLD : p.extra() == 2 ? WIND : STEEL;
+                Vec3 axis = right.scale(0.37+ease*0.62).add(up.scale(p.extra() == 2 ? 0.09 : -0.58));
+                flow.line(pos.subtract(axis),pos.add(axis),0.11*fade,color,fade);
+                spray(flow,pos,right,up,ease,fade,color,near ? 9 : 3);
+            }
+            case KIND_RONIN_POWER_SLASH, KIND_RONIN_SWIFT_SLASH -> {
+                Vector3f fwd = dir.toVector3f();
+                Vector3f r = computeRight(fwd);
+                Vector3f u = new Vector3f(r).cross(fwd).normalize();
+                if (p.kind() == KIND_RONIN_SWIFT_SLASH) {
+                    Vec3 end = pos.add(dir.scale(p.scale()));
+                    drawCurvedArcSlash(pose,eye,end,fwd,r,u,3.8f,1.15f,190,3,3,t,time,1.32f,0.96f);
+                    for (int sign=-1; sign<=1; sign+=2) {
+                        Vec3 off = right.scale(sign*0.52);
+                        flow.strip(pos.add(off),end.add(off),off.scale(0.24),UP.scale(0.29*fade),SILK,WIND,fade,12);
+                    }
+                } else if (p.extra() > 0) {
+                    drawCurvedArcSlash(pose,eye,pos,fwd,r,u,5.1f,1.65f,198,9,2,t,time,1.4f,0.98f);
+                    drawCurvedArcSlash(pose,eye,pos.add(0,0.25,0),fwd,r,u,4.4f,1.32f,178,-15,2,t,time+0.5f,1.25f,0.88f);
+                    Vec3 base = pos.subtract(0,1.13,0);
+                    for (int i=-2;i<=2;i++) {
+                        Vec3 end = base.add(dir.scale(4.8*ease)).add(right.scale(i*1.45*ease));
+                        flow.strip(base,end,UP.scale(0.29),UP.scale(0.16),SILK,GOLD,fade*fade,9);
+                    }
+                } else drawCurvedArcSlash(pose,eye,pos,fwd,r,u,3.85f,1.24f,170,8,4,t,time,1.22f,0.94f);
+            }
+        }
+    }
+
+    private static void spray(CombatFlow flow, Vec3 center, Vec3 right, Vec3 up, double progress,
+                              float fade, int color, int count) {
+        for (int i=0; i<count; i++) {
+            double angle = i*2.39996;
+            Vec3 axis = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+            double len = (0.12+progress)*(0.42+0.09*(i%7));
+            flow.line(center.add(axis.scale(len*progress*0.67)),center.add(axis.scale(len)),
+                    (0.025+0.012*(i%4))*fade,color,fade);
+        }
+    }
 
     private static void drawCurvedArcSlash(Matrix4f pose, Vec3 cam, Vec3 center,
                                            Vector3f fwd, Vector3f right, Vector3f up,
@@ -530,277 +539,6 @@ public final class CombatArtsWorldRenderer {
                     .setUv(u, 0.0f).setColor(1f, 1f, 1f, alpha);
         }
         BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawEnergyCylinder(Matrix4f pose, Vec3 cam, Vec3 start, Vec3 dir,
-                                           float len, float rStart, float rEnd,
-                                           int colStart, int colEnd, float alpha) {
-        Vector3f fwd = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).normalize();
-        Vector3f right = computeRight(fwd);
-        Vector3f up = new Vector3f(right).cross(fwd).normalize();
-
-        Vec3 end = start.add(dir.scale(len));
-        int sides = 8;
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i <= sides; i++) {
-            double a = (Math.PI * 2.0 * i) / sides;
-            float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
-            float nx = right.x * ca + up.x * sa;
-            float ny = right.y * ca + up.y * sa;
-            float nz = right.z * ca + up.z * sa;
-
-            addPremulVertex(buf, pose,
-                    (float) (start.x - cam.x) + nx * rStart,
-                    (float) (start.y - cam.y) + ny * rStart,
-                    (float) (start.z - cam.z) + nz * rStart, colStart, alpha);
-            addPremulVertex(buf, pose,
-                    (float) (end.x - cam.x) + nx * rEnd,
-                    (float) (end.y - cam.y) + ny * rEnd,
-                    (float) (end.z - cam.z) + nz * rEnd, colEnd, alpha * 0.65f);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawHelicalRibbon(Matrix4f pose, Vec3 cam, Vec3 start, Vec3 axisDir,
-                                          Vector3f right, Vector3f up, float len, float radius,
-                                          float width, float turns, float phase,
-                                          int colA, int colB, float alpha) {
-        int steps = 32;
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i <= steps; i++) {
-            float t = i / (float) steps;
-            float a = phase + t * turns * (float) (Math.PI * 2.0);
-            float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
-            float fade = (float) Math.sin(t * Math.PI);
-            float r = radius * (0.75f + 0.25f * fade);
-            Vec3 p = start.add(axisDir.scale(t * len));
-            float ox = right.x * ca + up.x * sa;
-            float oy = right.y * ca + up.y * sa;
-            float oz = right.z * ca + up.z * sa;
-            float bx = (float) (p.x - cam.x) + ox * r;
-            float by = (float) (p.y - cam.y) + oy * r;
-            float bz = (float) (p.z - cam.z) + oz * r;
-            int col = t < 0.5f ? colA : colB;
-            addPremulVertex(buf, pose, bx + ox * width * 0.5f, by + oy * width * 0.5f, bz + oz * width * 0.5f, col, alpha * fade);
-            addPremulVertex(buf, pose, bx - ox * width * 0.5f, by - oy * width * 0.5f, bz - oz * width * 0.5f, colB, alpha * fade * 0.6f);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawDiamondRing3D(Matrix4f pose, Vec3 cam, Vec3 center,
-                                          Vector3f fwd, Vector3f right, Vector3f up,
-                                          float radius, float bandWidth, float depth,
-                                          int rimCol, int bodyCol, int coreCol, float alpha) {
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        float[][] pts = {{0f, 1f}, {1f, 0f}, {0f, -1f}, {-1f, 0f}, {0f, 1f}};
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-        // 外缘深暗立体斜带
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (float[] p : pts) {
-            float rx = right.x * p[0] + up.x * p[1];
-            float ry = right.y * p[0] + up.y * p[1];
-            float rz = right.z * p[0] + up.z * p[1];
-            addPremulVertex(buf, pose, cx + rx * (radius + bandWidth * 0.55f) - fwd.x * depth * 0.35f,
-                    cy + ry * (radius + bandWidth * 0.55f) - fwd.y * depth * 0.35f,
-                    cz + rz * (radius + bandWidth * 0.55f) - fwd.z * depth * 0.35f, rimCol, alpha * 0.85f);
-            addPremulVertex(buf, pose, cx + rx * Math.max(0.05f, radius - bandWidth * 0.45f) + fwd.x * depth * 0.55f,
-                    cy + ry * Math.max(0.05f, radius - bandWidth * 0.45f) + fwd.y * depth * 0.55f,
-                    cz + rz * Math.max(0.05f, radius - bandWidth * 0.45f) + fwd.z * depth * 0.55f, bodyCol, alpha);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-
-        // 内亮棱芯
-        BufferBuilder core = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        float cIn = Math.max(0.05f, radius - bandWidth * 0.18f);
-        float cOut = radius + bandWidth * 0.14f;
-        for (float[] p : pts) {
-            float rx = right.x * p[0] + up.x * p[1];
-            float ry = right.y * p[0] + up.y * p[1];
-            float rz = right.z * p[0] + up.z * p[1];
-            addPremulVertex(core, pose, cx + rx * cOut + fwd.x * depth * 0.30f, cy + ry * cOut + fwd.y * depth * 0.30f, cz + rz * cOut + fwd.z * depth * 0.30f, bodyCol, alpha * 0.90f);
-            addPremulVertex(core, pose, cx + rx * cIn + fwd.x * depth * 0.60f, cy + ry * cIn + fwd.y * depth * 0.60f, cz + rz * cIn + fwd.z * depth * 0.60f, coreCol, alpha);
-        }
-        BufferUploader.drawWithShader(core.buildOrThrow());
-    }
-
-    private static void drawCrystalShieldDome(Matrix4f pose, Vec3 cam, Vec3 center,
-                                              Vector3f fwd, Vector3f right, Vector3f up,
-                                              float radius, float bulge, float time, float alpha) {
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        float ax = cx + fwd.x * bulge;
-        float ay = cy + fwd.y * bulge;
-        float az = cz + fwd.z * bulge;
-
-        float[][] corners = {{0f, 1f}, {1f, 0f}, {0f, -1f}, {-1f, 0f}, {0f, 1f}};
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-        // 半透前凸 3D 棱晶穹面（中心克制透明不挡视线，外棱饱满清晰）
-        BufferBuilder faces = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i < 4; i++) {
-            float[] a = corners[i];
-            float[] b = corners[i + 1];
-            float pulse = 0.85f + 0.15f * (float) Math.sin(time * 4.0f + i * 1.57f);
-            addPremulVertex(faces, pose, ax, ay, az, 0x3AD6FF, alpha * 0.16f * pulse);
-            addPremulVertex(faces, pose, cx + (right.x * a[0] + up.x * a[1]) * radius, cy + (right.y * a[0] + up.y * a[1]) * radius, cz + (right.z * a[0] + up.z * a[1]) * radius, 0x0C2D46, alpha * 0.52f);
-            addPremulVertex(faces, pose, cx + (right.x * b[0] + up.x * b[1]) * radius, cy + (right.y * b[0] + up.y * b[1]) * radius, cz + (right.z * b[0] + up.z * b[1]) * radius, 0x38D4FF, alpha * 0.46f);
-        }
-        BufferUploader.drawWithShader(faces.buildOrThrow());
-
-        // 厚重外菱棱边
-        drawDiamondRing3D(pose, cam, center, fwd, right, up, radius, 0.22f, 0.20f, 0x0C2840, 0x42D8FF, 0xF0FAFF, alpha * 0.94f);
-    }
-
-    private static void drawFacetedSphereShell(Matrix4f pose, Vec3 cam, Vec3 center,
-                                               float radius, int rimCol, int bodyCol, int coreCol, float alpha) {
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        int lat = 6;
-        int lon = 12;
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i < lat; i++) {
-            float t0 = (float) (Math.PI * i / lat);
-            float t1 = (float) (Math.PI * (i + 1) / lat);
-            for (int j = 0; j < lon; j++) {
-                float p0 = (float) (Math.PI * 2.0 * j / lon);
-                float p1 = (float) (Math.PI * 2.0 * (j + 1) / lon);
-                int cTop = i < 2 ? coreCol : (i < 4 ? bodyCol : rimCol);
-                int cBot = i + 1 < 2 ? coreCol : (i + 1 < 4 ? bodyCol : rimCol);
-
-                float x00 = cx + (float) (Math.sin(t0) * Math.cos(p0)) * radius;
-                float y00 = cy + (float) Math.cos(t0) * radius;
-                float z00 = cz + (float) (Math.sin(t0) * Math.sin(p0)) * radius;
-                float x01 = cx + (float) (Math.sin(t0) * Math.cos(p1)) * radius;
-                float y01 = cy + (float) Math.cos(t0) * radius;
-                float z01 = cz + (float) (Math.sin(t0) * Math.sin(p1)) * radius;
-                float x10 = cx + (float) (Math.sin(t1) * Math.cos(p0)) * radius;
-                float y10 = cy + (float) Math.cos(t1) * radius;
-                float z10 = cz + (float) (Math.sin(t1) * Math.sin(p0)) * radius;
-                float x11 = cx + (float) (Math.sin(t1) * Math.cos(p1)) * radius;
-                float y11 = cy + (float) Math.cos(t1) * radius;
-                float z11 = cz + (float) (Math.sin(t1) * Math.sin(p1)) * radius;
-
-                addPremulVertex(buf, pose, x00, y00, z00, cTop, alpha * 0.45f);
-                addPremulVertex(buf, pose, x10, y10, z10, cBot, alpha * 0.35f);
-                addPremulVertex(buf, pose, x11, y11, z11, cBot, alpha * 0.35f);
-                addPremulVertex(buf, pose, x00, y00, z00, cTop, alpha * 0.45f);
-                addPremulVertex(buf, pose, x11, y11, z11, cBot, alpha * 0.35f);
-                addPremulVertex(buf, pose, x01, y01, z01, cTop, alpha * 0.45f);
-            }
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawSpinningOctahedron(Matrix4f pose, Vec3 cam, Vec3 center,
-                                               Vector3f fwd, Vector3f right, Vector3f up,
-                                               float width, float length, float spinRad,
-                                               int rimCol, int bodyCol, int coreCol, float alpha) {
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        Vector3f front = new Vector3f(cx + fwd.x * length * 0.65f, cy + fwd.y * length * 0.65f, cz + fwd.z * length * 0.65f);
-        Vector3f back = new Vector3f(cx - fwd.x * length * 0.55f, cy - fwd.y * length * 0.55f, cz - fwd.z * length * 0.55f);
-
-        Vector3f[] ring = new Vector3f[4];
-        for (int i = 0; i < 4; i++) {
-            float a = spinRad + i * (float) (Math.PI * 0.5);
-            float ca = (float) Math.cos(a) * width;
-            float sa = (float) Math.sin(a) * width;
-            ring[i] = new Vector3f(cx + right.x * ca + up.x * sa, cy + right.y * ca + up.y * sa, cz + right.z * ca + up.z * sa);
-        }
-
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        for (int i = 0; i < 4; i++) {
-            Vector3f a = ring[i];
-            Vector3f b = ring[(i + 1) % 4];
-            addPremulVertex(buf, pose, front.x, front.y, front.z, coreCol, alpha);
-            addPremulVertex(buf, pose, a.x, a.y, a.z, bodyCol, alpha * 0.92f);
-            addPremulVertex(buf, pose, b.x, b.y, b.z, bodyCol, alpha * 0.92f);
-
-            addPremulVertex(buf, pose, back.x, back.y, back.z, rimCol, alpha * 0.85f);
-            addPremulVertex(buf, pose, b.x, b.y, b.z, bodyCol, alpha * 0.85f);
-            addPremulVertex(buf, pose, a.x, a.y, a.z, bodyCol, alpha * 0.85f);
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawCrystalStar3D(Matrix4f pose, Vec3 cam, Vec3 center,
-                                          float len, float width, int outerCol, int coreCol, float alpha) {
-        Vector3f[] axes = {
-                new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0),
-                new Vector3f(0, 1, 0), new Vector3f(0, -1, 0),
-                new Vector3f(0, 0, 1), new Vector3f(0, 0, -1)
-        };
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        for (Vector3f ax : axes) {
-            Vector3f r = computeRight(ax);
-            Vector3f u = new Vector3f(r).cross(ax).normalize();
-            float tx = cx + ax.x * len, ty = cy + ax.y * len, tz = cz + ax.z * len;
-            Vector3f[] base = {
-                    new Vector3f(cx + r.x * width, cy + r.y * width, cz + r.z * width),
-                    new Vector3f(cx + u.x * width, cy + u.y * width, cz + u.z * width),
-                    new Vector3f(cx - r.x * width, cy - r.y * width, cz - r.z * width),
-                    new Vector3f(cx - u.x * width, cy - u.y * width, cz - u.z * width)
-            };
-            for (int i = 0; i < 4; i++) {
-                Vector3f a = base[i];
-                Vector3f b = base[(i + 1) % 4];
-                addPremulVertex(buf, pose, tx, ty, tz, outerCol, alpha * 0.90f);
-                addPremulVertex(buf, pose, a.x, a.y, a.z, coreCol, alpha);
-                addPremulVertex(buf, pose, b.x, b.y, b.z, coreCol, alpha);
-            }
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void drawTrailRibbon(Matrix4f pose, Vec3 cam, Deque<Vec3> pts,
-                                        Vector3f sideAxis, float maxWidth,
-                                        int tailCol, int headCol, float alpha) {
-        if (pts.size() < 2) return;
-        int n = pts.size();
-        int idx = 0;
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (Vec3 p : pts) {
-            float t = idx / (float) (n - 1);
-            float hw = maxWidth * 0.5f * t;
-            int col = t > 0.65f ? headCol : tailCol;
-            float a = alpha * t;
-            float x = (float) (p.x - cam.x);
-            float y = (float) (p.y - cam.y);
-            float z = (float) (p.z - cam.z);
-            addPremulVertex(buf, pose, x + sideAxis.x * hw, y + sideAxis.y * hw, z + sideAxis.z * hw, col, a);
-            addPremulVertex(buf, pose, x - sideAxis.x * hw, y - sideAxis.y * hw, z - sideAxis.z * hw, col, a);
-            idx++;
-        }
-        BufferUploader.drawWithShader(buf.buildOrThrow());
-    }
-
-    private static void addPremulVertex(BufferBuilder buf, Matrix4f pose,
-                                        float x, float y, float z, int rgb, float alpha) {
-        float a = Mth.clamp(alpha, 0f, 1f);
-        float r = ((rgb >>> 16) & 0xFF) / 255f * a;
-        float g = ((rgb >>> 8) & 0xFF) / 255f * a;
-        float b = (rgb & 0xFF) / 255f * a;
-        buf.addVertex(pose, x, y, z).setColor(r, g, b, a);
     }
 
     private static Vector3f computeRight(Vector3f fwd) {

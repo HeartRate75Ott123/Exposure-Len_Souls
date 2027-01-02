@@ -102,7 +102,7 @@ public class LensoulsJeiPlugin implements IModPlugin {
                 Component.translatable("jei.lensouls.converter"));
 
         // ---- 能力窃取实体照片（可搜索，不加入创造选项卡） ----
-        for (String entityId : PhotographEffectRegistry.getAllEntityIds()) {
+        for (String entityId : PhotographEffectRegistry.getRegisteredEntityIds()) {
             ItemStack photo = com.plumejade.lensouls.item.EntityPhotographItem.create(entityId);
             Component entityName = Component.translatable(
                     PhotographEffectRegistry.entityIdToTranslationKey(entityId));

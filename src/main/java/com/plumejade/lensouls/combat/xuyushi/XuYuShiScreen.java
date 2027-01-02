@@ -160,8 +160,10 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
             int glowA = Math.round(this.hoverRed * 0x42);
             fillDiamond(g, x + RED_CX, y + SLOT_CY, 18.8f, (glowA << 24) | 0xFF7884);
         }
-        strokeDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 20.1f,
-                SurveyUiKit.lerpColor(0x9AE85D68, 0xF0FFAAB2, this.hoverRed));
+        strokeDiamond(g, x + RED_CX, y + SLOT_CY, 21.6f, 22.5f, 0xE20A0B12);
+        strokeDiamond(g, x + RED_CX, y + SLOT_CY, CLIP_R, 19.55f, 0xD8FFEDCE);
+        strokeDiamond(g, x + RED_CX, y + SLOT_CY, 19.55f, 21.6f,
+                SurveyUiKit.lerpColor(0xDDE85D68, 0xF0FFAAB2, this.hoverRed));
 
         // 蓝槽菱形底托、连续柔光与细边（主光效由着色器流光驱动）
         fillDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 0x560A1018);
@@ -169,8 +171,10 @@ public class XuYuShiScreen extends AbstractContainerScreen<XuYuShiMenu> {
             int glowA = Math.round(this.hoverBlue * 0x42);
             fillDiamond(g, x + BLUE_CX, y + SLOT_CY, 18.8f, (glowA << 24) | 0x78DCFF);
         }
-        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 20.1f,
-                SurveyUiKit.lerpColor(0x9A6AD3FA, 0xF0BDF3FF, this.hoverBlue));
+        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, 21.6f, 22.5f, 0xE20A0B12);
+        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, CLIP_R, 19.55f, 0xD8FFEDCE);
+        strokeDiamond(g, x + BLUE_CX, y + SLOT_CY, 19.55f, 21.6f,
+                SurveyUiKit.lerpColor(0xDD6AD3FA, 0xF0BDF3FF, this.hoverBlue));
 
         // 分割线
         g.fill(x + 6, y + 124, x + imageWidth - 6, y + 125, 0xAAC7B080);

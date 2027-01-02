@@ -514,6 +514,11 @@ public class PacketHandler {
                 com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket.STREAM_CODEC,
                 com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket::handle
         );
+        registrar.playToClient(
+                com.plumejade.lensouls.combat.xuyushi.GuardTimerPacket.TYPE,
+                com.plumejade.lensouls.combat.xuyushi.GuardTimerPacket.CODEC,
+                com.plumejade.lensouls.combat.xuyushi.GuardTimerPacket::handle
+        );
         // ---- 「虚与实」双武器切换 C2S ----
         registrar.playToServer(
                 com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.TYPE,

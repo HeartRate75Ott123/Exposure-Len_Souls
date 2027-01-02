@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.plumejade.lensouls.LenSouls;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -75,8 +76,7 @@ public class PhotoSetLoader extends SimpleJsonResourceReloadListener {
             }
         }
 
-        membership = Map.copyOf(newMap);
-        rebuildMemberCounts();
+        setMembership(newMap);
         LenSouls.LOGGER.info("[PhotoSet] 加载了 {} 条套装成员映射", membership.size());
     }
 
@@ -124,7 +124,13 @@ public class PhotoSetLoader extends SimpleJsonResourceReloadListener {
      * 客户端接收数据包同步后的缓存填充（多人模式下服务端解析结果经 S2C 同步）。
      */
     public static void setClientCache(Map<ResourceLocation, List<String>> cache) {
-        membership = Map.copyOf(cache);
+        setMembership(cache);
+    }
+
+    private static void setMembership(Map<ResourceLocation, List<String>> source) {
+        Map<ResourceLocation, List<String>> registered = new HashMap<>(source);
+        registered.keySet().removeIf(id -> !BuiltInRegistries.ENTITY_TYPE.containsKey(id));
+        membership = Map.copyOf(registered);
         rebuildMemberCounts();
     }
 }

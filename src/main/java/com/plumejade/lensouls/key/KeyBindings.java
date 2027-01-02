@@ -479,6 +479,7 @@ public class KeyBindings {
             while (mc.options.keyDrop.consumeClick()) {}
             mc.options.keyDrop.setDown(false);
             suppressDropUntilNanos = System.nanoTime() + 120_000_000L;
+            com.plumejade.lensouls.combat.vfx.CombatHandAnimator.prepareSwitch();
             PacketDistributor.sendToServer(new com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket(
                     com.plumejade.lensouls.combat.xuyushi.XuYuShiActionPacket.ACTION_TOGGLE_SWITCH, ""));
         }

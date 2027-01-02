@@ -35,6 +35,7 @@ public final class PhotoGalleryEntityCache {
         final int epoch;
         final Map<String, Mob> cache = new HashMap<>();
         final Set<String> failed = new HashSet<>();
+        final Set<String> renderFailed = new HashSet<>();
         final Deque<String> priorityQueue = new ArrayDeque<>();
         final Set<String> prioritySet = new HashSet<>();
         final Deque<String> backgroundQueue = new ArrayDeque<>();
@@ -151,7 +152,7 @@ public final class PhotoGalleryEntityCache {
                 state.failed.add(id);
                 return;
             }
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(rl).orElse(null);
             if (type == null || type == EntityType.PLAYER) {
                 state.failed.add(id);
                 return;
@@ -171,7 +172,11 @@ public final class PhotoGalleryEntityCache {
     }
 
     public static Mob get(String entityId) {
-        return current.cache.get(entityId);
+        return current.renderFailed.contains(entityId) ? null : current.cache.get(entityId);
+    }
+
+    public static void markRenderFailed(String entityId) {
+        current.renderFailed.add(entityId);
     }
 
     public static boolean isReady(String entityId) {

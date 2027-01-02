@@ -6,6 +6,8 @@ import com.plumejade.lensouls.ability.CameraStacks;
 import com.plumejade.lensouls.combat.ronin.RoninArtMode;
 import com.plumejade.lensouls.combat.ronin.client.RoninClientHud;
 import net.minecraft.Util;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +25,39 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @OnlyIn(Dist.CLIENT)
 public final class CombatHandAnimator {
 
+    private static long swapStart, confirmedAt, poseTime, impactStart;
+    private static float swapSide, hitStrength, hitDuration, hitRoll;
+    private static int holdMs;
+    private static final Vector3f offset = new Vector3f();
+    private static final Quaternionf rotation = new Quaternionf();
+    private static final Vector3f targetOffset = new Vector3f();
+    private static final Quaternionf targetRotation = new Quaternionf();
+    private static final PoseStack desired = new PoseStack();
+
+    public static void prepareSwitch() {
+        swapSide = 1;
+        swapStart = Util.getMillis();
+        confirmedAt = 0;
+    }
+
+    private static void impact(long start, float strength, int duration, float roll) {
+        if (Math.abs(start-impactStart) < 48 && Math.abs(strength) < Math.abs(hitStrength)) return;
+        impactStart = start;
+        hitStrength = strength;
+        hitDuration = duration;
+        hitRoll = roll;
+    }
+
+    @SubscribeEvent
+    public static void onAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (hitDuration <= 0) return;
+        float t = (Util.getMillis()-impactStart)/hitDuration;
+        if (t < 0 || t >= 1) return;
+        float kick = Mth.sin(t*Mth.TWO_PI)*(1-t)*(1-t)*hitStrength;
+        event.setPitch(event.getPitch()+kick);
+        event.setRoll(event.getRoll()+kick*hitRoll);
+    }
+
     private static int activeKind = -1;
     private static long startMs = 0L;
     private static float durationSec = 0.25f;
@@ -36,6 +71,10 @@ public final class CombatHandAnimator {
     private CombatHandAnimator() {}
 
     public static void clear() {
+        swapStart = confirmedAt = poseTime = impactStart = 0;
+        hitDuration = 0;
+        rotation.identity();
+        offset.zero();
         activeKind = -1;
         extraFlag = false;
         perfectPulseMs = 0L;
@@ -47,20 +86,48 @@ public final class CombatHandAnimator {
     public static void onAction(CombatArtsFxPacket p) {
         long now = Util.getMillis();
         switch (p.kind()) {
+            case CombatArtsFxPacket.KIND_RONIN_STANCE_ENTER -> impact(now,0.32f,100,0.08f);
+            case CombatArtsFxPacket.KIND_RONIN_EXIT -> lastInPerfect = false;
+            case CombatArtsFxPacket.KIND_SWITCH -> {
+                if (swapStart == 0 || confirmedAt != 0 || now-swapStart > 250) swapStart = now;
+                confirmedAt = Math.max(now,swapStart+42);
+                swapSide = p.extra() < 0 ? -1 : 1;
+                activeKind = -1;
+            }
+            case CombatArtsFxPacket.KIND_RONIN_HIT -> {
+                boolean perfect = p.extra() == 1;
+                boolean swift = p.extra() == 2;
+                holdMs = perfect ? 36 : swift ? 12 : 19;
+                impact(Math.max(now,startMs+(swift ? 55 : 74)),perfect ? 1.7f : 0.72f,
+                        perfect ? 120 : swift ? 75 : 65,swift ? -0.64f : 0.39f);
+            }
+            case CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE -> {
+                if (p.extra() > 0) impact(now,1.1f,135,0.31f);
+            }
             case CombatArtsFxPacket.KIND_XYS_RED_MELEE_WAVE -> trigger(p.kind(), 0.28f, false, now);
             case CombatArtsFxPacket.KIND_XYS_RED_BOW_BEAM -> trigger(p.kind(), 0.24f, false, now);
             case CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH -> trigger(p.kind(), 0.22f, false, now);
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE -> trigger(p.kind(), Math.max(0.30f, p.scale()), false, now);
-            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> trigger(p.kind(), 0.28f, true, now);
+            case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {
+                impact(now,-1.65f,145,-0.48f);
+                trigger(p.kind(),0.28f,true,now);
+            }
             case CombatArtsFxPacket.KIND_XYS_BLUE_RANGED_GUARD -> trigger(p.kind(), 0.22f, false, now);
-            case CombatArtsFxPacket.KIND_RONIN_POWER_PERFECT_PING -> perfectPulseMs = now;
+            case CombatArtsFxPacket.KIND_RONIN_POWER_PERFECT_PING -> {
+                perfectPulseMs = now;
+                impact(now,0.19f,55,0.12f);
+            }
             case CombatArtsFxPacket.KIND_RONIN_POWER_SLASH -> trigger(p.kind(), 0.34f, p.extra() > 0.5f, now);
             case CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH -> trigger(p.kind(), 0.28f, false, now);
-            case CombatArtsFxPacket.KIND_RONIN_STANCE_BREAK -> trigger(p.kind(), 0.26f, false, now);
+            case CombatArtsFxPacket.KIND_RONIN_STANCE_BREAK -> {
+                impact(now,-0.91f,100,0.55f);
+                trigger(p.kind(),0.26f,false,now);
+            }
         }
     }
 
     private static void trigger(int kind, float durSec, boolean flag, long now) {
+        holdMs = 0;
         activeKind = kind;
         durationSec = durSec;
         extraFlag = flag;
@@ -70,14 +137,43 @@ public final class CombatHandAnimator {
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
-        if (CameraStacks.isCamera(event.getItemStack())) return;
+        if (Minecraft.getInstance().player == null || CameraStacks.isCamera(event.getItemStack())) return;
 
-        PoseStack pose = event.getPoseStack();
         long now = Util.getMillis();
+        if (activeKind < 0 && !RoninClientHud.isInStance() && swapStart == 0
+                && offset.lengthSquared() < 1e-7f && Math.abs(rotation.w) > 0.999999f) {
+            poseTime = 0;
+            return;
+        }
+        desired.setIdentity();
+        if (swapStart != 0) {
+            float pull = Mth.clamp((now-swapStart)/42f,0,1);
+            float p = Mth.clamp((now-(confirmedAt == 0 ? swapStart+115 : confirmedAt))/185f,0,1);
+            float latch = Mth.sin(p*Mth.PI)*(1-p);
+            float drop = pull*(1-p)*(1-p)-0.46f*latch;
+            desired.translate(0.08f*swapSide*latch,-0.21f*drop,0.10f*drop);
+            desired.mulPose(Axis.ZP.rotationDegrees(swapSide*(24*drop-12*latch)));
+            if (p >= 1) swapStart = 0;
+        }
+        animate(desired,now);
+        var matrix = desired.last().pose();
+        float dt = poseTime == 0 ? 0.016f : Mth.clamp((now-poseTime)/1000f,0,0.06f);
+        poseTime = now;
+        float weight = 1-(float)Math.exp(-dt*(activeKind >= 0 ? 82 : 39));
+        offset.lerp(matrix.getTranslation(targetOffset),weight);
+        rotation.slerp(matrix.getUnnormalizedRotation(targetRotation),weight);
+        PoseStack pose = event.getPoseStack();
+        float hand = Minecraft.getInstance().player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT ? -1 : 1;
+        pose.translate(offset.x*hand,offset.y,offset.z);
+        pose.mulPose(targetRotation.set(rotation.x,rotation.y*hand,rotation.z*hand,rotation.w));
+    }
 
+    private static void animate(PoseStack pose, long now) {
         // 1) 一次性切换技 / 出招 / 弹反动作优先
         if (activeKind >= 0) {
-            float prog = (now - startMs) / 1000.0f / durationSec;
+            long elapsed = now-startMs;
+            if (holdMs > 0) elapsed -= Mth.clamp(elapsed-(activeKind == CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH ? 56 : 75),0L,(long)holdMs);
+            float prog = elapsed / 1000.0f / durationSec;
             if (prog >= 1.0f) {
                 activeKind = -1;
             } else {
@@ -99,16 +195,16 @@ public final class CombatHandAnimator {
         lastInPerfect = inPerfect;
 
         if (RoninClientHud.currentMode() == RoninArtMode.POWER_STRIKE) {
-            float tremor = (float) Math.sin(now * 0.055) * 0.012f * charge;
+            float tremor = (float) Math.sin(now * 0.017) * 0.004f * charge * (inPerfect ? 0 : 1);
             float pulse = 0f;
             if (perfectPulseMs > 0L) {
                 float pp = (now - perfectPulseMs) / 140.0f;
                 if (pp >= 0f && pp < 1f) pulse = (float) Math.sin(pp * Math.PI);
             }
             pose.translate(0.14f * charge + tremor + pulse * 0.04f,
-                    0.18f * charge - pulse * 0.04f,
+                    -0.10f * charge - pulse * 0.026f,
                     0.12f * charge + pulse * 0.05f);
-            pose.mulPose(Axis.XP.rotationDegrees(28f * charge + pulse * 10f));
+            pose.mulPose(Axis.XP.rotationDegrees(28f * charge + pulse * 4f));
             pose.mulPose(Axis.ZP.rotationDegrees(-22f * charge));
             pose.mulPose(Axis.YP.rotationDegrees(-12f * charge));
         } else {
@@ -158,7 +254,7 @@ public final class CombatHandAnimator {
                 if (p < 0.11f) env = p / 0.11f;
                 else if (p > 0.82f) env = (1f - p) / 0.18f;
                 else env = 1f;
-                float tremor = (float) Math.sin(p * 42f) * 0.006f * env;
+                float tremor = (float) Math.sin(p * 8f) * 0.002f * env;
                 pose.translate(-0.34f * env + tremor, -0.05f * env, -0.11f * env);
                 pose.mulPose(Axis.YP.rotationDegrees(54f * env));
                 pose.mulPose(Axis.ZP.rotationDegrees(46f * env));
@@ -166,7 +262,8 @@ public final class CombatHandAnimator {
             }
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {
                 // 弹反成功：向前猛推震反
-                float shove = p < 0.25f ? p / 0.25f : 1f - (p - 0.25f) / 0.75f;
+                float shove = p < 0.14f ? -p*1.8f : p < 0.44f
+                        ? -0.252f+1.252f*(p-0.14f)/0.30f : (1f-p)/0.56f;
                 pose.translate(-0.18f * shove, 0.10f * shove, -0.34f * shove);
                 pose.mulPose(Axis.XP.rotationDegrees(-26f * shove));
                 pose.mulPose(Axis.YP.rotationDegrees(32f * shove));
@@ -211,12 +308,14 @@ public final class CombatHandAnimator {
 
         float target = 1.0f;
         if (RoninClientHud.isInStance() && RoninClientHud.currentMode() == RoninArtMode.SWIFT_STRIKE) {
-            float c = RoninClientHud.chargeProgress();
+            float c = RoninClientHud.smoothChargeProgress();
             if (c > 0.22f) {
                 target = 1.0f + 0.07f * Mth.clamp((c - 0.22f) / 0.45f, 0f, 1f);
             }
         }
-        fovBonus += (target - fovBonus) * Math.min(1f, dt * 8.0f);
+        if (RoninClientHud.isInStance() && RoninClientHud.currentMode() == RoninArtMode.POWER_STRIKE)
+            target = 1-0.02f*Math.min(1,RoninClientHud.smoothChargeProgress()*2);
+        fovBonus += (target - fovBonus) * (1-(float)Math.exp(-dt*11));
         if (Math.abs(fovBonus - 1.0f) > 0.0005f) {
             event.setFOV(event.getFOV() * fovBonus);
         }

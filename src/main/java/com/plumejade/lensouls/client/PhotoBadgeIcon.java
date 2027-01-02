@@ -128,7 +128,7 @@ public class PhotoBadgeIcon {
     }
 
     private static int[] fallbackColors(ResourceLocation entityId) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entityId).orElse(null);
         if (type != null) {
             Item egg = SpawnEggItem.byId(type);
             if (egg instanceof SpawnEggItem se) {
@@ -150,7 +150,7 @@ public class PhotoBadgeIcon {
     }
 
     private static ItemStack compute(ResourceLocation id) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
         if (type == null || type == EntityType.PLAYER) {
             return new ItemStack(Items.SPAWNER);
         }

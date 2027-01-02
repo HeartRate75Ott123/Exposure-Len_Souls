@@ -86,7 +86,7 @@ void main() {
 
     float isSwift = clamp(RcbMode, 0.0, 1.0);
     float prog = clamp(RcbProgress, 0.0, 1.0);
-    float perf = clamp(RcbPerfect, 0.0, 1.0);
+    float perf = clamp(RcbPerfect, 0.0, 1.0)*(1.0-isSwift);
     float flash = clamp(RcbFlash, 0.0, 1.0);
 
     // --- Background: Endfield heavy graphite + rice-paper ink grain + diagonal hazard micro-stripes ---
@@ -157,9 +157,21 @@ void main() {
 
     // Perfect-window entry sweep flash
     if (flash > 0.005) {
-        float sweepX = 1.18 - flash * 1.35;
-        float sweepBand = exp(-pow((sx - sweepX) * 8.5, 2.0));
-        barCol += vec3(1.0, 0.94, 0.68) * (sweepBand * 0.95 + 0.22) * flash;
+        float sweepX = 0.84 - flash * 0.41;
+        float sweepBand = exp(-pow(abs(sx - sweepX) * 18.0, 2.0));
+        barCol += vec3(1.0, 0.94, 0.68) * (sweepBand * 0.78 + 0.08) * flash;
+    }
+
+    // Luminous meniscus and inner bevel; keep the timing marks visible over a filled rail.
+    float lens = exp2(-abs(sy-0.33)*8.0);
+    float filaments = smoothstep(0.57,0.80,brush+0.13*sin(sy*22.0+sx*6.0-RcbTime*5.0));
+    barCol *= 0.73+0.23*smoothstep(0.0,0.22,sy)+0.12*lens;
+    barCol += crestCol*(0.17*lens+0.18*filaments)*fillMask;
+    barCol += zoneTint*zoneGlow*0.16;
+    if (isSwift < 0.5) {
+        float boundary = min(abs(sx-0.4783),abs(sx-0.7826));
+        float approach = smoothstep(0.34,0.4783,prog)*(1.0-smoothstep(0.78,0.79,prog));
+        barCol += zoneTint*exp2(-boundary*135.0)*(0.32+0.51*approach);
     }
 
     // Crisp industrial bevel border (brightens on perfect/flash)

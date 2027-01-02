@@ -1,6 +1,7 @@
 package com.plumejade.lensouls.combat.xuyushi;
 
 import com.plumejade.lensouls.attribute.ModAttributes;
+import com.plumejade.lensouls.combat.CombatArtDamage;
 import com.plumejade.lensouls.combat.CounterRiposteTracker;
 import com.plumejade.lensouls.combat.ElementFusionHelper;
 import com.plumejade.lensouls.combat.vfx.CombatArtsFxPacket;
@@ -8,6 +9,14 @@ import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.integration.BossPhotoProjHelper;
 import com.plumejade.lensouls.util.AllyFilter;
 import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.tags.DamageTypeTags;
+import com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -48,8 +57,44 @@ import java.util.function.BiConsumer;
  */
 public final class XuYuShiHandler {
 
-    private static final int BASE_COOLDOWN_TICKS = 100; // 5 秒
-    private static final int PARRY_WINDOW_TICKS = 14;   // 0.7 秒
+    private static final ResourceKey<DamageType> COUNTER = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath("lensouls", "guard_counter"));
+
+    private static final Map<UUID, GuardTimerPacket[]> TIMERS = new HashMap<>();
+
+    private static void startTimer(ServerPlayer actor, int kind, int ticks) {
+        GuardTimerPacket[] timers = TIMERS.computeIfAbsent(actor.getUUID(), id -> new GuardTimerPacket[4]);
+        GuardTimerPacket packet = new GuardTimerPacket(actor.getId(), kind, actor.level().getGameTime() + ticks, ticks);
+        timers[kind] = packet;
+        if (kind == GuardTimerPacket.COOLDOWN) PacketDistributor.sendToPlayer(actor, packet);
+        else PacketDistributor.sendToPlayersTrackingEntityAndSelf(actor, packet);
+    }
+
+    private static long until(UUID id, int kind) {
+        GuardTimerPacket[] timers = TIMERS.get(id);
+        return timers == null || timers[kind] == null ? 0 : timers[kind].endTick();
+    }
+
+    @SubscribeEvent
+    public static void onTrack(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer watcher && event.getTarget() instanceof ServerPlayer actor)
+            replayTimers(actor, watcher);
+    }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) replayTimers(player, player);
+    }
+
+    private static void replayTimers(ServerPlayer actor, ServerPlayer watcher) {
+        GuardTimerPacket[] timers = TIMERS.get(actor.getUUID());
+        if (timers == null) return;
+        for (GuardTimerPacket timer : timers) {
+            if (timer == null || timer.endTick() <= actor.level().getGameTime()) continue;
+            if (actor == watcher || timer.kind() != GuardTimerPacket.COOLDOWN)
+                PacketDistributor.sendToPlayer(watcher, timer);
+        }
+    }
 
     private static final class ActiveWave {
         final ServerLevel level;
@@ -94,10 +139,6 @@ public final class XuYuShiHandler {
         }
     }
 
-    private static final Map<UUID, Long> SHARED_CD_UNTIL = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> PARRY_WINDOW_UNTIL = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> RED_BUFF_UNTIL = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> BLUE_DR_UNTIL = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> BLUE_DR_MULT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> RECENT_SWITCH_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_RED_FX_TICK = new ConcurrentHashMap<>();
@@ -172,13 +213,17 @@ public final class XuYuShiHandler {
         XuYuShiData.writeRoot(targetStack, root);
         player.setItemInHand(InteractionHand.MAIN_HAND, targetStack);
 
+        float side = returningToBody ? (defensiveReturn ? -0.5f : 0f)
+                : XuYuShiData.SLOT_RED.equals(targetSlot) ? 1f : -1f;
+        broadcastFx(player, CombatArtsFxPacket.KIND_SWITCH, player.getEyePosition(),
+                player.getViewVector(1), 1, side);
         if (!triggerSkill) return;
 
         boolean isDefensiveTrigger = XuYuShiData.SLOT_BLUE.equals(targetSlot) || defensiveReturn;
         boolean isOffensiveTrigger = XuYuShiData.SLOT_RED.equals(targetSlot);
 
         long now = player.level().getGameTime();
-        long cdUntil = SHARED_CD_UNTIL.getOrDefault(player.getUUID(), 0L);
+        long cdUntil = until(player.getUUID(), GuardTimerPacket.COOLDOWN);
         if (now < cdUntil) {
             float sec = (cdUntil - now) / 20.0f;
             player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.cooldown",
@@ -190,12 +235,12 @@ public final class XuYuShiHandler {
                 com.plumejade.lensouls.combat.CombatFormulasLoader.xysBaseCooldownTicks()
                         * player.getAttributeValue(ModAttributes.SWITCH_COOLDOWN)));
         if (isOffensiveTrigger) {
-            SHARED_CD_UNTIL.put(player.getUUID(), now + cdTicks);
+            startTimer(player, GuardTimerPacket.COOLDOWN, cdTicks);
             fireRedSkill(player, targetStack);
             BossPhotoProjHelper.triggerSwitchSalvo(player, null);
             if (trainingHook != null) trainingHook.accept(player, false);
         } else if (isDefensiveTrigger) {
-            SHARED_CD_UNTIL.put(player.getUUID(), now + cdTicks);
+            startTimer(player, GuardTimerPacket.COOLDOWN, cdTicks);
             fireBlueSkill(player, targetStack);
         }
     }
@@ -247,7 +292,9 @@ public final class XuYuShiHandler {
             for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class,
                     new AABB(eye, end).inflate(1.7), en -> en != player && en.isAlive() && AllyFilter.isEnemyOf(player, en))) {
                 if (distToSeg(e.getBoundingBox().getCenter(), eye, end) <= 1.85) {
-                    e.hurt(player.damageSources().playerAttack(player), dmg);
+                    if (!CombatArtDamage.hit(e, player.damageSources().playerAttack(player), dmg)) continue;
+                    if (!hitAny) broadcastFx(player, CombatArtsFxPacket.KIND_XYS_HIT,
+                            e.getBoundingBox().getCenter(), dir, 1, 0);
                     hitAny = true;
                 }
             }
@@ -268,7 +315,6 @@ public final class XuYuShiHandler {
     }
 
     private static void fireBlueSkill(ServerPlayer player, ItemStack weapon) {
-        long now = player.level().getGameTime();
         ElementFusionHelper.WeaponKind kind = ElementFusionHelper.weaponKindOf(weapon);
         Vec3 center = player.position().add(0, 1.0, 0);
         Vec3 look = player.getViewVector(1.0f).normalize();
@@ -276,12 +322,12 @@ public final class XuYuShiHandler {
             int parryTicks = Math.max(6, (int) Math.round(
                     com.plumejade.lensouls.combat.CombatFormulasLoader.xysParryWindowTicks()
                             * player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS)));
-            PARRY_WINDOW_UNTIL.put(player.getUUID(), now + parryTicks);
+            startTimer(player, GuardTimerPacket.PARRY, parryTicks);
             broadcastFx(player, CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE, center, look, parryTicks / 20.0f, 0f);
             player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.blue_parry_ready")
                     .withStyle(ChatFormatting.AQUA), true);
         } else {
-            BLUE_DR_UNTIL.put(player.getUUID(), now + 50L);
+            startTimer(player, GuardTimerPacket.GUARD, 50);
             BLUE_DR_MULT.put(player.getUUID(), 0.80f);
             broadcastFx(player, CombatArtsFxPacket.KIND_XYS_BLUE_RANGED_GUARD, center, look, 1.0f, 0f);
             player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.blue_ranged_guard")
@@ -291,7 +337,7 @@ public final class XuYuShiHandler {
 
     private static void grantRedBuff(ServerPlayer player) {
         long buffTicks = Math.max(20L, Math.round(80.0 * player.getAttributeValue(ModAttributes.SWITCH_RED_DURATION)));
-        RED_BUFF_UNTIL.put(player.getUUID(), player.level().getGameTime() + buffTicks);
+        startTimer(player, GuardTimerPacket.RED, (int) buffTicks);
         Vec3 center = player.position().add(0, 1.0, 0);
         broadcastFx(player, CombatArtsFxPacket.KIND_XYS_RED_BUFF_ACTIVATE, center, player.getViewVector(1.0f), 1.0f, 0f);
     }
@@ -322,8 +368,14 @@ public final class XuYuShiHandler {
                 int last = w.lastHitTick.getOrDefault(tid, -10);
                 if (count >= 3 || w.tick - last < 3) continue;
 
+                int immunity = target.invulnerableTime;
                 target.invulnerableTime = 0;
-                target.hurt(owner.damageSources().playerAttack(owner), w.perHitDmg);
+                if (!CombatArtDamage.hit(target, owner.damageSources().playerAttack(owner), w.perHitDmg)) {
+                    target.invulnerableTime = immunity;
+                    continue;
+                }
+                if (count == 0) broadcastFx(owner, CombatArtsFxPacket.KIND_XYS_HIT,
+                        target.getBoundingBox().getCenter(), w.dir, 1, 0);
                 w.hitCounts.put(tid, count + 1);
                 w.lastHitTick.put(tid, w.tick);
                 if (!w.buffGranted) {
@@ -371,10 +423,10 @@ public final class XuYuShiHandler {
                 for (LivingEntity e : m.level.getEntitiesOfClass(LivingEntity.class,
                         new AABB(impact, impact).inflate(3.8),
                         en -> en != owner && en.isAlive() && AllyFilter.isEnemyOf(owner, en))) {
-                    e.hurt(owner.damageSources().playerAttack(owner), m.blastDmg);
-                    hitAny = true;
+                    hitAny |= CombatArtDamage.hit(e, owner.damageSources().playerAttack(owner), m.blastDmg);
                 }
-                broadcastFx(owner, CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE, impact, m.dir, 3.8f, 0f);
+                broadcastFx(owner, CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE, impact, blockHit instanceof net.minecraft.world.phys.BlockHitResult block && block.getType() == HitResult.Type.BLOCK
+                        ? Vec3.atLowerCornerOf(block.getDirection().getNormal()) : m.dir.reverse(), 3.8f, hitAny ? 1 : 0);
                 if (hitAny) {
                     grantRedBuff(owner);
                 }
@@ -383,73 +435,90 @@ public final class XuYuShiHandler {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0) return;
         UUID id = player.getUUID();
         long now = player.level().getGameTime();
-
-        Long parryUntil = PARRY_WINDOW_UNTIL.get(id);
-        if (parryUntil != null && now <= parryUntil) {
-            PARRY_WINDOW_UNTIL.remove(id);
-            event.setAmount(event.getAmount() * 0.15f);
-            double parryBonus = player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS);
-            player.heal((float) (player.getMaxHealth() * 0.12 * parryBonus));
-            BLUE_DR_UNTIL.put(id, now + 80L);
-            BLUE_DR_MULT.put(id, 0.70f);
-            CounterRiposteTracker.grant(player, 100);
-            Vec3 center = player.position().add(0, 1.05, 0);
-            broadcastFx(player, CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS, center, player.getViewVector(1.0f), 1.4f, 0f);
-            player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.parry_success")
-                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
-            if (trainingHook != null) trainingHook.accept(player, true);
+        DamageSource source = event.getSource();
+        if (now >= until(id, GuardTimerPacket.PARRY) || source.is(COUNTER) || source.is(DamageTypes.THORNS)
+                || !(source.getEntity() instanceof LivingEntity enemy) || !enemy.isAlive()
+                || enemy.level() != player.level() || !AllyFilter.isEnemyOf(player, enemy)) {
+            RoninSwordArtsHandler.interruptOnDamage(event);
+            return;
         }
+
+        // Consume before nested damage events. Counter damage has its own cooldown-bypass tag.
+        startTimer(player, GuardTimerPacket.PARRY, 0);
+        float incoming = event.getAmount();
+        event.setAmount(incoming * 0.15f);
+        player.heal((float) (player.getMaxHealth() * 0.12 * player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS)));
+        startTimer(player, GuardTimerPacket.GUARD, 80);
+        BLUE_DR_MULT.put(id, 0.70f);
+        CounterRiposteTracker.grant(player, 100);
+        LAST_BLUE_FX_TICK.put(id, now);
+        Vec3 chest = player.getEyePosition().subtract(0, 0.32, 0);
+        Vec3 target = enemy.getBoundingBox().getCenter();
+        Vec3 dir = target.subtract(chest).normalize();
+        Vec3 contact = chest.add(dir.scale(0.88));
+        broadcastFx(player, CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS, contact, dir, 1, 0);
+        boolean ranged = source.is(DamageTypeTags.IS_PROJECTILE) || !source.isDirect();
+        double reach = 5.0 + enemy.getBbWidth() * 0.5;
+        if (ranged || player.distanceToSqr(enemy) <= reach * reach) {
+            double attack = Math.max(2, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            float damage = (float) (attack * 0.8 + Math.min(incoming * 0.35, attack));
+            DamageSource counter = new DamageSource(player.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                    .getHolderOrThrow(COUNTER), player);
+            if (CombatArtDamage.hit(enemy, counter, damage)) {
+                broadcastFx(player, CombatArtsFxPacket.KIND_COUNTER, contact, dir,
+                        (float) contact.distanceTo(target), ranged ? 1 : 0);
+                if (!ranged) enemy.knockback(0.32, -dir.x, -dir.z);
+            }
+        }
+        player.displayClientMessage(Component.translatable("message.lensouls.xuyushi.parry_success")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
+        if (trainingHook != null) trainingHook.accept(player, true);
     }
 
     @SubscribeEvent
     public static void onDamagePre(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity().level() instanceof ServerLevel sl)) return;
+        if (!(event.getEntity().level() instanceof ServerLevel sl) || event.getNewDamage() <= 0) return;
         long now = sl.getGameTime();
+        if (event.getSource().getEntity() instanceof ServerPlayer attacker
+                && now < until(attacker.getUUID(), GuardTimerPacket.RED))
+            event.setNewDamage(event.getNewDamage() * 1.20f);
+        if (event.getEntity() instanceof ServerPlayer defender && now < until(defender.getUUID(), GuardTimerPacket.GUARD))
+            event.setNewDamage(event.getNewDamage() * BLUE_DR_MULT.getOrDefault(defender.getUUID(), 1f));
+    }
 
+    @SubscribeEvent
+    public static void onDamagePost(LivingDamageEvent.Post event) {
+        if (!(event.getEntity().level() instanceof ServerLevel sl) || event.getNewDamage() <= 0) return;
+        long now = sl.getGameTime();
         if (event.getSource().getEntity() instanceof ServerPlayer attacker) {
-            UUID aid = attacker.getUUID();
-            Long buffUntil = RED_BUFF_UNTIL.get(aid);
-            if (buffUntil != null) {
-                if (now <= buffUntil) {
-                    event.setNewDamage(event.getNewDamage() * 1.20f);
-                    long lastFx = LAST_RED_FX_TICK.getOrDefault(aid, -100L);
-                    if (now - lastFx >= 4L) {
-                        LAST_RED_FX_TICK.put(aid, now);
-                        Vec3 hitPos = event.getEntity().getBoundingBox().getCenter();
-                        broadcastFx(attacker, CombatArtsFxPacket.KIND_XYS_RED_BUFF_HIT, hitPos, attacker.getViewVector(1.0f), 1.0f, 0f);
-                    }
-                } else {
-                    RED_BUFF_UNTIL.remove(aid);
+            UUID id = attacker.getUUID();
+            if (now < until(id, GuardTimerPacket.RED)) {
+                if (now - LAST_RED_FX_TICK.getOrDefault(id, -100L) >= 4) {
+                    LAST_RED_FX_TICK.put(id, now);
+                    broadcastFx(attacker, CombatArtsFxPacket.KIND_XYS_RED_BUFF_HIT,
+                            event.getEntity().getBoundingBox().getCenter(), attacker.getViewVector(1), 1, 0);
                 }
             }
         }
-
         if (event.getEntity() instanceof ServerPlayer defender) {
-            UUID did = defender.getUUID();
-            Long drUntil = BLUE_DR_UNTIL.get(did);
-            if (drUntil != null) {
-                if (now <= drUntil) {
-                    event.setNewDamage(event.getNewDamage() * BLUE_DR_MULT.getOrDefault(did, 1.0f));
-                    long lastFx = LAST_BLUE_FX_TICK.getOrDefault(did, -100L);
-                    if (now - lastFx >= 5L) {
-                        LAST_BLUE_FX_TICK.put(did, now);
-                        Vec3 pos = defender.position().add(0, 1.0, 0).add(defender.getViewVector(1.0f).scale(0.65));
-                        broadcastFx(defender, CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT, pos, defender.getViewVector(1.0f), 1.0f, 0f);
-                    }
-                } else {
-                    BLUE_DR_UNTIL.remove(did);
-                    BLUE_DR_MULT.remove(did);
-                }
+            UUID id = defender.getUUID();
+            if (now >= until(id, GuardTimerPacket.GUARD)) return;
+            if (now - LAST_BLUE_FX_TICK.getOrDefault(id, -100L) >= 5) {
+                LAST_BLUE_FX_TICK.put(id, now);
+                Vec3 center = defender.position().add(0, 1.1, 0);
+                Vec3 from = event.getSource().getSourcePosition();
+                Vec3 normal = from == null ? defender.getViewVector(1) : from.subtract(center).normalize();
+                broadcastFx(defender, CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT,
+                        center.add(normal.scale(0.72)), normal, 1, 0);
             }
         }
     }
 
-    /** 服务端防误丢双保险：刚执行过 Q 键切换的 4 tick 内，或手持保护中物品在非打开容器时漏出丢弃包，拦截并放回背包。 */
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
@@ -499,10 +568,22 @@ public final class XuYuShiHandler {
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
-        SHARED_CD_UNTIL.remove(id);
-        PARRY_WINDOW_UNTIL.remove(id);
-        RED_BUFF_UNTIL.remove(id);
-        BLUE_DR_UNTIL.remove(id);
+        clearPlayer(id);
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            UUID id = player.getUUID();
+            if (TIMERS.containsKey(id)) {
+                for (int kind = 0; kind <= GuardTimerPacket.PARRY; kind++) startTimer(player, kind, 0);
+            }
+            clearPlayer(id);
+        }
+    }
+
+    private static void clearPlayer(UUID id) {
+        TIMERS.remove(id);
         BLUE_DR_MULT.remove(id);
         RECENT_SWITCH_TICK.remove(id);
         LAST_RED_FX_TICK.remove(id);
@@ -512,8 +593,8 @@ public final class XuYuShiHandler {
     private static void broadcastFx(ServerPlayer player, int kind, Vec3 pos, Vec3 dir, float scale, float extra) {
         Vec3 n = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new CombatArtsFxPacket(kind, player.getId(),
-                        (float) pos.x, (float) pos.y, (float) pos.z,
+                new CombatArtsFxPacket(kind, player.getId(), player.level().getGameTime(),
+                        pos.x, pos.y, pos.z,
                         (float) n.x, (float) n.y, (float) n.z,
                         scale, extra));
     }
@@ -527,10 +608,7 @@ public final class XuYuShiHandler {
     }
 
     public static void clearAll() {
-        SHARED_CD_UNTIL.clear();
-        PARRY_WINDOW_UNTIL.clear();
-        RED_BUFF_UNTIL.clear();
-        BLUE_DR_UNTIL.clear();
+        TIMERS.clear();
         BLUE_DR_MULT.clear();
         RECENT_SWITCH_TICK.clear();
         LAST_RED_FX_TICK.clear();

@@ -224,6 +224,7 @@ public class XuYuShiRadialScreen extends Screen {
         if (hovered >= 0 && hovered < entries.size()) {
             Entry e = entries.get(hovered);
             if (!e.emptySlot() && !e.active()) {
+                if (hovered < 3) com.plumejade.lensouls.combat.vfx.CombatHandAnimator.prepareSwitch();
                 e.action().run();
             }
         }

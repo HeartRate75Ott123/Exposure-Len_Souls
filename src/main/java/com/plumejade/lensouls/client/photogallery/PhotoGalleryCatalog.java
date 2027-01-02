@@ -24,7 +24,7 @@ import java.util.Set;
  * 图鉴的**候选池 / 过滤 / 排序 / tooltip 文本**统一来源。
  *
  * <h2>候选池</h2>
- * 照片页 = {@code PhotographEffectRegistry.getAllEntityIds()}（注册了照片效果的实体，现存 262 条 / 9 个命名空间）；
+ * 照片页 = {@code PhotographEffectRegistry.getRegisteredEntityIds()}（有照片效果且当前注册的实体）；
  * 套装页 = {@code PhotoSetDefs.all()}（现存 54 套）。两者都是**数据驱动**，界面不写死任何一条。
  *
  * <h2>排序（已确认口径）</h2>
@@ -224,7 +224,7 @@ public final class PhotoGalleryCatalog {
     // ========== 候选池 ==========
 
     public static Set<String> photoIds() {
-        return PhotographEffectRegistry.getAllEntityIds();
+        return PhotographEffectRegistry.getRegisteredEntityIds();
     }
 
     public static int version() {
@@ -507,6 +507,7 @@ public final class PhotoGalleryCatalog {
             if (!matchesArchetypes(setArchetypes(setId, def), selectedArchetypes)) continue;
             List<String> members = PhotoSetRegistry.getMembers(setId);
             int memberTotal = members.size();
+            if (memberTotal == 0 && !"boss_barrage".equals(setId)) continue;
             int need = requiredPhotos(def);
             int collected = countCollected(setId, members);
             int collectedTotal = Math.max(1, "boss_barrage".equals(setId) ? need : memberTotal);

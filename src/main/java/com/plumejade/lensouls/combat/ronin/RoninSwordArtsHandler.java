@@ -3,6 +3,7 @@ package com.plumejade.lensouls.combat.ronin;
 import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.ability.CameraStacks;
 import com.plumejade.lensouls.attribute.ModAttributes;
+import com.plumejade.lensouls.combat.CombatArtDamage;
 import com.plumejade.lensouls.combat.ElementFusionHelper;
 import com.plumejade.lensouls.combat.origin.OriginAttachments;
 import com.plumejade.lensouls.combat.origin.PlayerOrigin;
@@ -51,7 +52,7 @@ public final class RoninSwordArtsHandler {
     private static final int RELEASE_COOLDOWN_TICKS = 7; // 0.35s 防白嫖短冷却
     private static final int STAMINA_RECOVERY_DELAY_TICKS = 10;
     private static final double MIN_ENTER_STAMINA_RATIO = 0.10;
-    private static final ResourceLocation SWIFT_SPEED_MOD =
+    private static final ResourceLocation STANCE_SPEED_MOD =
             ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "ronin_swift_speed");
 
     private static final class PlayerState {
@@ -172,7 +173,7 @@ public final class RoninSwordArtsHandler {
             lowStamina = st.virtualStamina < VIRTUAL_MAX_STAMINA * MIN_ENTER_STAMINA_RATIO;
         }
         if (lowStamina) {
-            player.displayClientMessage(Component.translatable("message.lensouls.ronin.swift_exhausted")
+            player.displayClientMessage(Component.translatable("message.lensouls.ronin.low_stamina")
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -181,8 +182,9 @@ public final class RoninSwordArtsHandler {
         st.stanceTicks = 0;
         st.wasInPerfect = false;
         st.currentSpeedBonus = 0.0;
+        applyStanceSpeed(player, st.mode == RoninArtMode.POWER_STRIKE ? -0.15 : 0.15);
         broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_STANCE_ENTER,
-                player.position().add(0, 0.9, 0), player.getViewVector(1.0f), 1.0f, st.mode.index());
+                player.position().add(0, 0.9, 0), player.getViewVector(1.0f), (float) player.getAttributeValue(ModAttributes.RONIN_CHARGE_SPEED), st.mode.index());
         sync(player, st, 0f, false, false);
     }
 
@@ -193,9 +195,12 @@ public final class RoninSwordArtsHandler {
         st.stanceTicks = 0;
         st.wasInPerfect = false;
         st.currentSpeedBonus = 0.0;
-        clearSwiftSpeed(player);
+        clearStanceSpeed(player);
+        broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_EXIT, player.position(),
+                player.getViewVector(1), 1, 0);
         if (interrupted) {
-            player.displayClientMessage(Component.translatable("message.lensouls.ronin.interrupted")
+            player.displayClientMessage(Component.translatable(st.mode == RoninArtMode.POWER_STRIKE
+                    ? "message.lensouls.ronin.power_interrupted" : "message.lensouls.ronin.swift_interrupted")
                     .withStyle(ChatFormatting.RED), true);
             broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_STANCE_BREAK,
                     player.position().add(0, 1.0, 0), player.getViewVector(1.0f), 1.0f, 0f);
@@ -254,7 +259,9 @@ public final class RoninSwordArtsHandler {
             Vec3 toXZ = new Vec3(to.x, 0, to.z);
             if (toXZ.length() > range) continue;
             if (toXZ.lengthSqr() > 1e-4 && toXZ.normalize().dot(forwardXZ) < 0.25) continue;
-            target.hurt(player.damageSources().playerAttack(player), dmg);
+            if (!CombatArtDamage.hit(target, player.damageSources().playerAttack(player), dmg)) continue;
+            if (hitCount == 0) broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_HIT,
+                    target.getBoundingBox().getCenter(), forwardXZ, 1, perfect ? 1 : 0);
             Vec3 kb = forwardXZ.scale(perfect ? 0.65 : 0.35);
             target.push(kb.x, perfect ? 0.22 : 0.12, kb.z);
             hitCount++;
@@ -290,8 +297,12 @@ public final class RoninSwordArtsHandler {
 
         broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_SWIFT_SLASH, start.add(0, 0.85, 0), dir, (float) (dashDist + 1.8), 0f);
 
+        boolean confirmed = false;
         for (LivingEntity target : sl.getEntitiesOfClass(LivingEntity.class, path, e -> e != player && e.isAlive() && AllyFilter.isEnemyOf(player, e))) {
-            target.hurt(player.damageSources().playerAttack(player), dmg);
+            if (CombatArtDamage.hit(target, player.damageSources().playerAttack(player), dmg) && !confirmed) {
+                confirmed = true;
+                broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_HIT, target.getBoundingBox().getCenter(), dir, 1, 2);
+            }
         }
         player.displayClientMessage(Component.translatable("message.lensouls.ronin.swift_strike")
                 .withStyle(ChatFormatting.AQUA), true);
@@ -345,6 +356,8 @@ public final class RoninSwordArtsHandler {
         if (exhausted) {
             if (st.mode == RoninArtMode.POWER_STRIKE) {
                 executePowerStrike(player, effSec);
+                player.displayClientMessage(Component.translatable("message.lensouls.ronin.power_exhausted")
+                        .withStyle(ChatFormatting.GRAY), true);
                 st.cooldownUntilTick = player.level().getGameTime() + RELEASE_COOLDOWN_TICKS;
             } else {
                 st.cooldownUntilTick = player.level().getGameTime() + RELEASE_COOLDOWN_TICKS;
@@ -359,6 +372,9 @@ public final class RoninSwordArtsHandler {
         boolean justEntered = false;
         float progress;
         if (st.mode == RoninArtMode.POWER_STRIKE) {
+            double slow = 0.15 + 0.20 * ramp(effSec / 0.22)
+                    + 0.10 * ramp((effSec - 0.30) / 0.25) - 0.05 * ramp((effSec - 0.90) / 0.18);
+            applyStanceSpeed(player, -slow);
             inPerfect = effSec >= 0.55 && effSec <= 0.90;
             justEntered = inPerfect && !st.wasInPerfect;
             st.wasInPerfect = inPerfect;
@@ -368,16 +384,9 @@ public final class RoninSwordArtsHandler {
                 broadcastFx(player, CombatArtsFxPacket.KIND_RONIN_POWER_PERFECT_PING, p, player.getViewVector(1.0f), 1.0f, 0f);
             }
         } else {
-            double bonus;
-            if (effSec < 0.35) {
-                bonus = 0.15 + (effSec / 0.35) * 0.25;
-            } else if (effSec <= 1.25) {
-                bonus = 0.75;
-            } else {
-                bonus = 0.45;
-            }
+            double bonus = 0.15 + 0.60 * ramp(effSec / 0.35) - 0.30 * ramp((effSec - 1.25) / 0.25);
             st.currentSpeedBonus = bonus;
-            applySwiftSpeed(player, bonus);
+            applyStanceSpeed(player, bonus);
             progress = Mth.clamp((float) (effSec / 1.5), 0f, 1f);
         }
 
@@ -392,8 +401,13 @@ public final class RoninSwordArtsHandler {
         }
     }
 
-    @SubscribeEvent
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    private static double ramp(double value) {
+        double t = Mth.clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    // Called after the blue guard has had first refusal on this exact hit.
+    public static void interruptOnDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!isInStance(player.getUUID())) return;
         boolean heavy = event.getAmount() >= player.getMaxHealth() * 0.25f;
@@ -406,6 +420,7 @@ public final class RoninSwordArtsHandler {
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
+        if (event.getEntity() instanceof ServerPlayer player) clearStanceSpeed(player);
         STATES.remove(id);
         TEMP_TRAINING_GRANT.remove(id);
     }
@@ -431,28 +446,39 @@ public final class RoninSwordArtsHandler {
         }
     }
 
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (!(event.getEntity() instanceof ServerPlayer observer)
+                || !(event.getTarget() instanceof ServerPlayer actor)) return;
+        PlayerState st = STATES.get(actor.getUUID());
+        if (st == null || !st.inStance) return;
+        PacketDistributor.sendToPlayer(observer, new CombatArtsFxPacket(CombatArtsFxPacket.KIND_RONIN_RESUME,
+                actor.getId(), actor.level().getGameTime() - st.stanceTicks, actor.getX(), actor.getY(), actor.getZ(), 0, 0, 1,
+                (float) actor.getAttributeValue(ModAttributes.RONIN_CHARGE_SPEED), st.mode.index()));
+    }
+
     private static void broadcastFx(ServerPlayer player, int kind, Vec3 pos, Vec3 dir, float scale, float extra) {
         Vec3 n = dir.lengthSqr() > 1e-6 ? dir.normalize() : new Vec3(0, 0, 1);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new CombatArtsFxPacket(kind, player.getId(),
-                        (float) pos.x, (float) pos.y, (float) pos.z,
+                new CombatArtsFxPacket(kind, player.getId(), player.level().getGameTime(),
+                        pos.x, pos.y, pos.z,
                         (float) n.x, (float) n.y, (float) n.z,
                         scale, extra));
     }
 
-    private static void applySwiftSpeed(ServerPlayer player, double bonus) {
+    private static void applyStanceSpeed(ServerPlayer player, double bonus) {
         AttributeInstance inst = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (inst == null) return;
-        AttributeModifier old = inst.getModifier(SWIFT_SPEED_MOD);
+        AttributeModifier old = inst.getModifier(STANCE_SPEED_MOD);
         if (old != null && Math.abs(old.amount() - bonus) < 0.01) return;
-        if (old != null) inst.removeModifier(SWIFT_SPEED_MOD);
-        inst.addTransientModifier(new AttributeModifier(SWIFT_SPEED_MOD, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (old != null) inst.removeModifier(STANCE_SPEED_MOD);
+        inst.addTransientModifier(new AttributeModifier(STANCE_SPEED_MOD, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    private static void clearSwiftSpeed(ServerPlayer player) {
+    private static void clearStanceSpeed(ServerPlayer player) {
         AttributeInstance inst = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (inst != null && inst.getModifier(SWIFT_SPEED_MOD) != null) {
-            inst.removeModifier(SWIFT_SPEED_MOD);
+        if (inst != null && inst.getModifier(STANCE_SPEED_MOD) != null) {
+            inst.removeModifier(STANCE_SPEED_MOD);
         }
     }
 

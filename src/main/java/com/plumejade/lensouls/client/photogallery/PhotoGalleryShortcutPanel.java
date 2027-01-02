@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -24,34 +25,33 @@ public final class PhotoGalleryShortcutPanel {
     public static final int ROW_ORIGIN = 3;
     private static final int ROW_COUNT = 4;
 
-    private final int x;
-    private final int y;
-    private final int width;
+    private int x;
+    private int y;
+    private int width;
     private final int rowHeight;
-    private final int radius;
 
     private boolean open;
     private float openAnim = 0f;
     private final Spring hoverRowY = Spring.snappy(0f);
     private float hoverRowAlpha = 0f;
+    private final float[] textHover = new float[ROW_COUNT];
     private int lastHoveredRow = -1;
     private boolean hoverInit = false;
     private long lastFrameMs = 0L;
 
-    public PhotoGalleryShortcutPanel(int x, int y, int width, int rowHeight, int radius) {
+    public PhotoGalleryShortcutPanel(int x, int y, int width, int rowHeight) {
+        setBounds(x, y, width);
+        this.rowHeight = rowHeight;
+    }
+
+    public void setBounds(int x, int y, int width) {
         this.x = x;
         this.y = y;
         this.width = width;
-        this.rowHeight = rowHeight;
-        this.radius = Math.max(2, radius);
     }
 
     public boolean isOpen() {
         return open;
-    }
-
-    public float openAnim() {
-        return openAnim;
     }
 
     public void toggle() {
@@ -91,6 +91,7 @@ public final class PhotoGalleryShortcutPanel {
             openAnim = 0f;
             lastHoveredRow = -1;
             hoverRowAlpha = 0f;
+            Arrays.fill(textHover, 0f);
             return;
         }
 
@@ -138,10 +139,9 @@ public final class PhotoGalleryShortcutPanel {
 
         for (int i = 0; i < rows.size(); i++) {
             int rowY = y + i * rowHeight;
-            boolean isHov = (i == hovered) && hoverRowAlpha > 0.35f;
-            float mix = (i == hovered) ? hoverRowAlpha : 0f;
+            textHover[i] = SurveyUiKit.approach(textHover[i], i == hovered ? 1f : 0f, 17f, dt);
             int baseCol = (i == ROW_RULE) ? SurveyUiKit.COBALT : SurveyUiKit.INK;
-            int textColor = SurveyUiKit.lerpColor(baseCol, SurveyUiKit.WHITE, isHov ? mix : 0f);
+            int textColor = SurveyUiKit.lerpColor(baseCol, SurveyUiKit.WHITE, textHover[i]);
             drawFitted(graphics, rows.get(i), x + 8, rowY + (rowHeight - 8) / 2,
                     SurveyUiKit.withAlpha(textColor, ease));
         }

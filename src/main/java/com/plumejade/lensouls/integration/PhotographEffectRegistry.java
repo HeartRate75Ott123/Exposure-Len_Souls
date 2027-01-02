@@ -659,6 +659,16 @@ public class PhotographEffectRegistry {
         return s;
     }
 
+    /** 供图鉴和 JEI 展示的现行候选，旧照片仍可按 ID 访问其定义。 */
+    public static Set<String> getRegisteredEntityIds() {
+        Set<String> ids = getAllEntityIds();
+        ids.removeIf(id -> {
+            ResourceLocation key = ResourceLocation.tryParse(id);
+            return key == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(key);
+        });
+        return ids;
+    }
+
     /**
      * 该照片的有效描述行数（非空行）。
      */

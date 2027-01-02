@@ -102,7 +102,7 @@ public final class WorldFxPass {
                 if (aura) ElementAuraRenderer.render(mc, camera, identity, time, dt, event.getFrustum());
                 if (dots) SoulDotTargetRenderer.render(mc, camera, identity, time, dt);
                 if (blades) SoulBladeTrailRenderer.render(mc, camera, identity, time, dt);
-                if (combatArts) com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.render(mc, camera, identity, time, dt, partialTick);
+                if (combatArts) com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.render(mc, camera, identity, time, partialTick, event.getFrustum());
                 if (bursts) WorldFxBursts.render(mc, camera, identity, time, dt);
                 if (soulSever) SoulSeverRenderer.render(mc, camera, identity, time, dt);
                 if (weaknessFocus) WeaknessFocusRenderer.render(mc, camera, identity, time, dt);

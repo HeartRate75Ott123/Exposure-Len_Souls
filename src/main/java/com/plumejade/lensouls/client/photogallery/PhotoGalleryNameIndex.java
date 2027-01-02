@@ -186,7 +186,7 @@ public final class PhotoGalleryNameIndex {
     public static String displayName(String entityId) {
         try {
             ResourceLocation rl = ResourceLocation.parse(entityId);
-            var type = BuiltInRegistries.ENTITY_TYPE.get(rl);
+            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(rl).orElse(null);
             if (type != null) {
                 Component description = type.getDescription();
                 if (description != null) {

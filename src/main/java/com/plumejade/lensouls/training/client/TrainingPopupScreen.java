@@ -10,11 +10,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.List;
 
 /**
  * 教学维度轻量弹窗（进场要点卡 / 过关结算卡）。
@@ -32,6 +35,7 @@ public class TrainingPopupScreen extends Screen {
     private static final float OPEN_DURATION_MS = 220f;
     private static final float CLOSE_DURATION_MS = 145f;
     private static final float SWEEP_DURATION_MS = 240f;
+    private static final int PREVIEW_LINE_HEIGHT = 10;
 
     private static final int PRESS_NONE = 0;
     private static final int PRESS_CTA = 1;
@@ -42,6 +46,7 @@ public class TrainingPopupScreen extends Screen {
 
     private final Mode mode;
     private final TrainingModule module;
+    private final TrainingModule nextModule;
     private final int completedMask;
     private boolean suppressBriefing;
 
@@ -64,8 +69,6 @@ public class TrainingPopupScreen extends Screen {
     private final Spring secPressB = Spring.tactile(0f);
     private final Spring backPress = Spring.tactile(0f);
     private final Spring closePress = Spring.tactile(0f);
-    private final Spring completePop = Spring.tactile(1.0f);
-    private boolean completePopped = false;
     private int pressedControl = PRESS_NONE;
 
     // 自适应高清逻辑视口
@@ -81,11 +84,20 @@ public class TrainingPopupScreen extends Screen {
     private int replayX, replayY, replayW, replayH;
     private int catalogX, catalogY, catalogW, catalogH;
     private int ctaX, ctaY, ctaW, ctaH;
+    private Component completeActionLabel;
+    private static final int TITLE_OFFSET = 29;
+    private static final float TITLE_SCALE = 1.15f;
+    private List<FormattedCharSequence> currentTitleLines;
+    private List<FormattedCharSequence> nextTitleLines = List.of();
+    private List<FormattedCharSequence> nextDescriptionLines = List.of();
 
     public TrainingPopupScreen(Mode mode, int moduleIndex, int completedMask, boolean suppressBriefing) {
         super(Component.translatable(TrainingModule.byIndex(moduleIndex).titleKey()));
         this.mode = mode;
         this.module = TrainingModule.byIndex(moduleIndex);
+        this.nextModule = mode == Mode.COMPLETE && module.index + 1 < TrainingModule.values().length
+                ? TrainingModule.byIndex(module.index + 1)
+                : null;
         this.completedMask = completedMask;
         this.suppressBriefing = suppressBriefing;
         this.chkAnim = suppressBriefing ? 1f : 0f;
@@ -114,8 +126,33 @@ public class TrainingPopupScreen extends Screen {
     private void computeLayout() {
         int vw = vp != null ? vp.width : this.width;
         int vh = vp != null ? vp.height : this.height;
-        this.cardW = Math.max(264, Math.min(352, vw - 40));
-        this.cardH = (mode == Mode.BRIEFING) ? 190 : 184;
+        this.cardW = Math.max(264, Math.min(mode == Mode.COMPLETE ? 380 : 352, vw - 40));
+        if (mode == Mode.COMPLETE) {
+            Component returnLabel = Component.translatable("button.lensouls.training.return");
+            completeActionLabel = nextModule == null ? returnLabel
+                    : Component.translatable("button.lensouls.training.next_module");
+            backW = 28 + font.width(returnLabel);
+            replayW = font.width(Component.translatable("button.lensouls.training.replay")) + 8;
+            catalogW = font.width(Component.translatable("button.lensouls.training.open_catalog")) + 8;
+            int contentWidth = cardW - 28;
+            int leftWidth = nextModule == null ? contentWidth : (contentWidth - 28) * 46 / 100;
+            currentTitleLines = splitTitle(module, leftWidth);
+            if (nextModule != null) {
+                ctaW = contentWidth - leftWidth - 28;
+                nextTitleLines = splitTitle(nextModule, ctaW);
+                String description = Component.translatable(nextModule.descKey()).getString()
+                        .stripTrailing().replaceFirst("[。．.]+$", "");
+                nextDescriptionLines = font.split(Component.literal(description), ctaW);
+            } else {
+                ctaW = Math.max(90, font.width(returnLabel) + 18);
+            }
+            int titleRows = Math.max(currentTitleLines.size(), nextTitleLines.size());
+            boolean wrapActions = nextModule != null && backW + replayW + catalogW + 10 > leftWidth;
+            int bodyHeight = Math.max(nextDescriptionLines.size() * PREVIEW_LINE_HEIGHT, wrapActions ? 32 : 10);
+            cardH = 104 + (titleRows - 1) * 12 + bodyHeight;
+        } else {
+            this.cardH = 190;
+        }
         this.cardX = (vw - cardW) / 2;
         int centerBias = (mode == Mode.BRIEFING) ? 10 : 0;
         this.cardY = Math.max(18, Math.min(vh - cardH - 18, (vh - cardH) / 2 + centerBias));
@@ -142,32 +179,35 @@ public class TrainingPopupScreen extends Screen {
             this.resetX = ctaX - resetW - 8;
             this.resetY = footerY + 2;
         } else {
-            boolean hasNext = module.index < TrainingModule.values().length - 1;
-            Component ctaLbl = hasNext
-                    ? Component.translatable("button.lensouls.training.next_module",
-                            Component.translatable(TrainingModule.byIndex(module.index + 1).titleKey()))
-                    : Component.translatable("button.lensouls.training.return");
-            this.ctaW = Math.max(90, Math.min(136, this.font.width(ctaLbl) + 18));
             this.ctaX = cardX + cardW - 14 - ctaW;
 
             this.backH = 18;
             this.backX = cardX + 14;
             this.backY = footerY + 2;
-            Component backLbl = Component.translatable("button.lensouls.training.return");
-            this.backW = backH + 8 + this.font.width(backLbl) + 2;
-
-            Component catLbl = Component.translatable("button.lensouls.training.open_catalog");
-            this.catalogW = this.font.width(catLbl) + 8;
             this.catalogH = 18;
-            this.catalogX = ctaX - catalogW - 6;
             this.catalogY = footerY + 2;
-
-            Component repLbl = Component.translatable("button.lensouls.training.replay");
-            this.replayW = this.font.width(repLbl) + 8;
             this.replayH = 18;
-            this.replayX = catalogX - replayW - 4;
             this.replayY = footerY + 2;
+            if (nextModule == null) {
+                replayX = backX;
+                catalogX = replayX + replayW + 4;
+            } else {
+                catalogX = ctaX - 28 - catalogW;
+                replayX = catalogX - replayW - 4;
+                if (replayX < backX + backW + 6) {
+                    replayX = backX;
+                    catalogX = replayX + replayW + 4;
+                    catalogY = replayY = footerY - 20;
+                }
+            }
         }
+    }
+
+    private List<FormattedCharSequence> splitTitle(TrainingModule entry, int width) {
+        // 目录共用的标题带有圈号或英文数字前缀，结算卡用切角标单独显示关号。
+        String title = Component.translatable(entry.titleKey()).getString()
+                .replaceFirst("^(?:[①-⑳]|[0-9]+[.]) *", "");
+        return font.split(Component.literal(title), (int) ((width - TITLE_OFFSET) / TITLE_SCALE));
     }
 
     private void startClose(Runnable afterClose, boolean silentClose) {
@@ -253,21 +293,12 @@ public class TrainingPopupScreen extends Screen {
             chkHover = SurveyUiKit.approach(chkHover, hovChk ? 1f : 0f, 15f, dt);
             chkAnim = SurveyUiKit.approach(chkAnim, suppressBriefing ? 1f : 0f, 18f, dt);
         } else {
-            boolean hovBack = !closing && SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH);
+            boolean hovBack = nextModule != null && !closing && SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH);
             boolean hovRep = !closing && SurveyUiKit.isOver(mouseX, mouseY, replayX, replayY, replayW, replayH);
             boolean hovCat = !closing && SurveyUiKit.isOver(mouseX, mouseY, catalogX, catalogY, catalogW, catalogH);
             backHover = SurveyUiKit.approach(backHover, hovBack ? 1f : 0f, 15f, dt);
             secHoverA = SurveyUiKit.approach(secHoverA, hovRep ? 1f : 0f, 15f, dt);
             secHoverB = SurveyUiKit.approach(secHoverB, hovCat ? 1f : 0f, 15f, dt);
-
-            // 结算节点在翠绿轨道抵达时轻弹（1.12 -> 1.0）
-            float arriveMs = 70f + 260f * (module.index / 7.0f);
-            if (!completePopped && (now - openMs) >= arriveMs) {
-                completePopped = true;
-                completePop.snap(1.12f);
-                completePop.setTarget(1.0f);
-            }
-            completePop.step(dt);
         }
 
         // 安静冷灰平涂遮罩
@@ -284,45 +315,28 @@ public class TrainingPopupScreen extends Screen {
 
     private void renderCard(GuiGraphics g, long now, float alpha, float sweepEase) {
         int cy = cardY;
-        int accent = (mode == Mode.COMPLETE) ? SurveyUiKit.EMERALD : SurveyUiKit.COBALT;
 
         // 单张平涂切角主卡片
         SurveyUiKit.fillChamfer(g, cardX, cy, cardW, cardH, 12, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, alpha));
         SurveyUiKit.outlineChamfer(g, cardX, cy, cardW, cardH, 12, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha), 1);
 
-        // 顶部 2px 实心扫色进度条
-        int topBarW = Math.round(cardW * sweepEase);
-        if (topBarW > 0) {
-            g.fill(cardX, cy, cardX + topBarW, cy + 2, SurveyUiKit.withAlpha(accent, alpha));
-        }
-
-        // 顶栏：序号块 + 标题 + 关闭 [×]
-        int badgeX = cardX + 14;
-        int badgeY = cy + 12;
-        g.fill(badgeX, badgeY, badgeX + 24, badgeY + 18, SurveyUiKit.withAlpha(accent, alpha));
-        String numStr = String.format("%02d", module.index + 1);
-        SurveyUiKit.drawTextAlpha(g, this.font, numStr,
-                badgeX + (24 - this.font.width(numStr)) / 2, badgeY + 5,
-                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
-
-        int titleX = badgeX + 32;
-        if (mode == Mode.COMPLETE) {
-            SurveyUiKit.drawCheck(g, titleX + 4, badgeY + 9, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
-            titleX += 14;
-        }
-        String title = SurveyUiKit.ellipsize(this.font, Component.translatable(module.titleKey()).getString(),
-                cardW - (titleX - cardX) - 34);
-        SurveyUiKit.drawScaledStringAlpha(g, this.font, title, titleX, badgeY + 3, 1.15f,
-                SurveyUiKit.withAlpha(SurveyUiKit.INK, alpha));
-
         if (mode == Mode.BRIEFING) {
-            SurveyUiKit.fillTopRightTriangle(g, cardX + cardW, cy, 10, SurveyUiKit.withAlpha(accent, alpha));
-        } else {
-            SurveyUiKit.fillTopRightTriangle(g, cardX + cardW, cy, 10, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
-            Component doneBadge = Component.translatable("training.lensouls.complete.badge");
-            int bw = this.font.width(doneBadge);
-            SurveyUiKit.drawTextAlpha(g, this.font, doneBadge, closeX - bw - 8, badgeY + 5,
-                    SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
+            int topBarW = Math.round(cardW * sweepEase);
+            int titleX = cardX + 14;
+            int badgeY = cy + 12;
+            int color = SurveyUiKit.withAlpha(SurveyUiKit.COBALT, alpha);
+            g.fill(cardX, cy, cardX + topBarW, cy + 2, color);
+            g.fill(titleX, badgeY, titleX + 24, badgeY + 18, color);
+            String numStr = String.format("%02d", module.index + 1);
+            SurveyUiKit.drawTextAlpha(g, font, numStr,
+                    titleX + (24 - font.width(numStr)) / 2, badgeY + 5,
+                    SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+            String title = SurveyUiKit.ellipsize(font, getTitle().getString(), cardW - 80);
+            SurveyUiKit.drawScaledStringAlpha(g, font, title, titleX + 32, badgeY + 3, 1.15f,
+                    SurveyUiKit.withAlpha(SurveyUiKit.INK, alpha));
+            SurveyUiKit.fillTopRightTriangle(g, cardX + cardW, cy, 10, color);
+            SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, cy + 38,
+                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
         }
 
         float cScale = 1f - 0.06f * closePress.value();
@@ -334,8 +348,6 @@ public class TrainingPopupScreen extends Screen {
             SurveyUiKit.drawCloseX(g, closeX + closeSize / 2, closeY + closeSize / 2,
                     SurveyUiKit.withAlpha(SurveyUiKit.lerpColor(SurveyUiKit.MUTED, SurveyUiKit.INK, closeHover), alpha));
         });
-
-        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, cy + 38, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
 
         if (mode == Mode.BRIEFING) {
             renderBriefingBody(g, now, cy, alpha);
@@ -418,77 +430,61 @@ public class TrainingPopupScreen extends Screen {
                 });
     }
 
+    private void drawModuleTitle(GuiGraphics g, TrainingModule entry, List<FormattedCharSequence> lines,
+                                 int x, int y, float alpha) {
+        boolean completed = entry == module;
+        int fill = completed ? SurveyUiKit.EMERALD : SurveyUiKit.INK;
+        int fold = completed ? 0xFF7BE3B6 : SurveyUiKit.MUTED;
+        SurveyUiKit.fillChamfer(g, x, y, 22, 18, 4, SurveyUiKit.withAlpha(fill, alpha));
+        SurveyUiKit.fillTopRightTriangle(g, x + 22, y, 5, SurveyUiKit.withAlpha(fold, alpha));
+        String number = String.format("%02d", entry.index + 1);
+        SurveyUiKit.drawTextAlpha(g, font, number, x + (22 - font.width(number)) / 2, y + 5,
+                SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
+
+        int color = SurveyUiKit.withAlpha(SurveyUiKit.INK, alpha);
+        if ((color >>> 24) < 8) return;
+        g.pose().pushPose();
+        g.pose().translate(x + TITLE_OFFSET, y + 4, 0);
+        g.pose().scale(TITLE_SCALE, TITLE_SCALE, 1);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), 0, i * 10, color, false);
+        }
+        g.pose().popPose();
+    }
+
     private void renderCompleteBody(GuiGraphics g, long now, int cy, float alpha) {
-        int contentX = cardX + 14;
-        int contentW = cardW - 28;
-
         int completedCount = 0;
-        for (TrainingModule m : TrainingModule.values()) {
-            if ((completedMask & (1 << m.index)) != 0 || m.index == module.index) completedCount++;
+        for (TrainingModule entry : TrainingModule.values()) {
+            if ((completedMask & (1 << entry.index)) != 0 || entry == module) {
+                completedCount++;
+            }
         }
-
         float sumA = alpha * SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 30f) / 180f));
-        Component summary = Component.translatable("training.lensouls.complete.summary", completedCount, 8);
-        SurveyUiKit.drawTextAlpha(g, this.font, summary, contentX, cy + 52,
-                SurveyUiKit.withAlpha(SurveyUiKit.INK, sumA));
+        Component summary = Component.translatable("training.lensouls.complete.summary",
+                completedCount, TrainingModule.values().length);
+        int bodyY = cy + 60 + (Math.max(currentTitleLines.size(), nextTitleLines.size()) - 1) * 12;
+        int muted = SurveyUiKit.withAlpha(SurveyUiKit.MUTED, sumA);
+        SurveyUiKit.drawTextAlpha(g, font, Component.translatable("training.lensouls.complete.badge"),
+                backX, cy + 14, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
+        drawModuleTitle(g, module, currentTitleLines, backX, cy + 32, alpha);
+        SurveyUiKit.drawTextAlpha(g, font, summary, backX, bodyY, muted);
 
-        // 8 节点横向进度条 + 抵达轻弹
-        int railY = cy + 92;
-        int railX1 = contentX + 12;
-        int railX2 = contentX + contentW - 12;
-        float railT = SurveyUiKit.easeOutCubic(SurveyUiKit.clamp01((now - openMs - 70f) / 260f));
-        int revealX = railX1 + Math.round((railX2 - railX1) * railT);
-        g.fill(railX1, railY - 1, railX2, railY + 1, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
-        for (int i = 0; i < 7; i++) {
-            int nx1 = railX1 + Math.round((railX2 - railX1) * (i / 7.0f));
-            int nx2 = railX1 + Math.round((railX2 - railX1) * ((i + 1) / 7.0f));
-            boolean done = (completedMask & (1 << i)) != 0 || i == module.index;
-            if (done && nx1 < revealX) {
-                g.fill(nx1, railY - 1, Math.min(nx2, revealX), railY + 1,
-                        SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
+        if (nextModule != null) {
+            SurveyUiKit.vLine(g, ctaX - 14, cy + 14, ctaY + ctaH,
+                    SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
+            SurveyUiKit.drawTextAlpha(g, font, Component.translatable("training.lensouls.complete.next_title"),
+                    ctaX, cy + 14, SurveyUiKit.withAlpha(SurveyUiKit.MUTED, alpha));
+            drawModuleTitle(g, nextModule, nextTitleLines, ctaX, cy + 32, alpha);
+            if ((muted >>> 24) >= 8) {
+                for (var line : nextDescriptionLines) {
+                    g.drawString(font, line, ctaX, bodyY, muted, false);
+                    bodyY += PREVIEW_LINE_HEIGHT;
+                }
             }
+            SurveyUiKit.drawBackAnchorAnimated(g, font, backX, backY, backH,
+                    Component.translatable("button.lensouls.training.return"),
+                    backHover, backPress.value(), alpha, true);
         }
-        for (int i = 0; i < 8; i++) {
-            int cx = railX1 + Math.round((railX2 - railX1) * (i / 7.0f));
-            boolean isCurrent = (i == module.index);
-            boolean done = (completedMask & (1 << i)) != 0 || isCurrent;
-            String num = String.format("%02d", i + 1);
-            int w = isCurrent ? 22 : 16;
-            int h = isCurrent ? 18 : 14;
-            int bx = cx - w / 2;
-            int by = railY - h / 2;
-            if (isCurrent) {
-                float popScale = completePop.value();
-                SurveyUiKit.withScaleAround(g, cx, railY, popScale, () -> {
-                    SurveyUiKit.fillChamfer(g, bx, by, w, h, 4, SurveyUiKit.withAlpha(SurveyUiKit.EMERALD, alpha));
-                    SurveyUiKit.fillTopRightTriangle(g, bx + w, by, 5, SurveyUiKit.withAlpha(0xFF7BE3B6, alpha));
-                    SurveyUiKit.drawTextAlpha(g, this.font, num, cx - this.font.width(num) / 2, railY - 4,
-                            SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
-                });
-            } else {
-                g.fill(bx, by, bx + w, by + h,
-                        SurveyUiKit.withAlpha(done ? SurveyUiKit.EMERALD : SurveyUiKit.MATTE, alpha));
-                if (!done) g.renderOutline(bx, by, w, h, SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
-                SurveyUiKit.drawTextAlpha(g, this.font, num, cx - this.font.width(num) / 2, railY - 4,
-                        SurveyUiKit.withAlpha(done ? SurveyUiKit.WHITE : SurveyUiKit.MUTED, alpha));
-            }
-        }
-
-        boolean hasNext = module.index < TrainingModule.values().length - 1;
-        if (hasNext) {
-            TrainingModule next = TrainingModule.byIndex(module.index + 1);
-            String preview = SurveyUiKit.ellipsize(this.font,
-                    Component.translatable(next.descKey()).getString(), contentW);
-            SurveyUiKit.drawTextAlpha(g, this.font, preview, contentX, cy + 122,
-                    SurveyUiKit.withAlpha(SurveyUiKit.MUTED, sumA));
-        }
-
-        SurveyUiKit.hLine(g, cardX + 14, cardX + cardW - 14, footerY - 8,
-                SurveyUiKit.withAlpha(SurveyUiKit.HAIRLINE, alpha));
-
-        SurveyUiKit.drawBackAnchorAnimated(g, this.font, backX, backY, backH,
-                Component.translatable("button.lensouls.training.return"),
-                backHover, backPress.value(), alpha, true);
 
         Component repLbl = Component.translatable("button.lensouls.training.replay");
         SurveyUiKit.withScaleAround(g, replayX + replayW * 0.5f, replayY + replayH * 0.5f,
@@ -518,14 +514,8 @@ public class TrainingPopupScreen extends Screen {
         SurveyUiKit.withScaleAround(g, ctaX + ctaW * 0.5f, ctaY + ctaH * 0.5f,
                 1f - 0.03f * ctaPress.value(), () -> {
                     SurveyUiKit.fillChamfer(g, ctaX, ctaY, ctaW, ctaH, 6, SurveyUiKit.withAlpha(ctaBg, alpha));
-                    String ctaText = SurveyUiKit.ellipsize(this.font,
-                            (hasNext
-                                    ? Component.translatable("button.lensouls.training.next_module",
-                                            Component.translatable(TrainingModule.byIndex(module.index + 1).titleKey()))
-                                    : Component.translatable("button.lensouls.training.return")).getString(),
-                            ctaW - 12);
-                    SurveyUiKit.drawTextAlpha(g, this.font, ctaText,
-                            ctaX + (ctaW - this.font.width(ctaText)) / 2, ctaY + (ctaH - 8) / 2,
+                    SurveyUiKit.drawTextAlpha(g, this.font, completeActionLabel,
+                            ctaX + (ctaW - this.font.width(completeActionLabel)) / 2, ctaY + (ctaH - 8) / 2,
                             SurveyUiKit.withAlpha(SurveyUiKit.WHITE, alpha));
                 });
     }
@@ -576,7 +566,7 @@ public class TrainingPopupScreen extends Screen {
                 return true;
             }
         } else {
-            if (SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH)) {
+            if (nextModule != null && SurveyUiKit.isOver(mouseX, mouseY, backX, backY, backW, backH)) {
                 pressedControl = PRESS_BACK;
                 backPress.impulse(4.5f);
                 SurveyUiSounds.playConfirm();

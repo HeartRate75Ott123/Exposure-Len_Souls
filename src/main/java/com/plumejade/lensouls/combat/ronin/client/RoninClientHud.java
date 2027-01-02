@@ -21,6 +21,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import com.plumejade.lensouls.combat.xuyushi.GuardCrest;
 import org.joml.Matrix4f;
 
 /**
@@ -82,6 +84,7 @@ public final class RoninClientHud {
     }
 
     public static void clear() {
+        GuardCrest.clear();
         inStance = false;
         serverProgress = 0f;
         smoothProgress = 0f;
@@ -94,9 +97,21 @@ public final class RoninClientHud {
     }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
+    public static void onLevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide()) return;
+        clear();
+        com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer.clear();
+        com.plumejade.lensouls.combat.vfx.CombatHandAnimator.clear();
+    }
+
+    @SubscribeEvent
+    public static void onFrame(RenderFrameEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.isPaused()) return;
+        if (!inStance && openAnim == 0) {
+            lastFrameNanos = 0;
+            return;
+        }
 
         long nowNanos = System.nanoTime();
         float dt = lastFrameNanos == 0L ? 0.016f : Math.min(0.05f, Math.max(0.001f, (nowNanos - lastFrameNanos) / 1.0e9f));
@@ -124,7 +139,15 @@ public final class RoninClientHud {
         float kProg = 1.0f - (float) Math.exp(-dt * 24.0f);
         smoothProgress += (targetProg - smoothProgress) * kProg;
         perfectAnim += ((inPerfectWindow && modeIndex == 0 ? 1f : 0f) - perfectAnim) * (1.0f - (float) Math.exp(-dt * 16.0f));
-        perfectFlash = Math.max(0f, perfectFlash - dt * 2.6f);
+        perfectFlash = inPerfectWindow ? Math.max(0f, perfectFlash - dt * 8f) : 0;
+    }
+
+    @SubscribeEvent
+    public static void onRenderGui(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        GuardCrest.draw(event.getGuiGraphics(), mc);
+        if (openAnim <= 0.02f) return;
 
         float alpha = Mth.clamp(openAnim, 0f, 1f);
         float ease = 1.0f - (float) Math.pow(1.0f - alpha, 3.0);
@@ -156,13 +179,8 @@ public final class RoninClientHud {
         // 左侧 3px 竖直高饱和战术色标
         drawSlantedQuad(g, x0, barY + 1, x0 + 3, barY + barH - 4, 4.5f, (bA << 24) | (badgeTopCol & 0x00FFFFFF));
 
-        Component modeTag = Component.translatable(
-                modeIndex == 0
-                        ? (inPerfectWindow ? "hud.lensouls.ronin.perfect" : "hud.lensouls.ronin.power")
-                        : "hud.lensouls.ronin.swift");
-        // 压缩文字至左侧战术块内显示（2 字短标，清晰利落）
-        String rawTag = modeTag.getString();
-        String shortTag = rawTag.length() > 2 ? rawTag.substring(0, 2) : rawTag;
+        String shortTag = Component.translatable(modeIndex == 1 ? "message.lensouls.ronin.swift_tag"
+                : inPerfectWindow ? "message.lensouls.ronin.perfect_tag" : "message.lensouls.ronin.power_tag").getString();
         int tagRgb = modeIndex == 0 ? (inPerfectWindow ? 0xFFE98A : 0xF0F4FA) : 0x8FF7FF;
         g.drawString(mc.font, shortTag,
                 x0 + 6 + (badgeW - 8 - mc.font.width(shortTag)) / 2,
@@ -176,13 +194,6 @@ public final class RoninClientHud {
             renderFallbackBar(g, barX, barY, barW, barH, alpha);
         }
 
-        // 完美窗进入时的极简短标微提示
-        if (modeIndex == 0 && perfectAnim > 0.25f) {
-            String hint = modeTag.getString();
-            int hA = Math.round(alpha * perfectAnim * 255f);
-            g.drawString(mc.font, hint, cx - mc.font.width(hint) / 2, barY + barH + 2,
-                    (hA << 24) | 0xFFE98A, true);
-        }
     }
 
     private static void renderShaderBar(GuiGraphics g, ShaderInstance shader,

@@ -111,6 +111,14 @@ public final class PhotoGalleryEntityCache {
 
     /** 在客户端主线程按时间/数量预算推进模型构建（至少处理 1 个，避免单个慢构造器饿死队列）。 */
     public static void step(long budgetNanos, int maxCount) {
+        step(budgetNanos, maxCount, false);
+    }
+
+    public static void stepPriority(long budgetNanos, int maxCount) {
+        if (!current.priorityQueue.isEmpty()) step(budgetNanos, maxCount, true);
+    }
+
+    private static void step(long budgetNanos, int maxCount, boolean priorityOnly) {
         WorldModels state = current;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level != state.level || state.level == null) return;
@@ -124,7 +132,7 @@ public final class PhotoGalleryEntityCache {
             if (!state.priorityQueue.isEmpty()) {
                 id = state.priorityQueue.pollFirst();
                 state.prioritySet.remove(id);
-            } else if (!state.backgroundQueue.isEmpty()) {
+            } else if (!priorityOnly && !state.backgroundQueue.isEmpty()) {
                 id = state.backgroundQueue.pollFirst();
                 state.backgroundSet.remove(id);
             } else {

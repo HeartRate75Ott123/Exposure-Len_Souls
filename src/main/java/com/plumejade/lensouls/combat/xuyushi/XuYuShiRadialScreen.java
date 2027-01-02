@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -79,6 +80,14 @@ public class XuYuShiRadialScreen extends Screen {
 
         ItemStack bodyStack = XuYuShiData.getDisplaySlotStack(held, XuYuShiData.SLOT_BODY, access);
         if (bodyStack.isEmpty()) bodyStack = new ItemStack(ModItems.XU_YU_SHI.get());
+        CompoundTag heldRoot = XuYuShiData.readRoot(held);
+        boolean blueBody = XuYuShiData.SLOT_RED.equals(activeSlot)
+                || (XuYuShiData.SLOT_BODY.equals(activeSlot) && heldRoot != null && heldRoot.getBoolean(XuYuShiData.KEY_BLUE_BODY));
+        if (blueBody && bodyStack.getItem() instanceof XuYuShiItem) {
+            CompoundTag visualRoot = new CompoundTag();
+            visualRoot.putBoolean(XuYuShiData.KEY_BLUE_BODY, true);
+            XuYuShiData.writeRoot(bodyStack, visualRoot);
+        }
         entries.add(new Entry(
                 Component.translatable("xuyushi.lensouls.slot.body"),
                 bodyStack.getHoverName(),

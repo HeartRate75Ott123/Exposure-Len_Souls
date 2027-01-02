@@ -23,6 +23,15 @@ final class CombatArtsSoundPlayer {
             playSwitch(mc, event);
             return;
         }
+        if (event.kind() == KIND_XYS_RED_WINDUP) {
+            if (event.scale() <= 0.01f) return;
+            switch (Math.round(event.extra())) {
+                case XYS_WINDUP_BOW -> emit(mc, event, ModSounds.RONIN_SWIFT_WIND.get(), 0.30f, 1.45f, false);
+                case XYS_WINDUP_GUN -> emit(mc, event, ModSounds.XYS_SWITCH.get(), 0.42f, 1.42f, false);
+                default -> emit(mc, event, ModSounds.RONIN_POWER_CHARGE.get(), 0.28f, 1.38f, false);
+            }
+            return;
+        }
         if (event.kind() == KIND_XYS_HIT) {
             long now = Util.getMillis();
             int hitKind = Math.round(event.extra());
@@ -43,6 +52,9 @@ final class CombatArtsSoundPlayer {
         }
 
         SoundEvent sound = switch (event.kind()) {
+            case KIND_XYS_RED_MELEE_WAVE -> ModSounds.XYS_SWITCH_RED_MELEE.get();
+            case KIND_XYS_RED_BOW_BEAM -> ModSounds.XYS_SWITCH_RED_BOW.get();
+            case KIND_XYS_RED_GUN_LAUNCH -> ModSounds.XYS_SWITCH_RED_GUN.get();
             case KIND_XYS_BLUE_PARRY_SUCCESS -> ModSounds.XYS_PERFECT_PARRY.get();
             case KIND_XYS_BLUE_DR_HIT -> ModSounds.XYS_SHIELD_HIT.get();
             case KIND_XYS_RED_BUFF_ACTIVATE -> ModSounds.XYS_BUFF_GAIN.get();
@@ -65,6 +77,10 @@ final class CombatArtsSoundPlayer {
 
         if (event.kind() == KIND_XYS_RED_GUN_EXPLODE) {
             emit(mc, event, sound, 1.45f, 1.02f, true);
+        } else if (event.kind() == KIND_XYS_RED_MELEE_WAVE
+                || event.kind() == KIND_XYS_RED_BOW_BEAM
+                || event.kind() == KIND_XYS_RED_GUN_LAUNCH) {
+            emit(mc, event, sound, 0.95f, 1.0f, false);
         } else if (event.kind() == KIND_XYS_RED_BUFF_ACTIVATE) {
             emit(mc, event, sound, 0.50f, 1.0f, false);
         } else if (event.kind() == KIND_XYS_RED_BUFF_HIT) {
@@ -83,10 +99,15 @@ final class CombatArtsSoundPlayer {
     }
 
     private static void playSwitch(Minecraft mc, CombatArtsFxPacket event) {
-        SoundEvent slotSound = switch ((int) event.scale()) {
-            case SWITCH_RED_MELEE -> ModSounds.XYS_SWITCH_RED_MELEE.get();
-            case SWITCH_RED_BOW -> ModSounds.XYS_SWITCH_RED_BOW.get();
-            case SWITCH_RED_GUN -> ModSounds.XYS_SWITCH_RED_GUN.get();
+        int cue = (int) event.scale();
+        // 红槽主音效延后到正式爆发帧播放；按 Q 当帧仅播基础切槽音并按武器类型微调音高
+        if (cue == SWITCH_RED_MELEE || cue == SWITCH_RED_BOW || cue == SWITCH_RED_GUN) {
+            float vol = cue == SWITCH_RED_BOW ? 0.85f : 0.92f;
+            float pitch = cue == SWITCH_RED_MELEE ? 0.92f : cue == SWITCH_RED_BOW ? 1.12f : 1.05f;
+            emit(mc, event, ModSounds.XYS_SWITCH.get(), vol, pitch, false);
+            return;
+        }
+        SoundEvent slotSound = switch (cue) {
             case SWITCH_BLUE_MELEE -> ModSounds.XYS_SWITCH_BLUE_MELEE.get();
             case SWITCH_BLUE_RANGED -> ModSounds.XYS_SHIELD_OPEN.get();
             default -> null;

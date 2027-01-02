@@ -100,7 +100,7 @@ public class TrainingCatalogScreen extends Screen {
         this.cardSweep[this.focusedModule] = 1f;
         this.lastStripModule = this.focusedModule;
         this.prevStripModule = this.focusedModule;
-        this.incomingSwitchDir = SurveyScreenTransition.consumeIncomingDirection();
+        this.incomingSwitchDir = SurveyScreenTransition.incomingDirection();
         this.openMs = Util.getMillis();
         this.lastFrameMs = this.openMs;
         if (this.incomingSwitchDir != 0) {
@@ -230,18 +230,18 @@ public class TrainingCatalogScreen extends Screen {
         switchOutDir = outDir >= 0 ? 1 : -1;
         closeStartMs = Util.getMillis();
         pendingAfterClose = afterClose;
-        if (forSwitch) {
-            SurveyScreenTransition.beginSwitch(switchOutDir);
-        } else {
+        if (!forSwitch) {
             SurveyUiSounds.playClose();
         }
     }
 
     private void finishCloseNow(Runnable after) {
+        boolean switching = closingForSwitch;
         closing = false;
         closingForSwitch = false;
         pendingAfterClose = null;
-        super.onClose();
+        if (switching) this.minecraft.setScreen(new SurveyScreenTransition(switchOutDir));
+        else super.onClose();
         if (after != null) after.run();
     }
 
@@ -289,6 +289,7 @@ public class TrainingCatalogScreen extends Screen {
             float closeT = SurveyUiKit.clamp01((now - closeStartMs) / dur);
             float closeEase = SurveyUiKit.easeOutCubic(closeT);
             if (closeT >= 1f) {
+                if (closingForSwitch) g.fill(0, 0, view.width, view.height, SurveyUiKit.MIST_BG);
                 finishCloseNow(pendingAfterClose);
                 return;
             }

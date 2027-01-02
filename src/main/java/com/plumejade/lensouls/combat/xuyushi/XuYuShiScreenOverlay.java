@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.plumejade.lensouls.combat.vfx.CombatArtsWorldRenderer;
+import com.plumejade.lensouls.combat.vfx.CombatMesh;
 import io.github.mortuusars.exposure.client.capture.task.BackgroundScreenshotCaptureTask;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -68,42 +69,12 @@ public final class XuYuShiScreenOverlay {
             }
         }
 
-        // 2) 第一人称紧凑 3D 六角晶格小力场护盾（画在手部之上、HUD 之下）
-        float parrySuccT = CombatArtsWorldRenderer.parrySuccessProgress(id, tick);
-        float parryStance = CombatArtsWorldRenderer.parryStanceAlpha(id, tick);
+        // 2) 远程蓝槽开盾瞬时展开（近战弹反气浪已统一移至 3D 世界空间 CombatArtsWorldRenderer）
         float rangedDepT = CombatArtsWorldRenderer.rangedDeployProgress(id, tick);
-
-        float alpha = 0f;
-        float scale = 1f;
-        float hSpanDeg = 52f;
-        float vSpanDeg = 34f;
-        float yOffset = -0.25f;
-        float hitRipple = 0f;
-        float intensity = 1.28f;
-
-        if (parrySuccT >= 0f) {
-            float easeOut = 1f - (1f - parrySuccT) * (1f - parrySuccT);
-            float fade = ease(1f - Math.max(0f, (parrySuccT - 0.18f) / 0.82f));
-            scale = 1.0f + 0.54f * easeOut;
-            alpha = 0.98f * fade;
-            hSpanDeg = 64f;
-            vSpanDeg = 42f;
-            yOffset = -0.01f;
-            hitRipple = Math.max(0.02f, parrySuccT);
-            intensity = Mth.lerp(easeOut, 1.82f, 1.35f);
-        } else if (parryStance > 0.01f) {
-            float dep = CombatArtsWorldRenderer.parryDeployProgress(id, tick);
-            float springScale = dep < 0.70f
-                    ? Mth.lerp(ease(dep / 0.70f), 0.38f, 1.06f)
-                    : Mth.lerp(ease((dep - 0.70f) / 0.30f), 1.06f, 1.00f);
-            scale = springScale + 0.012f * Mth.sin(time * 5.2f);
-            alpha = 0.96f * parryStance;
-            hSpanDeg = 64f;
-            vSpanDeg = 42f;
-            yOffset = -0.01f;
-            hitRipple = 0f;
-            intensity = Mth.lerp(dep, 1.62f, 1.30f);
-        } else if (rangedDepT >= 0f) {
+        if (rangedDepT >= 0f) {
+            float alpha;
+            float scale;
+            float hitRipple = 0f;
             if (rangedDepT < 0.18f) {
                 float k = ease(rangedDepT / 0.18f);
                 scale = Mth.lerp(k, 0.45f, 1.0f);
@@ -118,20 +89,13 @@ public final class XuYuShiScreenOverlay {
                 alpha = Mth.lerp(k, 0.94f, 0f);
                 hitRipple = 0.15f + 0.72f * rangedDepT;
             }
-            hSpanDeg = 56f;
-            vSpanDeg = 36f;
-            yOffset = -0.06f;
-            intensity = 1.30f;
-        }
-
-        if (alpha > 0.01f) {
-            ShaderInstance volShader = XuYuShiShaders.volume();
-            if (volShader != null) {
-                float baseRadius = (rangedDepT >= 0f && parrySuccT < 0f && parryStance <= 0.01f) ? 0.66f : 0.74f;
-                float zApex = (rangedDepT >= 0f && parrySuccT < 0f && parryStance <= 0.01f) ? -1.44f : -1.40f;
-                drawFirstPersonShield(mc, gui, volShader, time,
-                        baseRadius * scale, hSpanDeg, vSpanDeg, yOffset, zApex,
-                        alpha, hitRipple, intensity);
+            if (alpha > 0.01f) {
+                ShaderInstance volShader = XuYuShiShaders.volume();
+                if (volShader != null) {
+                    drawFirstPersonShield(mc, gui, volShader, time,
+                            0.66f * scale, 56f, 36f, -0.06f, -1.44f,
+                            alpha, hitRipple, 1.30f);
+                }
             }
         }
     }
@@ -210,50 +174,18 @@ public final class XuYuShiScreenOverlay {
             var uInt = shader.getUniform("CvIntensity");
             if (uInt != null) uInt.set(intensity);
 
-            // Dead-on symmetrical framing around the crosshair so top/bottom/left/right align evenly.
-            final float fwdX = 0f, fwdY = 0f, fwdZ = 1f;
-            final float rightX = 1f, rightY = 0f, rightZ = 0f;
-            final float upX = 0f, upY = 1f, upZ = 0f;
-
-            // Pull dome center back along -fwd so the front apex sits cleanly at zCenter.
-            float cx = -fwdX * radius;
-            float cy = yOffset - fwdY * radius;
-            float cz = zCenter - fwdZ * radius;
-
-            int uSegs = 16;
-            int vSegs = 10;
-            double halfH = Math.toRadians(hSpanDeg * 0.5);
-            double halfV = Math.toRadians(vSpanDeg * 0.5);
-
+            // 第一人称使用单位基，局部法线直接对应屏幕空间的 x、y、z。
+            float cz = zCenter - radius;
+            CombatMesh shield = CombatMesh.shield(16, 10, hSpanDeg, vSpanDeg);
             BufferBuilder buf = Tesselator.getInstance().begin(
                     VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            for (int j = 0; j < vSegs; j++) {
-                float v0 = (float) j / vSegs;
-                float v1 = (float) (j + 1) / vSegs;
-                double el0 = -halfV + 2.0 * halfV * v0;
-                double el1 = -halfV + 2.0 * halfV * v1;
-                double cEl0 = Math.cos(el0), sEl0 = Math.sin(el0);
-                double cEl1 = Math.cos(el1), sEl1 = Math.sin(el1);
-
-                for (int i = 0; i < uSegs; i++) {
-                    float u0 = (float) i / uSegs;
-                    float u1 = (float) (i + 1) / uSegs;
-                    double az0 = -halfH + 2.0 * halfH * u0;
-                    double az1 = -halfH + 2.0 * halfH * u1;
-
-                    emitVertex(buf, pose, cx, cy, cz,
-                            fwdX, fwdY, fwdZ, rightX, rightY, rightZ, upX, upY, upZ,
-                            radius, az0, cEl0, sEl0, u0, v0, alpha);
-                    emitVertex(buf, pose, cx, cy, cz,
-                            fwdX, fwdY, fwdZ, rightX, rightY, rightZ, upX, upY, upZ,
-                            radius, az1, cEl0, sEl0, u1, v0, alpha);
-                    emitVertex(buf, pose, cx, cy, cz,
-                            fwdX, fwdY, fwdZ, rightX, rightY, rightZ, upX, upY, upZ,
-                            radius, az1, cEl1, sEl1, u1, v1, alpha);
-                    emitVertex(buf, pose, cx, cy, cz,
-                            fwdX, fwdY, fwdZ, rightX, rightY, rightZ, upX, upY, upZ,
-                            radius, az0, cEl1, sEl1, u0, v1, alpha);
-                }
+            for (int i = 0; i < shield.size(); i++) {
+                CombatMesh.Point p = shield.point(i);
+                float nx = (float) p.x(), ny = (float) p.y(), nz = (float) p.z();
+                buf.addVertex(pose, nx * radius, yOffset + ny * radius, cz + nz * radius)
+                        .setUv(p.u(), p.v())
+                        .setColor(ICE_R, ICE_G, ICE_B, alpha)
+                        .setNormal(nx, ny, nz);
             }
             drawMesh(buf);
         } finally {
@@ -266,23 +198,6 @@ public final class XuYuShiScreenOverlay {
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
         }
-    }
-
-    private static void emitVertex(BufferBuilder buf, Matrix4f pose,
-                                   float cx, float cy, float cz,
-                                   float fwdX, float fwdY, float fwdZ,
-                                   float rightX, float rightY, float rightZ,
-                                   float upX, float upY, float upZ,
-                                   float radius, double az, double cEl, double sEl,
-                                   float u, float v, float alpha) {
-        double cAz = Math.cos(az), sAz = Math.sin(az);
-        float nx = (float) (fwdX * (cEl * cAz) + rightX * (cEl * sAz) + upX * sEl);
-        float ny = (float) (fwdY * (cEl * cAz) + rightY * (cEl * sAz) + upY * sEl);
-        float nz = (float) (fwdZ * (cEl * cAz) + rightZ * (cEl * sAz) + upZ * sEl);
-        buf.addVertex(pose, cx + nx * radius, cy + ny * radius, cz + nz * radius)
-                .setUv(u, v)
-                .setColor(ICE_R, ICE_G, ICE_B, alpha)
-                .setNormal(nx, ny, nz);
     }
 
     private static void drawMesh(BufferBuilder buf) {

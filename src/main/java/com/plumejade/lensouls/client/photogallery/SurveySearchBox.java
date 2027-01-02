@@ -29,7 +29,7 @@ public final class SurveySearchBox extends EditBox {
     private static final int ROW_HEIGHT = 14;
     private static final int MAX_ROWS = 11;
     private static final int MIN_PANEL_WIDTH = 196;
-    private static final int SCROLLBAR_GUTTER = 6;
+    private static final int SCROLLBAR_GUTTER = 8;
 
     public record Suggestion(String label, String payload, boolean action, boolean keepOpen) {
         public static Suggestion text(String label, String payload) {
@@ -55,8 +55,8 @@ public final class SurveySearchBox extends EditBox {
     private List<Suggestion> lastRenderedSuggestions = List.of();
     private int lastRenderedScroll = 0;
     private int selected = -1;
-    private int lastSelectedRow = -1;
-    private int scroll;
+    private float scroll;
+    private float targetScroll;
     private boolean applyingSuggestion;
     private int panelAnchorX = Integer.MIN_VALUE;
     private int panelAnchorY = Integer.MIN_VALUE;
@@ -192,13 +192,12 @@ public final class SurveySearchBox extends EditBox {
             this.lastRenderedSuggestions = this.suggestions;
             if (!same) {
                 this.selected = 0;
-                this.scroll = 0;
+                this.scroll = this.targetScroll = 0;
+                this.sbDragging = false;
                 this.lastRenderedScroll = 0;
                 this.selRowInit = false;
             } else {
-                int vis = visibleRows(this.suggestions.size());
-                int maxScr = Math.max(0, this.suggestions.size() - vis);
-                this.scroll = Math.max(0, Math.min(maxScr, this.scroll));
+                clampScroll();
                 this.selected = Math.max(0, Math.min(this.suggestions.size() - 1, this.selected));
             }
         } else {
@@ -262,8 +261,7 @@ public final class SurveySearchBox extends EditBox {
         int textRight = suggestions.size() > vis ? x + w - SCROLLBAR_GUTTER : x + w;
         if (mouseX < x || mouseX >= textRight) return -1;
         if (mouseY < y || mouseY >= y + panelHeight(suggestions.size())) return -1;
-        int row = (int) ((mouseY - y) / ROW_HEIGHT);
-        int index = scroll + row;
+        int index = (int) ((mouseY - y + Math.round(scroll)) / ROW_HEIGHT);
         return index >= 0 && index < suggestions.size() ? index : -1;
     }
 
@@ -275,7 +273,7 @@ public final class SurveySearchBox extends EditBox {
         int y = panelY();
         int w = panelWidth();
         int h = panelHeight(suggestions.size());
-        return mouseX >= x + w - SCROLLBAR_GUTTER - 3 && mouseX <= x + w + 2 && mouseY >= y && mouseY < y + h;
+        return mouseX >= x + w - SCROLLBAR_GUTTER && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
     public boolean mouseOverSuggestions(double mouseX, double mouseY) {
@@ -297,6 +295,9 @@ public final class SurveySearchBox extends EditBox {
         openAnim = SurveyUiKit.approach(openAnim, visible ? 1f : 0f, visible ? 20f : 24f, dt);
 
         if (visible) {
+            clampScroll();
+            scroll = SurveyUiKit.approach(scroll, targetScroll, 18f, dt);
+            if (Math.abs(scroll - targetScroll) < 0.05f) scroll = targetScroll;
             lastRenderedSuggestions = suggestions;
             boolean mouseMoved = (mouseX != lastMouseX || mouseY != lastMouseY);
             lastMouseX = mouseX;
@@ -308,25 +309,25 @@ public final class SurveySearchBox extends EditBox {
                     SurveyUiSounds.playHover();
                 }
             }
-            keepSelectionVisible();
-            lastRenderedScroll = scroll;
+            lastRenderedScroll = Math.round(scroll);
         }
 
         if (!visible && openAnim <= 0.02f) {
             openAnim = 0f;
-            lastSelectedRow = -1;
+            selRowInit = false;
+            sbHoverAnim = 0f;
             return;
         }
 
         List<Suggestion> drawList = visible ? suggestions : lastRenderedSuggestions;
         if (drawList.isEmpty()) return;
-        int drawScroll = visible ? scroll : lastRenderedScroll;
+        int drawScroll = lastRenderedScroll;
 
         int x = panelX();
         int y = panelY();
         int w = panelWidth();
         int vis = visibleRows(drawList.size());
-        int maxScr = Math.max(0, drawList.size() - vis);
+        int maxScr = (drawList.size() - vis) * ROW_HEIGHT;
         drawScroll = Math.max(0, Math.min(maxScr, drawScroll));
         boolean hasSb = drawList.size() > vis;
         int fullH = vis * ROW_HEIGHT;
@@ -334,33 +335,25 @@ public final class SurveySearchBox extends EditBox {
         if (ease <= 0.02f) return;
         int clipH = Math.max(1, Math.round(fullH * SurveyUiKit.easeOutCubic(openAnim)));
 
-        int activeRow = -1;
-        if (selected >= drawScroll && selected < drawScroll + vis && selected < drawList.size()) {
-            activeRow = selected - drawScroll;
+        int first = drawScroll / ROW_HEIGHT;
+        int end = Math.min(drawList.size(), (drawScroll + fullH + ROW_HEIGHT - 1) / ROW_HEIGHT);
+        boolean showSelection = selected >= first && selected < end;
+        if (showSelection) {
+            float rowTop = selected * ROW_HEIGHT;
+            if (!selRowInit) selRowY.snap(rowTop);
+            else selRowY.setTarget(rowTop);
+            selRowY.step(dt);
         }
-        if (activeRow >= 0) {
-            float targetY = y + activeRow * ROW_HEIGHT + 1;
-            if (!selRowInit) {
-                selRowY.snap(targetY);
-                selRowInit = true;
-            } else {
-                selRowY.setTarget(targetY);
-            }
-            if (visible && activeRow != lastSelectedRow) {
-                lastSelectedRow = activeRow;
-            }
-        }
-        selRowY.step(dt);
+        selRowInit = showSelection;
 
         int contentRight = hasSb ? x + w - SCROLLBAR_GUTTER : x + w;
 
         SurveyUiKit.enableScissor(graphics, x, y, x + w, y + clipH);
         try {
             graphics.fill(x, y, x + w, y + fullH, SurveyUiKit.withAlpha(SurveyUiKit.MATTE, ease));
-            graphics.renderOutline(x, y, w, fullH, SurveyUiKit.withAlpha(SurveyUiKit.INK, ease));
 
-            if (activeRow >= 0) {
-                float sy = selRowY.displayValue();
+            if (showSelection) {
+                float sy = y + 1 + selRowY.displayValue() - drawScroll;
                 int baseY = (int) Math.floor(sy);
                 float frac = sy - baseY;
                 SurveyUiKit.withTranslate(graphics, 0f, frac, () ->
@@ -370,10 +363,8 @@ public final class SurveySearchBox extends EditBox {
 
             var font = Minecraft.getInstance().font;
             int maxLabelW = Math.max(24, contentRight - x - 12);
-            for (int row = 0; row < vis; row++) {
-                int index = drawScroll + row;
-                if (index >= drawList.size()) break;
-                int rowY = y + row * ROW_HEIGHT;
+            for (int index = first; index < end; index++) {
+                int rowY = y + index * ROW_HEIGHT - drawScroll;
                 boolean isSel = index == selected;
                 Suggestion suggestion = drawList.get(index);
                 int color = isSel ? SurveyUiKit.WHITE : SurveyUiKit.INK;
@@ -382,42 +373,45 @@ public final class SurveySearchBox extends EditBox {
                         x + 6, rowY + 3, SurveyUiKit.withAlpha(color, ease));
             }
 
+            graphics.renderOutline(x, y, w, fullH, SurveyUiKit.withAlpha(SurveyUiKit.INK, ease));
             if (hasSb) {
                 boolean sbHot = visible && isOverScrollbar(mouseX, mouseY);
                 sbHoverAnim = SurveyUiKit.approach(sbHoverAnim, (sbHot || sbDragging) ? 1f : 0f, 16f, dt);
-                int trackX = x + w - 5;
-                int trackTop = y + 2;
-                int trackH = Math.max(8, fullH - 4);
-                graphics.fill(trackX, trackTop, trackX + 4, trackTop + trackH,
-                        SurveyUiKit.withAlpha(SurveyUiKit.RECESS, ease));
-                int thumbH = Math.max(16, Math.round(trackH * (vis / (float) drawList.size())));
-                int travel = Math.max(1, trackH - thumbH);
-                int thumbY = trackTop + Math.round(travel * (drawScroll / (float) maxScr));
-                int thumbCol = SurveyUiKit.lerpColor(SurveyUiKit.SOFT, SurveyUiKit.COBALT, sbHoverAnim);
-                graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbH,
-                        SurveyUiKit.withAlpha(thumbCol, ease));
+                SurveyUiKit.drawScrollbarSmooth(graphics, x + w - 5, y + 2, fullH - 4, 4f,
+                        sbHoverAnim, visible ? scroll : drawScroll, maxScr, 0f, vis / (float) drawList.size(), ease);
             }
         } finally {
             graphics.disableScissor();
         }
     }
 
+    private int maxScroll() {
+        return Math.max(0, suggestions.size() * ROW_HEIGHT - panelHeight(suggestions.size()));
+    }
+
+    private void clampScroll() {
+        int max = maxScroll();
+        targetScroll = Math.max(0, Math.min(max, targetScroll));
+        scroll = Math.max(0, Math.min(max, scroll));
+    }
+
+    private SurveyUiKit.ScrollbarMetrics thumb() {
+        int rows = visibleRows(suggestions.size());
+        return SurveyUiKit.scrollbarMetrics(panelY() + 2, rows * ROW_HEIGHT - 4, scroll, maxScroll(),
+                0f, rows / (float) suggestions.size());
+    }
+
     public boolean mouseClickedSuggestions(double mouseX, double mouseY) {
         if (isOverScrollbar(mouseX, mouseY)) {
-            int vis = visibleRows(suggestions.size());
-            int maxScr = Math.max(1, suggestions.size() - vis);
-            int trackTop = panelY() + 2;
-            int trackH = Math.max(8, vis * ROW_HEIGHT - 4);
-            int thumbH = Math.max(16, Math.round(trackH * (vis / (float) suggestions.size())));
-            int travel = Math.max(1, trackH - thumbH);
-            int thumbY = trackTop + Math.round(travel * (scroll / (float) maxScr));
+            var m = thumb();
+            if (m.travel() <= 0f) return true;
             sbDragging = true;
-            if (mouseY >= thumbY && mouseY <= thumbY + thumbH) {
-                sbGrabOffset = mouseY - thumbY;
+            targetScroll = scroll;
+            if (mouseY >= m.thumbY() && mouseY < m.thumbY() + m.thumbH()) {
+                sbGrabOffset = mouseY - m.thumbY();
             } else {
-                sbGrabOffset = thumbH * 0.5;
-                float ratio = (float) ((mouseY - trackTop - sbGrabOffset) / travel);
-                scroll = Math.max(0, Math.min(maxScr, Math.round(ratio * maxScr)));
+                sbGrabOffset = m.thumbH() * 0.5;
+                mouseDraggedSuggestions(mouseY);
             }
             return true;
         }
@@ -430,33 +424,29 @@ public final class SurveySearchBox extends EditBox {
 
     public boolean mouseDraggedSuggestions(double mouseY) {
         if (!sbDragging || suggestions.isEmpty()) return false;
-        int vis = visibleRows(suggestions.size());
-        int maxScr = Math.max(0, suggestions.size() - vis);
-        if (maxScr <= 0) return false;
-        int trackTop = panelY() + 2;
-        int trackH = Math.max(8, vis * ROW_HEIGHT - 4);
-        int thumbH = Math.max(16, Math.round(trackH * (vis / (float) suggestions.size())));
-        int travel = Math.max(1, trackH - thumbH);
-        float ratio = (float) ((mouseY - trackTop - sbGrabOffset) / travel);
-        scroll = Math.max(0, Math.min(maxScr, Math.round(ratio * maxScr)));
+        float travel = thumb().travel();
+        if (travel > 0f) {
+            float ratio = (float) ((mouseY - panelY() - 2 - sbGrabOffset) / travel);
+            scroll = targetScroll = SurveyUiKit.clamp01(ratio) * maxScroll();
+        }
         return true;
     }
 
     public void mouseReleasedSuggestions() {
+        if (sbDragging) scroll = targetScroll = Math.round(scroll);
         sbDragging = false;
     }
 
     public boolean mouseScrolledSuggestions(double mouseX, double mouseY, double delta) {
-        int vis = visibleRows(suggestions.size());
-        if (!isFocused() || suggestions.size() <= vis) return false;
+        if (!isSuggestionsVisible()) return false;
+        if (sbDragging) return true;
         boolean overPanel = mouseOverSuggestions(mouseX, mouseY);
         boolean overBox = mouseX >= getX() - 14 && mouseX < getX() + getWidth() + 4
                 && mouseY >= getY() - 6 && mouseY < getY() + getHeight() + 6;
         if (!overPanel && !overBox) return false;
-        int maxScroll = Math.max(0, suggestions.size() - vis);
-        int step = (int) Math.signum(delta);
-        if (step == 0) return false;
-        scroll = Math.max(0, Math.min(maxScroll, scroll - step * 2));
+        if (maxScroll() == 0) return overPanel;
+        targetScroll = Math.round(targetScroll - (float) delta * 2 * ROW_HEIGHT);
+        clampScroll();
         return true;
     }
 
@@ -479,10 +469,13 @@ public final class SurveySearchBox extends EditBox {
 
     private void keepSelectionVisible() {
         if (selected < 0) return;
-        int vis = visibleRows(suggestions.size());
-        if (selected < scroll) scroll = selected;
-        int maxScroll = Math.max(0, suggestions.size() - vis);
-        if (selected >= scroll + vis) scroll = Math.min(maxScroll, selected - vis + 1);
+        sbDragging = false;
+        int top = selected * ROW_HEIGHT;
+        int bottom = top + ROW_HEIGHT;
+        int height = panelHeight(suggestions.size());
+        float next = Math.max(bottom - height, Math.min(top, Math.round(scroll)));
+        if (scroll != next) selRowInit = false;
+        scroll = targetScroll = next;
     }
 
     private void accept(Suggestion suggestion) {
@@ -539,6 +532,8 @@ public final class SurveySearchBox extends EditBox {
                 }
                 case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
                     if (selected >= 0 && selected < suggestions.size()) {
+                        int offset = selected * ROW_HEIGHT - Math.round(scroll);
+                        if (offset <= -ROW_HEIGHT || offset >= panelHeight(suggestions.size())) return true;
                         accept(suggestions.get(selected));
                         return true;
                     }

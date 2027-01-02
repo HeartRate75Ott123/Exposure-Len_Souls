@@ -8,7 +8,6 @@ import com.plumejade.lensouls.config.DataPackLoader;
 import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.config.PhotoSetDefs;
 import com.plumejade.lensouls.config.PhotoSetLoader;
-import com.plumejade.lensouls.config.StaffItemLoader;
 import com.plumejade.lensouls.damage.ElementDamage;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -48,7 +47,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
     private final Map<ResourceLocation, Map<ElementDamage, Integer>> armorElementDefense;
     private final Map<ResourceLocation, List<String>> photoSetMembership;
     private final Map<String, PhotoSetDefs.SetDef> photoSetDefs;
-    private final List<ResourceLocation> staffItems;
     private final List<ResourceLocation> bosses;
     private final List<com.plumejade.lensouls.reinforce.ReinforceMaterial> reinforceMaterials;
     private final java.util.Set<ResourceLocation> reinforceBlacklist;
@@ -71,7 +69,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
             Map<ResourceLocation, Map<ElementDamage, Integer>> armorElementDefense,
             Map<ResourceLocation, List<String>> photoSetMembership,
             Map<String, PhotoSetDefs.SetDef> photoSetDefs,
-            List<ResourceLocation> staffItems,
             List<ResourceLocation> bosses,
             List<com.plumejade.lensouls.reinforce.ReinforceMaterial> reinforceMaterials,
             java.util.Set<ResourceLocation> reinforceBlacklist,
@@ -87,7 +84,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         this.armorElementDefense = armorElementDefense;
         this.photoSetMembership = photoSetMembership;
         this.photoSetDefs = photoSetDefs;
-        this.staffItems = staffItems;
         this.bosses = bosses;
         this.reinforceMaterials = reinforceMaterials;
         this.reinforceBlacklist = reinforceBlacklist;
@@ -113,7 +109,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
                 ArmorElementDefenseLoader.allMappings(),
                 PhotoSetLoader.getAll(),
                 PhotoSetDefs.allMap(),
-                StaffItemLoader.allStaffs(),
                 BossEntityLoader.allBosses(),
                 com.plumejade.lensouls.reinforce.ReinforceDataLoader.allMaterials(),
                 com.plumejade.lensouls.reinforce.ReinforceDataLoader.allBlacklist(),
@@ -132,10 +127,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         this.armorElementDefense = decodeElementInt(buf);
         this.photoSetMembership = decodeStringList(buf);
         this.photoSetDefs = decodeSetDefs(buf);
-        int staffSize = buf.readVarInt();
-        List<ResourceLocation> staffs = new ArrayList<>(staffSize);
-        for (int i = 0; i < staffSize; i++) staffs.add(buf.readResourceLocation());
-        this.staffItems = List.copyOf(staffs);
         int bossSize = buf.readVarInt();
         List<ResourceLocation> bossList = new ArrayList<>(bossSize);
         for (int i = 0; i < bossSize; i++) bossList.add(buf.readResourceLocation());
@@ -205,8 +196,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
         encodeElementInt(buf, armorElementDefense);
         encodeStringList(buf, photoSetMembership);
         encodeSetDefs(buf, photoSetDefs);
-        buf.writeVarInt(staffItems.size());
-        for (ResourceLocation id : staffItems) buf.writeResourceLocation(id);
         buf.writeVarInt(bosses.size());
         for (ResourceLocation id : bosses) buf.writeResourceLocation(id);
         com.plumejade.lensouls.reinforce.ReinforceMaterial.encodeAll(buf, reinforceMaterials);
@@ -401,7 +390,6 @@ public class DatapackSyncPacket implements CustomPacketPayload {
             ArmorElementDefenseLoader.setClientCache(packet.armorElementDefense);
             PhotoSetLoader.setClientCache(packet.photoSetMembership);
             PhotoSetDefs.setClientCache(packet.photoSetDefs);
-            StaffItemLoader.setClientCache(packet.staffItems);
             BossEntityLoader.setClientCache(packet.bosses);
             com.plumejade.lensouls.reinforce.ReinforceDataLoader.setClientCache(
                     packet.reinforceMaterials, packet.reinforceBlacklist);

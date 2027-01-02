@@ -19,7 +19,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -136,6 +138,7 @@ public final class CombatArtsWorldRenderer {
         bursts.clear();
         auras.clear();
         trails.clear();
+        com.plumejade.lensouls.combat.xuyushi.ParryDistortScreenFx.clear();
     }
 
     public static boolean wantsRender() {
@@ -162,19 +165,54 @@ public final class CombatArtsWorldRenderer {
         return aura == null ? 0 : aura.envelope(GuardTimerPacket.PARRY, tick);
     }
 
+    public static float parryStanceRenderAlpha(int actor, double tick) {
+        Aura aura = auras.get(actor);
+        if (aura == null) return 0f;
+        GuardTimerPacket timer = aura.timers[GuardTimerPacket.PARRY];
+        if (timer == null || timer.duration() <= 0) return 0f;
+        double left = timer.endTick() - tick;
+        double elapsed = timer.duration() - left;
+        if (left <= 0.0 || elapsed < 0.0) return 0f;
+        float enter = ease((float) (elapsed / 0.4));
+        float exit = ease((float) (left / 3.6));
+        return Math.min(enter, exit);
+    }
+
+    public static float parryExitProgress(int actor, double tick) {
+        Aura aura = auras.get(actor);
+        if (aura == null) return 0f;
+        GuardTimerPacket timer = aura.timers[GuardTimerPacket.PARRY];
+        if (timer == null || timer.duration() <= 0) return 0f;
+        double left = timer.endTick() - tick;
+        if (left <= 0.0) return 1f;
+        if (left >= 3.6) return 0f;
+        return Mth.clamp((float) (1.0 - left / 3.6), 0f, 1f);
+    }
+
     public static float parryDeployProgress(int actor, double tick) {
         Aura aura = auras.get(actor);
         if (aura == null || aura.opened < 0.0) return 0f;
         double age = tick - aura.opened;
         if (age < 0.0) return 0f;
-        return age >= 2.6 ? 1f : (float) (age / 2.6);
+        return age >= 3.6 ? 1f : (float) (age / 3.6);
+    }
+
+    /** 中央弹反力场入场动感缩放曲线：紧凑爆发撑开 (0.20 -> 1.18) 后弹性回落锁稳 (1.18 -> 1.00)。 */
+    public static float parryDeployScale(float dep) {
+        float d = Mth.clamp(dep, 0f, 1f);
+        if (d < 0.55f) {
+            float k = d / 0.55f;
+            return 0.20f + 0.98f * (1f - (1f - k) * (1f - k) * (1f - k));
+        }
+        float k = (d - 0.55f) / 0.45f;
+        return 1.18f - 0.18f * ease(k);
     }
 
     public static float parrySuccessProgress(int actor, double tick) {
         Aura aura = auras.get(actor);
         if (aura == null || aura.parry < aura.opened) return -1f;
         double age = tick - aura.parry;
-        return age >= 0.0 && age < 8.4 ? (float) (age / 8.4) : -1f;
+        return age >= 0.0 && age < 14.8 ? (float) (age / 14.8) : -1f;
     }
 
     public static float rangedDeployProgress(int actor, double tick) {
@@ -251,17 +289,25 @@ public final class CombatArtsWorldRenderer {
                 return;
             }
             case KIND_SWITCH -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_WINDUP && b.event.actorId() == p.actorId());
                 aura.lastSwitch = now;
                 duration = 0.22f;
             }
+            case KIND_XYS_RED_WINDUP -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_WINDUP && b.event.actorId() == p.actorId());
+                if (p.scale() <= 0.01f) return;
+                duration = Mth.clamp(p.scale(), 0.08f, 0.45f);
+            }
             case KIND_XYS_BLUE_PARRY_STANCE -> {
                 aura.opened = now;
+                if (self) com.plumejade.lensouls.combat.xuyushi.ParryDistortScreenFx.triggerStance(p.actorId(), pos);
                 return;
             }
             case KIND_XYS_BLUE_PARRY_SUCCESS -> {
                 aura.parry = now;
                 aura.activated = now;
-                duration = 0.42f;
+                if (self) com.plumejade.lensouls.combat.xuyushi.ParryDistortScreenFx.triggerSuccess(p.actorId(), pos);
+                duration = 0.74f;
                 if (nearCam) {
                     Vector3f fwd = dir.toVector3f();
                     ElementGpuParticles.spawnBladeSwingSparks(pos, computeRight(fwd), fwd, 1, 1.35f);
@@ -278,6 +324,7 @@ public final class CombatArtsWorldRenderer {
                 return;
             }
             case KIND_XYS_RED_MELEE_WAVE -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_WINDUP && b.event.actorId() == p.actorId());
                 duration = 0.50f;
                 if (nearCam) {
                     Vector3f fwd = dir.toVector3f();
@@ -285,13 +332,17 @@ public final class CombatArtsWorldRenderer {
                 }
             }
             case KIND_XYS_RED_BOW_BEAM -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_WINDUP && b.event.actorId() == p.actorId());
                 duration = 0.36f;
                 if (nearCam) {
                     Vector3f fwd = dir.toVector3f();
                     ElementGpuParticles.spawnBladeStabSparks(pos, fwd, computeRight(fwd), 0, 1.35f);
                 }
             }
-            case KIND_XYS_RED_GUN_LAUNCH -> duration = 0.62f;
+            case KIND_XYS_RED_GUN_LAUNCH -> {
+                bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_WINDUP && b.event.actorId() == p.actorId());
+                duration = 0.62f;
+            }
             case KIND_XYS_RED_GUN_EXPLODE -> {
                 bursts.removeIf(b -> b.event.kind() == KIND_XYS_RED_GUN_LAUNCH && b.event.actorId() == p.actorId());
                 duration = 0.48f;
@@ -452,20 +503,32 @@ public final class CombatArtsWorldRenderer {
         Vec3 up = right.cross(aim).normalize();
         boolean near = self || mc.player.distanceToSqr(base) < 22.0 * 22.0;
 
-        // 1) 虚与实 · 蓝槽弹反架势（第一人称由 XuYuShiScreenOverlay 置顶于手部之上绘制；此处仅负责第三人称）
+        // 1) 虚与实 · 蓝槽近战弹反架势（第一/第三人称统一 3D 前凸羽化小气浪穹壳）
         float guard = aura.envelope(GuardTimerPacket.PARRY, tick);
-        float parryCont = 0f;
-        if (aura.parry >= aura.opened && tick - aura.parry < 4.0) {
-            parryCont = ease(1f - (float) (tick - aura.parry) / 4.0f);
-            guard = Math.max(guard, parryCont);
-        }
-        if (!first && guard > 0.01f) {
-            Vec3 eyePos = actor.getEyePosition(partial);
-            Vec3 domeCenter = eyePos.add(aim.scale(0.46)).subtract(up.scale(0.16));
-            float radius = 0.88f + 0.06f * guard;
-            float hitRipple = parryCont > 0.01f ? (1f - parryCont) : 0f;
-            drawFresnelArcShield(flow, pose, cam, domeCenter, aim, right, up,
-                    radius, 76f, 56f, ICE, guard * 0.92f, time, hitRipple, 1.24f, near ? 18 : 10, near ? 8 : 5);
+        float stanceA = parryStanceRenderAlpha(actor.getId(), tick);
+        if (stanceA > 0.01f) {
+            Vec3 eyePos = first ? mc.gameRenderer.getMainCamera().getPosition() : actor.getEyePosition(partial);
+            double dist = first ? 1.12 : 0.94;
+            HitResult wall = mc.level.clip(new ClipContext(eyePos, eyePos.add(aim.scale(dist + 0.30)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor));
+            if (wall.getType() != HitResult.Type.MISS) {
+                dist = Math.max(0.56, eyePos.distanceTo(wall.getLocation()) - 0.16);
+            }
+            float dep = parryDeployProgress(actor.getId(), tick);
+            float deployScale = parryDeployScale(dep);
+            float exit = parryExitProgress(actor.getId(), tick);
+            Vec3 domeBase = eyePos.add(aim.scale(dist + 0.12 * (deployScale - 0.5f)))
+                    .subtract(up.scale(first ? 0.03 : 0.14));
+            if (self) {
+                com.plumejade.lensouls.combat.xuyushi.ParryDistortScreenFx.updateStanceAnchor(
+                        domeBase.add(aim.scale(0.18)));
+            }
+            float breath = 1.0f + 0.018f * Mth.sin(time * 5.2f);
+            float r3d = 0.64f * deployScale * breath * (1.0f + 0.24f * ease(exit));
+            float depth = 0.26f * deployScale * (1.0f - 0.30f * exit);
+            float inten = Mth.lerp(exit, 1.32f, 0.88f);
+            drawParryWaveDome(flow, pose, cam, domeBase, right, up, aim,
+                    r3d, depth, 0f, dep, time, inten, stanceA * 0.96f);
         }
 
         // 第三人称远程蓝槽开盾瞬时展开
@@ -541,12 +604,15 @@ public final class CombatArtsWorldRenderer {
     private static final class Trail {
         private static final int CAP = 24;
         private static final double MAX_AGE_TICKS = 6.0;
-        final Vec3[] points = new Vec3[CAP];
-        final Vec3[] axes = new Vec3[CAP];
+        final Vec3[] leftEdge = new Vec3[CAP];
+        final Vec3[] rightEdge = new Vec3[CAP];
         final double[] birth = new double[CAP];
-        final Vec3[] scratchPts = new Vec3[CAP + 1];
-        final Vec3[] scratchW = new Vec3[CAP + 1];
+        final Vec3[] scratchLeft = new Vec3[CAP + 1];
+        final Vec3[] scratchRight = new Vec3[CAP + 1];
+        final double[] scratchW = new double[CAP + 1];
         final float[] scratchA = new float[CAP + 1];
+        Vec3 lastPoint;
+        Vec3 lastAxis;
         Vec3 head;
         Vec3 axis;
         double updated;
@@ -562,8 +628,8 @@ public final class CombatArtsWorldRenderer {
                 add(pos, right, now);
                 return;
             }
-            Vec3 last = points[index];
-            Vec3 oldAxis = axes[index];
+            Vec3 last = lastPoint;
+            Vec3 oldAxis = lastAxis;
             double start = birth[index];
             double dist = last.distanceTo(pos);
             if (dist < 0.09) return;
@@ -577,8 +643,11 @@ public final class CombatArtsWorldRenderer {
         void add(Vec3 pos, Vec3 right, double now) {
             index = (index + 1) % CAP;
             count = Math.min(CAP, count + 1);
-            points[index] = pos;
-            axes[index] = right;
+            lastPoint = pos;
+            lastAxis = right;
+            Vec3 offset = right.scale(0.48);
+            leftEdge[index] = pos.subtract(offset);
+            rightEdge[index] = pos.add(offset);
             birth[index] = now;
         }
 
@@ -592,30 +661,33 @@ public final class CombatArtsWorldRenderer {
             }
             if (valid == 0) return false;
 
-            for (int sign = -1; sign <= 1; sign += 2) {
-                int n = 0;
-                // 最旧点在 0，最新点在末尾，确保 u: 0(尾) -> 1(头)
-                for (int i = valid - 1; i >= 0; i--) {
-                    int j = (index - i + CAP) % CAP;
-                    double age = now - birth[j];
-                    float life = ease(1f - (float) (age / MAX_AGE_TICKS));
-                    float taper = ease((float) (valid - i) / Math.max(2f, valid * 0.45f));
-                    float s = life * taper;
-                    scratchPts[n] = points[j].add(axes[j].scale(sign * 0.48));
-                    scratchW[n] = UP.scale(0.18 * (0.35 + 0.65 * s));
-                    scratchA[n] = 0.78f * s;
-                    n++;
-                }
-                if (head.distanceToSqr(points[index]) > 1e-4) {
-                    float headLife = ease(1f - (float) ((now - updated) / MAX_AGE_TICKS));
-                    scratchPts[n] = head.add(axis.scale(sign * 0.48));
-                    scratchW[n] = UP.scale(0.16 * headLife);
-                    scratchA[n] = 0.80f * headLife;
-                    n++;
-                }
-                if (n >= 2) {
-                    flow.trailRibbon(scratchPts, scratchW, scratchA, n, WIND);
-                }
+            // 两侧共用寿命、宽度和渐隐曲线。由旧到新排列，尾部 u=0，头部 u=1。
+            int n = 0;
+            float taperLength = Math.max(2f, valid * 0.45f);
+            for (int i = valid - 1; i >= 0; i--) {
+                int j = (index - i + CAP) % CAP;
+                double age = now - birth[j];
+                float life = ease(1f - (float) (age / MAX_AGE_TICKS));
+                float taper = ease((float) (valid - i) / taperLength);
+                float s = life * taper;
+                scratchLeft[n] = leftEdge[j];
+                scratchRight[n] = rightEdge[j];
+                scratchW[n] = 0.18 * (0.35 + 0.65 * s);
+                scratchA[n] = 0.78f * s;
+                n++;
+            }
+            if (head.distanceToSqr(lastPoint) > 1e-4) {
+                float headLife = ease(1f - (float) ((now - updated) / MAX_AGE_TICKS));
+                Vec3 offset = axis.scale(0.48);
+                scratchLeft[n] = head.subtract(offset);
+                scratchRight[n] = head.add(offset);
+                scratchW[n] = 0.16 * headLife;
+                scratchA[n] = 0.80f * headLife;
+                n++;
+            }
+            if (n >= 2) {
+                flow.trailRibbon(scratchLeft, scratchW, scratchA, n, WIND);
+                flow.trailRibbon(scratchRight, scratchW, scratchA, n, WIND);
             }
             return true;
         }
@@ -644,8 +716,8 @@ public final class CombatArtsWorldRenderer {
                 double hand = (actor instanceof Player pl && pl.getMainArm() == HumanoidArm.LEFT) ? -1.0 : 1.0;
                 double sign = p.extra() < 0 ? -1.0 : 1.0;
                 int cue = Math.round(p.scale());
-                int col = (cue == SWITCH_BLUE_MELEE || cue == SWITCH_BLUE_RANGED) ? ICE
-                        : (cue == SWITCH_RED_MELEE || cue == SWITCH_RED_BOW || cue == SWITCH_RED_GUN) ? RED : STEEL;
+                if (cue == SWITCH_BLUE_MELEE || cue == SWITCH_BLUE_RANGED) return;
+                int col = (cue == SWITCH_RED_MELEE || cue == SWITCH_RED_BOW || cue == SWITCH_RED_GUN) ? RED : STEEL;
                 Vec3 anchor = first
                         ? eye.add(look.scale(0.86)).add(axis.scale(hand * 0.34)).subtract(uAxis.scale(0.28))
                         : actor.getPosition(partial).add(0, 1.05, 0).add(axis.scale(hand * 0.38));
@@ -653,6 +725,28 @@ public final class CombatArtsWorldRenderer {
                 Vec3 end = anchor.add(uAxis.scale(0.32)).add(axis.scale(sign * (0.24 + 0.22 * easeOut)));
                 flow.arcRibbon(start, end, axis.scale(sign * 0.14).add(look.scale(0.08)),
                         axis.scale(0.085 * fade), col, fade * (first ? 0.65f : 0.85f), 10);
+            }
+
+            case KIND_XYS_RED_WINDUP -> {
+                Entity actor = mc.level.getEntity(p.actorId());
+                if (actor == null) return;
+                boolean first = actor == mc.player && mc.options.getCameraType().isFirstPerson();
+                Vec3 look = first ? new Vec3(mc.gameRenderer.getMainCamera().getLookVector()) : actor.getViewVector(partial);
+                Vec3 rAxis = side(look);
+                Vec3 uAxis = rAxis.cross(look).normalize();
+                double hand = (actor instanceof Player pl && pl.getMainArm() == HumanoidArm.LEFT) ? -1.0 : 1.0;
+                int subtype = Math.round(p.extra());
+                Vec3 center = first
+                        ? switch (subtype) {
+                            case XYS_WINDUP_BOW -> eye.add(look.scale(1.18)).add(rAxis.scale(hand * 0.10)).subtract(uAxis.scale(0.14));
+                            case XYS_WINDUP_GUN -> eye.add(look.scale(1.12)).add(rAxis.scale(hand * 0.14)).subtract(uAxis.scale(0.14));
+                            default -> eye.add(look.scale(1.06)).add(rAxis.scale(hand * 0.36)).add(uAxis.scale(0.06));
+                        }
+                        : actor.getPosition(partial).add(0, 1.08, 0).add(look.scale(0.55)).add(rAxis.scale(hand * 0.24));
+                float ringR = first ? (subtype == XYS_WINDUP_BOW ? 0.56f : 0.48f) : 0.82f;
+                int col = subtype == XYS_WINDUP_BOW ? RED_HOT : RED;
+                drawSigilPlane(flow, pose, eye, center, rAxis, uAxis,
+                        ringR, SIG_RING, -t, time, 1.28f, col, (first ? 0.62f : 0.86f) * (0.35f + 0.65f * t));
             }
 
             case KIND_RONIN_POWER_PERFECT_PING -> {
@@ -781,14 +875,18 @@ public final class CombatArtsWorldRenderer {
                 Vector3f fwd = dir.toVector3f();
                 Vector3f r = computeRight(fwd);
                 Vector3f u = new Vector3f(r).cross(fwd).normalize();
+                float heavy = (float) Math.pow(Math.max(t, 0.0001f), 0.62) * 0.72f
+                        + (1f - (1f - t) * (1f - t)) * 0.28f;
+                float swell = 0.58f + 0.56f * heavy;
 
-                // 饱满苍蓝反击刃浪沿攻击方向弹出 + 碰撞法线冲击涟漪 + 紧凑六角盾面脉冲
+                // 第一/第三人称统一厚重 3D 羽化爆裂大气浪穹壳（随重推曲线动态膨大）+ 苍蓝反击刃浪
+                drawParryWaveDome(flow, pose, eye, pos.subtract(dir.scale(0.18)), right, up, dir,
+                        2.95f * swell, 0.98f * (0.65f + 0.35f * heavy) * (1f - 0.28f * t),
+                        1f, t, time, 1.44f, 0.98f);
+                drawParryWaveDome(flow, pose, eye, pos.add(dir.scale(0.32 * heavy)), right, up, dir,
+                        3.25f * swell, 0.42f, 1f, Math.max(0f, t * 0.90f), time + 0.3f, 1.18f, 0.66f * fade);
                 drawCurvedArcSlash(flow, pose, eye, pos.subtract(dir.scale(1.12)), fwd, r, u,
                         2.04f, 0.72f, 132f, -20f, PAL_ICE, t, time, 1.36f, 0.96f);
-                drawSigilPlane(flow, pose, eye, pos, right, up,
-                        2.45f, SIG_SHOCK, t, time, 1.34f, ICE, 0.94f);
-                drawFresnelArcShield(flow, pose, eye, pos.subtract(dir.scale(0.45)), dir, right, up,
-                        0.88f + 0.30f * easeOut, 76f, 56f, ICE, fade * 0.92f, time, t, 1.36f, near ? 16 : 10, 6);
             }
 
             case KIND_XYS_BLUE_DR_HIT -> {
@@ -937,7 +1035,7 @@ public final class CombatArtsWorldRenderer {
         Vector3f uT = new Vector3f(right).mul(-st).add(new Vector3f(up).mul(ct));
 
         int segs = center.distanceToSqr(cam) < 28.0 * 28.0 ? 36 : 20;
-        float halfSpan = (float) Math.toRadians(arcSpanDeg * 0.5f);
+        CombatMesh arc = CombatMesh.slash(segs, arcSpanDeg);
         float rIn = Math.max(0.25f, radius - thickness);
         float rOut = radius;
 
@@ -954,11 +1052,10 @@ public final class CombatArtsWorldRenderer {
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP,
                 DefaultVertexFormat.POSITION_TEX_COLOR);
         for (int i = 0; i <= segs; i++) {
-            float u = i / (float) segs;
-            float a = -halfSpan + 2.0f * halfSpan * u;
-            float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
-            // 沿弧自然拱起，保持饱满纵深与圆润刃脊
-            float arch = (float) Math.sin(u * Math.PI) * thickness * 0.22f;
+            CombatMesh.Point p = arc.point(i);
+            float u = p.u();
+            float ca = (float) p.x(), sa = (float) p.y();
+            float arch = (float) p.z() * thickness * 0.22f;
             float dirX = fwd.x * ca + rT.x * sa;
             float dirY = fwd.y * ca + rT.y * sa;
             float dirZ = fwd.z * ca + rT.z * sa;
@@ -1009,55 +1106,18 @@ public final class CombatArtsWorldRenderer {
 
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        for (int j = 0; j < lenSegs; j++) {
-            float v0 = (float) j / lenSegs;
-            float v1 = (float) (j + 1) / lenSegs;
-            float rad0 = Mth.lerp(v0, rStart, rEnd);
-            float rad1 = Mth.lerp(v1, rStart, rEnd);
-            double d0 = length * v0;
-            double d1 = length * v1;
-            float swirl0 = v0 * 1.15f;
-            float swirl1 = v1 * 1.15f;
-
-            for (int i = 0; i < radialSegs; i++) {
-                float u0 = (float) i / radialSegs;
-                float u1 = (float) (i + 1) / radialSegs;
-                double a0 = u0 * Math.PI * 2.0;
-                double a1 = u1 * Math.PI * 2.0;
-
-                float nx00 = (float) (right.x * Math.cos(a0 + swirl0) + up.x * Math.sin(a0 + swirl0));
-                float ny00 = (float) (right.y * Math.cos(a0 + swirl0) + up.y * Math.sin(a0 + swirl0));
-                float nz00 = (float) (right.z * Math.cos(a0 + swirl0) + up.z * Math.sin(a0 + swirl0));
-
-                float nx10 = (float) (right.x * Math.cos(a1 + swirl0) + up.x * Math.sin(a1 + swirl0));
-                float ny10 = (float) (right.y * Math.cos(a1 + swirl0) + up.y * Math.sin(a1 + swirl0));
-                float nz10 = (float) (right.z * Math.cos(a1 + swirl0) + up.z * Math.sin(a1 + swirl0));
-
-                float nx01 = (float) (right.x * Math.cos(a0 + swirl1) + up.x * Math.sin(a0 + swirl1));
-                float ny01 = (float) (right.y * Math.cos(a0 + swirl1) + up.y * Math.sin(a0 + swirl1));
-                float nz01 = (float) (right.z * Math.cos(a0 + swirl1) + up.z * Math.sin(a0 + swirl1));
-
-                float nx11 = (float) (right.x * Math.cos(a1 + swirl1) + up.x * Math.sin(a1 + swirl1));
-                float ny11 = (float) (right.y * Math.cos(a1 + swirl1) + up.y * Math.sin(a1 + swirl1));
-                float nz11 = (float) (right.z * Math.cos(a1 + swirl1) + up.z * Math.sin(a1 + swirl1));
-
-                buf.addVertex(pose, (float) (ox + fwd.x * d0 + nx00 * rad0),
-                                (float) (oy + fwd.y * d0 + ny00 * rad0),
-                                (float) (oz + fwd.z * d0 + nz00 * rad0))
-                        .setUv(u0, v0).setColor(cr, cg, cb, alpha).setNormal(nx00, ny00, nz00);
-                buf.addVertex(pose, (float) (ox + fwd.x * d0 + nx10 * rad0),
-                                (float) (oy + fwd.y * d0 + ny10 * rad0),
-                                (float) (oz + fwd.z * d0 + nz10 * rad0))
-                        .setUv(u1, v0).setColor(cr, cg, cb, alpha).setNormal(nx10, ny10, nz10);
-                buf.addVertex(pose, (float) (ox + fwd.x * d1 + nx11 * rad1),
-                                (float) (oy + fwd.y * d1 + ny11 * rad1),
-                                (float) (oz + fwd.z * d1 + nz11 * rad1))
-                        .setUv(u1, v1).setColor(cr, cg, cb, alpha).setNormal(nx11, ny11, nz11);
-                buf.addVertex(pose, (float) (ox + fwd.x * d1 + nx01 * rad1),
-                                (float) (oy + fwd.y * d1 + ny01 * rad1),
-                                (float) (oz + fwd.z * d1 + nz01 * rad1))
-                        .setUv(u0, v1).setColor(cr, cg, cb, alpha).setNormal(nx01, ny01, nz01);
-            }
+        CombatMesh tube = CombatMesh.tube(radialSegs, lenSegs);
+        for (int i = 0; i < tube.size(); i++) {
+            CombatMesh.Point p = tube.point(i);
+            float rad = Mth.lerp(p.v(), rStart, rEnd);
+            double d = length * p.v();
+            float nx = (float) (right.x * p.x() + up.x * p.y());
+            float ny = (float) (right.y * p.x() + up.y * p.y());
+            float nz = (float) (right.z * p.x() + up.z * p.y());
+            buf.addVertex(pose, (float) (ox + fwd.x * d + nx * rad),
+                            (float) (oy + fwd.y * d + ny * rad),
+                            (float) (oz + fwd.z * d + nz * rad))
+                    .setUv(p.u(), p.v()).setColor(cr, cg, cb, alpha).setNormal(nx, ny, nz);
         }
         drawMesh(buf);
     }
@@ -1078,45 +1138,18 @@ public final class CombatArtsWorldRenderer {
         float cy = (float) (center.y - cam.y);
         float cz = (float) (center.z - cam.z);
 
-        double halfH = Math.toRadians(hSpanDeg * 0.5);
-        double halfV = Math.toRadians(vSpanDeg * 0.5);
-
+        CombatMesh shield = CombatMesh.shield(uSegs, vSegs, hSpanDeg, vSpanDeg);
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        for (int j = 0; j < vSegs; j++) {
-            float v0 = (float) j / vSegs;
-            float v1 = (float) (j + 1) / vSegs;
-            double el0 = -halfV + 2.0 * halfV * v0;
-            double el1 = -halfV + 2.0 * halfV * v1;
-            double cEl0 = Math.cos(el0), sEl0 = Math.sin(el0);
-            double cEl1 = Math.cos(el1), sEl1 = Math.sin(el1);
-
-            for (int i = 0; i < uSegs; i++) {
-                float u0 = (float) i / uSegs;
-                float u1 = (float) (i + 1) / uSegs;
-                double az0 = -halfH + 2.0 * halfH * u0;
-                double az1 = -halfH + 2.0 * halfH * u1;
-
-                emitSpherePatchVertex(buf, pose, cx, cy, cz, fwd, right, up, radius, az0, cEl0, sEl0, u0, v0, cr, cg, cb, alpha);
-                emitSpherePatchVertex(buf, pose, cx, cy, cz, fwd, right, up, radius, az1, cEl0, sEl0, u1, v0, cr, cg, cb, alpha);
-                emitSpherePatchVertex(buf, pose, cx, cy, cz, fwd, right, up, radius, az1, cEl1, sEl1, u1, v1, cr, cg, cb, alpha);
-                emitSpherePatchVertex(buf, pose, cx, cy, cz, fwd, right, up, radius, az0, cEl1, sEl1, u0, v1, cr, cg, cb, alpha);
-            }
+        for (int i = 0; i < shield.size(); i++) {
+            CombatMesh.Point p = shield.point(i);
+            float nx = (float) (fwd.x * p.z() + right.x * p.x() + up.x * p.y());
+            float ny = (float) (fwd.y * p.z() + right.y * p.x() + up.y * p.y());
+            float nz = (float) (fwd.z * p.z() + right.z * p.x() + up.z * p.y());
+            buf.addVertex(pose, cx + nx * radius, cy + ny * radius, cz + nz * radius)
+                    .setUv(p.u(), p.v()).setColor(cr, cg, cb, alpha).setNormal(nx, ny, nz);
         }
         drawMesh(buf);
-    }
-
-    private static void emitSpherePatchVertex(BufferBuilder buf, Matrix4f pose,
-                                              float cx, float cy, float cz,
-                                              Vec3 fwd, Vec3 right, Vec3 up,
-                                              float radius, double az, double cEl, double sEl,
-                                              float u, float v, float r, float g, float b, float a) {
-        double cAz = Math.cos(az), sAz = Math.sin(az);
-        float nx = (float) (fwd.x * (cEl * cAz) + right.x * (cEl * sAz) + up.x * sEl);
-        float ny = (float) (fwd.y * (cEl * cAz) + right.y * (cEl * sAz) + up.y * sEl);
-        float nz = (float) (fwd.z * (cEl * cAz) + right.z * (cEl * sAz) + up.z * sEl);
-        buf.addVertex(pose, cx + nx * radius, cy + ny * radius, cz + nz * radius)
-                .setUv(u, v).setColor(r, g, b, a).setNormal(nx, ny, nz);
     }
 
     /** 第三人称蓝槽常驻：闭合 3D 菲涅尔冰蓝护膜（u 位于 2..3 区间触发 closed 分支）。 */
@@ -1126,38 +1159,7 @@ public final class CombatArtsWorldRenderer {
         if (alpha < 0.008f) return;
         if (bindVolume(flow, time, 0f, VOL_SHIELD, intensity) == null) return;
 
-        float cr = ((rgb >> 16) & 255) / 255f;
-        float cg = ((rgb >> 8) & 255) / 255f;
-        float cb = (rgb & 255) / 255f;
-        float cx = (float) (center.x - cam.x);
-        float cy = (float) (center.y - cam.y);
-        float cz = (float) (center.z - cam.z);
-
-        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-                DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        for (int j = 0; j < vSegs; j++) {
-            float v0 = (float) j / vSegs;
-            float v1 = (float) (j + 1) / vSegs;
-            double p0 = Math.PI * (0.08 + 0.84 * v0);
-            double p1 = Math.PI * (0.08 + 0.84 * v1);
-            double s0 = Math.sin(p0), c0 = -Math.cos(p0);
-            double s1 = Math.sin(p1), c1 = -Math.cos(p1);
-
-            for (int i = 0; i < uSegs; i++) {
-                float u0 = 2.0f + (float) i / uSegs;
-                float u1 = 2.0f + (float) (i + 1) / uSegs;
-                double a0 = ((double) i / uSegs) * Math.PI * 2.0;
-                double a1 = ((double) (i + 1) / uSegs) * Math.PI * 2.0;
-                double ca0 = Math.cos(a0), sa0 = Math.sin(a0);
-                double ca1 = Math.cos(a1), sa1 = Math.sin(a1);
-
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, rx, ry, s0 * ca0, c0, s0 * sa0, u0, v0, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, rx, ry, s0 * ca1, c0, s0 * sa1, u1, v0, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, rx, ry, s1 * ca1, c1, s1 * sa1, u1, v1, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, rx, ry, s1 * ca0, c1, s1 * sa0, u0, v1, cr, cg, cb, alpha);
-            }
-        }
-        drawMesh(buf);
+        drawEllipsoid(CombatMesh.shell(uSegs, vSegs), pose, cam, center, rx, ry, rgb, alpha);
     }
 
     /** 360° 域扭曲有机裂解爆裂球壳（爆裂飞弹赤蚀崩裂 / 飞弹能量核 / 架势破散）。 */
@@ -1167,6 +1169,11 @@ public final class CombatArtsWorldRenderer {
         if (alpha < 0.008f || radius < 0.02f) return;
         if (bindVolume(flow, time, progress, VOL_RUPTURE, intensity) == null) return;
 
+        drawEllipsoid(CombatMesh.sphere(uSegs, vSegs), pose, cam, center, radius, radius, rgb, alpha);
+    }
+
+    private static void drawEllipsoid(CombatMesh mesh, Matrix4f pose, Vec3 cam, Vec3 center,
+                                      float rx, float ry, int rgb, float alpha) {
         float cr = ((rgb >> 16) & 255) / 255f;
         float cg = ((rgb >> 8) & 255) / 255f;
         float cb = (rgb & 255) / 255f;
@@ -1176,37 +1183,13 @@ public final class CombatArtsWorldRenderer {
 
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-        for (int j = 0; j < vSegs; j++) {
-            float v0 = (float) j / vSegs;
-            float v1 = (float) (j + 1) / vSegs;
-            double p0 = Math.PI * v0;
-            double p1 = Math.PI * v1;
-            double s0 = Math.sin(p0), c0 = -Math.cos(p0);
-            double s1 = Math.sin(p1), c1 = -Math.cos(p1);
-
-            for (int i = 0; i < uSegs; i++) {
-                float u0 = (float) i / uSegs;
-                float u1 = (float) (i + 1) / uSegs;
-                double a0 = u0 * Math.PI * 2.0;
-                double a1 = u1 * Math.PI * 2.0;
-                double ca0 = Math.cos(a0), sa0 = Math.sin(a0);
-                double ca1 = Math.cos(a1), sa1 = Math.sin(a1);
-
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, radius, radius, s0 * ca0, c0, s0 * sa0, u0, v0, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, radius, radius, s0 * ca1, c0, s0 * sa1, u1, v0, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, radius, radius, s1 * ca1, c1, s1 * sa1, u1, v1, cr, cg, cb, alpha);
-                emitEllipsoidVertex(buf, pose, cx, cy, cz, radius, radius, s1 * ca0, c1, s1 * sa0, u0, v1, cr, cg, cb, alpha);
-            }
+        for (int i = 0; i < mesh.size(); i++) {
+            CombatMesh.Point p = mesh.point(i);
+            buf.addVertex(pose, (float) (cx + p.x() * rx), (float) (cy + p.y() * ry), (float) (cz + p.z() * rx))
+                    .setUv(p.u(), p.v()).setColor(cr, cg, cb, alpha)
+                    .setNormal((float) p.x(), (float) p.y(), (float) p.z());
         }
         drawMesh(buf);
-    }
-
-    private static void emitEllipsoidVertex(BufferBuilder buf, Matrix4f pose,
-                                            float cx, float cy, float cz, float rx, float ry,
-                                            double nx, double ny, double nz,
-                                            float u, float v, float r, float g, float b, float a) {
-        buf.addVertex(pose, (float) (cx + nx * rx), (float) (cy + ny * ry), (float) (cz + nz * rx))
-                .setUv(u, v).setColor(r, g, b, a).setNormal((float) nx, (float) ny, (float) nz);
     }
 
     /** 贴身 360° 柔和环流气膜（第三人称红槽常驻 / 力击蓄压上升气膜）。 */
@@ -1225,13 +1208,12 @@ public final class CombatArtsWorldRenderer {
 
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+        CombatMesh veil = CombatMesh.veil(segs);
         for (int i = 0; i < segs; i++) {
-            float u0 = (float) i / segs;
-            float u1 = (float) (i + 1) / segs;
-            double a0 = u0 * Math.PI * 2.0;
-            double a1 = u1 * Math.PI * 2.0;
-            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
-            float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            CombatMesh.Point p0 = veil.point(i), p1 = veil.point(i + 1);
+            float u0 = p0.u(), u1 = p1.u();
+            float c0 = (float) p0.x(), s0 = (float) p0.y();
+            float c1 = (float) p1.x(), s1 = (float) p1.y();
 
             buf.addVertex(pose, bx + c0 * rBot, by, bz + s0 * rBot)
                     .setUv(u0, 0f).setColor(cr, cg, cb, alpha).setNormal(c0, 0f, s0);
@@ -1291,6 +1273,38 @@ public final class CombatArtsWorldRenderer {
                 .setUv(1f, 1f).setColor(cr, cg, cb, alpha);
         buf.addVertex(pose, (float) (cx - u.x + v.x), (float) (cy - u.y + v.y), (float) (cz - u.z + v.z))
                 .setUv(-1f, 1f).setColor(cr, cg, cb, alpha);
+        drawMesh(buf);
+    }
+
+    /** 3D 前凸半球羽化气浪穹壳（第一/第三人称统一使用，侧面观察仍有真实厚度与弧度）。 */
+    private static void drawParryWaveDome(CombatFlow flow, Matrix4f pose, Vec3 cam, Vec3 baseCenter,
+                                          Vec3 axisU, Vec3 axisV, Vec3 bulgeFwd,
+                                          float radius, float depth,
+                                          float mode, float progress, float time, float intensity, float alpha) {
+        ShaderInstance shader = XuYuShiShaders.parryWave();
+        if (shader == null || alpha < 0.008f || radius < 0.02f) return;
+        flow.finish(time);
+
+        RenderSystem.setShader(() -> shader);
+        setUniform(shader, "PwTime", time);
+        setUniform(shader, "PwMode", mode);
+        setUniform(shader, "PwProgress", progress);
+        setUniform(shader, "PwIntensity", intensity);
+
+        double cx = baseCenter.x - cam.x;
+        double cy = baseCenter.y - cam.y;
+        double cz = baseCenter.z - cam.z;
+        CombatMesh dome = CombatMesh.dome();
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
+                DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int i = 0; i < dome.size(); i++) {
+            CombatMesh.Point p = dome.point(i);
+            float x = p.u() * radius, y = p.v() * radius, z = depth * (float) p.z();
+            float px = (float) (cx + axisU.x * x + axisV.x * y + bulgeFwd.x * z);
+            float py = (float) (cy + axisU.y * x + axisV.y * y + bulgeFwd.y * z);
+            float pz = (float) (cz + axisU.z * x + axisV.z * y + bulgeFwd.z * z);
+            buf.addVertex(pose, px, py, pz).setUv(p.u(), p.v()).setColor(1f, 1f, 1f, alpha);
+        }
         drawMesh(buf);
     }
 

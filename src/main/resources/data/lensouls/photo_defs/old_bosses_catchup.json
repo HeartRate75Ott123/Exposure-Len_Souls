@@ -1026,43 +1026,6 @@
       "native_class": null
     }
   },
-  "lensouls:twilight_harbinger": {
-    "lines": [
-      "§a挥击/远程命中时 14% 概率释放【{entity}】裂地冲击波",
-      "§a裂地冲击波：消耗 240 精力，造成 1.70× 攻击面板的末影属性非物理伤害"
-    ],
-    "hit_chance": -0.24,
-    "weak_slot_bonus": 0,
-    "potions": [],
-    "attributes": [
-      {
-        "attr": "lensouls:barrage_damage",
-        "amount": 0.12,
-        "op": "multiply_base"
-      }
-    ],
-    "immunities": [],
-    "damage_taken": [],
-    "melee_bonus": 1.0,
-    "ranged_bonus": 1.0,
-    "magic_bonus": 1.0,
-    "barrage": {
-      "archetype": "SHOCKWAVE",
-      "chance": 0.14,
-      "stamina_cost": 240,
-      "icd_ticks": 16,
-      "damage_mult": 1.7,
-      "count": 1,
-      "spread_deg": 14,
-      "range": 20,
-      "element": "ender",
-      "status_effect": "lensouls:suppress_ender",
-      "status_duration": 80,
-      "status_amp": 0,
-      "color": 11868062,
-      "native_class": null
-    }
-  },
   "lensouls:twilight_twisted_jicanggui": {
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【{entity}】滞留域场",

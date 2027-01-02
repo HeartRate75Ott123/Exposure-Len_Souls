@@ -236,13 +236,6 @@ ITEMS.register("feather_finalrite", () -> new FeatherCurseItem(com.plumejade.len
 public static final DeferredItem<FeatherCurseItem> FEATHER_ZEROFORGE =
 ITEMS.register("feather_zeroforge", () -> new FeatherCurseItem(com.plumejade.lensouls.feather.CurseDefs.ZEROFORGE));
 
-    // ---- 法师胸针 / 灵魂口哨（Curios 任意槽位饰品，二者互斥） ----
-    public static final DeferredItem<MageBroochItem> MAGE_BROOCH =
-            ITEMS.register("mage_brooch", () -> new MageBroochItem(new Item.Properties()));
-
-    public static final DeferredItem<SoulWhistleItem> SOUL_WHISTLE =
-            ITEMS.register("soul_whistle", () -> new SoulWhistleItem(new Item.Properties()));
-
     // ---- 石之心（Curios 任意槽位饰品） ----
     public static final DeferredItem<HeartOfStoneItem> HEART_OF_STONE =
             ITEMS.register("heart_of_stone", () -> new HeartOfStoneItem(new Item.Properties()));

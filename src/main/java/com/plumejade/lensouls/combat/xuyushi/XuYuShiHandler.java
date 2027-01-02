@@ -1,5 +1,6 @@
 package com.plumejade.lensouls.combat.xuyushi;
 
+import com.plumejade.lensouls.LenSouls;
 import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.combat.CombatArtDamage;
 import com.plumejade.lensouls.combat.CounterRiposteTracker;
@@ -24,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -65,8 +68,15 @@ public final class XuYuShiHandler {
     private static final float PARRY_SUCCESS_DR_MULT = 0.50f; // 蓝槽近战弹反成功：50% 高额独立减伤
     private static final int RANGED_GUARD_TICKS = 50;         // 2.5s
     private static final int PARRY_GUARD_TICKS = 80;          // 4.0s
+    private static final int WINDUP_TICKS_MELEE = 3;          // 0.15s
+    private static final int WINDUP_TICKS_BOW = 4;            // 0.20s
+    private static final int WINDUP_TICKS_GUN = 2;            // 0.10s
+    private static final ResourceLocation XYS_ACTION_SPEED_MOD =
+            ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xys_red_action_speed");
 
     private record ParriedHit(long tick, DamageSource source) {}
+    private record PendingRedCast(ServerLevel level, ElementFusionHelper.WeaponKind kind, int selectedSlot, long fireTick) {}
+    private record RecoverySpeed(long delayUntilTick, long endTick, double amount) {}
 
     private static final Map<UUID, GuardTimerPacket[]> TIMERS = new ConcurrentHashMap<>();
 
@@ -91,7 +101,20 @@ public final class XuYuShiHandler {
 
     @SubscribeEvent
     public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) replayTimers(player, player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            cancelPendingRedCast(player, false);
+            clearActionSpeed(player);
+            RECOVERY_SPEEDS.remove(player.getUUID());
+            replayTimers(player, player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            clearActionSpeed(player);
+            RECOVERY_SPEEDS.remove(player.getUUID());
+        }
     }
 
     private static void replayTimers(ServerPlayer actor, ServerPlayer watcher) {
@@ -153,6 +176,8 @@ public final class XuYuShiHandler {
     private static final Map<UUID, Long> RECENT_SWITCH_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_RED_FX_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_BLUE_FX_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingRedCast> PENDING_RED_CASTS = new ConcurrentHashMap<>();
+    private static final Map<UUID, RecoverySpeed> RECOVERY_SPEEDS = new ConcurrentHashMap<>();
 
     private static final List<ActiveWave> ACTIVE_WAVES = new ArrayList<>();
     private static final List<ActiveMissile> ACTIVE_MISSILES = new ArrayList<>();
@@ -223,6 +248,11 @@ public final class XuYuShiHandler {
         XuYuShiData.writeRoot(targetStack, root);
         player.setItemInHand(InteractionHand.MAIN_HAND, targetStack);
 
+        // 切槽瞬间清掉任何未发出的红槽蓄势，避免前摇与新武器冲突
+        cancelPendingRedCast(player, false);
+        clearActionSpeed(player);
+        RECOVERY_SPEEDS.remove(player.getUUID());
+
         float side = returningToBody ? (defensiveReturn ? -0.5f : 0f)
                 : XuYuShiData.SLOT_RED.equals(targetSlot) ? 1f : -1f;
         boolean isDefensiveTrigger = XuYuShiData.SLOT_BLUE.equals(targetSlot) || defensiveReturn;
@@ -249,10 +279,11 @@ public final class XuYuShiHandler {
                 com.plumejade.lensouls.combat.CombatFormulasLoader.xysBaseCooldownTicks()
                         * player.getAttributeValue(ModAttributes.SWITCH_COOLDOWN)));
         if (isOffensiveTrigger) {
+            if (RoninSwordArtsHandler.isInStance(player.getUUID())) {
+                RoninSwordArtsHandler.exitStance(player, false);
+            }
             startTimer(player, GuardTimerPacket.COOLDOWN, cdTicks);
-            fireRedSkill(player, targetStack);
-            BossPhotoProjHelper.triggerSwitchSalvo(player, null);
-            if (trainingHook != null) trainingHook.accept(player, false);
+            startRedWindup(player, targetStack);
         } else if (isDefensiveTrigger) {
             startTimer(player, GuardTimerPacket.COOLDOWN, cdTicks);
             fireBlueSkill(player, targetStack);
@@ -282,6 +313,131 @@ public final class XuYuShiHandler {
             if (lvl > max) max = lvl;
         }
         return max;
+    }
+
+    private static ElementFusionHelper.WeaponKind normalizeRedKind(ElementFusionHelper.WeaponKind kind) {
+        if (kind == ElementFusionHelper.WeaponKind.GUN) return ElementFusionHelper.WeaponKind.GUN;
+        if (kind == ElementFusionHelper.WeaponKind.BOW) return ElementFusionHelper.WeaponKind.BOW;
+        return ElementFusionHelper.WeaponKind.MELEE;
+    }
+
+    private static int windupSubtype(ElementFusionHelper.WeaponKind kind) {
+        return switch (normalizeRedKind(kind)) {
+            case BOW -> CombatArtsFxPacket.XYS_WINDUP_BOW;
+            case GUN -> CombatArtsFxPacket.XYS_WINDUP_GUN;
+            default -> CombatArtsFxPacket.XYS_WINDUP_MELEE;
+        };
+    }
+
+    private static int windupTicks(ElementFusionHelper.WeaponKind kind) {
+        return switch (normalizeRedKind(kind)) {
+            case BOW -> WINDUP_TICKS_BOW;
+            case GUN -> WINDUP_TICKS_GUN;
+            default -> WINDUP_TICKS_MELEE;
+        };
+    }
+
+    private static double windupSpeedPenalty(ElementFusionHelper.WeaponKind kind) {
+        return switch (normalizeRedKind(kind)) {
+            case BOW -> -0.35;
+            case GUN -> -0.20;
+            default -> -0.30;
+        };
+    }
+
+    private static void startRedWindup(ServerPlayer player, ItemStack weapon) {
+        if (!(player.level() instanceof ServerLevel sl)) return;
+        ElementFusionHelper.WeaponKind kind = normalizeRedKind(ElementFusionHelper.weaponKindOf(weapon));
+        int ticks = windupTicks(kind);
+        long fireTick = sl.getGameTime() + ticks;
+        PENDING_RED_CASTS.put(player.getUUID(), new PendingRedCast(sl, kind, player.getInventory().selected, fireTick));
+        RECOVERY_SPEEDS.remove(player.getUUID());
+        applyActionSpeed(player, windupSpeedPenalty(kind));
+        broadcastFx(player, CombatArtsFxPacket.KIND_XYS_RED_WINDUP,
+                player.getEyePosition(), player.getViewVector(1.0f), ticks / 20.0f, windupSubtype(kind));
+    }
+
+    private static void cancelPendingRedCast(ServerPlayer player, boolean broadcastCancel) {
+        PendingRedCast removed = PENDING_RED_CASTS.remove(player.getUUID());
+        if (removed != null) {
+            clearActionSpeed(player);
+            if (broadcastCancel) {
+                broadcastFx(player, CombatArtsFxPacket.KIND_XYS_RED_WINDUP,
+                        player.getEyePosition(), player.getViewVector(1.0f), 0f, windupSubtype(removed.kind()));
+            }
+        }
+    }
+
+    private static void applyRedImpulse(ServerPlayer player, ElementFusionHelper.WeaponKind kind) {
+        if (player.isPassenger() || player.getAbilities().flying || player.isFallFlying()
+                || player.onClimbable() || player.isSpectator()) {
+            return;
+        }
+        Vec3 look = player.getViewVector(1.0f);
+        Vec3 fwd = new Vec3(look.x, 0.0, look.z);
+        if (fwd.lengthSqr() < 1e-4) return;
+        fwd = fwd.normalize();
+
+        double mag;
+        double microHop = 0.0;
+        switch (normalizeRedKind(kind)) {
+            case BOW -> mag = -0.13;
+            case GUN -> mag = -0.26;
+            default -> {
+                mag = 0.38;
+                if (player.onGround() && !player.isInWater()) microHop = 0.04;
+            }
+        }
+        if (!player.onGround() || player.isInWater()) {
+            mag *= 0.5;
+        }
+
+        Vec3 pushDir = mag >= 0.0 ? fwd : fwd.scale(-1.0);
+        double pushAmt = Math.abs(mag);
+        Vec3 cur = player.getDeltaMovement();
+        double along = cur.x * pushDir.x + cur.z * pushDir.z;
+        double maxAlong = pushAmt + 0.24;
+        double add = Math.min(pushAmt, Math.max(0.0, maxAlong - Math.max(0.0, along)));
+        if (add > 1e-4 || microHop > 0.0) {
+            double newY = microHop > 0.0 ? Math.max(cur.y, microHop) : cur.y;
+            player.setDeltaMovement(cur.x + pushDir.x * add, newY, cur.z + pushDir.z * add);
+            player.hurtMarked = true;
+        }
+    }
+
+    private static void startRedRecoverySpeed(ServerPlayer player, ElementFusionHelper.WeaponKind kind) {
+        long now = player.level().getGameTime();
+        switch (normalizeRedKind(kind)) {
+            case BOW -> {
+                applyActionSpeed(player, -0.15);
+                RECOVERY_SPEEDS.put(player.getUUID(), new RecoverySpeed(now, now + 3, -0.15));
+            }
+            case GUN -> {
+                applyActionSpeed(player, -0.22);
+                RECOVERY_SPEEDS.put(player.getUUID(), new RecoverySpeed(now, now + 4, -0.22));
+            }
+            default -> {
+                // 近战出刀瞬清减速释放前冲垫步，2 tick 后收刀末段轻压 3 tick 定步
+                clearActionSpeed(player);
+                RECOVERY_SPEEDS.put(player.getUUID(), new RecoverySpeed(now + 2, now + 5, -0.15));
+            }
+        }
+    }
+
+    private static void applyActionSpeed(ServerPlayer player, double amount) {
+        AttributeInstance inst = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (inst == null) return;
+        AttributeModifier old = inst.getModifier(XYS_ACTION_SPEED_MOD);
+        if (old != null && Math.abs(old.amount() - amount) < 0.005) return;
+        if (old != null) inst.removeModifier(XYS_ACTION_SPEED_MOD);
+        inst.addTransientModifier(new AttributeModifier(XYS_ACTION_SPEED_MOD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private static void clearActionSpeed(ServerPlayer player) {
+        AttributeInstance inst = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (inst != null && inst.getModifier(XYS_ACTION_SPEED_MOD) != null) {
+            inst.removeModifier(XYS_ACTION_SPEED_MOD);
+        }
     }
 
     private static void fireRedSkill(ServerPlayer player, ItemStack weapon) {
@@ -390,8 +546,67 @@ public final class XuYuShiHandler {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (ACTIVE_WAVES.isEmpty() && ACTIVE_MISSILES.isEmpty()) return;
+        if (ACTIVE_WAVES.isEmpty() && ACTIVE_MISSILES.isEmpty()
+                && PENDING_RED_CASTS.isEmpty() && RECOVERY_SPEEDS.isEmpty()) return;
         var playerList = event.getServer().getPlayerList();
+
+        // 0a) 红槽前摇卡点释放（实时准星方向）与切走自动取消
+        if (!PENDING_RED_CASTS.isEmpty()) {
+            Iterator<Map.Entry<UUID, PendingRedCast>> pit = PENDING_RED_CASTS.entrySet().iterator();
+            while (pit.hasNext()) {
+                Map.Entry<UUID, PendingRedCast> entry = pit.next();
+                ServerPlayer owner = playerList.getPlayer(entry.getKey());
+                PendingRedCast pending = entry.getValue();
+                if (owner == null) {
+                    pit.remove();
+                    continue;
+                }
+                ItemStack held = owner.getMainHandItem();
+                boolean valid = owner.isAlive()
+                        && !owner.isSpectator()
+                        && owner.level() == pending.level()
+                        && owner.getInventory().selected == pending.selectedSlot()
+                        && XuYuShiData.hasBundle(held)
+                        && XuYuShiData.SLOT_RED.equals(XuYuShiData.getActiveSlot(held))
+                        && normalizeRedKind(ElementFusionHelper.weaponKindOf(held)) == pending.kind();
+                if (!valid) {
+                    pit.remove();
+                    clearActionSpeed(owner);
+                    broadcastFx(owner, CombatArtsFxPacket.KIND_XYS_RED_WINDUP,
+                            owner.getEyePosition(), owner.getViewVector(1.0f), 0f, windupSubtype(pending.kind()));
+                    continue;
+                }
+                if (owner.level().getGameTime() >= pending.fireTick()) {
+                    pit.remove();
+                    fireRedSkill(owner, held);
+                    applyRedImpulse(owner, pending.kind());
+                    startRedRecoverySpeed(owner, pending.kind());
+                    BossPhotoProjHelper.triggerSwitchSalvo(owner, null);
+                    if (trainingHook != null) trainingHook.accept(owner, false);
+                }
+            }
+        }
+
+        // 0b) 红槽收势移速压制逐步释放与清理
+        if (!RECOVERY_SPEEDS.isEmpty()) {
+            Iterator<Map.Entry<UUID, RecoverySpeed>> rit = RECOVERY_SPEEDS.entrySet().iterator();
+            while (rit.hasNext()) {
+                Map.Entry<UUID, RecoverySpeed> entry = rit.next();
+                ServerPlayer owner = playerList.getPlayer(entry.getKey());
+                RecoverySpeed rec = entry.getValue();
+                if (owner == null) {
+                    rit.remove();
+                    continue;
+                }
+                long now = owner.level().getGameTime();
+                if (!owner.isAlive() || now >= rec.endTick()) {
+                    clearActionSpeed(owner);
+                    rit.remove();
+                } else if (now >= rec.delayUntilTick()) {
+                    applyActionSpeed(owner, rec.amount());
+                }
+            }
+        }
 
         // 1) 推进中的红槽近战剑气（最多 3 段快速帧伤）
         Iterator<ActiveWave> wit = ACTIVE_WAVES.iterator();
@@ -503,7 +718,8 @@ public final class XuYuShiHandler {
         startTimer(player, GuardTimerPacket.PARRY, 0);
         PARRIED_HITS.put(id, new ParriedHit(now, source));
         float incoming = event.getAmount();
-        event.setAmount(incoming * 0.15f);
+        event.setAmount(0f);
+        event.setCanceled(true);
         player.heal((float) (player.getMaxHealth() * 0.12 * player.getAttributeValue(ModAttributes.SWITCH_PARRY_BONUS)));
         BLUE_DR_MULT.put(id, PARRY_SUCCESS_DR_MULT);
         startTimer(player, GuardTimerPacket.GUARD, PARRY_GUARD_TICKS);
@@ -549,6 +765,7 @@ public final class XuYuShiHandler {
             if (parried != null) {
                 if (parried.tick() == now && parried.source() == event.getSource()) {
                     PARRIED_HITS.remove(defenderId, parried);
+                    event.setNewDamage(0f);
                     skipParriedHit = true;
                 } else if (parried.tick() < now) {
                     PARRIED_HITS.remove(defenderId, parried);
@@ -646,6 +863,9 @@ public final class XuYuShiHandler {
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
+        if (event.getEntity() instanceof ServerPlayer player) {
+            clearActionSpeed(player);
+        }
         clearPlayer(id);
     }
 
@@ -653,6 +873,8 @@ public final class XuYuShiHandler {
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             UUID id = player.getUUID();
+            cancelPendingRedCast(player, true);
+            clearActionSpeed(player);
             if (TIMERS.containsKey(id)) {
                 for (int kind = 0; kind <= GuardTimerPacket.PARRY; kind++) startTimer(player, kind, 0);
             }
@@ -667,6 +889,8 @@ public final class XuYuShiHandler {
         RECENT_SWITCH_TICK.remove(id);
         LAST_RED_FX_TICK.remove(id);
         LAST_BLUE_FX_TICK.remove(id);
+        PENDING_RED_CASTS.remove(id);
+        RECOVERY_SPEEDS.remove(id);
     }
 
     private static void broadcastFx(ServerPlayer player, int kind, Vec3 pos, Vec3 dir, float scale, float extra) {
@@ -693,6 +917,8 @@ public final class XuYuShiHandler {
         RECENT_SWITCH_TICK.clear();
         LAST_RED_FX_TICK.clear();
         LAST_BLUE_FX_TICK.clear();
+        PENDING_RED_CASTS.clear();
+        RECOVERY_SPEEDS.clear();
         ACTIVE_WAVES.clear();
         ACTIVE_MISSILES.clear();
     }

@@ -210,12 +210,8 @@ public class LenSouls {
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.curse.ZeroforgeCurse.class);
         // ---- 元素活性 tooltip（客户端物品 hover 提示） ----
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.ElementActivityTooltipHandler.class);
-        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.StaffItemTooltipHandler.class);
         // ---- 强化材料 tooltip（数据包驱动，多人同步） ----
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.reinforce.ReinforceTooltipHandler.class);
-        // ---- 法师胸针 / 灵魂口哨效果 ----
-        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.BroochEffectHandler.class);
-        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.WhistlePhantomHandler.class);
         // ---- 镜魂 DoT 增益（右键激活后攻击附加持续伤害） ----
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.handler.SoulDotHandler.class);
         // ---- 照片弹幕 maxHP% 伤害 10tick 内置间隔 ----
@@ -316,7 +312,6 @@ public class LenSouls {
         event.addListener(com.plumejade.lensouls.config.CopySoulFilter.instance());
         event.addListener(new com.plumejade.lensouls.config.PhotoSetLoader());
         event.addListener(new com.plumejade.lensouls.config.PhotoSetDefs());
-        event.addListener(new com.plumejade.lensouls.config.StaffItemLoader());
         event.addListener(new com.plumejade.lensouls.reinforce.ReinforceDataLoader());
         // 羽毛槽「可放入物品」列表（数据驱动，方便后续追加羽毛）
         event.addListener(new com.plumejade.lensouls.feather.FeatherSlotLoader());

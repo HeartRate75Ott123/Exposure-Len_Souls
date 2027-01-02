@@ -3,7 +3,7 @@
     "fdbosses:malkuth": {
       "stage": 5,
       "role": "boss",
-      "min_hp": 4500000,
+      "min_hp": 900000,
       "min_atk": 110,
       "min_armor": 72,
       "min_toughness": 48,
@@ -13,7 +13,7 @@
     "fdbosses:chesed": {
       "stage": 5,
       "role": "boss",
-      "min_hp": 5000000,
+      "min_hp": 1050000,
       "min_atk": 115,
       "min_armor": 72,
       "min_toughness": 48,
@@ -23,7 +23,7 @@
     "fdbosses:geburah": {
       "stage": 5,
       "role": "boss",
-      "min_hp": 6000000,
+      "min_hp": 1250000,
       "min_atk": 125,
       "min_armor": 72,
       "min_toughness": 48,

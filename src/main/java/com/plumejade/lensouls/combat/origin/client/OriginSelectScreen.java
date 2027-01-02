@@ -108,7 +108,7 @@ public class OriginSelectScreen extends Screen {
         this.mechaSel = Spring.snappy(r ? 0f : 1f);
         this.roninLift = Spring.smooth(r ? -3f : 0f);
         this.mechaLift = Spring.smooth(r ? 0f : -3f);
-        this.incomingSwitchDir = SurveyScreenTransition.consumeIncomingDirection();
+        this.incomingSwitchDir = SurveyScreenTransition.incomingDirection();
         this.openMs = Util.getMillis();
         this.lastFrameMs = this.openMs;
         this.detailChangeMs = this.openMs;
@@ -197,18 +197,18 @@ public class OriginSelectScreen extends Screen {
         switchOutDir = outDir >= 0 ? 1 : -1;
         closeStartMs = Util.getMillis();
         pendingAfterClose = afterClose;
-        if (forSwitch) {
-            SurveyScreenTransition.beginSwitch(switchOutDir);
-        } else if (!confirmed) {
+        if (!forSwitch && !confirmed) {
             SurveyUiSounds.playClose();
         }
     }
 
     private void finishCloseNow(Runnable after) {
+        boolean switching = closingForSwitch;
         closing = false;
         closingForSwitch = false;
         pendingAfterClose = null;
-        super.onClose();
+        if (switching) this.minecraft.setScreen(new SurveyScreenTransition(switchOutDir));
+        else super.onClose();
         if (after != null) after.run();
     }
 
@@ -256,6 +256,7 @@ public class OriginSelectScreen extends Screen {
             float closeT = SurveyUiKit.clamp01((now - closeStartMs) / dur);
             float closeEase = SurveyUiKit.easeOutCubic(closeT);
             if (closeT >= 1f) {
+                if (closingForSwitch) g.fill(0, 0, view.width, view.height, SurveyUiKit.MIST_BG);
                 finishCloseNow(pendingAfterClose);
                 return;
             }

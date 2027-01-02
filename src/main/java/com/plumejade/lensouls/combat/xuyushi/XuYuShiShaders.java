@@ -29,6 +29,7 @@ public final class XuYuShiShaders {
     private static ShaderInstance volume;
     private static ShaderInstance sigil;
     private static ShaderInstance edge;
+    private static ShaderInstance parryWave;
     private static boolean registered;
 
     public static ShaderInstance flow() { return flow; }
@@ -36,6 +37,7 @@ public final class XuYuShiShaders {
     public static ShaderInstance volume() { return volume; }
     public static ShaderInstance sigil() { return sigil; }
     public static ShaderInstance edge() { return edge; }
+    public static ShaderInstance parryWave() { return parryWave; }
 
     private XuYuShiShaders() {}
 
@@ -74,6 +76,9 @@ public final class XuYuShiShaders {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
                     ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xuyushi_edge"),
                     DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> edge = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "xuyushi_parry_wave"),
+                    DefaultVertexFormat.POSITION_TEX_COLOR), loaded -> parryWave = loaded);
         } catch (IOException e) {
             LenSouls.LOGGER.error("[CombatArts] Failed to register combat world shaders", e);
         }

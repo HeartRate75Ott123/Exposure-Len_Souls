@@ -44,6 +44,7 @@ public record CombatArtsFxPacket(
     public static final int KIND_RONIN_RESUME = 20;
 
     public static final int KIND_RONIN_MISS = 21;
+    public static final int KIND_XYS_RED_WINDUP = 22;
 
     // KIND_SWITCH uses scale for the confirmed slot/weapon cue and extra for the animation direction.
     public static final int SWITCH_GENERIC = 1;
@@ -56,6 +57,12 @@ public record CombatArtsFxPacket(
     // KIND_XYS_HIT uses extra for the hit type and scale for the segment/pierce index (1..N).
     public static final int XYS_HIT_MELEE = 1;
     public static final int XYS_HIT_BOW = 2;
+
+    // KIND_XYS_RED_WINDUP uses scale for windup duration in seconds (<= 0 cancels)
+    // and extra for the weapon archetype (1=MELEE, 2=BOW, 3=GUN).
+    public static final int XYS_WINDUP_MELEE = 1;
+    public static final int XYS_WINDUP_BOW = 2;
+    public static final int XYS_WINDUP_GUN = 3;
 
     public static final Type<CombatArtsFxPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LenSouls.MODID, "combat_arts_fx"));

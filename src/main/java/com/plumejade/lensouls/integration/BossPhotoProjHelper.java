@@ -309,11 +309,7 @@ public class BossPhotoProjHelper {
         float barrageDmg = setFlags.getFloat("barrage_dmg");
 
         List<String> gear = PhotoSpecialEffects.collectGearEntities(player);
-        // 法师胸针 + 手持法杖（数据驱动 staff_item）→ 弹幕必定触发
         if (gear.isEmpty()) return;
-        boolean broochForce = com.plumejade.lensouls.handler.BroochEffectHandler.hasBrooch(player)
-                && (com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getMainHandItem())
-                || com.plumejade.lensouls.config.StaffItemLoader.isStaff(player.getOffhandItem()));
 
         // 构建候选弹幕列表（兼容旧版 TRIGGER 与数据驱动 PhotoDefLoader.barrage）
         List<String> candidates = new ArrayList<>();
@@ -362,7 +358,7 @@ public class BossPhotoProjHelper {
                 if (lastFire != null && now - lastFire < icd && now >= lastFire) continue;
 
                 float effChance = Math.min(1.0f, chance * procCoeff);
-                if (!broochForce && player.getRandom().nextFloat() >= effChance) continue;
+                if (player.getRandom().nextFloat() >= effChance) continue;
 
                 // 滑翔伞精力闭环（不足硬拦截；模组缺席时放行）
                 float baseCost = bdef != null ? bdef.staminaCost() : 160f;

@@ -124,6 +124,11 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     private final EnumSet<Archetype> selectedArchetypes = EnumSet.noneOf(Archetype.class);
 
     private List<GalleryEntry> entries = List.of();
+    private int priorityStart = -1;
+    private int priorityEnd = -1;
+    private final List<String> priorityIds = new ArrayList<>();
+    private PoseStack previewPose = new PoseStack();
+    private final Quaternionf previewRotation = new Quaternionf();
     private String selectedId = null;
     private String lastClickId = null;
     private long lastClickMs = 0L;
@@ -142,7 +147,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
     // 动画状态
     private final int incomingSwitchDir;
-    private final long openMs;
+    private long openMs = -1L;
     private long lastFrameNanos = 0L;
     private boolean closing = false;
     private boolean closingForSwitch = false;
@@ -247,9 +252,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         super(title);
         this.menu = menu;
         this.player = inventory.player;
-        this.incomingSwitchDir = SurveyScreenTransition.consumeIncomingDirection();
-        this.openMs = Util.getMillis();
-        this.lastFrameNanos = System.nanoTime();
+        this.incomingSwitchDir = SurveyScreenTransition.incomingDirection();
         this.archSweep[0] = 1f; // ALL 默认选中
         if (this.incomingSwitchDir != 0) {
             SurveyUiSounds.playSwitch();
@@ -523,6 +526,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     }
 
     private void repopulate() {
+        priorityStart = -1;
         String query = this.search == null ? searchText[page] : this.search.getValue();
         searchText[page] = query;
         if (page == 0) {
@@ -721,11 +725,19 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             lastSeenRevision = PhotoGalleryClientCache.revision();
             repopulate();
         }
-        if (PhotoGalleryEntityCache.isLoading() || PhotoGalleryEntityCache.readyCount() == 0) {
+        if (PhotoGalleryEntityCache.readyCount() == 0 && !PhotoGalleryEntityCache.isLoading()) {
+            priorityStart = -1;
             PhotoGalleryCatalog.warmUp();
         }
 
         // 推进全局平滑动画与惯性滚动
+        if (openMs < 0L) {
+            openMs = now;
+            if (!closing && incomingSwitchDir != 0) {
+                g.fill(0, 0, view.width, view.height, SurveyUiKit.MIST_BG);
+                return;
+            }
+        }
         float openT = SurveyUiKit.clamp01((now - openMs) / OPEN_MS);
         float openEase = SurveyUiKit.easeOutQuart(openT);
         float backdropAlpha = (incomingSwitchDir != 0)
@@ -741,6 +753,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             float closeT = SurveyUiKit.clamp01((now - closeStartMs) / dur);
             float closeEase = SurveyUiKit.easeOutCubic(closeT);
             if (closeT >= 1f) {
+                if (closingForSwitch) g.fill(0, 0, view.width, view.height, SurveyUiKit.MIST_BG);
                 finishCloseNow(pendingAfterClose);
                 return;
             }
@@ -861,16 +874,18 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             SurveyUiKit.enableScissor(g, gridX, gridY, gridX + gridW, gridY + gridH);
             int first = firstCellAtY(gridY - cellH - 12);
             int end = firstCellAtY(gridY + gridH + 12);
-            if (!closing && !scrollDragging && PhotoGalleryEntityCache.isLoading() && !entries.isEmpty()) {
-                int pStart = Math.max(0, first - cols);
-                int pEnd = Math.min(entries.size(), end + 2 * cols);
-                List<String> priorityIds = new ArrayList<>(pEnd - pStart);
-                for (int i = pStart; i < pEnd; i++) {
-                    GalleryEntry e = entries.get(i);
-                    if (!e.isSet()) priorityIds.add(e.id());
+            if (page == 0 && !closing && !scrollDragging && PhotoGalleryEntityCache.isLoading() && first < end) {
+                if (priorityStart != first || priorityEnd != end) {
+                    priorityStart = first;
+                    priorityEnd = end;
+                    priorityIds.clear();
+                    for (int i = first; i < end; i++) priorityIds.add(entries.get(i).id());
+                    for (int i = end; i < Math.min(entries.size(), end + 2 * cols); i++) priorityIds.add(entries.get(i).id());
+                    for (int i = Math.max(0, first - cols); i < first; i++) priorityIds.add(entries.get(i).id());
+                    PhotoGalleryEntityCache.prioritize(priorityIds);
                 }
-                PhotoGalleryEntityCache.prioritize(priorityIds);
-                PhotoGalleryEntityCache.step(3_000_000L, 8);
+                // 开屏时仅构建可见及相邻模型，其余留到关闭界面后的空闲 tick。
+                PhotoGalleryEntityCache.stepPriority(1_500_000L, 4);
             }
 
             // 先推进可见格子的微动画状态
@@ -909,13 +924,21 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
             g.flush();
 
             // 严格裁剪在每格模型区域内的真实 3D 实体渲染（严禁包裹外层 translate）
-            if (gridAlpha > 0.16f) {
-                for (int i = first; i < end; i++) {
-                    GalleryEntry e = entries.get(i);
-                    renderCellEntity(g, e, cellX(i), cellY(i), finalContentDx, cellFracY(i) + gridLift, cellAnim(e.id()));
+            if (page == 0 && gridAlpha > 0.16f && first < end) {
+                var dispatcher = this.minecraft.getEntityRenderDispatcher();
+                Lighting.setupForEntityInInventory();
+                dispatcher.setRenderShadow(false);
+                try {
+                    for (int i = first; i < end; i++) {
+                        GalleryEntry e = entries.get(i);
+                        renderCellEntity(g, e, cellX(i), cellY(i), finalContentDx, cellFracY(i) + gridLift, cellAnim(e.id()));
+                    }
+                } finally {
+                    dispatcher.setRenderShadow(true);
+                    Lighting.setupFor3DItems();
+                    RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
                 }
             }
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             g.disableScissor();
 
             RenderSystem.disableDepthTest();
@@ -1257,38 +1280,43 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
                 }
             }
             ItemStack icon = previewIcons.computeIfAbsent(entry.id(), this::previewIcon);
-            g.renderItem(icon, x + (cellW - 16) / 2 + Math.round(fxOff), y + (cellH - NAME_STRIP_H - 16) / 2 + Math.round(fyOff));
+            Lighting.setupFor3DItems();
+            try {
+                g.renderItem(icon, x + (cellW - 16) / 2 + Math.round(fxOff), y + (cellH - NAME_STRIP_H - 16) / 2 + Math.round(fyOff));
+            } finally {
+                Lighting.setupForEntityInInventory();
+            }
         } finally {
             g.disableScissor();
         }
     }
 
     private boolean renderMobPreview(GuiGraphics g, String id, Mob mob, float x, float y, float size, float yaw) {
-        // 第三方模型报错时可能留下多层矩阵。每个模型使用独立的栈，避免污染整个页面。
-        PoseStack modelPose = new PoseStack();
+        // 独立复用模型矩阵栈。第三方渲染器出错或未配平时丢弃，避免污染下一格。
+        PoseStack modelPose = previewPose;
+        modelPose.setIdentity();
         modelPose.last().pose().set(g.pose().last().pose());
         modelPose.last().normal().set(g.pose().last().normal());
         modelPose.translate(x, y, 50f);
         modelPose.scale(size, size, -size);
-        modelPose.mulPose(new Quaternionf().rotationXYZ(0.43633232f, (float) Math.PI + yaw, (float) Math.PI));
+        modelPose.mulPose(previewRotation.rotationXYZ(0.43633232f, (float) Math.PI + yaw, (float) Math.PI));
 
         var dispatcher = this.minecraft.getEntityRenderDispatcher();
-        Lighting.setupForEntityInInventory();
-        dispatcher.setRenderShadow(false);
         try {
             try {
                 dispatcher.render(mob, 0.0, 0.0, 0.0, 0f, 1f, modelPose, g.bufferSource(), LightTexture.FULL_BRIGHT);
             } finally {
                 g.flush();
             }
+            if (!modelPose.clear()) previewPose = new PoseStack();
             return true;
         } catch (RuntimeException ex) {
+            previewPose = new PoseStack();
+            Lighting.setupForEntityInInventory();
             PhotoGalleryEntityCache.markRenderFailed(id);
             LenSouls.LOGGER.error("[PhotoGallery] 渲染生物模型失败: {}", id, ex);
             return false;
         } finally {
-            dispatcher.setRenderShadow(true);
-            Lighting.setupFor3DItems();
             RenderSystem.enableDepthTest();
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         }
@@ -1681,7 +1709,8 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         if (this.shortcuts.mouseClicked(mouseX, mouseY, this::onShortcutRow)) return true;
         this.shortcuts.close();
 
-        if (this.search.isSuggestionsVisible() && this.search.mouseClickedSuggestions(mouseX, mouseY)) {
+        if (this.search.mouseOverSuggestions(mouseX, mouseY)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) this.search.mouseClickedSuggestions(mouseX, mouseY);
             return true;
         }
 
@@ -1915,7 +1944,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
     public boolean mouseDragged(double rawMouseX, double rawMouseY, int button, double dragX, double dragY) {
         SurveyUiKit.UiViewport view = ensureViewport();
         double mouseY = view.toVirtualY(rawMouseY);
-        if (this.search != null && this.search.mouseDraggedSuggestions(mouseY)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.search != null && this.search.mouseDraggedSuggestions(mouseY)) {
             return true;
         }
         if (scrollDragging && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
@@ -1927,7 +1956,7 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
 
     @Override
     public boolean mouseReleased(double rawMouseX, double rawMouseY, int button) {
-        if (this.search != null) this.search.mouseReleasedSuggestions();
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.search != null) this.search.mouseReleasedSuggestions();
         boolean endedScroll = scrollDragging && button == GLFW.GLFW_MOUSE_BUTTON_LEFT;
         if (endedScroll) scrollDragging = false;
         this.pressedControl = PRESS_NONE;
@@ -2008,14 +2037,13 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         pendingAfterClose = afterClose;
         if (this.shortcuts != null) this.shortcuts.close();
         if (this.search != null) this.search.setSuggestions(List.of());
-        if (forSwitch) {
-            SurveyScreenTransition.beginSwitch(switchOutDir);
-        } else {
+        if (!forSwitch) {
             SurveyUiSounds.playClose();
         }
     }
 
     private void finishCloseNow(Runnable after) {
+        boolean switching = closingForSwitch;
         closing = false;
         closingForSwitch = false;
         pendingAfterClose = null;
@@ -2025,7 +2053,8 @@ public class PhotoGalleryScreen extends Screen implements MenuAccess<PhotoGaller
         } else {
             CursorKeeper.remember();
             mc.player.closeContainer();
-            super.onClose();
+            if (switching) mc.setScreen(new SurveyScreenTransition(switchOutDir));
+            else super.onClose();
             CursorKeeper.restore();
         }
         if (after != null) after.run();

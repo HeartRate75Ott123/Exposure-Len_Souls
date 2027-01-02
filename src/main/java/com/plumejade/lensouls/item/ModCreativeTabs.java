@@ -116,9 +116,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FEATHER_FINALRITE.get());
                         output.accept(ModItems.FEATHER_ZEROFORGE.get());
 
-                        // ---- 法师胸针 / 灵魂口哨（互斥新饰品） ----
-                        output.accept(ModItems.MAGE_BROOCH.get());
-                        output.accept(ModItems.SOUL_WHISTLE.get());
                         output.accept(ModItems.HEART_OF_STONE.get());
                         output.accept(ModItems.PHANTOM_CORE.get());
                         output.accept(ModItems.PHANTOM_REMNANT.get());

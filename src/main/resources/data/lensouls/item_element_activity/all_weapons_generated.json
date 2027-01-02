@@ -16,7 +16,7 @@
   },
   "block_factorys_bosses:ice_gauntlet": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:water": 3
     }
   },
   "block_factorys_bosses:knight_sword": {
@@ -86,7 +86,7 @@
   },
   "cataclysm:bulwark_of_the_flame": {
     "values": {
-      "lensouls:earth": 2
+      "lensouls:fire": 2
     }
   },
   "cataclysm:ceraunus": {
@@ -106,7 +106,7 @@
   },
   "cataclysm:cursed_bow": {
     "values": {
-      "lensouls:fire": 4
+      "lensouls:ender": 4
     }
   },
   "cataclysm:gauntlet_of_bulwark": {
@@ -126,7 +126,7 @@
   },
   "cataclysm:infernal_forge": {
     "values": {
-      "lensouls:ender": 4
+      "lensouls:fire": 4
     }
   },
   "cataclysm:meat_shredder": {
@@ -136,7 +136,7 @@
   },
   "cataclysm:soul_render": {
     "values": {
-      "lensouls:fire": 5
+      "lensouls:ender": 5
     }
   },
   "cataclysm:the_annihilator": {
@@ -156,12 +156,12 @@
   },
   "cataclysm:tidal_claws": {
     "values": {
-      "lensouls:earth": 1
+      "lensouls:water": 1
     }
   },
   "cataclysm:void_forge": {
     "values": {
-      "lensouls:fire": 5
+      "lensouls:ender": 5
     }
   },
   "confluence:bee_keeper": {
@@ -199,9 +199,14 @@
       "lensouls:ender": 4
     }
   },
+  "deeperdarker:sonorous_staff": {
+    "values": {
+      "lensouls:ender": 4
+    }
+  },
   "deeperdarker:warden_axe": {
     "values": {
-      "lensouls:earth": 1
+      "lensouls:ender": 1
     }
   },
   "deeperdarker:warden_sword": {
@@ -262,6 +267,16 @@
   "eternal_starlight:bow_of_blood": {
     "values": {
       "lensouls:ender": 4
+    }
+  },
+  "eternal_starlight:candlash": {
+    "values": {
+      "lensouls:fire": 2
+    }
+  },
+  "eternal_starlight:coldsnap": {
+    "values": {
+      "lensouls:water": 3
     }
   },
   "eternal_starlight:crescent_spear": {
@@ -341,7 +356,7 @@
   },
   "eternal_starlight:glacite_sword": {
     "values": {
-      "lensouls:fire": 5
+      "lensouls:water": 5
     }
   },
   "eternal_starlight:glistering_bow": {
@@ -446,22 +461,22 @@
   },
   "eternal_starlight:starfire_axe": {
     "values": {
-      "lensouls:ender": 4
+      "lensouls:fire": 4
     }
   },
   "eternal_starlight:starfire_crossbow": {
     "values": {
-      "lensouls:earth": 5
+      "lensouls:fire": 5
     }
   },
   "eternal_starlight:starfire_hammer": {
     "values": {
-      "lensouls:water": 4
+      "lensouls:fire": 4
     }
   },
   "eternal_starlight:starfire_scythe": {
     "values": {
-      "lensouls:water": 3
+      "lensouls:fire": 3
     }
   },
   "eternal_starlight:starfire_sword": {
@@ -477,6 +492,11 @@
   "eternal_starlight:starlit_diamond_sword": {
     "values": {
       "lensouls:water": 4
+    }
+  },
+  "eternal_starlight:tentacle_spike": {
+    "values": {
+      "lensouls:earth": 3
     }
   },
   "eternal_starlight:thermal_springstone_axe": {
@@ -541,12 +561,12 @@
   },
   "gun:cataclysm_guns:arson": {
     "values": {
-      "lensouls:ender": 2
+      "lensouls:fire": 2
     }
   },
   "gun:cataclysm_guns:ghost": {
     "values": {
-      "lensouls:fire": 1
+      "lensouls:ender": 1
     }
   },
   "gun:cataclysm_guns:remnant": {
@@ -571,7 +591,7 @@
   },
   "gun:cataclysm_guns:void": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:ender": 3
     }
   },
   "gun:cyber_armorer:3516": {
@@ -851,7 +871,7 @@
   },
   "gun:exception_armorer:blaze_force_greatsword": {
     "values": {
-      "lensouls:ender": 3
+      "lensouls:fire": 3
     }
   },
   "gun:exception_armorer:breakthrough_mk1": {
@@ -881,7 +901,7 @@
   },
   "gun:exception_armorer:flame_thrower_mk1": {
     "values": {
-      "lensouls:ender": 1
+      "lensouls:fire": 1
     }
   },
   "gun:exception_armorer:galvanic_rifle": {
@@ -1421,7 +1441,7 @@
   },
   "gun:trol:6p61s": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:fire": 3
     }
   },
   "gun:trol:a1": {
@@ -1691,7 +1711,7 @@
   },
   "gun:trol:zq2g_a": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:fire": 3
     }
   },
   "harsh_encounters:deviser_gauntlet": {
@@ -1771,12 +1791,12 @@
   },
   "kaleidoscope_twilight:blazing_iron_kitchen_knife": {
     "values": {
-      "lensouls:water": 3
+      "lensouls:fire": 3
     }
   },
   "kaleidoscope_twilight:ironwood_kitchen_knife": {
     "values": {
-      "lensouls:ender": 3
+      "lensouls:earth": 3
     }
   },
   "kaleidoscope_twilight:knight_kitchen_knife": {
@@ -1786,7 +1806,7 @@
   },
   "kaleidoscope_twilight:steelleaf_kitchen_knife": {
     "values": {
-      "lensouls:water": 3
+      "lensouls:earth": 3
     }
   },
   "l2archery:eagle_bow": {
@@ -1796,27 +1816,27 @@
   },
   "l2archery:earth_bow": {
     "values": {
-      "lensouls:water": 4
+      "lensouls:earth": 4
     }
   },
   "l2archery:ender_aim_bow": {
     "values": {
-      "lensouls:fire": 4
+      "lensouls:ender": 4
     }
   },
   "l2archery:explosion_bow": {
     "values": {
-      "lensouls:earth": 2
+      "lensouls:fire": 2
     }
   },
   "l2archery:flame_bow": {
     "values": {
-      "lensouls:ender": 3
+      "lensouls:fire": 3
     }
   },
   "l2archery:froze_bow": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:water": 3
     }
   },
   "l2archery:gaia_bow": {
@@ -1861,17 +1881,17 @@
   },
   "l2archery:sun_bow": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:fire": 3
     }
   },
   "l2archery:turtle_bow": {
     "values": {
-      "lensouls:ender": 4
+      "lensouls:earth": 4
     }
   },
   "l2archery:void_bow": {
     "values": {
-      "lensouls:water": 5
+      "lensouls:ender": 5
     }
   },
   "l2archery:wind_bow": {
@@ -1894,14 +1914,29 @@
       "lensouls:ender": 4
     }
   },
+  "l2complements:hellfire_wand": {
+    "values": {
+      "lensouls:fire": 3
+    }
+  },
   "l2complements:poseidite_axe": {
     "values": {
-      "lensouls:earth": 4
+      "lensouls:water": 4
     }
   },
   "l2complements:poseidite_sword": {
     "values": {
-      "lensouls:ender": 3
+      "lensouls:water": 3
+    }
+  },
+  "l2complements:scepter_of_boreas": {
+    "values": {
+      "lensouls:water": 4
+    }
+  },
+  "l2complements:scepter_of_helios": {
+    "values": {
+      "lensouls:fire": 4
     }
   },
   "l2complements:sculkium_axe": {
@@ -1916,12 +1951,12 @@
   },
   "l2complements:shulkerate_axe": {
     "values": {
-      "lensouls:earth": 3
+      "lensouls:ender": 3
     }
   },
   "l2complements:shulkerate_sword": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:ender": 3
     }
   },
   "l2complements:totemic_gold_axe": {
@@ -1932,6 +1967,11 @@
   "l2complements:totemic_gold_sword": {
     "values": {
       "lensouls:earth": 2
+    }
+  },
+  "l2complements:winterstorm_wand": {
+    "values": {
+      "lensouls:water": 3
     }
   },
   "legendary_monsters:axe_of_lightning": {
@@ -1956,12 +1996,12 @@
   },
   "legendary_monsters:chorus_blade": {
     "values": {
-      "lensouls:fire": 2
+      "lensouls:ender": 2
     }
   },
   "legendary_monsters:chorus_cannon": {
     "values": {
-      "lensouls:earth": 2
+      "lensouls:ender": 2
     }
   },
   "legendary_monsters:dinosaur_bone_club": {
@@ -1971,27 +2011,27 @@
   },
   "legendary_monsters:ender_hammer": {
     "values": {
-      "lensouls:water": 5
+      "lensouls:ender": 5
     }
   },
   "legendary_monsters:enderitium_axe": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:ender": 3
     }
   },
   "legendary_monsters:enderitium_sickle": {
     "values": {
-      "lensouls:earth": 5
+      "lensouls:ender": 5
     }
   },
   "legendary_monsters:enderitium_sword": {
     "values": {
-      "lensouls:water": 3
+      "lensouls:ender": 3
     }
   },
   "legendary_monsters:fiery_jaw": {
     "values": {
-      "lensouls:ender": 2
+      "lensouls:fire": 2
     }
   },
   "legendary_monsters:golden_halbert": {
@@ -2016,12 +2056,12 @@
   },
   "legendary_monsters:mossy_hammer": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:earth": 3
     }
   },
   "legendary_monsters:sand_cannon": {
     "values": {
-      "lensouls:fire": 1
+      "lensouls:earth": 1
     }
   },
   "legendary_monsters:sharp_battle_axe": {
@@ -2051,7 +2091,7 @@
   },
   "legendary_monsters:soul_great_sword": {
     "values": {
-      "lensouls:earth": 5
+      "lensouls:ender": 5
     }
   },
   "legendary_monsters:spiky_spear": {
@@ -2071,7 +2111,12 @@
   },
   "legendary_monsters:void_sword": {
     "values": {
-      "lensouls:water": 5
+      "lensouls:ender": 5
+    }
+  },
+  "legendary_monsters:wand_of_clouds": {
+    "values": {
+      "lensouls:water": 4
     }
   },
   "legendary_monsters:withered_scythe": {
@@ -2171,7 +2216,7 @@
   },
   "minecraft:trident": {
     "values": {
-      "lensouls:ender": 4
+      "lensouls:water": 4
     }
   },
   "minecraft:wooden_axe": {
@@ -2181,7 +2226,12 @@
   },
   "minecraft:wooden_sword": {
     "values": {
-      "lensouls:ender": 2
+      "lensouls:earth": 1
+    }
+  },
+  "mutantmonsters:hulk_hammer": {
+    "values": {
+      "lensouls:earth": 3
     }
   },
   "netherman:azazel_scythe": {
@@ -2221,7 +2271,7 @@
   },
   "radiation_zone_reborn:dustorm_greatsword": {
     "values": {
-      "lensouls:water": 3
+      "lensouls:earth": 3
     }
   },
   "radiation_zone_reborn:dustorm_hammer": {
@@ -2236,12 +2286,12 @@
   },
   "radiation_zone_reborn:giantrock_axe": {
     "values": {
-      "lensouls:ender": 4
+      "lensouls:earth": 4
     }
   },
   "radiation_zone_reborn:giantrock_dagger": {
     "values": {
-      "lensouls:fire": 5
+      "lensouls:earth": 5
     }
   },
   "radiation_zone_reborn:giantrock_hammer": {
@@ -2401,12 +2451,17 @@
   },
   "twilightforest:ender_bow": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:ender": 3
     }
   },
   "twilightforest:fiery_sword": {
     "values": {
       "lensouls:fire": 1
+    }
+  },
+  "twilightforest:fortification_scepter": {
+    "values": {
+      "lensouls:water": 2
     }
   },
   "twilightforest:giant_sword": {
@@ -2426,22 +2481,22 @@
   },
   "twilightforest:ice_bow": {
     "values": {
-      "lensouls:fire": 3
+      "lensouls:water": 3
     }
   },
   "twilightforest:ice_sword": {
     "values": {
-      "lensouls:fire": 4
+      "lensouls:water": 4
     }
   },
   "twilightforest:ironwood_axe": {
     "values": {
-      "lensouls:water": 1
+      "lensouls:earth": 1
     }
   },
   "twilightforest:ironwood_sword": {
     "values": {
-      "lensouls:fire": 1
+      "lensouls:earth": 1
     }
   },
   "twilightforest:knightmetal_axe": {
@@ -2454,6 +2509,11 @@
       "lensouls:fire": 4
     }
   },
+  "twilightforest:lifedrain_scepter": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
   "twilightforest:seeker_bow": {
     "values": {
       "lensouls:water": 2
@@ -2461,17 +2521,27 @@
   },
   "twilightforest:steeleaf_axe": {
     "values": {
-      "lensouls:ender": 2
+      "lensouls:earth": 2
     }
   },
   "twilightforest:steeleaf_sword": {
     "values": {
-      "lensouls:fire": 4
+      "lensouls:earth": 4
     }
   },
   "twilightforest:triple_bow": {
     "values": {
       "lensouls:ender": 5
+    }
+  },
+  "twilightforest:twilight_scepter": {
+    "values": {
+      "lensouls:ender": 3
+    }
+  },
+  "twilightforest:zombie_scepter": {
+    "values": {
+      "lensouls:earth": 2
     }
   }
 }

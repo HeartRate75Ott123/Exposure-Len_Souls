@@ -74,6 +74,8 @@ uniform float FxNauseaWarp;  // 0..1 自定义低频流体波纹扭曲 + 暗红�
 uniform float FxGlitch;      // 0..1 水平条带 UV 错位 + RGB 红青色偏撕裂 + 扫描线雪花
 uniform float FxFadeBlur;    // 0..1 全向多 tap 模糊（入维过渡）
 uniform vec2 FxPlasma;       // 覆盖进度、跨维连续时间
+uniform vec4 FxParryDistort; // x=圆环半径(按屏高归一化), y=径向空间折射, z=热浪扰动, w=棱镜色散
+uniform vec2 FxParryCenter;  // 3D 气浪投影到屏幕的 UV 中心
 
 float saturate(float x) { return clamp(x, 0.0, 1.0); }
 
@@ -353,6 +355,34 @@ void main() {
     float lsWave = lsPower > 0.001 ? exp(-abs(lsRadius - (0.035 + 0.38 * lsPhase)) * 60.0) : 0.0;
     uv += lsOffset / aspect * (0.032 * lsPower * lsWave * (1.0 - lsPhase));
 
+    // ---- 虚与实 · 近战弹反气浪空间折射与热浪扰动（全羽化无硬边） ----
+    float pdChroma = 0.0;
+    vec2 pdChromaDir = vec2(1.0, 0.0);
+    if (FxParryDistort.y > 0.001 || FxParryDistort.z > 0.001) {
+        vec2 pdOff = (vUV - FxParryCenter) * aspect;
+        float pdR = length(pdOff);
+        vec2 pdDir = pdR > 1.0e-4 ? (pdOff / pdR) : vec2(1.0, 0.0);
+        float pdTarget = max(0.02, FxParryDistort.x);
+        float pdBandW = mix(0.065, 0.135, clamp(pdTarget * 2.2, 0.0, 1.0));
+        float pdDiff = (pdR - pdTarget) / pdBandW;
+        float pdEnv = exp(-(pdDiff * pdDiff)) * smoothstep(0.015, 0.065, pdR);
+        float pdLens = (-pdDiff) * exp(-0.65 * pdDiff * pdDiff);
+
+        vec2 pdHeatCoord = pdOff * 14.0 - pdDir * (FxTime * 3.8) + vec2(0.0, -FxTime * 2.4);
+        vec2 pdHaze = vec2(
+            lsClotField(pdHeatCoord) - 0.5,
+            lsClotField(pdHeatCoord * 1.35 + vec2(7.3, 4.1)) - 0.5
+        ) * 2.0;
+        float pdTrail = smoothstep(max(0.01, pdTarget - 0.22), pdTarget, pdR)
+                      * (1.0 - smoothstep(pdTarget, pdTarget + 0.12, pdR));
+
+        vec2 pdShift = (pdDir * (pdLens * 0.036 * FxParryDistort.y)
+                      + pdHaze * (0.011 * FxParryDistort.z * max(pdEnv, pdTrail * 0.72))) / aspect;
+        uv = clamp(uv + pdShift, vec2(0.001), vec2(0.999));
+        pdChroma = FxParryDistort.w * pdEnv;
+        pdChromaDir = pdDir / aspect;
+    }
+
     // ---- 镜像迷宫：自定义类反胃波纹扭曲（双频正弦流体摆动 + 轻微旋涡） ----
     if (FxNauseaWarp > 0.001) {
         float nw = saturate(FxNauseaWarp);
@@ -419,6 +449,12 @@ void main() {
         col.b = warpedSample(uvB, FxWarp, center).b;
     } else {
         col = warpedSample(uv, FxWarp, center);
+    }
+
+    if (pdChroma > 0.001) {
+        vec2 cOff = pdChromaDir * (0.0075 * pdChroma);
+        col.r = mix(col.r, sceneAt(uv - cOff).r, 0.78);
+        col.b = mix(col.b, sceneAt(uv + cOff).b, 0.78);
     }
 
     // ---- 横向失焦（镜头散光/脱焦：只沿水平方向做多 tap 扩散，垂直方向不动） ----

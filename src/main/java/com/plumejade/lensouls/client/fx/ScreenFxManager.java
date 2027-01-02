@@ -64,7 +64,7 @@ public final class ScreenFxManager {
     private static com.mojang.blaze3d.shaders.Uniform uScreenSize, uTime, uWarp, uWarpCenter, uChroma, uStreak,
             uShard, uShardPhase, uShardRestore, uPrism, uRgb, uBlurH, uViewfinder, uViewfinderOpen,
             uFlash, uFlashColor, uTint, uRipple, uRippleColor, uMask, uMaskEdge, uMaskSoft,
-            uMaskAlpha, uMaskRadius, uMaskCenter, uNauseaWarp, uGlitch, uFadeBlur, uPlasma;
+            uMaskAlpha, uMaskRadius, uMaskCenter, uNauseaWarp, uGlitch, uFadeBlur, uPlasma, uParryDistort, uParryCenter;
 
     public static void clear() {
         EFFECTS.clear();
@@ -253,6 +253,8 @@ public final class ScreenFxManager {
         if (uGlitch != null) uGlitch.set(state.glitch);
         if (uFadeBlur != null) uFadeBlur.set(state.fadeBlur);
         if (uPlasma != null) uPlasma.set(state.plasmaCover, state.plasmaTime);
+        if (uParryDistort != null) uParryDistort.set(state.parryRadius, state.parryRefract, state.parryHaze, state.parryChroma);
+        if (uParryCenter != null) uParryCenter.set(state.parryCenterX, state.parryCenterY);
 
         BufferBuilder buffer = Tesselator.getInstance()
                 .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -323,6 +325,8 @@ public final class ScreenFxManager {
         uGlitch = shader.getUniform("FxGlitch");
         uFadeBlur = shader.getUniform("FxFadeBlur");
         uPlasma = shader.getUniform("FxPlasma");
+        uParryDistort = shader.getUniform("FxParryDistort");
+        uParryCenter = shader.getUniform("FxParryCenter");
     }
 
     // =====================================================================
@@ -365,6 +369,8 @@ public final class ScreenFxManager {
         public float glitch;
         public float fadeBlur;
         public float plasmaCover, plasmaTime;
+        public float parryRadius, parryRefract, parryHaze, parryChroma;
+        public float parryCenterX = 0.5F, parryCenterY = 0.5F;
 
         void reset() {
             recall = null;
@@ -400,6 +406,8 @@ public final class ScreenFxManager {
             glitch = 0.0F;
             fadeBlur = 0.0F;
             plasmaCover = plasmaTime = 0.0F;
+            parryRadius = parryRefract = parryHaze = parryChroma = 0.0F;
+            parryCenterX = 0.5F; parryCenterY = 0.5F;
         }
 
         public boolean isEmpty() {
@@ -407,7 +415,8 @@ public final class ScreenFxManager {
                     && flash <= 0.001F && tintA <= 0.001F && rippleStrength <= 0.001F
                     && blurH <= 0.001F && viewfinder <= 0.001F && rgb <= 0.001F
                     && nauseaWarp <= 0.001F && glitch <= 0.001F && fadeBlur <= 0.001F
-                    && plasmaCover <= 0.001F;
+                    && plasmaCover <= 0.001F
+                    && parryRefract <= 0.001F && parryHaze <= 0.001F;
         }
 
         /** 多个特效同时写染色时取较大者，避免互相覆盖。 */

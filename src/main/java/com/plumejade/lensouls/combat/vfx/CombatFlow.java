@@ -16,6 +16,7 @@ import org.joml.Matrix4f;
  * 仅用于疾行风带、突进残带、剑气尾丝、飞弹尾迹与切槽单弧残影。
  */
 final class CombatFlow {
+    private static final Vec3 UP = new Vec3(0, 1, 0);
     private final Vec3 eye;
     private final Matrix4f pose;
     private BufferBuilder buffer;
@@ -99,7 +100,7 @@ final class CombatFlow {
     /**
      * 连续无缝轨迹丝带（pts[0] 为最旧尾部 u=0，pts[count-1] 为最新头部 u=1）。
      */
-    void trailRibbon(Vec3[] pts, Vec3[] halfWidths, float[] alphas, int count, int rgb) {
+    void trailRibbon(Vec3[] pts, double[] halfWidths, float[] alphas, int count, int rgb) {
         if (count < 2 || !ensureOpen()) return;
         float red = ((rgb >> 16) & 255) / 255f;
         float green = ((rgb >> 8) & 255) / 255f;
@@ -115,18 +116,18 @@ final class CombatFlow {
             Vec3 p1 = pts[i + 1];
             if (p0.distanceToSqr(p1) < 1e-6) continue;
 
-            Vec3 w0 = halfWidths[i];
-            Vec3 w1 = halfWidths[i + 1];
+            double w0 = halfWidths[i];
+            double w1 = halfWidths[i + 1];
             float u0 = i / denom;
             float u1 = (i + 1) / denom;
 
             double x0 = p0.x - eye.x, y0 = p0.y - eye.y, z0 = p0.z - eye.z;
             double x1 = p1.x - eye.x, y1 = p1.y - eye.y, z1 = p1.z - eye.z;
 
-            emitVertex(x0, y0, z0, w0, -1.0, u0, -1f, red, green, blue, a0);
-            emitVertex(x0, y0, z0, w0, 1.0, u0, 1f, red, green, blue, a0);
-            emitVertex(x1, y1, z1, w1, 1.0, u1, 1f, red, green, blue, a1);
-            emitVertex(x1, y1, z1, w1, -1.0, u1, -1f, red, green, blue, a1);
+            emitVertex(x0, y0, z0, UP, -w0, u0, -1f, red, green, blue, a0);
+            emitVertex(x0, y0, z0, UP, w0, u0, 1f, red, green, blue, a0);
+            emitVertex(x1, y1, z1, UP, w1, u1, 1f, red, green, blue, a1);
+            emitVertex(x1, y1, z1, UP, -w1, u1, -1f, red, green, blue, a1);
         }
     }
 

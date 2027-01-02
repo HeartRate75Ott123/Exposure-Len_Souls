@@ -3,32 +3,32 @@
     "0": {
       "normal": { "min_hp": 20, "min_atk": 4, "min_armor": 2, "min_toughness": 0 },
       "elite":  { "min_hp": 36, "min_atk": 6, "min_armor": 4, "min_toughness": 2 },
-      "boss":   { "min_hp": 240, "min_atk": 10, "min_armor": 8, "min_toughness": 4, "target_ttk_seconds": 50 }
+      "boss":   { "min_hp": 380, "min_atk": 10, "min_armor": 8, "min_toughness": 4, "target_ttk_seconds": 55 }
     },
     "1": {
-      "normal": { "min_hp": 50, "min_atk": 10, "min_armor": 12, "min_toughness": 6 },
+      "normal": { "min_hp": 42, "min_atk": 8, "min_armor": 9, "min_toughness": 4 },
       "elite":  { "min_hp": 90, "min_atk": 14, "min_armor": 15, "min_toughness": 8 },
-      "boss":   { "min_hp": 950, "min_atk": 18, "min_armor": 20, "min_toughness": 12, "target_ttk_seconds": 85 }
+      "boss":   { "min_hp": 950, "min_atk": 18, "min_armor": 16, "min_toughness": 10, "target_ttk_seconds": 75 }
     },
     "2": {
-      "normal": { "min_hp": 130, "min_atk": 20, "min_armor": 26, "min_toughness": 16 },
+      "normal": { "min_hp": 94, "min_atk": 15, "min_armor": 19, "min_toughness": 11 },
       "elite":  { "min_hp": 235, "min_atk": 27, "min_armor": 32, "min_toughness": 20 },
-      "boss":   { "min_hp": 4500, "min_atk": 32, "min_armor": 36, "min_toughness": 22, "target_ttk_seconds": 130 }
+      "boss":   { "min_hp": 2400, "min_atk": 30, "min_armor": 28, "min_toughness": 18, "target_ttk_seconds": 95 }
     },
     "3": {
-      "normal": { "min_hp": 300, "min_atk": 36, "min_armor": 44, "min_toughness": 28 },
+      "normal": { "min_hp": 195, "min_atk": 26, "min_armor": 32, "min_toughness": 20 },
       "elite":  { "min_hp": 540, "min_atk": 49, "min_armor": 53, "min_toughness": 34 },
-      "boss":   { "min_hp": 35000, "min_atk": 54, "min_armor": 56, "min_toughness": 36, "target_ttk_seconds": 150 }
+      "boss":   { "min_hp": 5500, "min_atk": 46, "min_armor": 42, "min_toughness": 26, "target_ttk_seconds": 115 }
     },
     "4": {
-      "normal": { "min_hp": 600, "min_atk": 60, "min_armor": 68, "min_toughness": 46 },
+      "normal": { "min_hp": 380, "min_atk": 42, "min_armor": 50, "min_toughness": 33 },
       "elite":  { "min_hp": 1080, "min_atk": 81, "min_armor": 82, "min_toughness": 55 },
-      "boss":   { "min_hp": 350000, "min_atk": 85, "min_armor": 80, "min_toughness": 54, "target_ttk_seconds": 210 }
+      "boss":   { "min_hp": 9500, "min_atk": 64, "min_armor": 56, "min_toughness": 36, "target_ttk_seconds": 140 }
     },
     "5": {
-      "normal": { "min_hp": 1000, "min_atk": 90, "min_armor": 92, "min_toughness": 64 },
+      "normal": { "min_hp": 660, "min_atk": 65, "min_armor": 72, "min_toughness": 48 },
       "elite":  { "min_hp": 1800, "min_atk": 122, "min_armor": 110, "min_toughness": 77 },
-      "boss":   { "min_hp": 850000, "min_atk": 120, "min_armor": 105, "min_toughness": 72, "target_ttk_seconds": 250 }
+      "boss":   { "min_hp": 21000, "min_atk": 85, "min_armor": 70, "min_toughness": 46, "target_ttk_seconds": 165 }
     }
   }
 }

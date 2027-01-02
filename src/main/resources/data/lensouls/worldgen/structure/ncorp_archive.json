@@ -1,0 +1,8 @@
+{
+  "type": "lensouls:side_site",
+  "site": "ncorp_archive",
+  "biomes": "#lensouls:has_structure/ncorp_archive",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

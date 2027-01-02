@@ -111,6 +111,24 @@ public final class FlowProgress {
         return true;
     }
 
+    /** 老国王第三单完成奖励（摄魂镜头 I + 胶卷）的独立领取标记，保证每个玩家只发一次。 */
+    public static boolean claimWish3LensReward(ServerPlayer player) {
+        if (player == null || !supported(player)) return false;
+        CompoundTag state = read(player).copy();
+        if (state.getBoolean("wish3_lens_reward")) return false;
+        state.putBoolean("wish3_lens_reward", true);
+        save(player, state);
+        return true;
+    }
+
+    /** 个人元素融合权限：击败季沧癸（tw.jicanggui）或身处教学关临时演练时可用。 */
+    public static boolean canUseElementFusion(Player player) {
+        if (player == null) return false;
+        if (!HookPermission.enabled()) return true;
+        if (com.plumejade.lensouls.training.TrainingDimension.in(player.level())) return true;
+        return hasNode(player, "tw.jicanggui");
+    }
+
     /** 当前正在进行的老国王委托编号：1 / 2 / 3 / 4(循环)。 */
     public static int currentWishStage(Player player) {
         if (!hasNode(player, "king.wish1")) return 1;
@@ -174,6 +192,8 @@ public final class FlowProgress {
             nodes.putBoolean("king.wish3", true);
             after.put("nodes", nodes);
         } else {
+            String doneTarget = after.getString("repeat_target");
+            if (!doneTarget.isEmpty()) after.putString("last_repeat_target", doneTarget);
             after.putInt("repeat_count", after.getInt("repeat_count") + 1);
             after.remove("repeat_target");
         }

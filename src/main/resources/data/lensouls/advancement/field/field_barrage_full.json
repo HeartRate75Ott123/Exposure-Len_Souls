@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "snow_golem": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:snow_golem"
+      }
+    },
+    "witch": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:witch"
+      }
+    },
+    "blaze": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:blaze"
+      }
+    }
+  }
+}

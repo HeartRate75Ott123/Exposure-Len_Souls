@@ -1798,6 +1798,48 @@
       "required_stage": "azazel.won",
       "baseline_allow": false,
       "structure_set": "wrathofpaimon:paimons_castle"
+    },
+    {
+      "structure_id": "lensouls:ncorp_post",
+      "category": "side_a",
+      "required_stage": "a.post",
+      "baseline_allow": false,
+      "structure_set": "lensouls:ncorp_post"
+    },
+    {
+      "structure_id": "lensouls:ncorp_archive",
+      "category": "side_a",
+      "required_stage": "a.archive",
+      "baseline_allow": false,
+      "structure_set": "lensouls:ncorp_archive"
+    },
+    {
+      "structure_id": "lensouls:ncorp_field",
+      "category": "side_a",
+      "required_stage": "a.field",
+      "baseline_allow": false,
+      "structure_set": "lensouls:ncorp_field"
+    },
+    {
+      "structure_id": "lensouls:feast_shelter",
+      "category": "side_b",
+      "required_stage": "b.shelter",
+      "baseline_allow": false,
+      "structure_set": "lensouls:feast_shelter"
+    },
+    {
+      "structure_id": "lensouls:negative_shop",
+      "category": "side_b",
+      "required_stage": "b.shop",
+      "baseline_allow": false,
+      "structure_set": "lensouls:negative_shop"
+    },
+    {
+      "structure_id": "lensouls:darkforce_temple",
+      "category": "side_b",
+      "required_stage": "b.temple",
+      "baseline_allow": false,
+      "structure_set": "lensouls:darkforce_temple"
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lensouls:darkforce_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 12,
+    "salt": 5749838
+  }
+}

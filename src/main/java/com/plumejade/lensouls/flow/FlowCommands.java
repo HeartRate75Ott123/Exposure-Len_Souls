@@ -1,7 +1,6 @@
 package com.plumejade.lensouls.flow;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.plumejade.lensouls.item.ModItems;
 import com.plumejade.lensouls.mindworld.MindWorldManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -10,8 +9,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -29,6 +26,24 @@ public final class FlowCommands {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("lensouls_flow")
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("stop_tracking").executes(ctx -> {
+                    SideLocator.stop(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("reselect")
+                        .then(Commands.argument("side", StringArgumentType.word()).then(Commands.literal("confirm").executes(ctx -> {
+                            ServerPlayer p=ctx.getSource().getPlayerOrException();
+                            String side=StringArgumentType.getString(ctx,"side");
+                            SideSite site=SideProgress.current(p,side);
+                            if (site==null || !site.allowed(p)) return 0;
+                            SideLocator.stop(p);
+                            CompoundTag previous=SideProgress.read(p,site);
+                            CompoundTag next=new CompoundTag();
+                            if (previous.contains("start")) next.putLong("avoid",previous.getLong("start"));
+                            SideProgress.save(p,site,next);
+                            SideLocator.begin(p,site);
+                            return 1;
+                        }))))
                 .then(Commands.literal("claim_side")
                         .then(Commands.argument("side", StringArgumentType.word())
                                 .executes(ctx -> claimSide(ctx.getSource(), StringArgumentType.getString(ctx, "side")))))
@@ -92,47 +107,12 @@ public final class FlowCommands {
                 return 0;
             }
             String side = rawSide.toLowerCase();
-            Item item;
-            String startNode;
-            if ("a".equals(side)) {
-                item = ModItems.NCORP_DOSSIER.get();
-                startNode = "a.start";
-            } else if ("b".equals(side)) {
-                item = ModItems.FEAST_FLYER.get();
-                startNode = "b.start";
-            } else {
-                src.sendFailure(Component.literal("Usage: /lensouls_flow claim_side <a|b>"));
-                return 0;
-            }
-            if (FlowProgress.hasNode(player, startNode)) {
-                player.sendSystemMessage(Component.translatable("message.lensouls.flow.side_already", side)
-                        .withStyle(ChatFormatting.YELLOW));
-                return 0;
-            }
-            if (hasItem(player, item)) {
-                player.sendSystemMessage(Component.translatable("message.lensouls.flow.side_already_have")
-                        .withStyle(ChatFormatting.YELLOW));
-                return 0;
-            }
-            ItemStack stack = new ItemStack(item);
-            if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
-            }
-            player.sendSystemMessage(Component.translatable("message.lensouls.flow.side_claimed_" + side)
-                    .withStyle(ChatFormatting.GREEN));
-            return 1;
+            if (!side.equals("a") && !side.equals("b")) return 0;
+            return SideProgress.claim(player,side) ? 1 : 0;
         } catch (Exception e) {
             src.sendFailure(Component.literal(e.getMessage()));
             return 0;
         }
-    }
-
-    private static boolean hasItem(ServerPlayer player, Item item) {
-        var inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (inv.getItem(i).is(item)) return true;
-        }
-        return false;
     }
 
     private static int grant(CommandSourceStack src, ServerPlayer target, String node) {

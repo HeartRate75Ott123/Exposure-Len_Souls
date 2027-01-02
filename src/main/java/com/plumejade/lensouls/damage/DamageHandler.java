@@ -5,6 +5,7 @@ import com.plumejade.lensouls.config.ArmorElementDefenseLoader;
 import com.plumejade.lensouls.config.AttackerElementLoader;
 import com.plumejade.lensouls.config.DamageTypeElementLoader;
 import com.plumejade.lensouls.config.DataPackLoader;
+import com.plumejade.lensouls.combat.CombatTierLoader;
 import com.plumejade.lensouls.config.ItemElementActivityLoader;
 import com.plumejade.lensouls.effect.SoulDotEffect;
 import com.plumejade.lensouls.handler.FeatherAbyssHandler;
@@ -39,7 +40,7 @@ import java.util.Map;
  * 追加伤害 = 护甲后伤害 × 受击者弱点 × Σ(攻击方活性)
  * Σ(攻击方活性) = 武器活性 + 药水活性 + 实体活性 + 子弹活性 + 伤害类型活性
  * </pre>
- * 活性来源按等级制（0~9，0.5 步进）：等级 1 = 1.0，每级 +0.5，见 {@link ElementDamage#getActivityByLevel}。
+ * 活性曲线取自 combat_formulas，见 {@link ElementDamage#getActivityByLevel}。
  * <p>
  * 免伤对抗（对玩家打实体、实体打玩家对称适用）：
  * 受击方身上对应元素的灌注药水等级 ≥ 攻击方该元素活性等级 → 该元素追加完全免疫（原伤害照常）。
@@ -50,12 +51,13 @@ public class DamageHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
         LivingEntity target = event.getEntity();
+        LivingEntity rootTarget = com.plumejade.lensouls.boss.BossPartGroupResolver.resolveRootLiving(target);
         DamageSource source = event.getSource();
         Level level = target.level();
         float originalDamage = event.getOriginalDamage();
         if (originalDamage <= 0f) return;
 
-        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
+        ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(rootTarget.getType());
         float totalBonusMultiplier = 0f;
 
         // 幻灵伤害识别与前置基准结算（解决优先级倒挂 + 入场 AOE causer=玩家 误判武器攻击）
@@ -273,9 +275,11 @@ public class DamageHandler {
             }
         }
 
-        // 弱点武器匹配：目标有显式弱点（倍率 > 0）但玩家武器元素（item_activity / 次元枪子弹元素）
-        // 不匹配任一 → 最终伤害拦截为原始的 10%（空手 / 普通无元素武器同样拦截）
-        if (!level.isClientSide && isPlayer) {
+        // 普通战斗只结算上面的弱点追伤。
+        // 首领：错误元素改为当次结算伤害的独立 ×0.10 乘区（与满韧 90% 减伤独立叠乘，不绕过主机制）；
+        // PvP 保留原规则（截断至原伤 ×0.10）。
+        if (!level.isClientSide && isPlayer
+                && (rootTarget instanceof Player || CombatTierLoader.hasBossWeaknessGate(rootTarget))) {
             Map<ElementDamage, Float> weaknesses = DataPackLoader.getAllWeaknesses(entityId);
             boolean needsMatch = false;
             boolean matches = false;
@@ -301,11 +305,38 @@ public class DamageHandler {
                 if (!isGytrinketDamage(event.getSource())
                         && !isKrakenCannonball(event.getSource())
                         && !(dotElem != null && weaknesses.containsKey(dotElem))) {
-                    float cap = event.getOriginalDamage() * com.plumejade.lensouls.combat.CombatFormulasLoader.weaknessMismatchCap();
-                    if (event.getNewDamage() > cap) event.setNewDamage(cap);
+                    float mult = com.plumejade.lensouls.combat.CombatFormulasLoader.weaknessMismatchCap();
+                    if (rootTarget instanceof Player) {
+                        float cap = event.getOriginalDamage() * mult;
+                        if (event.getNewDamage() > cap) event.setNewDamage(cap);
+                    } else {
+                        event.setNewDamage(event.getNewDamage() * mult);
+                        if (player instanceof ServerPlayer sp) {
+                            notifyWrongElementBoss(sp, weaknesses, level.getGameTime());
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> WRONG_ELEM_NOTIFY_TICK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void notifyWrongElementBoss(ServerPlayer sp, Map<ElementDamage, Float> weaknesses, long nowTick) {
+        Long last = WRONG_ELEM_NOTIFY_TICK.get(sp.getUUID());
+        if (last != null && nowTick - last < 50L) return;
+        WRONG_ELEM_NOTIFY_TICK.put(sp.getUUID(), nowTick);
+        StringBuilder names = new StringBuilder();
+        for (var e : weaknesses.entrySet()) {
+            if (e.getKey() == ElementDamage.PROJECTILE || e.getValue() <= 0f) continue;
+            if (names.length() > 0) names.append(" / ");
+            names.append(net.minecraft.network.chat.Component.translatable(
+                    "element.lensouls." + e.getKey().getSerializedName() + ".short").getString());
+        }
+        sp.displayClientMessage(
+                net.minecraft.network.chat.Component.translatable("message.lensouls.combat.wrong_element_boss", names.toString())
+                        .withStyle(net.minecraft.ChatFormatting.RED),
+                true);
     }
 
     /**

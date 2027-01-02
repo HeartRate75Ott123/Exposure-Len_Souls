@@ -2416,17 +2416,17 @@
     "attributes": [
       {
         "attr": "minecraft:generic.armor",
-        "amount": 3.0,
+        "amount": 2.0,
         "op": "add"
       },
       {
         "attr": "minecraft:generic.knockback_resistance",
-        "amount": 0.3,
+        "amount": 0.15,
         "op": "add"
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": -0.1,
+        "amount": -0.04,
         "op": "multiply_total"
       },
       {
@@ -2492,11 +2492,11 @@
   "minecraft:bee": {
     "lines": [],
     "hit_chance": 0.14,
-    "weak_slot_bonus": 2,
+    "weak_slot_bonus": 1,
     "attributes": [
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.2,
+        "amount": 0.08,
         "op": "multiply_total"
       },
       {
@@ -2569,6 +2569,11 @@
         "attr": "minecraft:generic.knockback_resistance",
         "amount": -0.2,
         "op": "add"
+      },
+      {
+        "attr": "lensouls:phantom_duration",
+        "amount": 0.06,
+        "op": "multiply_base"
       }
     ]
   },
@@ -2586,6 +2591,13 @@
         "kind": "melee",
         "mult": 1.05
       }
+    ],
+    "attributes": [
+      {
+        "attr": "lensouls:dot_tick_rate",
+        "amount": 0.06,
+        "op": "multiply_base"
+      }
     ]
   },
   "minecraft:chicken": {
@@ -2593,7 +2605,7 @@
       "§a免疫 摔落 伤害"
     ],
     "hit_chance": 0.14,
-    "weak_slot_bonus": 3,
+    "weak_slot_bonus": 1,
     "damage_taken": [
       {
         "kind": "fall",
@@ -2613,7 +2625,7 @@
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.2,
+        "amount": 0.08,
         "op": "multiply_total"
       }
     ]
@@ -2750,7 +2762,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.1,
+        "amount": 0.06,
         "op": "multiply_base"
       },
       {
@@ -2859,7 +2871,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.2,
+        "amount": 0.1,
         "op": "multiply_total"
       },
       {
@@ -2871,6 +2883,11 @@
         "attr": "minecraft:generic.luck",
         "amount": 1.0,
         "op": "add"
+      },
+      {
+        "attr": "lensouls:phantom_cooldown",
+        "amount": -0.05,
+        "op": "multiply_base"
       }
     ]
   },
@@ -2908,7 +2925,7 @@
       "§a次元枪弹药回复 +8%"
     ],
     "hit_chance": 0.14,
-    "weak_slot_bonus": 2,
+    "weak_slot_bonus": 1,
     "potions": [
       {
         "effect": "minecraft:water_breathing",
@@ -2930,7 +2947,7 @@
   },
   "minecraft:goat": {
     "lines": [
-      "§a次元枪射速与蓄力 +8%"
+      "§a次元枪射击与蓄力耗时 -8%"
     ],
     "hit_chance": 0.1,
     "attributes": [
@@ -2951,7 +2968,7 @@
       },
       {
         "attr": "lensouls:dg_fire_rate",
-        "amount": 0.08,
+        "amount": -0.08,
         "op": "multiply_base"
       }
     ]
@@ -3047,7 +3064,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.15,
+        "amount": 0.08,
         "op": "multiply_base"
       },
       {
@@ -3057,7 +3074,7 @@
       },
       {
         "attr": "minecraft:generic.knockback_resistance",
-        "amount": 0.8,
+        "amount": 0.35,
         "op": "add"
       },
       {
@@ -3067,18 +3084,23 @@
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": -0.15,
+        "amount": -0.06,
         "op": "multiply_total"
       },
       {
         "attr": "minecraft:generic.jump_strength",
-        "amount": -0.15,
+        "amount": -0.06,
         "op": "multiply_total"
       },
       {
         "attr": "minecraft:player.entity_interaction_range",
-        "amount": -0.5,
+        "amount": -0.25,
         "op": "add"
+      },
+      {
+        "attr": "lensouls:gy_construct_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
       }
     ]
   },
@@ -3367,7 +3389,7 @@
       },
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.1,
+        "amount": 0.06,
         "op": "multiply_base"
       },
       {
@@ -3411,6 +3433,11 @@
         "attr": "minecraft:generic.max_health",
         "amount": -2.0,
         "op": "add"
+      },
+      {
+        "attr": "lensouls:dot_damage",
+        "amount": 0.06,
+        "op": "multiply_base"
       }
     ]
   },
@@ -3423,7 +3450,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.jump_strength",
-        "amount": 0.25,
+        "amount": 0.15,
         "op": "multiply_total"
       },
       {
@@ -3438,7 +3465,7 @@
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.2,
+        "amount": 0.09,
         "op": "multiply_total"
       },
       {
@@ -3491,7 +3518,7 @@
       "§a赋予 水下呼吸 效果；§a游泳 +10%"
     ],
     "hit_chance": 0.14,
-    "weak_slot_bonus": 3,
+    "weak_slot_bonus": 1,
     "potions": [
       {
         "effect": "minecraft:water_breathing",
@@ -3503,6 +3530,11 @@
         "attr": "minecraft:generic.movement_speed",
         "amount": -0.05,
         "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:dg_ammo_regen",
+        "amount": 0.05,
+        "op": "multiply_base"
       }
     ]
   },
@@ -3567,7 +3599,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.attack_speed",
-        "amount": 0.1,
+        "amount": 0.05,
         "op": "multiply_total"
       },
       {
@@ -3577,7 +3609,7 @@
       },
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.1,
+        "amount": 0.04,
         "op": "multiply_base"
       }
     ]
@@ -3673,12 +3705,12 @@
     "attributes": [
       {
         "attr": "minecraft:generic.jump_strength",
-        "amount": 0.3,
+        "amount": 0.18,
         "op": "multiply_total"
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.2,
+        "amount": 0.1,
         "op": "multiply_total"
       }
     ]
@@ -3688,7 +3720,7 @@
       "§a赋予 水下呼吸 效果；§a游泳 +10%"
     ],
     "hit_chance": 0.14,
-    "weak_slot_bonus": 2,
+    "weak_slot_bonus": 1,
     "potions": [
       {
         "effect": "minecraft:water_breathing",
@@ -3700,6 +3732,11 @@
         "attr": "minecraft:generic.movement_speed",
         "amount": -0.05,
         "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:switch_parry_bonus",
+        "amount": 0.05,
+        "op": "multiply_base"
       }
     ]
   },
@@ -3719,7 +3756,7 @@
     "attributes": [
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.1,
+        "amount": 0.06,
         "op": "multiply_base"
       },
       {
@@ -3828,32 +3865,32 @@
     "attributes": [
       {
         "attr": "minecraft:generic.armor",
-        "amount": 4.0,
+        "amount": 3.0,
         "op": "add"
       },
       {
         "attr": "minecraft:generic.knockback_resistance",
-        "amount": 0.4,
+        "amount": 0.2,
         "op": "add"
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": -0.2,
+        "amount": -0.07,
         "op": "multiply_total"
       },
       {
         "attr": "minecraft:generic.jump_strength",
-        "amount": -0.2,
+        "amount": -0.08,
         "op": "multiply_total"
       },
       {
         "attr": "minecraft:player.block_interaction_range",
-        "amount": -1.0,
+        "amount": -0.25,
         "op": "add"
       },
       {
         "attr": "minecraft:player.entity_interaction_range",
-        "amount": -1.0,
+        "amount": -0.25,
         "op": "add"
       },
       {
@@ -3972,13 +4009,18 @@
     "attributes": [
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.1,
+        "amount": 0.06,
         "op": "multiply_base"
       },
       {
         "attr": "minecraft:generic.movement_speed",
-        "amount": 0.12,
+        "amount": 0.06,
         "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_charge_speed",
+        "amount": 0.05,
+        "op": "multiply_base"
       }
     ]
   },
@@ -4006,18 +4048,23 @@
     "attributes": [
       {
         "attr": "minecraft:generic.max_health",
-        "amount": 6.0,
+        "amount": 4.0,
         "op": "add"
       },
       {
         "attr": "minecraft:generic.attack_damage",
-        "amount": 0.05,
+        "amount": 0.03,
         "op": "multiply_base"
       },
       {
         "attr": "minecraft:generic.movement_speed",
         "amount": -0.05,
         "op": "multiply_total"
+      },
+      {
+        "attr": "lensouls:ronin_stance_cost",
+        "amount": -0.04,
+        "op": "multiply_base"
       }
     ]
   },

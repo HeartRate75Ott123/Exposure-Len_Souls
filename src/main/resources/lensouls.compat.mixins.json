@@ -5,6 +5,7 @@
   "refmap": "lensouls.compat.mixins.refmap.json",
   "plugin": "com.plumejade.lensouls.mixin.compat.CompatMixinPlugin",
   "mixins": [
+    "SiteShutterMixin",
     "GytrinketShieldMixin",
     "ChesedHpBridgeMixin",
     "MalkuthHpBridgeMixin",

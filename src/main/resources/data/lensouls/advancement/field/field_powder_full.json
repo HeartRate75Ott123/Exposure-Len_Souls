@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "creeper": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:creeper"
+      }
+    },
+    "rabbit": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:rabbit"
+      }
+    },
+    "pillager": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:pillager"
+      }
+    }
+  }
+}

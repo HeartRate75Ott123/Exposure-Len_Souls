@@ -25,10 +25,22 @@ public class ModItems {
                     : new Item(new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<Item> NCORP_DOSSIER = ITEMS.register("ncorp_dossier",
-            () -> new com.plumejade.lensouls.flow.SideStarterItem("a", "a.start", "a.post", new Item.Properties().stacksTo(1)));
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.POST, "king.wish1", new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> NCORP_ARCHIVE_KEYCARD = ITEMS.register("ncorp_archive_keycard",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.ARCHIVE, "a.post", new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> NCORP_DISPATCH_ORDER = ITEMS.register("ncorp_dispatch_order",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.FIELD, "a.archive", new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<Item> FEAST_FLYER = ITEMS.register("feast_flyer",
-            () -> new com.plumejade.lensouls.flow.SideStarterItem("b", "b.start", "b.shelter", new Item.Properties().stacksTo(1)));
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.SHELTER, "king.wish1", new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> FEAST_PAWN_RECEIPT = ITEMS.register("feast_pawn_receipt",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.SHOP, "b.shelter", new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> INVERTED_TEMPLE_FILM = ITEMS.register("inverted_temple_film",
+            () -> new com.plumejade.lensouls.flow.SideStarterItem(com.plumejade.lensouls.flow.SideSite.TEMPLE, "b.shop", new Item.Properties().stacksTo(1)));
 
     // ---- 虚与实（双武器切换本体） ----
     public static final DeferredItem<Item> XU_YU_SHI = ITEMS.register("xu_yu_shi",

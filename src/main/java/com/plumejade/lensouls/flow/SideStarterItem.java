@@ -1,6 +1,5 @@
 package com.plumejade.lensouls.flow;
 
-import com.plumejade.lensouls.mindworld.MindWorldUnlockService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,51 +10,41 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-
 import java.util.List;
 
-/**
- * 两条前期支线（N 公司员工 / 底片先生）的起始触发道具。
- * 右键消耗 1 件，立即解锁对应支线起点节点与结构 1 权限。
- */
+/** A ticket grants access, never the three-shot completion node. */
 public class SideStarterItem extends Item {
-    private final String sideKey;
-    private final String startNode;
-    private final String unlockStage;
+    private final SideSite site;
+    private final String requiredPreNode;
 
-    public SideStarterItem(String sideKey, String startNode, String unlockStage, Properties properties) {
+    public SideStarterItem(SideSite site,String requiredPreNode,Properties properties) {
         super(properties);
-        this.sideKey = sideKey;
-        this.startNode = startNode;
-        this.unlockStage = unlockStage;
+        this.site=site;
+        this.requiredPreNode=requiredPreNode;
     }
 
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) {
-            return InteractionResultHolder.consume(stack);
+    @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
+        ItemStack stack=player.getItemInHand(hand);
+        if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.consume(stack);
+        String failure=null;
+        if (!FlowProgress.supported(sp)) failure="side.lensouls.version";
+        else if (site.allowed(sp)) failure="side.lensouls.already";
+        else if (requiredPreNode!=null && !FlowProgress.hasNode(sp,requiredPreNode))
+            failure=site.first() ? "side.lensouls.first" : "side.lensouls.previous";
+        if (failure!=null || !FlowProgress.completeNode(sp,site.permission())) {
+            sp.sendSystemMessage(Component.translatable(failure==null ? "side.lensouls.version" : failure).withStyle(ChatFormatting.YELLOW));
+            return InteractionResultHolder.fail(stack);
         }
-        if (player instanceof ServerPlayer serverPlayer) {
-            if (FlowProgress.hasNode(serverPlayer, startNode)) {
-                serverPlayer.sendSystemMessage(Component.translatable("message.lensouls.flow.side_already", sideKey)
-                        .withStyle(ChatFormatting.YELLOW));
-                return InteractionResultHolder.pass(stack);
-            }
-            FlowProgress.completeNode(serverPlayer, startNode);
-            MindWorldUnlockService.grantByQuest(serverPlayer, unlockStage, false);
-            if (!serverPlayer.isCreative()) {
-                stack.shrink(1);
-            }
-            serverPlayer.sendSystemMessage(Component.translatable("message.lensouls.flow.side_started_" + sideKey)
-                    .withStyle(ChatFormatting.AQUA));
-        }
+        SideProgress.enable(sp,site);
+        SideProgress.clearPending(sp,site.ticket());
+        if (!sp.isCreative()) stack.shrink(1);
+        sp.sendSystemMessage(Component.translatable("side.lensouls.unlocked",Component.translatable(site.key())).withStyle(ChatFormatting.AQUA));
+        SideLocator.begin(sp,site);
         return InteractionResultHolder.consume(stack);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.lensouls.flow.side_" + sideKey)
-                .withStyle(ChatFormatting.GRAY));
+    @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> tooltip,TooltipFlag flag) {
+        tooltip.add(Component.translatable("side.lensouls.use",Component.translatable(site.key())).withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.translatable(site.key()+".flavor").withStyle(ChatFormatting.GRAY));
     }
 }

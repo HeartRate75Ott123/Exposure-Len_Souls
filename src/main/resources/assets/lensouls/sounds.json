@@ -36,10 +36,14 @@
     ]
   },
   "boss.toughness_gold": {
-    "sounds": ["lensouls:boss/toughness_gold"]
+    "sounds": [
+      "lensouls:boss/toughness_gold"
+    ]
   },
   "boss.toughness_break": {
-    "sounds": ["lensouls:boss/toughness_break"]
+    "sounds": [
+      "lensouls:boss/toughness_break"
+    ]
   },
   "boss.toughness_change": {
     "sounds": [
@@ -1323,6 +1327,102 @@
       {
         "name": "lensouls:wenjing/shield_break",
         "stream": false
+      }
+    ]
+  },
+  "level2_staff.bgm_structure_1": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/structure_1",
+        "stream": true
+      }
+    ]
+  },
+  "level2_staff.bgm_structure_2": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/structure_2",
+        "stream": true
+      }
+    ]
+  },
+  "level2_staff.bgm_structure_3": {
+    "sounds": [
+      {
+        "name": "lensouls:level2_staff/structure_3",
+        "stream": true
+      }
+    ]
+  },
+  "negative.bgm_structure_1": {
+    "sounds": [
+      {
+        "name": "lensouls:negative/structure_1",
+        "stream": true
+      }
+    ]
+  },
+  "negative.bgm_structure_2": {
+    "sounds": [
+      {
+        "name": "lensouls:negative/structure_2",
+        "stream": true
+      }
+    ]
+  },
+  "negative.bgm_structure_3": {
+    "sounds": [
+      {
+        "name": "lensouls:negative/structure_3",
+        "stream": true
+      }
+    ]
+  },
+  "negative.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:negative/bgm_boss",
+        "stream": true
+      }
+    ]
+  },
+  "darkforce.bgm_scene": {
+    "sounds": [
+      {
+        "name": "lensouls:darkforce/bgm_scene",
+        "stream": true
+      }
+    ]
+  },
+  "sacred_beast.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:sacred_beast/bgm_boss",
+        "stream": true
+      }
+    ]
+  },
+  "guardian.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:guardian/bgm_boss",
+        "stream": true
+      }
+    ]
+  },
+  "mage.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:mage/bgm_boss",
+        "stream": true
+      }
+    ]
+  },
+  "inner_demon.bgm_boss": {
+    "sounds": [
+      {
+        "name": "lensouls:inner_demon/bgm_boss",
+        "stream": true
       }
     ]
   }

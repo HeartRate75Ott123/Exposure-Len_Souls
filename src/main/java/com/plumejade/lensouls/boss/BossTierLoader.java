@@ -16,7 +16,11 @@ public class BossTierLoader {
     private static final Map<String, Integer> TIER_MAP = new HashMap<>();
 
     static {
-        // Tier 1 — 橄榄绿
+        // Tier 1 — 橄榄绿（老国王第三单发放镜头 I）
+        put("block_factorys_bosses:sandworm", 1);
+        put("block_factorys_bosses:kraken", 1);
+        put("block_factorys_bosses:infernal_dragon", 1);
+        put("lensouls:twilight_twisted_jicanggui", 1);
         put("legendary_monsters:overgrown_colossus", 1);
         put("legendary_monsters:dune_sentinel", 1);
         put("legendary_monsters:skeletosaurus", 1);
@@ -33,7 +37,7 @@ public class BossTierLoader {
         put("cataclysm:ancient_remnant", 2);
         put("cataclysm:the_harbinger", 2);
 
-        // Tier 3 — 紫色
+        // Tier 3 — 紫色（含 thedecay:black）
         put("legendary_monsters:posessed_paladin", 3);
         put("legendary_monsters:cloud_golem", 3);
         put("minecraft:wither", 3);
@@ -41,6 +45,7 @@ public class BossTierLoader {
         put("cataclysm:the_leviathan", 3);
         put("cataclysm:ignis", 3);
         put("block_factorys_bosses:underworld_knight", 3);
+        put("thedecay:black", 3);
         // 文镜·机誓·秘法·a面的残响：三阶段 Boss，默认 3 阶
         put("lensouls:wen_jing", 3);
         // N公司2级员工：重制双阶段 Boss，3 阶

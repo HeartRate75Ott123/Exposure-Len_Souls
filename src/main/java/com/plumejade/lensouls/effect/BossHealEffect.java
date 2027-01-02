@@ -61,9 +61,9 @@ public class BossHealEffect extends MobEffect {
             return true;
         }
 
-        // 破刹定身奖赏窗：暂停浓雾回血并清空激增热量
+        // 破刹定身奖赏窗：暂停浓雾回血并清空滑窗与激增热量
         if (com.plumejade.lensouls.boss.StunPauseHelper.isToughnessBroken(entity)) {
-            com.plumejade.lensouls.boss.MistHealSoftCapHandler.clearSurgeHeat(entity);
+            com.plumejade.lensouls.boss.MistHealSoftCapHandler.resetOnToughnessBreak(entity);
             return true;
         }
 

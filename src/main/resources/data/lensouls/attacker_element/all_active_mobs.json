@@ -65,7 +65,7 @@
   },
   "block_factorys_bosses:pirate_captain": {
     "element": "water",
-    "level": 2
+    "level": 3
   },
   "block_factorys_bosses:pirate_rook": {
     "element": "fire",
@@ -77,7 +77,7 @@
   },
   "block_factorys_bosses:soul_knight_wither_skeleton": {
     "element": "ender",
-    "level": 2
+    "level": 3
   },
   "block_factorys_bosses:soul_skeleton": {
     "element": "ender",
@@ -101,23 +101,23 @@
   },
   "cataclysm:aptrgangr": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:cindaria": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "cataclysm:clawdian": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:coral_golem": {
     "element": "earth",
-    "level": 4
+    "level": 5
   },
   "cataclysm:coralssus": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:deepling": {
     "element": "water",
@@ -129,7 +129,7 @@
   },
   "cataclysm:deepling_brute": {
     "element": "water",
-    "level": 4
+    "level": 5
   },
   "cataclysm:deepling_priest": {
     "element": "water",
@@ -137,19 +137,19 @@
   },
   "cataclysm:deepling_warlock": {
     "element": "water",
-    "level": 4
+    "level": 5
   },
   "cataclysm:draugr": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "cataclysm:elite_draugr": {
     "element": "fire",
-    "level": 4
+    "level": 5
   },
   "cataclysm:ender_golem": {
     "element": "ender",
-    "level": 4
+    "level": 5
   },
   "cataclysm:ender_guardian": {
     "element": "water",
@@ -161,7 +161,7 @@
   },
   "cataclysm:hippocamtus": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "cataclysm:ignis": {
     "element": "fire",
@@ -169,19 +169,19 @@
   },
   "cataclysm:ignited_berserker": {
     "element": "ender",
-    "level": 4
+    "level": 5
   },
   "cataclysm:ignited_revenant": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:kobolediator": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "cataclysm:koboleton": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "cataclysm:lionfish": {
     "element": "water",
@@ -193,7 +193,7 @@
   },
   "cataclysm:modern_remnant": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:netherite_ministrosity": {
     "element": "fire",
@@ -205,11 +205,11 @@
   },
   "cataclysm:onyx": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "cataclysm:royal_draugr": {
     "element": "water",
-    "level": 4
+    "level": 5
   },
   "cataclysm:scylla": {
     "element": "fire",
@@ -217,11 +217,11 @@
   },
   "cataclysm:symbiocto": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:the_baby_leviathan": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "cataclysm:the_harbinger": {
     "element": "water",
@@ -233,27 +233,27 @@
   },
   "cataclysm:the_prowler": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:the_watcher": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "cataclysm:urchinkin": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "cataclysm:wadjet": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "confluence:blood_crawler": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:blood_feeder": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:blood_mummy": {
     "element": "earth",
@@ -261,7 +261,7 @@
   },
   "confluence:bloody_spore": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:blue_slime": {
     "element": "water",
@@ -285,7 +285,7 @@
   },
   "confluence:corrupt_mimic": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:corrupt_slime": {
     "element": "water",
@@ -293,11 +293,11 @@
   },
   "confluence:corruptor": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:crimera": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:crimslime": {
     "element": "water",
@@ -305,7 +305,7 @@
   },
   "confluence:crimson_mimic": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:crystal_slime": {
     "element": "water",
@@ -317,11 +317,11 @@
   },
   "confluence:dark_caster": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:dark_lamia": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:dark_mummy": {
     "element": "earth",
@@ -345,11 +345,11 @@
   },
   "confluence:devourer": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:dreamer_ghoul": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:duke_fishron": {
     "element": "water",
@@ -373,7 +373,7 @@
   },
   "confluence:face_monster": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:fire_imp": {
     "element": "fire",
@@ -381,7 +381,7 @@
   },
   "confluence:gastropod": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:glowing_cluckshroom": {
     "element": "fire",
@@ -397,7 +397,7 @@
   },
   "confluence:golden_mimic": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:green_slime": {
     "element": "water",
@@ -405,11 +405,11 @@
   },
   "confluence:hallowed_mimic": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:hat_spore_zombie": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:heavenly_slime": {
     "element": "water",
@@ -425,7 +425,7 @@
   },
   "confluence:herpling": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:hill_of_flesh": {
     "element": "fire",
@@ -441,7 +441,7 @@
   },
   "confluence:illuminant_bat": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:inverse_enderman": {
     "element": "ender",
@@ -465,7 +465,7 @@
   },
   "confluence:light_lamia": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:light_mummy": {
     "element": "earth",
@@ -493,7 +493,7 @@
   },
   "confluence:pixie": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:plantera": {
     "element": "earth",
@@ -513,7 +513,7 @@
   },
   "confluence:red_devil": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:retinazer": {
     "element": "fire",
@@ -553,7 +553,7 @@
   },
   "confluence:spore_bat": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:spore_skeleton": {
     "element": "earth",
@@ -561,11 +561,11 @@
   },
   "confluence:spore_zombie": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:tainted_ghoul": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "confluence:the_destroyer": {
     "element": "ender",
@@ -577,11 +577,11 @@
   },
   "confluence:unicorn": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "confluence:vile_ghoul": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "confluence:voodoo_demon": {
     "element": "fire",
@@ -597,15 +597,15 @@
   },
   "confluence:wooden_mimic": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "confluence:world_feeder": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "deeperdarker:anger_pot": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:angler_fish": {
     "element": "water",
@@ -613,23 +613,23 @@
   },
   "deeperdarker:fear_pot": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:sculk_centipede": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:sculk_leech": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:sculk_snapper": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:shattered": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:shriek_worm": {
     "element": "earth",
@@ -637,11 +637,11 @@
   },
   "deeperdarker:sludge": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:sorrow_pot": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "deeperdarker:stalker": {
     "element": "ender",
@@ -677,7 +677,7 @@
   },
   "dwarfs_tyranny:golem_mole": {
     "element": "earth",
-    "level": 1
+    "level": 2
   },
   "dwarfs_tyranny:skeleton_dwarf_blacksmith": {
     "element": "earth",
@@ -705,11 +705,11 @@
   },
   "eternal_starlight:aethersent_golem": {
     "element": "ender",
-    "level": 2
+    "level": 3
   },
   "eternal_starlight:astral_golem": {
     "element": "ender",
-    "level": 2
+    "level": 3
   },
   "eternal_starlight:aurora_deer": {
     "element": "ender",
@@ -741,7 +741,7 @@
   },
   "eternal_starlight:grimstone_golem": {
     "element": "ender",
-    "level": 2
+    "level": 3
   },
   "eternal_starlight:lonestar_skeleton": {
     "element": "ender",
@@ -865,7 +865,7 @@
   },
   "legendary_monsters:ambusher": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:ancient_guardian": {
     "element": "water",
@@ -877,15 +877,15 @@
   },
   "legendary_monsters:beheaded_knight": {
     "element": "fire",
-    "level": 4
+    "level": 5
   },
   "legendary_monsters:bomber": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:chorusling": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:cloud_golem": {
     "element": "earth",
@@ -913,11 +913,11 @@
   },
   "legendary_monsters:fractured": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:fractured_apostle": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:frostbitten_golem": {
     "element": "water",
@@ -925,15 +925,15 @@
   },
   "legendary_monsters:haunted_guard": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:haunted_knight": {
     "element": "earth",
-    "level": 4
+    "level": 5
   },
   "legendary_monsters:hovering_hurricane": {
     "element": "fire",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:lava_eater": {
     "element": "fire",
@@ -941,7 +941,7 @@
   },
   "legendary_monsters:mossy_golem": {
     "element": "earth",
-    "level": 4
+    "level": 5
   },
   "legendary_monsters:overgrown_colossus": {
     "element": "fire",
@@ -953,7 +953,7 @@
   },
   "legendary_monsters:resurrected_knight": {
     "element": "earth",
-    "level": 4
+    "level": 5
   },
   "legendary_monsters:shulker_mimic": {
     "element": "ender",
@@ -965,11 +965,11 @@
   },
   "legendary_monsters:skeloraptor": {
     "element": "ender",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:stratling": {
     "element": "earth",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:the_obliterator": {
     "element": "earth",
@@ -977,11 +977,11 @@
   },
   "legendary_monsters:wandering_eye": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:warped_fungussus": {
     "element": "water",
-    "level": 4
+    "level": 3
   },
   "legendary_monsters:withered_abomination": {
     "element": "earth",
@@ -1012,8 +1012,8 @@
     "level": 1
   },
   "minecraft:bogged": {
-    "element": "earth",
-    "level": 1
+    "element": "water",
+    "level": 2
   },
   "minecraft:camel": {
     "element": "fire",
@@ -1021,7 +1021,7 @@
   },
   "minecraft:cave_spider": {
     "element": "earth",
-    "level": 1
+    "level": 2
   },
   "minecraft:chicken": {
     "element": "ender",
@@ -1037,7 +1037,7 @@
   },
   "minecraft:creeper": {
     "element": "fire",
-    "level": 1
+    "level": 2
   },
   "minecraft:dolphin": {
     "element": "ender",
@@ -1049,7 +1049,7 @@
   },
   "minecraft:drowned": {
     "element": "water",
-    "level": 1
+    "level": 2
   },
   "minecraft:elder_guardian": {
     "element": "water",
@@ -1061,7 +1061,7 @@
   },
   "minecraft:enderman": {
     "element": "ender",
-    "level": 1
+    "level": 2
   },
   "minecraft:fox": {
     "element": "water",
@@ -1109,7 +1109,7 @@
   },
   "minecraft:phantom": {
     "element": "ender",
-    "level": 1
+    "level": 2
   },
   "minecraft:pig": {
     "element": "ender",
@@ -1156,8 +1156,8 @@
     "level": 1
   },
   "minecraft:stray": {
-    "element": "fire",
-    "level": 1
+    "element": "water",
+    "level": 2
   },
   "minecraft:tropical_fish": {
     "element": "water",
@@ -1176,8 +1176,8 @@
     "level": 4
   },
   "minecraft:witch": {
-    "element": "fire",
-    "level": 1
+    "element": "ender",
+    "level": 2
   },
   "minecraft:wither": {
     "element": "earth",
@@ -1225,11 +1225,11 @@
   },
   "netherman:gilded_golem": {
     "element": "fire",
-    "level": 3
+    "level": 4
   },
   "netherman:guardian": {
     "element": "water",
-    "level": 3
+    "level": 4
   },
   "netherman:manipulator": {
     "element": "fire",
@@ -1297,7 +1297,7 @@
   },
   "radiation_zone_reborn:fluorescence": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:frost_tortoise": {
     "element": "water",
@@ -1305,23 +1305,23 @@
   },
   "radiation_zone_reborn:fumeshroom_thrower": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:fumeshroom_warrior": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:gentle_irradiant": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:giant_rat": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:giantrock_golem": {
     "element": "earth",
-    "level": 3
+    "level": 4
   },
   "radiation_zone_reborn:greater_dustorm": {
     "element": "earth",
@@ -1329,15 +1329,15 @@
   },
   "radiation_zone_reborn:irradiant": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:little_fluorescence": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:little_walking_fumeshroom": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:minotaur_skeleton": {
     "element": "earth",
@@ -1353,7 +1353,7 @@
   },
   "radiation_zone_reborn:radien": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:sandstone_wither": {
     "element": "earth",
@@ -1361,11 +1361,11 @@
   },
   "radiation_zone_reborn:sedisilver_golem": {
     "element": "earth",
-    "level": 3
+    "level": 4
   },
   "radiation_zone_reborn:silver_calamity": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:stonecraw_crab": {
     "element": "water",
@@ -1373,15 +1373,15 @@
   },
   "radiation_zone_reborn:tall_tall_tall_tall_tall_walking_fumeshroom": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:tall_walking_fumeshroom": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:vesicabomb": {
     "element": "ender",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:vesicabug": {
     "element": "earth",
@@ -1389,15 +1389,15 @@
   },
   "radiation_zone_reborn:vesicabug_leader": {
     "element": "earth",
-    "level": 3
+    "level": 4
   },
   "radiation_zone_reborn:walking_fumeshroom": {
     "element": "water",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:wasteland_scallop": {
     "element": "earth",
-    "level": 3
+    "level": 2
   },
   "radiation_zone_reborn:wastelands_tyrant": {
     "element": "fire",
@@ -1533,7 +1533,7 @@
   },
   "thedecay:knightio": {
     "element": "earth",
-    "level": 4
+    "level": 5
   },
   "thedecay:lionheart": {
     "element": "earth",
@@ -1649,7 +1649,7 @@
   },
   "twilightforest:carminite_golem": {
     "element": "earth",
-    "level": 2
+    "level": 3
   },
   "twilightforest:death_tome": {
     "element": "ender",
@@ -1713,7 +1713,7 @@
   },
   "twilightforest:lower_goblin_knight": {
     "element": "fire",
-    "level": 2
+    "level": 3
   },
   "twilightforest:maze_slime": {
     "element": "water",
@@ -1773,7 +1773,7 @@
   },
   "twilightforest:snow_guardian": {
     "element": "water",
-    "level": 2
+    "level": 3
   },
   "twilightforest:snow_queen": {
     "element": "water",
@@ -1829,7 +1829,7 @@
   },
   "wrathofpaimon:cursed_book": {
     "element": "fire",
-    "level": 3
+    "level": 2
   },
   "wrathofpaimon:paimon": {
     "element": "ender",
@@ -1853,27 +1853,27 @@
   },
   "minecraft:magma_cube": {
     "element": "fire",
-    "level": 1
+    "level": 2
   },
   "minecraft:blaze": {
     "element": "fire",
-    "level": 1
+    "level": 3
   },
   "minecraft:ghast": {
     "element": "fire",
-    "level": 1
+    "level": 2
   },
   "minecraft:guardian": {
     "element": "water",
-    "level": 1
+    "level": 3
   },
   "minecraft:pillager": {
-    "element": "ender",
-    "level": 1
+    "element": "earth",
+    "level": 2
   },
   "minecraft:vindicator": {
-    "element": "ender",
-    "level": 1
+    "element": "earth",
+    "level": 2
   },
   "minecraft:ravager": {
     "element": "ender",
@@ -1881,7 +1881,7 @@
   },
   "minecraft:evoker": {
     "element": "ender",
-    "level": 1
+    "level": 3
   },
   "minecraft:illusioner": {
     "element": "ender",
@@ -1893,7 +1893,7 @@
   },
   "minecraft:hoglin": {
     "element": "fire",
-    "level": 1
+    "level": 3
   },
   "minecraft:zoglin": {
     "element": "ender",
@@ -1905,7 +1905,7 @@
   },
   "minecraft:piglin": {
     "element": "fire",
-    "level": 1
+    "level": 2
   },
   "minecraft:piglin_brute": {
     "element": "fire",

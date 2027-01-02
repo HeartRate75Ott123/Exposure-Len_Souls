@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:flower_forest",
+    "minecraft:cherry_grove",
+    "minecraft:bamboo_jungle",
+    "minecraft:plains"
+  ]
+}

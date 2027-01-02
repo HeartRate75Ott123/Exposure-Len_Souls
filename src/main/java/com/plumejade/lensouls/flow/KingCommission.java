@@ -48,7 +48,10 @@ public final class KingCommission {
     private static final ResourceLocation KING = ResourceLocation.parse("dwarfs_tyranny:dwarf_king");
     private static final List<String> REPEAT_POOL = List.of(
             "minecraft:cow", "minecraft:horse", "minecraft:wolf",
-            "minecraft:iron_golem", "minecraft:villager", "minecraft:fox"
+            "minecraft:iron_golem", "minecraft:villager", "minecraft:fox",
+            "minecraft:pig", "minecraft:sheep", "minecraft:chicken",
+            "minecraft:cat", "minecraft:bee", "minecraft:squid",
+            "minecraft:llama", "minecraft:rabbit"
     );
 
     private KingCommission() {}
@@ -113,10 +116,12 @@ public final class KingCommission {
             } else if (hand.getItem() instanceof PhotographItem) {
                 int stage = FlowProgress.currentWishStage(player);
                 if (FlowProgress.deliver(player, hand, stage)) {
-                    if (stage <= 3) collectLoan(player);
+                    collectLoan(player);
                     onWishCompleted(player, stage);
+                } else if (!FlowProgress.active(player)) {
+                    tell(player, "first");
                 } else {
-                    tell(player, FlowProgress.active(player) ? "wrong" : "first");
+                    sendWrongReason(player, stage);
                 }
             } else if (authorized(player, hand)) {
                 accept(player, hand);
@@ -138,8 +143,10 @@ public final class KingCommission {
                     .withStyle(ChatFormatting.GREEN));
         } else if (stage == 3) {
             FlowWorldData.unlockOres(player.serverLevel().getServer());
+            grantThirdOrderLensReward(player);
             player.sendSystemMessage(Component.translatable("message.lensouls.flow.wish3_delivered")
                     .withStyle(ChatFormatting.GOLD));
+            MainlineProgressionHandler.tryRollupEarly(player);
         } else {
             // Repeatable reward
             ItemStack emeralds = new ItemStack(Items.EMERALD, 4);
@@ -151,8 +158,59 @@ public final class KingCommission {
                 if (!player.getInventory().add(slides)) player.drop(slides, false);
             }
             player.giveExperiencePoints(120);
+            int repeatCount = FlowProgress.read(player).getInt("repeat_count");
+            if (repeatCount > 0 && repeatCount % 3 == 0) {
+                Item ticket = BuiltInRegistries.ITEM.getOptional(
+                        ResourceLocation.parse("lensouls:gacha_ticket")).orElse(null);
+                if (ticket != null && ticket != Items.AIR) {
+                    ItemStack bonus = new ItemStack(ticket, 1);
+                    if (!player.getInventory().add(bonus)) player.drop(bonus, false);
+                    player.sendSystemMessage(Component.translatable("message.lensouls.flow.repeat_bonus_ticket")
+                            .withStyle(ChatFormatting.GOLD));
+                }
+            }
             player.sendSystemMessage(Component.translatable("message.lensouls.flow.repeat_delivered")
                     .withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    /** 老国王第三单完成奖励：摄魂镜头 I + 胶卷（每名玩家只发一次），用于胶卷相机削韧。 */
+    private static void grantThirdOrderLensReward(ServerPlayer player) {
+        if (!FlowProgress.claimWish3LensReward(player)) return;
+        Item lens = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("lensouls:lens_tier_1")).orElse(null);
+        if (lens != null && lens != Items.AIR) {
+            ItemStack stack = new ItemStack(lens, 1);
+            if (!player.getInventory().add(stack)) player.drop(stack, false);
+        }
+        Item bwFilm = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("exposure:black_and_white_film")).orElse(null);
+        if (bwFilm != null && bwFilm != Items.AIR) {
+            ItemStack filmStack = new ItemStack(bwFilm, 2);
+            if (!player.getInventory().add(filmStack)) player.drop(filmStack, false);
+        }
+    }
+
+    static Component entityDisplayName(String entityId) {
+        ResourceLocation id = ResourceLocation.tryParse(entityId);
+        if (id != null) {
+            var opt = BuiltInRegistries.ENTITY_TYPE.getOptional(id);
+            if (opt.isPresent()) return opt.get().getDescription();
+        }
+        return Component.literal(entityId);
+    }
+
+    static void sendWrongReason(ServerPlayer player, int stage) {
+        if (stage == 1) {
+            tell(player, "wrong");
+        } else if (stage == 2) {
+            player.sendSystemMessage(Component.translatable("message.lensouls.flow.wish2_wrong")
+                    .withStyle(ChatFormatting.YELLOW));
+        } else if (stage == 3) {
+            player.sendSystemMessage(Component.translatable("message.lensouls.flow.wish3_wrong")
+                    .withStyle(ChatFormatting.YELLOW));
+        } else {
+            String target = FlowProgress.read(player).getString("repeat_target");
+            player.sendSystemMessage(Component.translatable("message.lensouls.flow.repeat_wrong", entityDisplayName(target))
+                    .withStyle(ChatFormatting.YELLOW));
         }
     }
 
@@ -196,7 +254,10 @@ public final class KingCommission {
             state.remove("tickets");
         }
         if (stage == 4 && state.getString("repeat_target").isEmpty()) {
-            String pick = REPEAT_POOL.get(player.getRandom().nextInt(REPEAT_POOL.size()));
+            String prev = state.getString("last_repeat_target");
+            List<String> pool = REPEAT_POOL.stream().filter(s -> !s.equals(prev)).toList();
+            if (pool.isEmpty()) pool = REPEAT_POOL;
+            String pick = pool.get(player.getRandom().nextInt(pool.size()));
             state.putString("repeat_target", pick);
         }
         state.putBoolean("camera_seen", true);
@@ -218,7 +279,7 @@ public final class KingCommission {
                     .withStyle(ChatFormatting.GOLD));
         } else {
             String target = state.getString("repeat_target");
-            player.sendSystemMessage(Component.translatable("message.lensouls.flow.repeat_accepted", target)
+            player.sendSystemMessage(Component.translatable("message.lensouls.flow.repeat_accepted", entityDisplayName(target))
                     .withStyle(ChatFormatting.AQUA));
         }
     }

@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "drowned": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:drowned"
+      }
+    },
+    "squid": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:squid"
+      }
+    },
+    "enderman": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:enderman"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drowned",
+      "squid"
+    ],
+    [
+      "drowned",
+      "enderman"
+    ],
+    [
+      "squid",
+      "enderman"
+    ]
+  ]
+}

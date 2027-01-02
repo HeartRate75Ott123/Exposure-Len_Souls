@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "armadillo": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:armadillo"
+      }
+    },
+    "turtle": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:turtle"
+      }
+    },
+    "iron_golem": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:iron_golem"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "armadillo",
+      "turtle"
+    ],
+    [
+      "armadillo",
+      "iron_golem"
+    ],
+    [
+      "turtle",
+      "iron_golem"
+    ]
+  ]
+}

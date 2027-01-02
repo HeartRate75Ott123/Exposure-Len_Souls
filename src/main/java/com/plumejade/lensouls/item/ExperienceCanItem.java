@@ -37,6 +37,11 @@ public class ExperienceCanItem extends Item {
             com.plumejade.lensouls.client.fx.CameraShake.trigger(false);
             return InteractionResultHolder.success(stack);
         }
+        if (player instanceof ServerPlayer sp && !sp.isCreative()
+                && !com.plumejade.lensouls.flow.FlowProgress.hasNode(sp, "a.field")) {
+            sp.sendSystemMessage(Component.translatable("side.lensouls.need_field"));
+            return InteractionResultHolder.fail(stack);
+        }
         if (player instanceof ServerPlayer sp && LabyrinthServer.requestEnter(sp)) {
             stack.shrink(1);
             return InteractionResultHolder.consume(stack);

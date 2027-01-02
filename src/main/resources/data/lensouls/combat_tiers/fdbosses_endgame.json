@@ -1,34 +1,34 @@
 {
   "entities": {
     "fdbosses:malkuth": {
-      "stage": 5,
+      "stage": 3,
       "role": "boss",
-      "min_hp": 900000,
-      "min_atk": 110,
-      "min_armor": 72,
-      "min_toughness": 48,
-      "target_ttk_seconds": 210,
-      "mist_soft_lock": true
+      "min_hp": 5800,
+      "min_atk": 46,
+      "min_armor": 42,
+      "min_toughness": 26,
+      "target_ttk_seconds": 115,
+      "mist_soft_lock": false
     },
     "fdbosses:chesed": {
-      "stage": 5,
+      "stage": 3,
       "role": "boss",
-      "min_hp": 1050000,
-      "min_atk": 115,
-      "min_armor": 72,
-      "min_toughness": 48,
-      "target_ttk_seconds": 230,
-      "mist_soft_lock": true
+      "min_hp": 6200,
+      "min_atk": 48,
+      "min_armor": 42,
+      "min_toughness": 26,
+      "target_ttk_seconds": 120,
+      "mist_soft_lock": false
     },
     "fdbosses:geburah": {
-      "stage": 5,
+      "stage": 3,
       "role": "boss",
-      "min_hp": 1250000,
-      "min_atk": 125,
-      "min_armor": 72,
-      "min_toughness": 48,
-      "target_ttk_seconds": 240,
-      "mist_soft_lock": true
+      "min_hp": 6800,
+      "min_atk": 50,
+      "min_armor": 42,
+      "min_toughness": 26,
+      "target_ttk_seconds": 125,
+      "mist_soft_lock": false
     }
   }
 }

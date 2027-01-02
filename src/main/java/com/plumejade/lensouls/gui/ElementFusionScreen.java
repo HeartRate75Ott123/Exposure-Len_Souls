@@ -255,11 +255,15 @@ public class ElementFusionScreen extends Screen implements MenuAccess<ReinforceM
         int py = cardY() + cardH() + 8;
         int pw = panelW();
 
+        boolean unlocked = this.menu.isFusionUnlocked();
         int[] btn = confirmBtnBounds();
         boolean hoverBtn = inside(mouseX, mouseY, btn);
-        boolean canApply = check != null && check.ok();
+        boolean canApply = unlocked && check != null && check.ok();
 
-        if (check == null) {
+        if (!unlocked) {
+            g.drawCenteredString(this.font, Component.translatable("gui.lensouls.fusion.locked_hint"),
+                    px + pw / 2, py + 10, RED);
+        } else if (check == null) {
             g.drawCenteredString(this.font, Component.translatable("gui.lensouls.fusion.hint_empty"),
                     px + pw / 2, py + 6, TEXT_DIM);
         } else {
@@ -298,8 +302,8 @@ public class ElementFusionScreen extends Screen implements MenuAccess<ReinforceM
         int rim = canApply ? (hoverBtn ? 0xFF88FF88 : GREEN) : BORDER;
         g.fill(btn[0], btn[1], btn[0] + btn[2], btn[1] + btn[3], bg);
         g.renderOutline(btn[0], btn[1], btn[2], btn[3], rim);
-        g.drawCenteredString(this.font, Component.translatable("gui.lensouls.fusion.confirm"),
-                btn[0] + btn[2] / 2, btn[1] + (btn[3] - 8) / 2, canApply ? TEXT : TEXT_DIM);
+        g.drawCenteredString(this.font, Component.translatable(unlocked ? "gui.lensouls.fusion.confirm" : "gui.lensouls.fusion.locked_btn"),
+                btn[0] + btn[2] / 2, btn[1] + (btn[3] - 8) / 2, canApply ? TEXT : (unlocked ? TEXT_DIM : RED));
     }
 
     static Component formatWeaponMeta(ItemStack stack) {
@@ -368,6 +372,9 @@ public class ElementFusionScreen extends Screen implements MenuAccess<ReinforceM
 
         // 确认融合按钮
         if (button == 0 && inside(mouseX, mouseY, confirmBtnBounds())) {
+            if (!this.menu.isFusionUnlocked()) {
+                return true;
+            }
             ItemStack base = stackAt(this.baseSlot);
             ItemStack donor = stackAt(this.donorSlot);
             if (!base.isEmpty() && !donor.isEmpty() && this.baseSlot != this.donorSlot

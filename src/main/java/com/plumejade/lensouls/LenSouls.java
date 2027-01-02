@@ -91,6 +91,7 @@ public class LenSouls {
         com.plumejade.lensouls.recipe.ReinforceRecipes.register(modEventBus);
         com.plumejade.lensouls.particle.ModParticleTypes.register(modEventBus);
         com.plumejade.lensouls.sound.ModSounds.register(modEventBus);
+        com.plumejade.lensouls.flow.SideStructure.register(modEventBus);
         PacketHandler.register(modEventBus);
         // 其它模组物品的最大堆叠上限 → 64（声明式改默认组件 + mixin 兜可损坏物品，见 handler 注释）
         modEventBus.addListener(com.plumejade.lensouls.handler.ItemStackSizeHandler::onModifyDefaultComponents);
@@ -106,6 +107,7 @@ public class LenSouls {
         // 双抗公式必须先于 DamageHandler 注册（同为 HIGHEST）：先撤销原版护甲，再套用双向双曲双抗
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.damage.DualDefenseHandler.class);
         NeoForge.EVENT_BUS.register(DamageHandler.class);
+        NeoForge.EVENT_BUS.register(com.plumejade.lensouls.flow.FieldTrial.class);
         NeoForge.EVENT_BUS.register(PhotoDamageHandler.class);
         NeoForge.EVENT_BUS.register(ArmorPenHandler.class);
         NeoForge.EVENT_BUS.register(com.plumejade.lensouls.combat.EntityStatScaler.class);

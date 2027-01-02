@@ -49,8 +49,9 @@ public class ToughnessDamageHandler {
             if (event.getEntity().level().isClientSide) return;
             // 记录减伤前基数（放在最前面：任何早退都不能漏掉这次写入）
             PRE_TOUGHNESS.set(event.getNewDamage());
-            if (!(event.getEntity() instanceof LivingEntity target)) return;
+            if (!(event.getEntity() instanceof LivingEntity rawTarget)) return;
             if (event.getOriginalDamage() <= 0f) return;
+            LivingEntity target = BossPartGroupResolver.resolveRootLiving(rawTarget);
 
             BossToughnessManager manager = BossToughnessManager.getInstance();
 
@@ -92,8 +93,9 @@ public class ToughnessDamageHandler {
     public static void onLivingDamagePost(LivingDamageEvent.Post event) {
         try {
             if (event.getEntity().level().isClientSide) return;
-            if (!(event.getEntity() instanceof LivingEntity target)) return;
+            if (!(event.getEntity() instanceof LivingEntity rawTarget)) return;
             if (event.getNewDamage() <= 0f) return;
+            LivingEntity target = BossPartGroupResolver.resolveRootLiving(rawTarget);
             // 只统计玩家造成的伤害（getEntity 为最终来源，投射物归属射手）
             if (!(event.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) return;
 
@@ -152,12 +154,24 @@ public class ToughnessDamageHandler {
         if (id == null) return false; // 未注册类型：不注册韧性（原实现在此处空指针）
         ListCache c = lists();
 
-        // 默认基准：白名单 all → 全包含；黑名单 all → 全排除；否则按 200 血阈值
+        // 默认基准：白名单 all → 全包含；黑名单 all → 全排除；
+        // 否则优先认 Boss 名单/韧性阶位；兜底 200 血阈值仅排除已被明确归类为普通/精英/生态怪的实体
         boolean result;
         if (c.hasAllWL && c.hasAllBL) result = false;       // 冲突：黑名单 all 优先（全排除）
         else if (c.hasAllWL) result = true;                 // 默认全包含
         else if (c.hasAllBL) result = false;                // 默认全排除
-        else result = entity.getMaxHealth() >= GENERIC_BOSS_HP_THRESHOLD;
+        else if (com.plumejade.lensouls.config.BossEntityLoader.isBoss(entity) || BossTierLoader.getTier(entity) > 0) {
+            result = true;
+        } else {
+            String role = com.plumejade.lensouls.combat.CombatTierLoader.resolve(entity).role();
+            if ("boss".equals(role)) {
+                result = true;
+            } else if ("normal".equals(role) || "elite".equals(role) || "critter".equals(role)) {
+                result = false;
+            } else {
+                result = entity.getMaxHealth() >= GENERIC_BOSS_HP_THRESHOLD;
+            }
+        }
 
         // 具体条目覆盖（黑名单优先于白名单）
         if (!c.wlSet.isEmpty() || !c.blSet.isEmpty()) {

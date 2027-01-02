@@ -47,7 +47,7 @@ public class ReinforceMenu extends AbstractContainerMenu {
     private static final int HIDDEN_Y = -10000;
 
     private final Player player;
-    private final ContainerData data = new SimpleContainerData(1);
+    private final ContainerData data = new SimpleContainerData(2);
     private boolean countsDirty = true;
     private int refreshTimer;
     /** 数量统计一旦抛过异常就停用（避免每 tick 刷日志、也避免把服务端主循环带崩） */
@@ -67,7 +67,13 @@ public class ReinforceMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, i, HIDDEN_X, HIDDEN_Y));
         }
         this.data.set(0, NO_SELECTION);
+        this.data.set(1, com.plumejade.lensouls.flow.FlowProgress.canUseElementFusion(this.player) ? 1 : 0);
         this.addDataSlots(this.data);
+    }
+
+    /** 元素融合是否已在当前玩家/维度解锁（服务端 DataSlot 同步至客户端）。 */
+    public boolean isFusionUnlocked() {
+        return this.data.get(1) != 0;
     }
 
     // ========== 选中状态 ==========
@@ -169,6 +175,10 @@ public class ReinforceMenu extends AbstractContainerMenu {
     /** 服务端：处理客户端的元素融合请求（基底与副武器均校验后免费执行，副武器保留并抽干为白板）。 */
     public void onElementFuseRequest(int baseSlot, int donorSlot) {
         if (this.player.level().isClientSide) return;
+        if (!com.plumejade.lensouls.flow.FlowProgress.canUseElementFusion(this.player)) {
+            feedback("message.lensouls.fusion.locked");
+            return;
+        }
         if (baseSlot < 0 || baseSlot >= PLAYER_SLOTS || donorSlot < 0 || donorSlot >= PLAYER_SLOTS || baseSlot == donorSlot) {
             feedback("message.lensouls.fusion.invalid_stack");
             return;
@@ -196,6 +206,9 @@ public class ReinforceMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
+        if (!this.player.level().isClientSide) {
+            this.data.set(1, com.plumejade.lensouls.flow.FlowProgress.canUseElementFusion(this.player) ? 1 : 0);
+        }
         super.broadcastChanges();
         if (this.player.level().isClientSide) return;
         if (countsDisabled) return;

@@ -1,0 +1,8 @@
+{
+  "type": "lensouls:side_site",
+  "site": "negative_shop",
+  "biomes": "#lensouls:has_structure/negative_shop",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

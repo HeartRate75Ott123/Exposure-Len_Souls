@@ -35,6 +35,7 @@ public final class InvestigateHandler {
             if (eId != null && !entityIds.contains(eId)) entityIds.add(eId);
         }
         PhotoCaptureTrigger.triggerFrame(player, "investigate", entityIds, structures, biome);
+        if (SiteInvestigation.capture(player, event)) return;
         String dim = player.level().dimension().location().toString();
         BlockPos pos = player.blockPosition();
         if (structures.isEmpty()) {

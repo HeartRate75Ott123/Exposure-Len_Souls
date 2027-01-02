@@ -1,0 +1,83 @@
+{
+  "minecraft:zombie": [
+    "field_ronin"
+  ],
+  "minecraft:spider": [
+    "field_ronin"
+  ],
+  "minecraft:wolf": [
+    "field_ronin"
+  ],
+  "minecraft:drowned": [
+    "field_mirror"
+  ],
+  "minecraft:squid": [
+    "field_mirror"
+  ],
+  "minecraft:enderman": [
+    "field_mirror"
+  ],
+  "minecraft:creeper": [
+    "field_powder"
+  ],
+  "minecraft:rabbit": [
+    "field_powder"
+  ],
+  "minecraft:pillager": [
+    "field_powder"
+  ],
+  "minecraft:glow_squid": [
+    "field_phase"
+  ],
+  "minecraft:salmon": [
+    "field_phase"
+  ],
+  "minecraft:goat": [
+    "field_phase"
+  ],
+  "minecraft:armadillo": [
+    "field_guard"
+  ],
+  "minecraft:turtle": [
+    "field_guard"
+  ],
+  "minecraft:iron_golem": [
+    "field_guard"
+  ],
+  "minecraft:bee": [
+    "field_ember"
+  ],
+  "minecraft:pufferfish": [
+    "field_ember"
+  ],
+  "minecraft:cave_spider": [
+    "field_ember"
+  ],
+  "minecraft:snow_golem": [
+    "field_barrage"
+  ],
+  "minecraft:witch": [
+    "field_barrage"
+  ],
+  "minecraft:blaze": [
+    "field_barrage"
+  ],
+  "minecraft:cat": [
+    "field_phantom"
+  ],
+  "minecraft:zombie_villager": [
+    "field_phantom"
+  ],
+  "minecraft:fox": [
+    "field_phantom"
+  ],
+  "minecraft:skeleton": [
+    "field_marksman"
+  ],
+  "minecraft:chicken": [
+    "field_marksman"
+  ],
+  "minecraft:stray": [
+    "field_marksman"
+  ]
+}

@@ -92,6 +92,12 @@ public class ModCreativeTabs {
 
                         // ---- 经验罐头 ----
                         output.accept(ModItems.EXPERIENCE_CAN.get());
+                        output.accept(ModItems.NCORP_DOSSIER.get());
+                        output.accept(ModItems.NCORP_ARCHIVE_KEYCARD.get());
+                        output.accept(ModItems.NCORP_DISPATCH_ORDER.get());
+                        output.accept(ModItems.FEAST_FLYER.get());
+                        output.accept(ModItems.FEAST_PAWN_RECEIPT.get());
+                        output.accept(ModItems.INVERTED_TEMPLE_FILM.get());
 
                         // ---- 复制之魂 ----
                         output.accept(ModItems.COPY_SOUL.get());

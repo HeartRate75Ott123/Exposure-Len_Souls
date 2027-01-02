@@ -1,0 +1,8 @@
+{
+  "type": "lensouls:side_site",
+  "site": "darkforce_temple",
+  "biomes": "#lensouls:has_structure/darkforce_temple",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

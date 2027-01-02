@@ -94,7 +94,7 @@ public final class MindWorldRuntime {
                     level.dimension().location().toString(),
                     registry,
                     coverages,
-                    Map.of()
+                    com.plumejade.lensouls.flow.SideLocator.grants(level)
             ));
         }
     }

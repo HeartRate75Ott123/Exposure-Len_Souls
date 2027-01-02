@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "bee": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:bee"
+      }
+    },
+    "pufferfish": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:pufferfish"
+      }
+    },
+    "cave_spider": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:cave_spider"
+      }
+    }
+  }
+}

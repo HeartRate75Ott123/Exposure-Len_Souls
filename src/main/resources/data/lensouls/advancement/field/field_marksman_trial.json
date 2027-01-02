@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "trial": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

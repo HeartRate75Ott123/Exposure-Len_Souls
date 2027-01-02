@@ -138,7 +138,8 @@ public final class RecordCapture {
         if (proof.hasUUID("round")) {
             int stage = FlowProgress.currentWishStage(player);
             if (!matchesStage(player, proof, stage)) {
-                KingCommission.tell(player, stage == 1 ? "outdoors" : "wrong_target");
+                if (stage == 1) KingCommission.tell(player, "outdoors");
+                else KingCommission.sendWrongReason(player, stage);
             } else if (FlowProgress.issue(player, proof)) {
                 KingCommission.tell(player, "ready");
             }
@@ -247,7 +248,16 @@ public final class RecordCapture {
             if (!list.isEmpty()) lines.add(Component.literal(String.join(", ",
                     list.stream().map(Tag::getAsString).limit(5).toList())));
         }
-        if (proof.hasUUID("ticket")) lines.add(Component.translatable("message.lensouls.wish1.stamp"));
+        if (proof.hasUUID("ticket")) {
+            int ws = proof.getInt("wish_stage");
+            String stampKey = switch (ws) {
+                case 2 -> "message.lensouls.wish.stamp_2";
+                case 3 -> "message.lensouls.wish.stamp_3";
+                case 4 -> "message.lensouls.wish.stamp_repeat";
+                default -> "message.lensouls.wish1.stamp";
+            };
+            lines.add(Component.translatable(stampKey));
+        }
     }
 
     static void expire(ServerPlayer player) {

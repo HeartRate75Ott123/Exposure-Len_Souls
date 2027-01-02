@@ -317,7 +317,7 @@
     "lines": [
       "§a挥击/远程命中时 14% 概率释放【烈焰人】轻量扇形弹幕",
       "§a消耗 90 精力，造成 0.72× 攻击面板的火属性伤害",
-      "§a每秒额外回复 12 精力"
+      "§a每秒额外回复 8 精力"
     ],
     "hit_chance": -0.08,
     "weak_slot_bonus": 0,
@@ -330,7 +330,7 @@
     "attributes": [
       {
         "attr": "lensouls:stamina_regen_bonus",
-        "amount": 12.0,
+        "amount": 8,
         "op": "add"
       }
     ],
@@ -526,7 +526,7 @@
     "lines": [
       "§a挥击/远程命中时 18% 概率释放【雪傀儡】轻量扇形弹幕",
       "§a消耗 80 精力，造成 0.55× 攻击面板的水属性伤害",
-      "§a每秒额外回复 12 精力"
+      "§a每秒额外回复 8 精力"
     ],
     "hit_chance": -0.06,
     "weak_slot_bonus": 0,
@@ -534,7 +534,7 @@
     "attributes": [
       {
         "attr": "lensouls:stamina_regen_bonus",
-        "amount": 12.0,
+        "amount": 8,
         "op": "add"
       }
     ],
@@ -573,7 +573,7 @@
     "lines": [
       "§a挥击/远程命中时 13% 概率释放【女巫】轻量延爆法阵",
       "§a消耗 95 精力，造成 0.65× 攻击面板的土属性伤害",
-      "§a每秒额外回复 12 精力"
+      "§a每秒额外回复 8 精力"
     ],
     "hit_chance": -0.08,
     "weak_slot_bonus": 0,
@@ -581,7 +581,7 @@
     "attributes": [
       {
         "attr": "lensouls:stamina_regen_bonus",
-        "amount": 12.0,
+        "amount": 8,
         "op": "add"
       }
     ],

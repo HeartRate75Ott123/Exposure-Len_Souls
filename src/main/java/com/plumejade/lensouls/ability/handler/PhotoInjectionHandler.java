@@ -104,7 +104,8 @@ public class PhotoInjectionHandler {
             if (com.plumejade.lensouls.feather.CurseManager.on(player,
                     com.plumejade.lensouls.feather.CurseDefs.TIMECORE, 21)
                     && player.getY() >= 50.0) {
-                if (CameraAbilityStore.getSelected(event.getCamera(), player) == AbilityType.RECORD) {
+                if (CameraAbilityStore.getSelected(event.getCamera(), player) == AbilityType.RECORD
+                        || CameraAbilityStore.getSelected(event.getCamera(), player) == AbilityType.INVESTIGATE) {
                     player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.lensouls.wish1.sealed"));
                 }
                 return;
@@ -139,7 +140,7 @@ public class PhotoInjectionHandler {
                 com.plumejade.lensouls.flow.RecordCapture.capture(player, event);
                 return;
             }
-            AbilityType ability = CameraAbilityStore.getSelected(player);
+            AbilityType ability = CameraAbilityStore.getSelected(event.getCamera(), player);
             if (ability == AbilityType.INVESTIGATE) {
                 com.plumejade.lensouls.flow.InvestigateHandler.handle(player, event);
                 return;

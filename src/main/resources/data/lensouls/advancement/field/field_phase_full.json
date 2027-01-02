@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "glow_squid": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:glow_squid"
+      }
+    },
+    "salmon": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:salmon"
+      }
+    },
+    "goat": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:goat"
+      }
+    }
+  }
+}

@@ -558,6 +558,8 @@ public final class LabyrinthServer {
         }
 
         void win() {
+            if (com.plumejade.lensouls.flow.FlowProgress.hasNode(player, "a.field"))
+                com.plumejade.lensouls.flow.FlowProgress.completeNode(player, "a.staff");
             clean(false);
             change(VICTORY);
         }

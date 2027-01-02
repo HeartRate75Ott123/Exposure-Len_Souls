@@ -19,6 +19,7 @@ public final class NegativeClientEvents {
         modEventBus.addListener(NegativeClientEvents::registerEntityRenderers);
         modEventBus.addListener(DarkforceDimensionEffects::register);
         modEventBus.addListener(DarkforceRenderer::register);
+        com.plumejade.lensouls.flow.client.SiteLightRenderer.init(modEventBus);
         NeoForge.EVENT_BUS.register(DarkforceRenderer.class);
         NeoForge.EVENT_BUS.register(NegativeEnergyHudOverlay.class);
     }

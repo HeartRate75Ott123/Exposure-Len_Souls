@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "skeleton": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:skeleton"
+      }
+    },
+    "chicken": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:chicken"
+      }
+    },
+    "stray": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:stray"
+      }
+    }
+  }
+}

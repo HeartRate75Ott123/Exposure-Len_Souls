@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:stony_shore",
+    "minecraft:meadow",
+    "minecraft:windswept_hills"
+  ]
+}

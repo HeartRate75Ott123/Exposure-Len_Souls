@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:meadow",
+    "minecraft:grove",
+    "minecraft:cherry_grove",
+    "minecraft:taiga",
+    "minecraft:swamp",
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks"
+  ]
+}

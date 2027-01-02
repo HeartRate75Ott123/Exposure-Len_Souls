@@ -138,6 +138,14 @@ public class CombatTierLoader extends SimpleJsonResourceReloadListener {
                 baselines.size(), modStages.size(), entityOverrides.size());
     }
 
+    /** 首领清单和单独升格为 boss 的实体均保留弱点门槛。 */
+    public static boolean hasBossWeaknessGate(LivingEntity entity) {
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (id == null) return false;
+        EntityTierOverride override = entityOverrides.get(id);
+        return BossEntityLoader.isBoss(entity) || (override != null && "boss".equals(override.role()));
+    }
+
     public static ResolvedTier resolve(LivingEntity entity) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         EntityTierOverride ov = id != null ? entityOverrides.get(id) : null;

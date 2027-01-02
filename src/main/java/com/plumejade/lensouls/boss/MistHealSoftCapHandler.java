@@ -36,6 +36,7 @@ public final class MistHealSoftCapHandler {
     private static final long WINDOW_TICKS = 60L;
     private static final int EFFECT_DURATION_TICKS = 200;
     private static final int BASE_AMP = 1; // 等级 2 = 0.4% MaxHP / s
+    private static final int MAX_EXTRA_LEVELS = 10; // 动态浓雾额外上限：+2.0% MaxHP/s，避免吃光破韧爆发收益
 
     private record DamageSample(long gameTime, float dmg) {}
 
@@ -67,6 +68,10 @@ public final class MistHealSoftCapHandler {
         if (attacker == null) return;
 
         long now = target.level().getGameTime();
+        if (StunPauseHelper.isToughnessBroken(target)) {
+            resetOnToughnessBreak(target);
+            return;
+        }
         BossTrack track = TRACKS.computeIfAbsent(target.getUUID(), k -> new BossTrack());
 
         long windowTicks = com.plumejade.lensouls.combat.CombatFormulasLoader.mistWindowTicks();
@@ -92,8 +97,7 @@ public final class MistHealSoftCapHandler {
         track.windowSum += actualDmg;
 
         float maxHp = Math.max(1f, target.getMaxHealth());
-        boolean broken = StunPauseHelper.isToughnessBroken(target);
-        if (!broken && actualDmg > surgeFrac * maxHp) {
+        if (actualDmg > surgeFrac * maxHp) {
             track.surgeHeat += (actualDmg - surgeFrac * maxHp);
         }
 
@@ -113,12 +117,12 @@ public final class MistHealSoftCapHandler {
             float excessDps = Math.max(0f, windowDps - targetDps);
             float excessRatio = excessDps / Math.max(1f, targetDps);
             float healPerSec = excessDps * (1f - 1f / (1f + excessGain * excessRatio)) + track.surgeHeat / windowSec;
-            int extraLevels = (int) Math.ceil(((healPerSec / maxHp) * 100f) / 0.2f);
+            int extraLevels = Math.min(MAX_EXTRA_LEVELS, (int) Math.ceil(((healPerSec / maxHp) * 100f) / 0.2f));
             effectiveAmp = Mth.clamp(baseAmp + extraLevels, baseAmp, 254);
         }
 
         track.dynamicAmp = effectiveAmp;
-        track.expiresAt = now + EFFECT_DURATION_TICKS;
+        track.expiresAt = now + Math.max(windowTicks, 40L);
 
         // 保证目标挂载浓雾治愈（即使被 KJS 刷新较低等级，BossHealEffect 也会读取本类的 dynamicAmp）
         MobEffectInstance cur = target.getEffect(ModEffects.BOSS_HEAL);
@@ -127,22 +131,48 @@ public final class MistHealSoftCapHandler {
         }
     }
 
-    /** 供 {@link com.plumejade.lensouls.effect.BossHealEffect} 读取当前最高有效 amplifier。 */
+    /** 供 {@link com.plumejade.lensouls.effect.BossHealEffect} 读取当前最高有效 amplifier（实时清理过期滑窗）。 */
     public static int resolveEffectiveAmplifier(LivingEntity entity, int effectAmp) {
         if (!Config.MIST_SOFT_DPS_LOCK_ENABLED.get()) return effectAmp;
+        if (StunPauseHelper.isToughnessBroken(entity)) return 0;
         BossTrack track = TRACKS.get(entity.getUUID());
         if (track == null) return effectAmp;
         long now = entity.level().getGameTime();
-        if (now > track.expiresAt) return effectAmp;
-        return Math.max(effectAmp, track.dynamicAmp);
+        long windowTicks = com.plumejade.lensouls.combat.CombatFormulasLoader.mistWindowTicks();
+        while (!track.samples.isEmpty() && now - track.samples.peekFirst().gameTime > windowTicks) {
+            track.windowSum -= track.samples.removeFirst().dmg;
+        }
+        if (track.windowSum < 0f) track.windowSum = 0f;
+        if (track.lastDecayTick != Long.MIN_VALUE && now > track.lastDecayTick) {
+            long dt = Math.min(windowTicks, now - track.lastDecayTick);
+            track.surgeHeat *= Math.max(0f, 1f - dt / (float) windowTicks);
+            track.lastDecayTick = now;
+        }
+        int baseAmpCfg = com.plumejade.lensouls.combat.CombatFormulasLoader.mistBaseAmp();
+        if (track.samples.isEmpty() && track.surgeHeat <= 1f) {
+            track.dynamicAmp = baseAmpCfg;
+            return Math.min(effectAmp, baseAmpCfg);
+        }
+        if (now > track.expiresAt) return Math.min(effectAmp, baseAmpCfg);
+        return Math.min(Math.max(effectAmp, track.dynamicAmp), baseAmpCfg + MAX_EXTRA_LEVELS + 3);
     }
 
-    /** 破刹定身奖赏窗调用：清空激增热量。 */
-    public static void clearSurgeHeat(LivingEntity entity) {
+    /** 破刹定身奖赏窗调用：清空滑动窗口、激增热量与动态超额等级，醒后重新统计。 */
+    public static void resetOnToughnessBreak(LivingEntity entity) {
         BossTrack track = TRACKS.get(entity.getUUID());
         if (track != null) {
+            track.samples.clear();
+            track.windowSum = 0f;
             track.surgeHeat = 0f;
+            track.dynamicAmp = com.plumejade.lensouls.combat.CombatFormulasLoader.mistBaseAmp();
+            track.expiresAt = Long.MIN_VALUE;
+            track.lastDecayTick = Long.MIN_VALUE;
         }
+    }
+
+    /** 兼容旧调用点 */
+    public static void clearSurgeHeat(LivingEntity entity) {
+        resetOnToughnessBreak(entity);
     }
 
     @SubscribeEvent

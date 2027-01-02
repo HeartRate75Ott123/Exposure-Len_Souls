@@ -179,8 +179,62 @@ public final class DarkforceArena {
         if (DarkforceDimension.in(event.getPlayer().level())) event.setCanceled(true);
     }
 
+    private static final String SIDE_RETURN = "lensouls.templeReturn";
+
+    public static void enter(ServerPlayer player,BlockPos door) {
+        if (!com.plumejade.lensouls.flow.FlowProgress.hasNode(player,"b.temple")
+                || player.level().dimension()!=net.minecraft.world.level.Level.OVERWORLD || player.isSpectator()) return;
+        ServerLevel target=player.server.getLevel(DarkforceDimension.KEY);
+        if (target==null) return;
+        CompoundTag back=new CompoundTag();
+        back.putLong("door",door.asLong());
+        back.putFloat("yaw",player.getYRot()+180);
+        initialize(target);
+        player.teleportTo(target,.5,Y,HALL_Z+.5,180,0);
+        if (player.level()!=target) return;
+        stop(player);
+        player.getPersistentData().put(SIDE_RETURN,back);
+        com.plumejade.lensouls.flow.FlowProgress.completeNode(player,"b.enter");
+        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("side.lensouls.return"));
+    }
+
+    private static int returnFromHall(ServerPlayer player) {
+        if (!DarkforceDimension.in(player.level()) || !player.getPersistentData().contains(SIDE_RETURN)
+                || player.getZ()<HALL_Z-HALL_D) return 0;
+        CompoundTag back=player.getPersistentData().getCompound(SIDE_RETURN);
+        ServerLevel world=player.server.overworld();
+        BlockPos door=BlockPos.of(back.getLong("door"));
+        BlockPos safePos=null;
+        for (BlockPos check:BlockPos.withinManhattan(door,3,2,3)) {
+            if (world.getWorldBorder().isWithinBounds(check)
+                    && world.getBlockState(check.below()).isFaceSturdy(world,check.below(),net.minecraft.core.Direction.UP)
+                    && world.getBlockState(check).isAir() && world.getBlockState(check.above()).isAir()) {
+                safePos=check.immutable();
+                break;
+            }
+        }
+        if (safePos==null) safePos=world.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                world.getSharedSpawnPos());
+        player.teleportTo(world,safePos.getX()+.5,safePos.getY(),safePos.getZ()+.5,back.getFloat("yaw"),0);
+        if (player.level()!=world) return 0;
+        player.getPersistentData().remove(SIDE_RETURN);
+        stop(player);
+        return 1;
+    }
+
+    @SubscribeEvent
+    public static void returnGate(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) {
+        if (e.getEntity() instanceof ServerPlayer p && DarkforceDimension.in(p.level()) && p.isAlive()
+                && p.getZ()>HALL_Z+3 && Math.abs(p.getX()-.5)<2 && p.getPersistentData().contains(SIDE_RETURN)) {
+            if (p.isShiftKeyDown()) returnFromHall(p);
+            else if (p.tickCount%15==0) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("side.lensouls.return"),true);
+        }
+    }
+
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("lensouls_flow").then(Commands.literal("return")
+                .executes(ctx->returnFromHall(ctx.getSource().getPlayerOrException()))));
         var root = Commands.literal("lensouls_darkforce").requires(s -> s.hasPermission(2));
         for (String action : new String[]{"enter","return","p1","transition","p2"}) {
             root.then(Commands.literal(action).executes(c -> preview(c.getSource().getPlayerOrException(), action)));

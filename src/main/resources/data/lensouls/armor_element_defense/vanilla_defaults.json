@@ -1,15 +1,129 @@
 {
-  "minecraft:golden_helmet":     { "values": { "lensouls:fire": 1 } },
-  "minecraft:golden_chestplate": { "values": { "lensouls:fire": 1 } },
-  "minecraft:golden_leggings":   { "values": { "lensouls:fire": 1 } },
-  "minecraft:golden_boots":      { "values": { "lensouls:fire": 1 } },
-  "minecraft:netherite_helmet":     { "values": { "lensouls:fire": 1, "lensouls:ender": 1 } },
-  "minecraft:netherite_chestplate": { "values": { "lensouls:fire": 2, "lensouls:ender": 1 } },
-  "minecraft:netherite_leggings":   { "values": { "lensouls:fire": 1 } },
-  "minecraft:netherite_boots":      { "values": { "lensouls:fire": 1 } },
-  "minecraft:turtle_helmet":     { "values": { "lensouls:water": 2 } },
-  "minecraft:iron_helmet":       { "values": { "lensouls:earth": 1 } },
-  "minecraft:iron_chestplate":   { "values": { "lensouls:earth": 1 } },
-  "minecraft:diamond_chestplate":{ "values": { "lensouls:earth": 2 } },
-  "minecraft:diamond_leggings":  { "values": { "lensouls:water": 1 } }
+  "minecraft:golden_helmet": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:golden_chestplate": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:golden_leggings": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:golden_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:netherite_helmet": {
+    "values": {
+      "lensouls:ender": 1,
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:netherite_chestplate": {
+    "values": {
+      "lensouls:fire": 2,
+      "lensouls:ender": 1
+    }
+  },
+  "minecraft:netherite_leggings": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:netherite_boots": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "minecraft:turtle_helmet": {
+    "values": {
+      "lensouls:water": 2
+    }
+  },
+  "minecraft:iron_helmet": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:iron_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:diamond_chestplate": {
+    "values": {
+      "lensouls:earth": 2
+    }
+  },
+  "minecraft:diamond_leggings": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "minecraft:leather_helmet": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "minecraft:leather_chestplate": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:leather_leggings": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "minecraft:leather_boots": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:chainmail_helmet": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:chainmail_chestplate": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:chainmail_leggings": {
+    "values": {
+      "lensouls:earth": 1
+    }
+  },
+  "minecraft:chainmail_boots": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:iron_leggings": {
+    "values": {
+      "lensouls:water": 1
+    }
+  },
+  "minecraft:iron_boots": {
+    "values": {
+      "lensouls:fire": 1
+    }
+  },
+  "minecraft:diamond_helmet": {
+    "values": {
+      "lensouls:ender": 1
+    }
+  },
+  "minecraft:diamond_boots": {
+    "values": {
+      "lensouls:water": 1
+    }
+  }
 }

@@ -14,8 +14,8 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.lang.reflect.Field;
 import java.util.LinkedHashSet;
@@ -29,8 +29,9 @@ import java.util.Set;
  */
 public final class MainlineProgressionHandler {
     private static final ResourceLocation THE_SIFT = ResourceLocation.parse("the_sift:the_sift");
-    private static final ResourceLocation TF_DIM = ResourceLocation.parse("twilightforest:twilight_forest");
-    private static final ResourceLocation TF_FINAL_ADV = ResourceLocation.parse("twilightforest:progress_castle");
+    private static final ResourceLocation ADV_BFB_DRAGON = ResourceLocation.parse("block_factorys_bosses:kill_dragon");
+    private static final ResourceLocation ADV_BFB_SANDWORM = ResourceLocation.parse("block_factorys_bosses:kill_sandworm");
+    private static final ResourceLocation ADV_BFB_KRAKEN = ResourceLocation.parse("block_factorys_bosses:kill_kraken");
     private static final ResourceLocation RAD_PORTAL_BLOCK = ResourceLocation.parse("radiation_zone_reborn:radiation_zone_portal_block");
     private static final ResourceLocation RAD_CRYSTAL_BLOCK = ResourceLocation.parse("radiation_zone_reborn:radiance_crystal");
     private static final ResourceLocation RAD_FLAME_ITEM = ResourceLocation.parse("radiation_zone_reborn:radioactive_flame");
@@ -47,8 +48,13 @@ public final class MainlineProgressionHandler {
         if (entityId == null) return;
         String id = entityId.toString();
 
-        // 排除文镜幻境、克隆体、未真死多段体
+        // 排除文镜幻境、教学复制体、幻灵、克隆体、未真死多段体
         if ("lensouls:wen_jing".equals(id)) return;
+        if (com.plumejade.lensouls.training.TrainingDimension.in(entity.level())) return;
+        if (com.plumejade.lensouls.entity.PhantomDamageHandler.isPhantomEntity(entity)) return;
+        if ("lensouls:twilight_twisted_jicanggui".equals(id) && !isJicangguiFinalDefeat(entity)) {
+            return;
+        }
         if ("legendary_monsters:the_obliterator".equals(id)
                 && entity.getClass().getSimpleName().toLowerCase().contains("clone")) {
             return;
@@ -74,6 +80,14 @@ public final class MainlineProgressionHandler {
             case "block_factorys_bosses:infernal_dragon" -> completeAndRollupEarly(p, "early.drake");
             case "block_factorys_bosses:sandworm" -> completeAndRollupEarly(p, "early.worm");
             case "block_factorys_bosses:kraken" -> completeAndRollupEarly(p, "early.kraken");
+
+            // 黄粱一梦：击败季沧癸 -> 永久解锁个人元素融合 + 记录暮色终局击杀
+            case "lensouls:twilight_twisted_jicanggui" -> {
+                if (FlowProgress.completeNode(p, "tw.jicanggui")) {
+                    notify(p, "message.lensouls.flow.jicanggui_done", ChatFormatting.GOLD);
+                }
+                tryRollupTwilight(p);
+            }
 
             // 永恒星光双战
             case "eternal_starlight:lunar_monstrosity" -> completeAndRollupStar(p, "star.lunar");
@@ -219,31 +233,54 @@ public final class MainlineProgressionHandler {
         }
     }
 
-    /** 同步暮色终焉进度（tw.castle）。 */
+    /** 登录补投影，并仅从玩家本人第三方击杀进度回填前期三战（绝不从观察格/城堡进度反授季沧癸）。 */
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!HookPermission.enabled() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.tickCount % 60 != 0) return;
-        if (!FlowProgress.hasNode(player, "early.meet") || FlowProgress.hasNode(player, "tw.castle")) return;
-        var adv = player.serverLevel().getServer().getAdvancements().get(TF_FINAL_ADV);
-        if ((adv != null && player.getAdvancements().getOrStartProgress(adv).isDone())
-                || TF_DIM.equals(player.level().dimension().location())) {
-            // 暂以达成暮色堡垒进度或已进入暮色持有巨人镐作为 tw.castle 判据
-            if (adv != null && player.getAdvancements().getOrStartProgress(adv).isDone()) {
-                completeAndRollupJoin(player, "tw.castle");
-            }
+        if (!FlowProgress.supported(player)) return;
+        backfillIfAdvDone(player, ADV_BFB_DRAGON, "early.drake");
+        backfillIfAdvDone(player, ADV_BFB_SANDWORM, "early.worm");
+        backfillIfAdvDone(player, ADV_BFB_KRAKEN, "early.kraken");
+        tryRollupEarly(player);
+        tryRollupTwilight(player);
+        FlowProgress.project(player);
+    }
+
+    private static void backfillIfAdvDone(ServerPlayer player, ResourceLocation advId, String nodeId) {
+        if (FlowProgress.hasNode(player, nodeId)) return;
+        var adv = player.serverLevel().getServer().getAdvancements().get(advId);
+        if (adv != null && player.getAdvancements().getOrStartProgress(adv).isDone()) {
+            FlowProgress.completeNode(player, nodeId);
         }
     }
 
     private static void completeAndRollupEarly(ServerPlayer p, String node) {
-        if (!FlowProgress.hasNode(p, "king.wish3")) return;
+        // 先记个人战绩（允许三单前提前击杀），满足 king.wish3 + 三战全齐时再解锁 early.meet
         FlowProgress.completeNode(p, node);
-        if (FlowProgress.hasNode(p, "early.drake")
+        tryRollupEarly(p);
+    }
+
+    public static void tryRollupEarly(ServerPlayer p) {
+        if (FlowProgress.hasNode(p, "king.wish3")
+                && FlowProgress.hasNode(p, "early.drake")
                 && FlowProgress.hasNode(p, "early.worm")
-                && FlowProgress.hasNode(p, "early.kraken")
-                && FlowProgress.completeNode(p, "early.meet")) {
-            notify(p, "message.lensouls.flow.early_meet_done", ChatFormatting.GOLD);
+                && FlowProgress.hasNode(p, "early.kraken")) {
+            if (FlowProgress.completeNode(p, "early.meet")) {
+                notify(p, "message.lensouls.flow.early_meet_done", ChatFormatting.GOLD);
+            }
+            tryRollupTwilight(p);
         }
+    }
+
+    public static void tryRollupTwilight(ServerPlayer p) {
+        if (FlowProgress.hasNode(p, "early.meet") && FlowProgress.hasNode(p, "tw.jicanggui")) {
+            completeAndRollupJoin(p, "tw.castle");
+        }
+    }
+
+    private static boolean isJicangguiFinalDefeat(LivingEntity entity) {
+        return entity instanceof com.plumejade.lensouls.jicanggui.entity.JicangguiEntity jc
+                && jc.hasEnteredPhase2();
     }
 
     private static void completeAndRollupStar(ServerPlayer p, String node) {

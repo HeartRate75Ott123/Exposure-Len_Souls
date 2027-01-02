@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "zombie": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:zombie"
+      }
+    },
+    "spider": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:spider"
+      }
+    },
+    "wolf": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:wolf"
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "field_ronin": {
+    "name": "林间试刀",
+    "desc": "浪人切到力击，看到完美窗口再出刀。频繁换位时改用迅击。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "ronin_stance_cost:-0.10"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "ronin_stance_cost:-0.10",
+          "ronin_charge_speed:0.12",
+          "ronin_perfect_mult:0.08"
+        ]
+      }
+    ]
+  },
+  "field_mirror": {
+    "name": "岸边双影",
+    "desc": "拿到虚与实后，留蓝槽接招，等敌人收手再切红槽反击。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "switch_cooldown:-0.08"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "switch_cooldown:-0.08",
+          "switch_parry_bonus:0.14",
+          "switch_skill_damage:0.08"
+        ]
+      }
+    ]
+  },
+  "field_powder": {
+    "name": "短管快装",
+    "desc": "用 Iron’s Artifice 火器，退到掩体后换弹。TaCZ 枪械走「掩体射击」。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "irons_artifice:reload_speed_multiplier:0.12"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "irons_artifice:reload_speed_multiplier:0.12",
+          "irons_artifice:spread:-0.12",
+          "irons_artifice:damage:0.08"
+        ]
+      }
+    ]
+  },
+  "field_phase": {
+    "name": "深水回充",
+    "desc": "次元枪留一发应急，换位时回弹。连射和蓄力都能缩短等待。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "dg_ammo_regen:0.15"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "dg_ammo_regen:0.15",
+          "dg_fire_rate:-0.10",
+          "dg_damage:0.08"
+        ]
+      }
+    ]
+  },
+  "field_guard": {
+    "name": "甲壳防线",
+    "desc": "先在「光点：护盾」里取得护盾。破盾后换位，等护盾恢复再近身。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "gy_shield_capacity:0.12"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "gy_shield_capacity:0.12",
+          "gy_shield_cooldown:-0.12",
+          "gy_construct_damage:0.10"
+        ]
+      }
+    ]
+  },
+  "field_ember": {
+    "name": "余毒未散",
+    "desc": "右键使用普通元素镜魂，再命中敌人挂上持续伤害。趁伤害跳动时拉开距离。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "dot_damage:0.12"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "dot_damage:0.18",
+          "dot_tick_rate:0.12"
+        ]
+      }
+    ]
+  },
+  "field_barrage": {
+    "name": "冰火交织",
+    "desc": "装备带弹幕的照片，命中时有概率触发。先留够一轮精力，别把精力全用在跑动上。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "barrage_stamina_cost:-0.12"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "barrage_stamina_cost:-0.12",
+          "barrage_damage:0.15",
+          "stamina_regen_bonus:6"
+        ]
+      }
+    ]
+  },
+  "field_phantom": {
+    "name": "守夜同伴",
+    "desc": "先靠精力回复和普通武器打。取得首领镜魂后右键召唤幻灵，和它一起集火。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "stamina_regen_bonus:8",
+          "phantom_duration:0.12"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "stamina_regen_bonus:8",
+          "phantom_duration:0.12",
+          "phantom_damage:0.14",
+          "phantom_cooldown:-0.08"
+        ]
+      }
+    ]
+  },
+  "field_marksman": {
+    "name": "掩体射击",
+    "desc": "用弓、弩或 TaCZ 枪械。挑有甲目标试穿透，射击后横移回掩体。穿透也能用于近战。",
+    "tiers": [
+      {
+        "count": 2,
+        "effects": [
+          "armor_pen:0.06"
+        ]
+      },
+      {
+        "count": 3,
+        "effects": [
+          "armor_pen:0.10",
+          "stamina_regen_bonus:6"
+        ]
+      }
+    ]
+  }
+}

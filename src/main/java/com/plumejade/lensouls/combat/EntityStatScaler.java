@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class EntityStatScaler {
 
     private static final String SCALED_TAG = "lensouls:tier_scaled";
-    private static final int SCALED_VERSION = 1;
+    private static final int SCALED_VERSION = 2;
 
     private static final ResourceLocation MOD_HP = ResourceLocation.parse("lensouls:tier_scale_hp");
     private static final ResourceLocation MOD_ATK = ResourceLocation.parse("lensouls:tier_scale_atk");
@@ -64,20 +64,43 @@ public final class EntityStatScaler {
         if ("critter".equals(tier.role())) return;
 
         float oldMax = living.getMaxHealth();
-        boolean wasFull = living.getHealth() >= oldMax - 0.05f;
+        float oldHp = living.getHealth();
+        boolean wasFull = oldHp >= oldMax - 0.05f;
+        float ratio = oldMax > 0f ? net.minecraft.util.Mth.clamp(oldHp / oldMax, 0f, 1f) : 1f;
+
+        // 版本升级重算：先移除旧阶位缩放修饰符，再按最新底线重新补齐，避免重复叠加
+        removeModifier(living, Attributes.MAX_HEALTH, MOD_HP);
+        removeModifier(living, Attributes.ATTACK_DAMAGE, MOD_ATK);
+        removeModifier(living, Attributes.ARMOR, MOD_ARMOR);
+        removeModifier(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGH);
 
         boolean hpChanged = raiseFloor(living, Attributes.MAX_HEALTH, MOD_HP, tier.minHp());
         raiseFloor(living, Attributes.ATTACK_DAMAGE, MOD_ATK, tier.minAtk());
         raiseFloor(living, Attributes.ARMOR, MOD_ARMOR, tier.minArmor());
         raiseFloor(living, Attributes.ARMOR_TOUGHNESS, MOD_TOUGH, tier.minToughness());
 
-        if (hpChanged) {
-            float newMax = living.getMaxHealth();
+        float newMax = living.getMaxHealth();
+        if (hpChanged || Math.abs(newMax - oldMax) > 0.05f) {
             if (wasFull) {
                 living.setHealth(newMax);
-            } else if (oldMax > 0f) {
-                living.setHealth(Math.min(newMax, living.getHealth() * (newMax / oldMax)));
+            } else {
+                float targetHp = net.minecraft.util.Mth.clamp(newMax * ratio, 1f, newMax);
+                // 保护季沧癸一阶段锁血线不被重算误触发转阶段
+                if (living instanceof com.plumejade.lensouls.jicanggui.entity.JicangguiEntity jc
+                        && !jc.hasEnteredPhase2()
+                        && oldHp > oldMax * com.plumejade.lensouls.jicanggui.entity.JicangguiEntity.PHASE_2_THRESHOLD) {
+                    float minSafe = newMax * (com.plumejade.lensouls.jicanggui.entity.JicangguiEntity.PHASE_2_THRESHOLD + 0.01f);
+                    targetHp = Math.max(targetHp, minSafe);
+                }
+                living.setHealth(targetHp);
             }
+        }
+    }
+
+    private static void removeModifier(LivingEntity entity, Holder<Attribute> attr, ResourceLocation modId) {
+        AttributeInstance inst = entity.getAttribute(attr);
+        if (inst != null && inst.getModifier(modId) != null) {
+            inst.removeModifier(modId);
         }
     }
 

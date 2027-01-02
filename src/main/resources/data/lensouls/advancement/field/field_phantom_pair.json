@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "cat": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:cat"
+      }
+    },
+    "zombie_villager": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:zombie_villager"
+      }
+    },
+    "fox": {
+      "trigger": "lensouls:photo_capture",
+      "conditions": {
+        "ability": "ability_steal",
+        "target_type": "entity",
+        "match": "minecraft:fox"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cat",
+      "zombie_villager"
+    ],
+    [
+      "cat",
+      "fox"
+    ],
+    [
+      "zombie_villager",
+      "fox"
+    ]
+  ]
+}

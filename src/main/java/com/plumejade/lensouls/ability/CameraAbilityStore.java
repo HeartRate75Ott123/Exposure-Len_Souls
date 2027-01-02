@@ -61,6 +61,8 @@ public final class CameraAbilityStore {
     public static AbilityType getSelected(ItemStack cam, Player player) {
         AbilityType type = getSelectedType(cam);
         if (type == null) return null;
+        if (player instanceof ServerPlayer && type != AbilityType.INVESTIGATE
+                && com.plumejade.lensouls.flow.SiteInvestigation.shade(player)) return null;
         if (player != null && !AbilityManager.getInstance().isUnlocked(player, type)) return null;
         return type;
     }

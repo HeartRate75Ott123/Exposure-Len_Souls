@@ -39,12 +39,14 @@ public class PacketHandler {
 
     private static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        com.plumejade.lensouls.finale.FinaleScene.register(registrar);
         // ---- 季沧癸·海洋族冒险家·扭曲（特效 / 地面预警阵 / 投技同步 / 挣扎 QTE）----
         com.plumejade.lensouls.jicanggui.registry.JicangguiPackets.register(registrar);
         // ---- 文镜·机誓·秘法·a面的残响（体素特效 / 骨骼残影 / 客户端音效）----
         com.plumejade.lensouls.wenjing.registry.WenJingPackets.register(registrar);
         // ---- N公司2级员工重制：镜像迷宫协议 + 战斗视听同步包 ----
         com.plumejade.lensouls.ncorp.labyrinth.LabyrinthWire.register(registrar);
+        com.plumejade.lensouls.flow.SideWire.register(registrar);
         registrar.playToClient(
                 com.plumejade.lensouls.ncorp.network.NCorpVfxPacket.TYPE,
                 com.plumejade.lensouls.ncorp.network.NCorpVfxPacket.STREAM_CODEC,

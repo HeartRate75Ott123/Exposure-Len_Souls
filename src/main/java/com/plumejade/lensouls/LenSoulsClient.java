@@ -73,6 +73,7 @@ public class LenSoulsClient {
         com.plumejade.lensouls.ncorp.labyrinth.client.LabyrinthClient.init(modEventBus);
         // ---- 底片先生：暗力维度雾效、持剑人形渲染与背包左下角负能量 HUD ----
         com.plumejade.lensouls.negative.client.NegativeClientEvents.init(modEventBus);
+        com.plumejade.lensouls.finale.client.FinaleRenderer.init(modEventBus);
         modEventBus.addListener(com.plumejade.lensouls.ncorp.client.hud.Level2StaffBossBarOverlay::registerShader);
         modEventBus.addListener(LenSoulsClient::registerLayerDefinitions);
         modEventBus.addListener(LenSoulsClient::registerLayers);

@@ -248,8 +248,8 @@ public class BossToughnessManager {
         }
         // 时停中破韧并存：全局冻结不解除，视觉由 resolveState 优先级（STUNNED > FROZEN）自动接管
         data.setStunTicks(stunTicks);
-        // 破刹奖赏窗：清空浓雾激增热量
-        MistHealSoftCapHandler.clearSurgeHeat(entity);
+        // 破刹奖赏窗：清空浓雾滑窗与激增热量，停止采样/回血
+        MistHealSoftCapHandler.resetOnToughnessBreak(entity);
 
         // 定身由「暂停实体刻」接管（BossStunTickMixin：AI/重力/移动全停）；
         // 先快照原始 noGravity / noPhysics，防止汇流飞行 Boss 与神明吞噬者解除定身后坠地。
@@ -267,6 +267,8 @@ public class BossToughnessManager {
         data.restoreOriginalPhysics(entity);
 
         data.onStunEnd();
+        // 醒后重新起算浓雾滑窗，不把破韧期爆发追溯成回血
+        MistHealSoftCapHandler.resetOnToughnessBreak(entity);
 
         // 播放韧性重置音效
         PacketDistributor.sendToPlayersTrackingEntity(entity,

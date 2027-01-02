@@ -10,6 +10,7 @@ import com.plumejade.lensouls.combat.ronin.RoninActionPacket;
 import com.plumejade.lensouls.combat.ronin.RoninSwordArtsHandler;
 import com.plumejade.lensouls.combat.ronin.client.RoninClientHud;
 import com.plumejade.lensouls.item.ModItems;
+import com.plumejade.lensouls.combat.vfx.CombatMotion;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,13 +57,19 @@ public class XuYuShiRadialScreen extends Screen {
     private final List<Entry> entries = new ArrayList<>();
     private final Component hintText = Component.translatable("screen.lensouls.xuyushi.wheel_hint");
     private final Component emptyText = Component.translatable("screen.lensouls.xuyushi.wheel_empty");
-    private final long openedAtMs = Util.getMillis();
+    private static XuYuShiRadialScreen closing;
+    private long closedAtMs;
+    private float visibility;
+    private final long openedAtMs;
     private final SliceAnim anim = new SliceAnim();
 
     private int hovered = -1;
 
     public XuYuShiRadialScreen() {
         super(Component.translatable("screen.lensouls.xuyushi_wheel"));
+        long now = Util.getMillis();
+        openedAtMs = now - (closing == null ? 0 : Math.round(OPEN_MS * closing.fadeAt(now)));
+        clearFade();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
 
@@ -125,44 +132,65 @@ public class XuYuShiRadialScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, this.width, this.height, 0x40000000);
+        // 背景和扇区在同一处绘制，松开按键后只保留画面，不占用输入。
+    }
+
+    public static void clearFade() {
+        closing = null;
+    }
+
+    private float fadeAt(long now) {
+        return Math.max(0, visibility - (now - closedAtMs) / 175f);
+    }
+
+    public static void drawFade(GuiGraphics g, Minecraft mc) {
+        if (closing == null) return;
+        float amount = closing.fadeAt(Util.getMillis());
+        if (mc.screen != null || amount <= 0) {
+            clearFade();
+            return;
+        }
+        closing.drawWheel(g, amount);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-        int count = entries.size();
-        if (count <= 0) return;
-
         long now = Util.getMillis();
-        double progress = Math.min(1.0, (now - openedAtMs) / (double) OPEN_MS);
+        visibility = Math.min(1f, (now - openedAtMs) / (float) OPEN_MS);
+        if (entries.isEmpty()) return;
+        hovered = pickSector(mouseX, mouseY, width / 2, height / 2, entries.size());
+        anim.tick(now, hovered, entries.size());
+        drawWheel(g, visibility);
+    }
+
+    private void drawWheel(GuiGraphics g, float amount) {
+        int cx = g.guiWidth() / 2;
+        int cy = g.guiHeight() / 2;
+        int count = entries.size();
+        if (count == 0) return;
+        float fade = CombatMotion.ease(amount);
+        if (fade < 0.002f) return;
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), scaleAlpha(0x40000000, fade));
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        float scale = 0.90f + 0.10f * fade;
+        g.pose().scale(scale, scale, 1f);
+        g.pose().translate(-cx, -cy, 0);
         double outer = BASE_OUTER + Math.max(0, count - SCALE_START) * OUTER_PER_ITEM;
         double inner = Math.max(10.0, outer - RING_THICKNESS);
 
-        hovered = pickSector(mouseX, mouseY, cx, cy, count);
-        anim.tick(now, hovered, count);
-
         double step = Math.PI * 2.0 / count;
-        double openSweep = progress * Math.PI * 2.0;
-        float fade = (float) progress;
 
         for (int i = 0; i < count; i++) {
             double a0 = -Math.PI / 2.0 + i * step;
             double a1 = a0 + step;
-            double clip1 = Math.min(a1, -Math.PI / 2.0 + openSweep);
-            if (clip1 <= a0) continue;
-            a1 = clip1;
-
             double localGap = Math.min(Math.toRadians(SLICE_GAP_DEG), (a1 - a0) * 0.5);
             a0 += localGap * 0.5;
             a1 -= localGap * 0.5;
             if (a1 <= a0) continue;
 
             Entry e = entries.get(i);
-            boolean isHovered = i == hovered;
             double rOuter = outer * (1.0 + HOVER_GROW * anim.growOf(i));
 
             fillRingSector(g, cx, cy, inner, rOuter, a0, a1, scaleAlpha(RING_COLOR, fade));
@@ -170,7 +198,7 @@ public class XuYuShiRadialScreen extends Screen {
             if (e.active()) {
                 fillRingSector(g, cx, cy, rOuter - BORDER_W - 0.5, rOuter, a0, a1, scaleAlpha(ACTIVE_COLOR, fade));
             }
-            if (isHovered && !e.emptySlot()) {
+            if (!e.emptySlot()) {
                 float sweep = anim.sweepOf(i);
                 if (sweep > 0f) {
                     double fillOuter = e.active() ? rOuter - BORDER_W : rOuter;
@@ -188,8 +216,13 @@ public class XuYuShiRadialScreen extends Screen {
             int ix = cx + (int) Math.round(Math.cos(ang) * rMid);
             int iy = cy + (int) Math.round(Math.sin(ang) * rMid);
             if (!e.emptySlot() && !e.icon().isEmpty()) {
+                g.pose().pushPose();
+                g.pose().translate(ix, iy, 0);
+                float iconScale = (float)Math.sqrt(fade);
+                g.pose().scale(iconScale, iconScale, 1f);
                 g.setColor(1f, 1f, 1f, fade);
-                g.renderItem(e.icon(), ix - 8, iy - 8);
+                g.renderItem(e.icon(), -8, -8);
+                g.pose().popPose();
                 g.setColor(1f, 1f, 1f, 1f);
             } else {
                 // 使用 MC 原版像素下划线 "_" 几何字形（避开 ModernUI 将破折号渲染成圆角横杠）
@@ -203,7 +236,8 @@ public class XuYuShiRadialScreen extends Screen {
             }
         }
 
-        renderCenterLabel(g, cx, cy, fade);
+        if (fade > 0.025f) renderCenterLabel(g, cx, cy, fade);
+        g.pose().popPose();
     }
 
     private void renderCenterLabel(GuiGraphics g, int cx, int cy, float fade) {
@@ -234,7 +268,11 @@ public class XuYuShiRadialScreen extends Screen {
     @Override
     public void onClose() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == this) mc.setScreen(null);
+        if (mc.screen == this) {
+            closedAtMs = Util.getMillis();
+            closing = this;
+            mc.setScreen(null);
+        }
     }
 
     private int pickSector(int mouseX, int mouseY, int cx, int cy, int count) {
@@ -263,8 +301,8 @@ public class XuYuShiRadialScreen extends Screen {
             }
             long dt = lastMs == 0L ? 16L : Math.max(1L, nowMs - lastMs);
             lastMs = nowMs;
-            float kGrow = Math.min(1f, dt / GROW_MS);
-            float kSweep = Math.min(1f, dt / SWEEP_MS);
+            float kGrow = 1f - (float)Math.exp(-2.5f * dt / GROW_MS);
+            float kSweep = 1f - (float)Math.exp(-2.5f * dt / SWEEP_MS);
             for (int i = 0; i < count; i++) {
                 float target = i == hovered ? 1f : 0f;
                 grow[i] += (target - grow[i]) * kGrow;

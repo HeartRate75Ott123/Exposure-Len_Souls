@@ -10,7 +10,11 @@ import com.plumejade.lensouls.attribute.ModAttributes;
 import com.plumejade.lensouls.combat.ronin.RoninArtMode;
 import com.plumejade.lensouls.combat.ronin.RoninStateSyncPacket;
 import com.plumejade.lensouls.combat.xuyushi.XuYuShiShaders;
+import com.plumejade.lensouls.combat.xuyushi.XuYuShiRadialScreen;
+import net.minecraft.util.FastColor;
 import net.minecraft.Util;
+
+import static com.plumejade.lensouls.combat.vfx.CombatMotion.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -39,6 +43,8 @@ public final class RoninClientHud {
     private static volatile long lastSyncNanos = 0L;
 
     private static float smoothProgress = 0f;
+    private static float displayedStamina = 1f;
+    private static int displayedMode;
     private static float openAnim = 0f;
     private static float perfectAnim = 0f;
     private static float perfectFlash = 0f;
@@ -63,6 +69,10 @@ public final class RoninClientHud {
         return smoothProgress;
     }
 
+    public static float perfectGlow() {
+        return ease(perfectAnim);
+    }
+
     public static boolean inPerfectWindow() {
         return inPerfectWindow;
     }
@@ -77,6 +87,9 @@ public final class RoninClientHud {
         lastSyncNanos = System.nanoTime();
         if (!wasInStance && inStance) {
             smoothProgress = serverProgress;
+            displayedStamina = staminaRatio;
+            displayedMode = modeIndex;
+            perfectAnim = perfectFlash = 0;
         }
         if (packet.justEnteredPerfect()) {
             perfectFlash = 1.0f;
@@ -85,6 +98,7 @@ public final class RoninClientHud {
 
     public static void clear() {
         GuardCrest.clear();
+        XuYuShiRadialScreen.clearFade();
         inStance = false;
         serverProgress = 0f;
         smoothProgress = 0f;
@@ -117,16 +131,14 @@ public final class RoninClientHud {
         float dt = lastFrameNanos == 0L ? 0.016f : Math.min(0.05f, Math.max(0.001f, (nowNanos - lastFrameNanos) / 1.0e9f));
         lastFrameNanos = nowNanos;
 
-        float kOpen = 1.0f - (float) Math.exp(-dt * (inStance ? 18.0f : 15.0f));
-        openAnim += ((inStance ? 1.0f : 0.0f) - openAnim) * kOpen;
-        if (!inStance && openAnim <= 0.02f) {
-            openAnim = 0f;
-            smoothProgress = 0f;
-            perfectAnim = 0f;
-            perfectFlash = 0f;
+        openAnim = approach(openAnim, inStance, dt, 0.14f, 0.29f);
+        perfectFlash = Math.max(0f, perfectFlash - dt * 5.8f);
+        // 退出包将进度归零。保留画面到淡出结束，实际输入/判定仍立即退出。
+        if (!inStance) {
+            if (openAnim == 0) smoothProgress = perfectAnim = perfectFlash = 0;
             return;
         }
-
+        displayedStamina += (staminaRatio - displayedStamina) * (1f - (float)Math.exp(-dt * 22));
         // 基于已同步的蓄力速度属性做高帧率预测外推（误差夹在 ±0.08 内防飞条）
         float targetProg = serverProgress;
         if (inStance && lastSyncNanos > 0L) {
@@ -137,9 +149,8 @@ public final class RoninClientHud {
             targetProg = Mth.clamp(predicted, serverProgress - 0.08f, serverProgress + 0.08f);
         }
         float kProg = 1.0f - (float) Math.exp(-dt * 24.0f);
-        smoothProgress += (targetProg - smoothProgress) * kProg;
-        perfectAnim += ((inPerfectWindow && modeIndex == 0 ? 1f : 0f) - perfectAnim) * (1.0f - (float) Math.exp(-dt * 16.0f));
-        perfectFlash = inPerfectWindow ? Math.max(0f, perfectFlash - dt * 8f) : 0;
+        smoothProgress += Math.max(0, targetProg - smoothProgress) * kProg;
+        perfectAnim = approach(perfectAnim, inPerfectWindow && modeIndex == 0, dt, 0.068f, 0.095f);
     }
 
     @SubscribeEvent
@@ -147,16 +158,17 @@ public final class RoninClientHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()) return;
         GuardCrest.draw(event.getGuiGraphics(), mc);
-        if (openAnim <= 0.02f) return;
-
-        float alpha = Mth.clamp(openAnim, 0f, 1f);
-        float ease = 1.0f - (float) Math.pow(1.0f - alpha, 3.0);
+        XuYuShiRadialScreen.drawFade(event.getGuiGraphics(), mc);
+        float alpha = ease(openAnim);
+        if (alpha <= 0.001f) return;
 
         GuiGraphics g = event.getGuiGraphics();
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         int cx = sw / 2;
-        int cy = sh / 2 + 24 + Math.round((1.0f - ease) * 5.0f);
+        int cy = sh / 2 + 24;
+        g.pose().pushPose();
+        g.pose().translate(0, (1f - alpha) * 4f, 0);
 
         // 整体布局：左侧斜切厚重工业模式牌（30x16）+ 右侧主着色器蓄力槽（126x18）
         int totalW = 158;
@@ -168,23 +180,20 @@ public final class RoninClientHud {
         int barY = cy;
 
         // 1) 左侧厚重斜切工业色块（终末地 / 明日方舟风）
-        int badgeTopCol = modeIndex == 0
-                ? (inPerfectWindow ? 0xFFFFD86B : 0xFFE6ECF5)
-                : 0xFF42E6F5;
-        int badgeBaseCol = modeIndex == 0
-                ? (inPerfectWindow ? 0xFF28200D : 0xFF0E141E)
-                : 0xFF081B22;
+        float gold = ease(perfectAnim);
+        int badgeTopCol = displayedMode == 0 ? FastColor.ARGB32.lerp(gold, 0xFFE6ECF5, 0xFFFFD86B) : 0xFF42E6F5;
+        int badgeBaseCol = displayedMode == 0 ? FastColor.ARGB32.lerp(gold, 0xFF0E141E, 0xFF28200D) : 0xFF081B22;
         int bA = Math.round(alpha * 238f);
         drawSlantedQuad(g, x0, barY + 1, x0 + badgeW, barY + barH - 4, 4.5f, (bA << 24) | (badgeBaseCol & 0x00FFFFFF));
         // 左侧 3px 竖直高饱和战术色标
         drawSlantedQuad(g, x0, barY + 1, x0 + 3, barY + barH - 4, 4.5f, (bA << 24) | (badgeTopCol & 0x00FFFFFF));
 
-        String shortTag = Component.translatable(modeIndex == 1 ? "message.lensouls.ronin.swift_tag"
-                : inPerfectWindow ? "message.lensouls.ronin.perfect_tag" : "message.lensouls.ronin.power_tag").getString();
-        int tagRgb = modeIndex == 0 ? (inPerfectWindow ? 0xFFE98A : 0xF0F4FA) : 0x8FF7FF;
-        g.drawString(mc.font, shortTag,
-                x0 + 6 + (badgeW - 8 - mc.font.width(shortTag)) / 2,
-                barY + 3, (Math.round(alpha * 255f) << 24) | tagRgb, false);
+        if (displayedMode == 1) {
+            drawTag(g, mc, "swift_tag", x0, barY, alpha, 0x8FF7FF);
+        } else {
+            drawTag(g, mc, "power_tag", x0, barY, alpha * (1 - gold), 0xF0F4FA);
+            drawTag(g, mc, "perfect_tag", x0, barY, alpha * gold, 0xFFE98A);
+        }
 
         // 2) 右侧主蓄力槽（GLSL 150 文镜水墨 × 终末地工业着色器 + 安全降级）
         ShaderInstance shader = XuYuShiShaders.roninBar();
@@ -193,7 +202,15 @@ public final class RoninClientHud {
         } else {
             renderFallbackBar(g, barX, barY, barW, barH, alpha);
         }
+        g.pose().popPose();
+    }
 
+    private static void drawTag(GuiGraphics g, Minecraft mc, String key, int x, int y, float alpha, int rgb) {
+        int opacity = Math.round(alpha * 255);
+        if (opacity < 4) return; // Font treats alpha 0..3 as fully opaque.
+        String tag = Component.translatable("message.lensouls.ronin." + key).getString();
+        g.drawString(mc.font, tag, x + 6 + (22 - mc.font.width(tag)) / 2, y + 3,
+                (opacity << 24) | rgb, false);
     }
 
     private static void renderShaderBar(GuiGraphics g, ShaderInstance shader,
@@ -212,13 +229,13 @@ public final class RoninClientHud {
         var uProg = shader.getUniform("RcbProgress");
         if (uProg != null) uProg.set(smoothProgress);
         var uMode = shader.getUniform("RcbMode");
-        if (uMode != null) uMode.set((float) modeIndex);
+        if (uMode != null) uMode.set((float) displayedMode);
         var uPerf = shader.getUniform("RcbPerfect");
-        if (uPerf != null) uPerf.set(perfectAnim);
+        if (uPerf != null) uPerf.set(ease(perfectAnim));
         var uFlash = shader.getUniform("RcbFlash");
         if (uFlash != null) uFlash.set(perfectFlash);
         var uStam = shader.getUniform("RcbStamina");
-        if (uStam != null) uStam.set(staminaRatio);
+        if (uStam != null) uStam.set(displayedStamina);
         var uAlpha = shader.getUniform("RcbAlpha");
         if (uAlpha != null) uAlpha.set(alpha);
 
@@ -237,22 +254,22 @@ public final class RoninClientHud {
         int aBg = Math.round(alpha * 220f);
         int aFill = Math.round(alpha * 255f);
         drawSlantedQuad(g, x, y + 1, x + w, y + h - 5, 4.5f, (aBg << 24) | 0x0C1018);
-        if (modeIndex == 0) {
+        if (displayedMode == 0) {
             int p0 = x + Math.round(w * (0.55f / 1.15f));
             int p1 = x + Math.round(w * (0.90f / 1.15f));
             drawSlantedQuad(g, p0, y + 1, p1, y + h - 5, 4.5f, (Math.round(alpha * 110f) << 24) | 0xFFE07A);
         }
         int fw = Math.round(w * smoothProgress);
-        int fillRgb = modeIndex == 0
-                ? (inPerfectWindow ? 0xFFF2B2 : (smoothProgress > 0.783f ? 0xC58A32 : 0x7FA8DC))
+        int fillRgb = displayedMode == 0
+                ? FastColor.ARGB32.lerp(ease(perfectAnim), smoothProgress > 0.783f ? 0xC58A32 : 0x7FA8DC, 0xFFF2B2)
                 : 0x4CEBFF;
         if (fw > 1) {
             drawSlantedQuad(g, x, y + 1, x + fw, y + h - 5, 4.5f, (aFill << 24) | fillRgb);
         }
-        int sw = Math.round(w * staminaRatio);
+        int sw = Math.round(w * displayedStamina);
         drawSlantedQuad(g, x - 1, y + h - 3, x - 1 + w, y + h - 1, 2f, (aBg << 24) | 0x0B0E14);
         if (sw > 1) {
-            int stamRgb = staminaRatio < 0.25f ? 0xFF5252 : 0x58DE92;
+            int stamRgb = displayedStamina < 0.25f ? 0xFF5252 : 0x58DE92;
             drawSlantedQuad(g, x - 1, y + h - 3, x - 1 + sw, y + h - 1, 2f, (aFill << 24) | stamRgb);
         }
     }

@@ -9,9 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import static com.plumejade.lensouls.combat.vfx.CombatMotion.*;
 
 /** One SDF quad beside the hotbar. Retain velocity when reversing a transition. */
 public final class GuardCrest {
+    private static float reveal, parryMix, readyAge = 1f, reservePx;
     private static float visible, side, velocity, ready, previousCd;
     private static long lastFrame;
 
@@ -20,13 +22,15 @@ public final class GuardCrest {
     public static void clear() {
         visible = side = velocity = ready = previousCd = 0;
         lastFrame = 0;
+        reveal = parryMix = reservePx = 0;
+        readyAge = 1;
     }
 
     public static void draw(GuiGraphics gui, Minecraft mc) {
         var player = mc.player;
         var held = player.getMainHandItem();
         boolean show = XuYuShiData.hasBundle(held);
-        if (!show && visible < 0.003f) {
+        if (!show && reveal == 0) {
             clear();
             return;
         }
@@ -35,7 +39,8 @@ public final class GuardCrest {
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 0.016f : Mth.clamp((now-lastFrame)*1e-9f,0,0.06f);
         lastFrame = now;
-        visible += ((show ? 1 : 0)-visible)*(1-(float)Math.exp(-dt*19));
+        reveal = approach(reveal, show, dt, 0.15f, 0.29f);
+        visible = ease(reveal);
         if (show) {
             var tag = XuYuShiData.readRoot(held);
             float target = switch (XuYuShiData.getActiveSlot(held)) {
@@ -52,7 +57,10 @@ public final class GuardCrest {
         int id = player.getId();
         double tick = mc.level.getGameTime()+mc.getTimer().getGameTimeDeltaPartialTick(false);
         float cd = CombatArtsWorldRenderer.remaining(id,GuardTimerPacket.COOLDOWN,tick);
-        ready = previousCd > 0 && cd == 0 ? 1 : Math.max(0,ready-dt*3.2f);
+        float guard = CombatArtsWorldRenderer.remaining(id, GuardTimerPacket.PARRY, tick);
+        parryMix = approach(parryMix, guard > 0, dt, 0.055f, 0.17f);
+        readyAge = previousCd > 0 && cd == 0 ? 0 : Math.min(1, readyAge + dt / 0.37f);
+        ready = ease(readyAge * 7) * ease((1 - readyAge) * 1.2f);
         previousCd = cd;
         float parry = CombatArtsWorldRenderer.pulse(id,CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS,tick);
         float swap = CombatArtsWorldRenderer.pulse(id,CombatArtsFxPacket.KIND_SWITCH,tick);
@@ -60,8 +68,9 @@ public final class GuardCrest {
         boolean left = player.getMainArm() == HumanoidArm.LEFT;
         int reserve = left ? (!player.getOffhandItem().isEmpty() ? 29 : 0)
                 : mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 24 : 0;
+        reservePx += (reserve - reservePx) * (1 - (float)Math.exp(-dt * 24));
         float radius = 16*(0.78f+visible*0.22f+parry*0.08f);
-        float cx = Math.min(gui.guiWidth()-radius,gui.guiWidth()/2f+110+reserve);
+        float cx = Math.min(gui.guiWidth()-radius,gui.guiWidth()/2f+110+reservePx);
         float cy = gui.guiHeight()-17+4*(1-visible);
         gui.flush();
         RenderSystem.enableBlend();
@@ -72,8 +81,8 @@ public final class GuardCrest {
         shader.safeGetUniform("CrestTimers").set(cd,
                 CombatArtsWorldRenderer.remaining(id,GuardTimerPacket.RED,tick),
                 CombatArtsWorldRenderer.remaining(id,GuardTimerPacket.GUARD,tick),
-                CombatArtsWorldRenderer.remaining(id,GuardTimerPacket.PARRY,tick));
-        shader.safeGetUniform("CrestPulse").set(ready,parry,activation,0f);
+                guard);
+        shader.safeGetUniform("CrestPulse").set(ready,parry,activation,ease(parryMix));
         var pose = gui.pose().last().pose();
         var buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
         buf.addVertex(pose,cx-radius,cy+radius,0).setUv(0,1).setColor(-1);

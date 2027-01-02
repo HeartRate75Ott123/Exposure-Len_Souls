@@ -28,9 +28,13 @@ void main() {
     col = mix(col,mix(metal,tint,0.72),ring);
     a = max(a,ring);
     float outer = crestBand(r,0.876,0.037,aa);
-    float progress = guard>0.0 ? guard : 1.0-cd;
-    vec3 ringCol = guard>0.0 ? vec3(0.74,0.98,1) : tint;
-    col += outer*mix(metal,ringCol,step(angle,progress))*(guard>0.0 ? 1.4 : 0.86);
+    // 两条计时独立取样，仅交叉淡化颜色，避免伪造倒计时。
+    float feather = aa * 0.23;
+    float coolArc = smoothstep(angle-feather,angle+feather,1.0-cd);
+    float guardArc = smoothstep(angle-feather,angle+feather,guard);
+    vec3 coolCol = mix(metal,tint,coolArc)*0.86;
+    vec3 iceCol = mix(metal,vec3(0.74,0.98,1),guardArc)*1.4;
+    col += outer*mix(coolCol,iceCol,CrestPulse.w);
     a = max(a,outer);
     // Split swept fins. The lit inner seam measures each buff independently.
     float left = step(p.x,0.0);
@@ -43,7 +47,7 @@ void main() {
     float wing = crestEdge(max(max(0.23-q.x,q.x-0.82),abs(q.y-0.30)-0.22+q.x*0.19),aa);
     float seam = crestEdge(max(max(0.24-q.x,q.x-0.80),abs(q.y-0.51)-0.065),aa);
     col = mix(col,fin*(0.29+0.74*strength),wing);
-    col = mix(col,mix(metal,fin*(1.0+CrestPulse.z),step(q.x,0.24+0.56*life)),seam);
+    col = mix(col,mix(metal,fin*(1.0+CrestPulse.z),smoothstep(q.x-aa,q.x+aa,0.24+0.56*life)*smoothstep(0.0,0.06,life)),seam);
     a = max(a,max(wing,seam));
     float rot = side*0.32+0.24*CrestState.w;
     vec2 s = mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*p;
@@ -55,6 +59,6 @@ void main() {
     col = mix(col,mix(tint,vec3(1),0.24+0.31*step(0.0,s.x)),shaft);
     float shimmer = exp2(-abs(p.x+p.y*0.45+1.4-CrestState.w*2.8)*9.0);
     col += a*(shimmer*CrestState.w+0.48*CrestPulse.y+0.4*CrestPulse.x);
-    col += fin*wing*step(0.001,life)*(0.20+0.12*sin(6.2831853*t+q.x*6.0));
+    col += fin*wing*smoothstep(0.0,0.065,life)*(0.20+0.12*sin(6.2831853*t+q.x*6.0));
     fragColor = vec4(col,a)*show;
 }

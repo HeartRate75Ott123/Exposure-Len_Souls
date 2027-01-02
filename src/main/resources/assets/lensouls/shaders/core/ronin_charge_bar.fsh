@@ -137,14 +137,14 @@ void main() {
     float edgeWave = (inkWarp - 0.5) * 0.026;
     float fillFront = prog + edgeWave * (prog > 0.01 ? 1.0 : 0.0);
     float fillMask = 1.0 - smoothstep(fillFront - 0.012, fillFront + 0.008, sx);
-    float crest = exp(-pow(abs(sx - prog) * 42.0, 1.5)) * step(0.01, prog);
+    float crest = exp(-pow(abs(sx - prog) * 42.0, 1.5)) * smoothstep(0.0, 0.04, prog);
     float brush = rcbFbm(vec2(sx * 20.0 - RcbTime * (isSwift > 0.5 ? 2.6 : 1.1), sy * 1.8));
     float wetEdge = smoothstep(0.28, 0.72, inkWarp);
 
     vec3 powerRamp = mix(vec3(0.22, 0.44, 0.72), vec3(0.72, 0.86, 0.98), clamp(sx * 1.4, 0.0, 1.0));
     vec3 powerPerfect = mix(vec3(0.88, 0.65, 0.16), vec3(1.0, 0.95, 0.72), 0.55 + 0.45 * brush);
     vec3 powerOver = mix(vec3(0.68, 0.34, 0.12), vec3(0.92, 0.62, 0.24), brush * 0.7);
-    vec3 pFill = prog > 0.783 ? powerOver : (perf > 0.05 ? mix(powerRamp, powerPerfect, perf) : powerRamp);
+    vec3 pFill = mix(mix(powerRamp, powerOver, smoothstep(0.783, 0.85, prog)), powerPerfect, perf);
 
     vec3 swiftFill = mix(vec3(0.08, 0.46, 0.62), vec3(0.42, 0.95, 1.0), clamp(0.35 + brush * 0.65, 0.0, 1.0));
     vec3 fillCol = mix(pFill, swiftFill, isSwift);
@@ -170,7 +170,7 @@ void main() {
     barCol += zoneTint*zoneGlow*0.16;
     if (isSwift < 0.5) {
         float boundary = min(abs(sx-0.4783),abs(sx-0.7826));
-        float approach = smoothstep(0.34,0.4783,prog)*(1.0-smoothstep(0.78,0.79,prog));
+        float approach = smoothstep(0.34,0.4783,prog)*(1.0-smoothstep(0.78,0.85,prog));
         barCol += zoneTint*exp2(-boundary*135.0)*(0.32+0.51*approach);
     }
 

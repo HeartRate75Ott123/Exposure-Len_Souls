@@ -24,6 +24,14 @@ void main() {
     float v = vUV.y;
     float envelope = max(0.0,4.0*u*(1.0-u));
     float aa = clamp(fwidth(v),0.008,0.28);
+    if (kind > 2.5) {
+        float glint = smoothstep(0.78,0.98,u);
+        vec3 facet = mix(vColor.rgb*(0.25+u),vec3(1.0,0.98,0.88),0.75*glint);
+        facet += vColor.rgb*0.4*exp2(-abs(v)*7.0);
+        float opacity = vColor.a*(0.48+0.5*u);
+        fragColor = vec4(facet*(0.88+0.45*v)*opacity,opacity);
+        return;
+    }
     float core, body, haze;
     if (kind < 0.5) {
         // Tapered filaments, compact hot centre and a broad optical skirt.
@@ -46,7 +54,10 @@ void main() {
             // The broken back of the blade is dark even against bright sky.
             float cut = smoothstep(-0.29-aa,-0.27+aa,v);
             body = mix(body*0.25,body,cut);
-            core += 0.28*exp2(-abs(ridge-0.21-fold*0.14)*36.0);
+            core += 0.32*exp2(-abs(ridge-0.21-fold*0.14)*36.0);
+            float wake = exp2(-abs(ridge-0.51-fold*0.19)*26.0)*taper;
+            body += wake*(0.32+grain*0.55);
+            haze += 0.36*wake;
         }
     }
     float fade = vColor.a*smoothstep(0.0,0.22,envelope)*(1.0-smoothstep(0.78,1.0,abs(v)));

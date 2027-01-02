@@ -41,7 +41,7 @@ public final class CombatHandAnimator {
     }
 
     private static void impact(long start, float strength, int duration, float roll) {
-        if (Math.abs(start-impactStart) < 48 && Math.abs(strength) < Math.abs(hitStrength)) return;
+        if (Math.abs(start-impactStart) < 85 && Math.abs(strength) <= Math.abs(hitStrength)) return;
         impactStart = start;
         hitStrength = strength;
         hitDuration = duration;
@@ -53,9 +53,15 @@ public final class CombatHandAnimator {
         if (hitDuration <= 0) return;
         float t = (Util.getMillis()-impactStart)/hitDuration;
         if (t < 0 || t >= 1) return;
-        float kick = Mth.sin(t*Mth.TWO_PI)*(1-t)*(1-t)*hitStrength;
-        event.setPitch(event.getPitch()+kick);
-        event.setRoll(event.getRoll()+kick*hitRoll);
+        // Short recoil followed by a weaker off-axis oscillation. Never move the player's aim.
+        float decay = (1-t)*(1-t)*hitStrength;
+        float wave = t*Mth.TWO_PI;
+        float kick = Mth.sin(wave)*decay;
+        float shake = hitDuration >= 120 ? 1 : 0.28f;
+        float yaw = (0.30f*Mth.sin(wave*2.35f) + 0.14f*Mth.sin(wave*3.8f))*decay*shake;
+        event.setPitch(event.getPitch()+kick+0.23f*Mth.sin(wave*2.8f)*decay*shake);
+        event.setYaw(event.getYaw()+yaw);
+        event.setRoll(event.getRoll()+(kick-0.62f*yaw)*hitRoll);
     }
 
     private static int activeKind = -1;
@@ -98,9 +104,11 @@ public final class CombatHandAnimator {
                 boolean perfect = p.extra() == 1;
                 boolean swift = p.extra() == 2;
                 holdMs = perfect ? 36 : swift ? 12 : 19;
-                impact(Math.max(now,startMs+(swift ? 55 : 74)),perfect ? 1.7f : 0.72f,
-                        perfect ? 120 : swift ? 75 : 65,swift ? -0.64f : 0.39f);
+                impact(Math.max(now,startMs+(swift ? 55 : 74)),perfect ? 2.45f : 0.85f,
+                        perfect ? 205 : swift ? 105 : 90,swift ? -0.64f : 0.39f);
             }
+            case CombatArtsFxPacket.KIND_XYS_HIT -> impact(now,0.83f,125,0.32f);
+            case CombatArtsFxPacket.KIND_XYS_BLUE_DR_HIT -> impact(now,-0.54f,98,-0.24f);
             case CombatArtsFxPacket.KIND_XYS_RED_GUN_EXPLODE -> {
                 if (p.extra() > 0) impact(now,1.1f,135,0.31f);
             }
@@ -109,7 +117,7 @@ public final class CombatHandAnimator {
             case CombatArtsFxPacket.KIND_XYS_RED_GUN_LAUNCH -> trigger(p.kind(), 0.22f, false, now);
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_STANCE -> trigger(p.kind(), Math.max(0.30f, p.scale()), false, now);
             case CombatArtsFxPacket.KIND_XYS_BLUE_PARRY_SUCCESS -> {
-                impact(now,-1.65f,145,-0.48f);
+                impact(now,-2.10f,175,-0.48f);
                 trigger(p.kind(),0.28f,true,now);
             }
             case CombatArtsFxPacket.KIND_XYS_BLUE_RANGED_GUARD -> trigger(p.kind(), 0.22f, false, now);
